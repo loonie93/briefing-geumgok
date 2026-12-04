@@ -21,6 +21,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard Variable",P
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.red{color:var(--hot)}
 :focus-visible{outline:2px solid var(--hot);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -234,7 +235,7 @@ function judge(e,l){
 /* ---------- list ---------- */
 function cardHTML(c){
  const ks=Object.keys(c.t).filter(inG);const cap=CAP();
- const pills=ks.map(k=>{const e=eg(c.id,k);const n=listings(c.id,k).length;const ok=e&&e.mid<=cap;return `<button class="pill${ok?' ok':''}" data-open="${c.id}" data-k="${k}"><small>${k}㎡${n?` · 매물 ${n}`:''}</small><b class="num">${e?eok(e.mid):'거래 없음'}</b></button>`}).join('');
+ const pills=ks.map(k=>{const e=eg(c.id,k);const n=listings(c.id,k).length;const ok=e&&e.mid<=cap;return `<button class="pill${ok?' ok':''}" data-open="${c.id}" data-k="${k}"><small>${k}㎡${n?` · <span class="red">매물 ${n}</span>`:''}</small><b class="num">${e?eok(e.mid):'거래 없음'}</b></button>`}).join('');
  const fav=st.fav.includes(c.id);
  return `<article class="card${st.det&&st.det.id===c.id?' on':''}" data-open="${c.id}"><div class="h"><div><div class="nm">${esc(c.name)}</div><div class="mt">${c.yr}년${c.hh?` · ${c.hh.toLocaleString()}세대`:''} · ${esc(c.road)}</div></div><button class="heart" data-fav="${c.id}" aria-pressed="${fav}" aria-label="관심 단지">${fav?H:H0}</button></div><div class="pills">${pills}</div></article>`;
 }
@@ -278,14 +279,14 @@ function renderDetail(){
   if(!L.length)say=`매물 호가를 아래에 추가하면, 지금 나온 매물이 이 구간에 비해 비싼지 바로 보여 드립니다.`;
   else{
    const gap=lo-e.hi;
-   say=`지금 매물은 <b class="num">${eok(lo)}</b>${L.length>1?`~<b class="num">${eok(hi)}</b>`:''}에 나와 있고, 적정 구간은 <b class="num">${eok(e.lo)}~${eok(e.hi)}</b>입니다. `+
+   say=`지금 매물은 <b class="num red">${eok(lo)}</b>${L.length>1?`~<b class="num red">${eok(hi)}</b>`:''}에 나와 있고, 적정 구간은 <b class="num">${eok(e.lo)}~${eok(e.hi)}</b>입니다. `+
     (lo<=e.hi?`${L.length}개 중 <b>${inF}개</b>가 적정 상단 이하입니다.`:`가장 싼 매물도 적정 상단보다 <b class="num">${eok(gap)}</b> 높습니다.`);
   }
   hero=`<div class="hero"><div class="k">전용 ${k}㎡ 적정 매수가 · 실거래 ${e.n}건 기준</div><div class="big num">${eok(e.lo)} ~ ${eok(e.hi)}</div><p class="say">${say}</p>${e.n<=2?'<span class="warn">거래가 적어 참고용입니다</span>':''}
    <div class="fig"><svg id="band" role="img" aria-label="매물 호가와 적정 구간 비교"></svg></div>
    <div class="legend"><span><i style="background:var(--mint)"></i>적정 구간</span><span><i style="background:var(--hot)"></i>매물 호가</span><span><i style="background:var(--ink);border-radius:50%"></i>실거래</span></div></div>`;
  }
- const rows=L.map((l,i)=>{const j=judge(e,l);return `<li><span class="vp ${j.c}">${j.v}</span><span><b class="num">${eok(l.p)}</b> <small style="color:var(--mute)">${l.fl==='low'?'저층':l.fl==='top'?'탑층':'중층 이상'}${l.long?' · 장기노출':''}${l.cut?' · 가격인하':''}</small><br><small style="color:var(--mute)">목표 ${eok(j.tgt)} · ${l.p<=j.hi?'적정 상단 이하':'적정 상단보다 '+eok(l.p-j.hi)+' 높음'}${j.over?' · 예산 초과':''}</small></span><span></span><button class="del" data-del="${i}" aria-label="매물 삭제">✕</button></li>`}).join('');
+ const rows=L.map((l,i)=>{const j=judge(e,l);return `<li><span class="vp ${j.c}">${j.v}</span><span><b class="num red">호가 ${eok(l.p)}</b> <small style="color:var(--mute)">${l.fl==='low'?'저층':l.fl==='top'?'탑층':'중층 이상'}${l.long?' · 장기노출':''}${l.cut?' · 가격인하':''}</small><br><small style="color:var(--mute)">목표 ${eok(j.tgt)} · ${l.p<=j.hi?'적정 상단 이하':'적정 상단보다 '+eok(l.p-j.hi)+' 높음'}${j.over?' · 예산 초과':''}</small></span><span></span><button class="del" data-del="${i}" aria-label="매물 삭제">✕</button></li>`}).join('');
  el.innerHTML=`
  <div class="dh"><button class="back" id="back" aria-label="목록으로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5-7 7 7 7"/></svg></button><span class="sp"></span>
   <button class="ib" id="share" aria-label="링크 복사"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></button>
@@ -297,7 +298,7 @@ function renderDetail(){
  ${hero}
  ${e?`<h3>매물 호가 추가</h3>
  <p style="margin:-4px 0 10px;font-size:14px;color:var(--mute)">네이버 부동산 등에서 본 이 평형 매물의 호가를 넣으세요. 이 기기에만 저장됩니다.</p>
- <form class="add" id="addf"><input id="ap" type="number" inputmode="decimal" step="0.05" min="1" placeholder="호가 (억 원)" aria-label="호가"><select id="af" aria-label="층"><option value="mid">중층 이상</option><option value="low">저층 1~3층</option><option value="top">탑층</option></select><button class="btn" type="submit">추가</button></form>
+ <form class="add" id="addf"><input id="ap" style="color:var(--hot);font-weight:700" type="number" inputmode="decimal" step="0.05" min="1" placeholder="호가 (억 원)" aria-label="호가"><select id="af" aria-label="층"><option value="mid">중층 이상</option><option value="low">저층 1~3층</option><option value="top">탑층</option></select><button class="btn" type="submit">추가</button></form>
  <div class="opt"><label><input type="checkbox" id="along"> 8주 넘게 노출</label><label><input type="checkbox" id="acut"> 최근 호가 인하</label></div>
  <ul class="lst">${rows}</ul>
  ${L.length?'<div style="display:flex;gap:8px;margin-top:12px"><button class="btn sub" id="memo">협상 메모 복사</button><button class="btn sub" id="clr">매물 모두 지우기</button></div>':''}
@@ -320,7 +321,7 @@ function drawBand(e,L){
  h+=`<text x="${(X(e.lo)+X(e.hi))/2}" y="14" text-anchor="middle" style="fill:var(--mintk);font-weight:700">적정 ${eok(e.lo)}~${eok(e.hi)}</text>`;
  h+=`<text x="8" y="${yL-12}" style="fill:var(--mute);font-size:12px">매물 호가</text><text x="8" y="${yT-12}" style="fill:var(--mute);font-size:12px">실거래</text>`;
  if(L.length){const a=Math.min(...L.map(l=>l.p)),b=Math.max(...L.map(l=>l.p));
-  h+=`<line x1="${X(a)}" x2="${X(b)}" y1="${yL}" y2="${yL}" stroke="var(--hot)" stroke-width="6" stroke-linecap="round" opacity=".35"/>`;
+  h+=`<line x1="${X(a)}" x2="${X(b)}" y1="${yL}" y2="${yL}" stroke="var(--hot)" stroke-width="6" stroke-linecap="round" opacity=".6"/>`;
   L.forEach(l=>{h+=`<circle cx="${X(l.p)}" cy="${yL}" r="7" fill="var(--hot)" stroke="var(--bg)" stroke-width="2"><title>${eok(l.p)}</title></circle>`});
   h+=`<text x="${Math.max(X(a),30)}" y="${yL+24}" text-anchor="middle" style="fill:var(--hot);font-weight:700">하단 ${eok(a)}</text>`;
   if(b>a+.01)h+=`<text x="${Math.min(X(b),W-30)}" y="${yL+24}" text-anchor="middle" style="fill:var(--hot);font-weight:700">상단 ${eok(b)}</text>`;
