@@ -185,12 +185,14 @@ const D=[{"id":"gm5","name":"청솔마을공무원5단지","road":"금곡로 263
 ;
 const ASK_DATE='2026-12-05';
 /* 네이버 부동산 지도 말풍선의 대표 매매 호가 (공급면적 → 전용면적 대응). 사용자가 보낸 화면 기준 */
-const ASK={'ds|148':{p:21,sup:181},'yc|85':{p:20,sup:106},'gr|55':{p:16.3,sup:74},'yn|85':{p:20,sup:107},'sg|85':{p:20,sup:107},'gm5|58':{p:15.8,sup:80},'sw7|135':{p:23.5,sup:161},'dw8|129':{p:22,sup:152},'jg9|37':{p:11.2,sup:50},'da10|135':{p:21.5,sup:161}};
+const ASK={'yc|85':{p:20,sup:106},'gr|55':{p:16.3,sup:74},'yn|85':{p:20,sup:107},'sg|85':{p:20,sup:107},'gm5|58':{p:15.8,sup:80},'sw7|135':{p:23.5,sup:161},'dw8|129':{p:22,sup:152},'jg9|37':{p:11.2,sup:50},'da10|135':{p:21.5,sup:161}};
 /* 주별 매물 구간 기록 (네이버 매물 목록에서 평형별로 요약). 매주 한 줄씩 추가 */
 const SNAP={
  'hr3|59':[{w:'2026-12-05',lo:16.5,med:17.2,hi:17.8,n:16}],
  'hr3|69':[{w:'2026-12-05',lo:17.6,med:18.3,hi:18.5,n:3}],
- 'hr3|84':[{w:'2026-12-05',lo:19.1,med:19.85,hi:21,n:6}]
+ 'hr3|84':[{w:'2026-12-05',lo:19.1,med:19.85,hi:21,n:6}],
+ 'ds|148':[{w:'2026-12-05',lo:20,med:22,hi:23.5,n:17}],
+ 'ds|85':[{w:'2026-12-05',lo:18.3,med:18.3,hi:18.3,n:1}]
 };
 const WK=[.5,.3,.2];      /* 이번 주, 전주, 전전주 가중치 */
 const ASKW=.3;            /* 적정 기준가에 매물 하단을 섞는 비율 */
@@ -242,7 +244,7 @@ const CAP=()=>capacity(st.cash,st.first).p;
 
 const inG=k=>{const a=+k;return st.grp==='all'||(st.grp==='s'&&a<=60)||(st.grp==='m'&&a>60&&a<=85)||(st.grp==='l'&&a>85)};
 const lkey=(id,k)=>id+'|'+k;
-const listings=(id,k)=>{const key=lkey(id,k),sn=SNAP[key],a=sn?{...sn[sn.length-1]}:ASK[key];const u=(st.ls[key]||[]).map((l,i)=>({...l,ui:i}));const base=!a?[]:a.lo?[{p:a.lo,fl:'mid',src:'n',tag:`네이버 매매 매물 ${a.n}개 중 최저 · ${a.w?a.w.slice(5).replace('-','/'):'12/5'} 기준`},...(a.med&&a.n>2?[{p:a.med,fl:'mid',src:'n',tag:`네이버 매매 매물 ${a.n}개의 가운데 값 · 12/5 기준`}]:[]),{p:a.hi,fl:'mid',src:'n',tag:`네이버 매매 매물 ${a.n}개 중 최고 · 12/5 기준`}]:[{p:a.p,fl:'mid',src:'n',tag:`네이버 지도 대표 호가 · 공급 ${a.sup}㎡ · 12/5 기준`}];return [...base,...u].sort((x,y)=>x.p-y.p)};
+const listings=(id,k)=>{const key=lkey(id,k),sn=SNAP[key],a=sn?{...sn[sn.length-1]}:ASK[key];const u=(st.ls[key]||[]).map((l,i)=>({...l,ui:i}));const base=!a?[]:a.lo?[{p:a.lo,fl:'mid',src:'n',tag:`네이버 매매 매물 ${a.n}개 중 최저 · ${a.w?a.w.slice(5).replace('-','/'):'12/5'} 기준`},...(a.med&&a.n>2?[{p:a.med,fl:'mid',src:'n',tag:`네이버 매매 매물 ${a.n}개의 가운데 값 · 12/5 기준`}]:[]),{p:a.hi,fl:'mid',src:'n',tag:`네이버 매매 매물 ${a.n}개 중 최고 · 12/5 기준`}]:[{p:a.p,fl:'mid',src:'n',tag:`네이버 지도 대표 호가 · 공급 ${a.sup}㎡ · 12/5 기준`}];return [...base.filter((x,i,arr)=>arr.findIndex(y=>y.p===x.p)===i),...u].sort((x,y)=>x.p-y.p)};
 function judge(e,l,m){
  const k=(l.fl==='low'?-.04:l.fl==='top'?-.015:0);
  const b=e.base*(1+k),lo=b*(1-e.err),hi=b*(1+e.err),cap=CAP();
