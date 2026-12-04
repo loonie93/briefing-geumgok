@@ -228,13 +228,13 @@ const lkey=(id,k)=>id+'|'+k;
 const listings=(id,k)=>{const key=lkey(id,k),a=ASK[key];const u=(st.ls[key]||[]).map((l,i)=>({...l,ui:i}));const base=!a?[]:a.lo?[{p:a.lo,fl:'mid',src:'n',tag:`네이버 매매 매물 ${a.n}개 중 최저 · 12/5 기준`},...(a.med&&a.n>2?[{p:a.med,fl:'mid',src:'n',tag:`네이버 매매 매물 ${a.n}개의 가운데 값 · 12/5 기준`}]:[]),{p:a.hi,fl:'mid',src:'n',tag:`네이버 매매 매물 ${a.n}개 중 최고 · 12/5 기준`}]:[{p:a.p,fl:'mid',src:'n',tag:`네이버 지도 대표 호가 · 공급 ${a.sup}㎡ · 12/5 기준`}];return [...base,...u].sort((x,y)=>x.p-y.p)};
 function judge(e,l){
  const k=(l.fl==='low'?-.04:l.fl==='top'?-.015:0);
- const b=e.base*(1+k),lo=b*(1-e.err),hi=b*(1+e.err),top=hi*1.02,cap=CAP();
+ const b=e.base*(1+k),lo=b*(1-e.err),hi=b*(1+e.err),cap=CAP();
+ const quit=Math.max(e.max*1.03,hi);   /* 1년 실거래 최고가보다 3% 넘게 비싸면 매수 포기 */
  const tgt=lo;
  let v,c;
- if(l.p>top){v='관망';c='r'}else if(l.p<=tgt){v='적극 검토';c='g'}else if(l.p<=hi){v='협상 후 검토';c='y'}else{v='조건부';c='y'}
- return{v,c,lo,hi,top,tgt,over:l.p>cap};
+ if(l.p<=tgt){v='적극 검토';c='g'}else if(l.p<=hi){v='협상 후 검토';c='y'}else if(l.p<=quit){v='관망';c='n'}else{v='매수 포기';c='r'}
+ return{v,c,lo,hi,quit,tgt,over:l.p>cap};
 }
-
 /* ---------- list ---------- */
 function cardHTML(c){
  const ks=Object.keys(c.t).filter(inG);const cap=CAP();
@@ -287,11 +287,11 @@ function renderDetail(){
   }
   const A=ASK[lkey(c.id,k)];
   if(A&&A.lo&&!(st.ls[lkey(c.id,k)]||[]).length){say=`네이버에 매매 매물 <b>${A.n}개</b>가 <b class="num red">${eok(A.lo)}~${eok(A.hi)}</b>에 나와 있고(가운데 값 <b class="num red">${eok(A.med)}</b>), 적정 구간은 <b class="num">${eok(e.lo)}~${eok(e.hi)}</b>입니다. `+(A.lo<=e.hi?(A.hi<=e.hi?'모든 매물이 적정 상단 이하입니다.':`가장 싼 매물은 적정 구간${A.lo<e.lo?'보다 아래':' 안'}이고, 가장 비싼 매물은 적정 상단보다 <b class="num">${eok(A.hi-e.hi)}</b> 높습니다.`):`가장 싼 매물도 적정 상단보다 <b class="num">${eok(A.lo-e.hi)}</b> 높습니다.`)}
-  hero=`<div class="hero"><div class="k">전용 ${k}㎡ 적정 매수가 · 실거래 ${e.n}건 기준</div><div class="big num">${eok(e.lo)} ~ ${eok(e.hi)}</div><p class="say">${say}</p>${e.n<=2?'<span class="warn">거래가 적어 참고용입니다</span>':''}${ASK[lkey(c.id,k)]?`<div style="font-size:13px;color:var(--mute);margin-top:6px">${ASK[lkey(c.id,k)].lo?`네이버 부동산 매매 매물 ${ASK[lkey(c.id,k)].n}개의 호가 분포(최저~최고)입니다. 12월 5일 화면 기준.`:'빨간 호가는 네이버 부동산 지도에 표시된 대표 매매 호가입니다 (12월 5일 화면 기준). 같은 평형의 다른 매물 호가를 아래에 추가하면 구간이 넓어집니다.'}</div>`:''}
+  hero=`<div class="hero"><div class="k">전용 ${k}㎡ 적정 매수가 · 실거래 ${e.n}건 기준</div><div class="big num">${eok(e.lo)} ~ ${eok(e.hi)}</div><p class="say">${say}</p><div style="font-size:14px;margin-top:8px">1년 실거래 최고가 <b class="num">${eok(e.max)}</b> · <span class="red" style="font-weight:700">${eok(Math.max(e.max*1.03,e.hi))} 넘으면 매수 포기</span></div>${e.n<=2?'<span class="warn">거래가 적어 참고용입니다</span>':''}${ASK[lkey(c.id,k)]?`<div style="font-size:13px;color:var(--mute);margin-top:6px">${ASK[lkey(c.id,k)].lo?`네이버 부동산 매매 매물 ${ASK[lkey(c.id,k)].n}개의 호가 분포(최저~최고)입니다. 12월 5일 화면 기준.`:'빨간 호가는 네이버 부동산 지도에 표시된 대표 매매 호가입니다 (12월 5일 화면 기준). 같은 평형의 다른 매물 호가를 아래에 추가하면 구간이 넓어집니다.'}</div>`:''}
    <div class="fig"><svg id="band" role="img" aria-label="매물 호가와 적정 구간 비교"></svg></div>
-   <div class="legend"><span><i style="background:var(--mint)"></i>적정 구간</span><span><i style="background:var(--hot)"></i>매물 호가</span><span><i style="background:var(--ink);border-radius:50%"></i>실거래</span></div></div>`;
+   <div class="legend"><span><i style="background:var(--mint)"></i>적정 구간</span><span><i style="background:var(--hot)"></i>매물 호가</span><span><i style="background:var(--ink);border-radius:50%"></i>실거래</span><span><i style="background:var(--hotbg)"></i>매수 포기 구간</span></div></div>`;
  }
- const rows=L.map((l,i)=>{const j=judge(e,l);return `<li><span class="vp ${j.c}">${j.v}</span><span><b class="num red">호가 ${eok(l.p)}</b> <small style="color:var(--mute)">${l.src==='n'?l.tag:l.fl==='low'?'저층':l.fl==='top'?'탑층':'중층 이상'}</small><br><small style="color:var(--mute)">목표 ${eok(j.tgt)} · ${l.p<=j.hi?'적정 상단 이하':'적정 상단보다 '+eok(l.p-j.hi)+' 높음'}${j.over?' · 예산 초과':''}</small></span><span></span>${l.src==='n'?'<span></span>':`<button class="del" data-del="${l.ui}" aria-label="매물 삭제">✕</button>`}</li>`}).join('');
+ const rows=L.map((l,i)=>{const j=judge(e,l);return `<li><span class="vp ${j.c}">${j.v}</span><span><b class="num red">호가 ${eok(l.p)}</b> <small style="color:var(--mute)">${l.src==='n'?l.tag:l.fl==='low'?'저층':l.fl==='top'?'탑층':'중층 이상'}</small><br><small style="color:var(--mute)">목표 ${eok(j.tgt)} · ${l.p<=j.hi?'적정 상단 이하':l.p<=e.max?'적정 상단보다 '+eok(l.p-j.hi)+' 높음':'실거래 최고가('+eok(e.max)+')보다 '+eok(l.p-e.max)+' 높음'}${j.over?' · 예산 초과':''}</small></span><span></span>${l.src==='n'?'<span></span>':`<button class="del" data-del="${l.ui}" aria-label="매물 삭제">✕</button>`}</li>`}).join('');
  el.innerHTML=`
  <div class="dh"><button class="back" id="back" aria-label="목록으로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5-7 7 7 7"/></svg></button><span class="sp"></span>
   <button class="ib" id="share" aria-label="링크 복사"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></button>
@@ -318,11 +318,12 @@ function renderDetail(){
 function drawBand(e,L){
  const s=$('band');if(!s)return;const W=s.clientWidth,Hh=s.clientHeight;if(!W)return;
  const used=e.raw.filter(r=>r.inW);
- const vals=[...used.map(r=>r.p),e.lo,e.hi,e.hi*1.02,...L.map(l=>l.p)];
+ const vals=[...used.map(r=>r.p),e.lo,e.hi,e.max,Math.max(e.max*1.03,e.hi),...L.map(l=>l.p)];
  let mn=Math.min(...vals),mx=Math.max(...vals);const pad=Math.max((mx-mn)*.08,.3);mn-=pad;mx+=pad;
  const X=v=>8+(v-mn)/(mx-mn)*(W-16);
  const yL=46,yT=112,base=Hh-30;
- let h=`<rect x="${X(e.lo)}" y="20" width="${X(e.hi)-X(e.lo)}" height="${base-20}" rx="6" fill="var(--mint)"/>`;
+ const q=Math.max(e.max*1.03,e.hi);
+ let h=`<rect x="${X(q)}" y="20" width="${Math.max(W-8-X(q),0)}" height="${base-20}" fill="var(--hotbg)"/><text x="${Math.min(X(q)+4,W-60)}" y="${base-22}" style="font-size:12px;fill:var(--hot);font-weight:700">매수 포기</text><rect x="${X(e.lo)}" y="20" width="${X(e.hi)-X(e.lo)}" height="${base-20}" rx="6" fill="var(--mint)"/>`;
  h+=`<text x="${(X(e.lo)+X(e.hi))/2}" y="14" text-anchor="middle" style="fill:var(--mintk);font-weight:700">적정 ${eok(e.lo)}~${eok(e.hi)}</text>`;
  h+=`<text x="8" y="${yL-12}" style="fill:var(--mute);font-size:12px">매물 호가</text><text x="8" y="${yT-12}" style="fill:var(--mute);font-size:12px">실거래</text>`;
  if(L.length){const a=Math.min(...L.map(l=>l.p)),b=Math.max(...L.map(l=>l.p));
@@ -332,7 +333,8 @@ function drawBand(e,L){
   if(b>a+.01)h+=`<text x="${Math.min(X(b),W-30)}" y="${yL+24}" text-anchor="middle" style="fill:var(--hot);font-weight:700">상단 ${eok(b)}</text>`;
  }else h+=`<text x="${W/2}" y="${yL+5}" text-anchor="middle" style="fill:var(--mute)">아래에 호가를 추가하세요</text>`;
  used.forEach((r,i)=>{h+=`<circle cx="${X(r.p)}" cy="${yT+(i%3)*12}" r="5" fill="${r.out?'none':'var(--ink)'}" stroke="var(--ink)" stroke-width="1.5"><title>${r.d} ${r.f}층 ${eok(r.p)}</title></circle>`});
- h+=`<line x1="8" x2="${W-8}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
+  h+=`<line x1="${X(e.max)}" x2="${X(e.max)}" y1="24" y2="${base}" stroke="var(--ink)" stroke-dasharray="3 3"/><text x="${Math.min(X(e.max)+4,W-70)}" y="${base-6}" style="font-size:12px;fill:var(--ink)">최고 ${eok(e.max)}</text>`;
+h+=`<line x1="8" x2="${W-8}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
  const span=mx-mn,step=span>6?2:span>3?1:span>1.5?.5:.2;
  for(let t=Math.ceil(mn/step)*step,i=0;t<=mx;t+=step,i++){if(W<420&&i%2)continue;h+=`<text x="${X(t)}" y="${base+18}" text-anchor="middle" style="fill:var(--mute);font-size:12px">${+t.toFixed(1)}억</text>`}
  s.innerHTML=h;
@@ -357,7 +359,7 @@ function renderInfo(){
  <li>저층(1~3층) 거래는 4% 낮게 나오는 것으로 보고 중층 기준으로 환산.</li>
  <li>기준 기간 중앙값보다 15% 넘게 낮은 거래는 특수거래로 보고 제외.</li>
  <li>적정 구간: 표본 10건 이상 ±1.5%, 5~9건 ±2.5%, 그보다 적으면 ±3.5%.</li>
- <li>협상 목표가는 층을 반영한 적정 구간 하단입니다. 판정: 협상 목표가 이하 '적극 검토', 적정 상단 이하 '협상 후 검토', 상단 +2% 이하 '조건부', 그 위 '관망'.</li></ul>
+ <li>협상 목표가는 층을 반영한 적정 구간 하단입니다. 판정: 협상 목표가(적정 하단) 이하 '적극 검토', 적정 상단 이하 '협상 후 검토', 1년 실거래 최고가 +3% 이하 '관망', 그보다 비싸면 '매수 포기'.</li></ul>
  <h3>데이터와 한계</h3>
  <p style="color:var(--mute);font-size:15px">실거래는 국토교통부 공개 실거래가를 정리한 디아파트(dapt.kr)의 단지·면적별 최근 10건에서 2026년 12월 5일에 옮겼습니다. 계약 후 30일 안에 신고되므로 최근 한 달은 덜 잡힙니다. 큰 결정 전에는 <a href="https://rt.molit.go.kr" style="color:var(--ink)">국토교통부 실거래가 공개시스템</a>에서 다시 확인하세요.</p>
  <p style="color:var(--mute);font-size:15px">빨간 호가 일부는 네이버 부동산 지도 말풍선에 표시된 단지별 대표 매매 호가를 2026년 12월 5일 화면에서 옮긴 것입니다(평형당 한 개). 그 밖의 호가는 이용자가 직접 입력하며 그 기기에만 저장됩니다. 청솔마을주공6단지는 실거래 자료를 찾지 못해 빠졌습니다.</p>
