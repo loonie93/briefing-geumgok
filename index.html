@@ -298,7 +298,8 @@ function renderDetail(){
  ${hero}
  ${e?`<h3>매물 호가 추가</h3>
  <p style="margin:-4px 0 10px;font-size:14px;color:var(--mute)">네이버 부동산 등에서 본 이 평형 매물의 호가를 넣으세요. 이 기기에만 저장됩니다.</p>
- <form class="add" id="addf"><input id="ap" style="color:var(--hot);font-weight:700" type="number" inputmode="decimal" step="0.05" min="1" placeholder="호가 (억 원)" aria-label="호가"><select id="af" aria-label="층"><option value="mid">중층 이상</option><option value="low">저층 1~3층</option><option value="top">탑층</option></select><button class="btn" type="submit">추가</button></form>
+ <form class="add" id="addf"><input id="ap" style="color:var(--hot);font-weight:700" type="text" inputmode="decimal" enterkeyhint="done" placeholder="호가 예: 19.2 또는 19억 2천" aria-label="호가" autocomplete="off"><select id="af" aria-label="층"><option value="mid">중층 이상</option><option value="low">저층 1~3층</option><option value="top">탑층</option></select><button class="btn" type="submit">추가</button></form>
+ <p id="aerr" class="red" style="font-size:14px;margin:6px 0 0;min-height:1em"></p>
  <ul class="lst">${rows}</ul>
  ${L.length?'<div style="display:flex;gap:8px;margin-top:12px"><button class="btn sub" id="memo">협상 메모 복사</button><button class="btn sub" id="clr">매물 모두 지우기</button></div>':''}
  <h3>실거래 요약</h3>
@@ -412,7 +413,20 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('#clr')&&st.det){delete st.ls[lkey(st.det.id,st.det.k)];renderAll();return}
  if(ev.target.closest('#memo')&&st.det){const c=D.find(x=>x.id===st.det.id),e=eg(c.id,st.det.k);const txt=`[부리핑] ${c.name} 전용 ${st.det.k}㎡\n적정 매수가 ${eok(e.lo)}~${eok(e.hi)} (실거래 ${e.n}건)\n`+listings(c.id,st.det.k).map(l=>{const j=judge(e,l);return `- 호가 ${eok(l.p)} → ${j.v}, 협상 목표 ${eok(j.tgt)}`}).join('\n');navigator.clipboard?.writeText(txt).then(()=>toast('협상 메모를 복사했습니다'),()=>toast('복사가 안 되는 환경입니다'));return}
 });
-document.addEventListener('submit',ev=>{ev.preventDefault();if(ev.target.id==='addf'&&st.det){const p=parseFloat($('ap').value);if(!(p>0)){toast('호가를 억 원 단위로 넣어 주세요');return}const key=lkey(st.det.id,st.det.k);(st.ls[key]=st.ls[key]||[]).push({p,fl:$('af').value});st.ls[key].sort((a,b)=>a.p-b.p);renderAll();toast('매물을 추가했습니다')}});
+function parseEok(s){
+ s=String(s||'').replace(/[\s,원]/g,'');if(!s)return NaN;
+ const m=s.match(/^(\d+(?:\.\d+)?)억(?:(\d+(?:\.\d+)?)(천|만)?)?$/);
+ if(m){let v=+m[1];if(m[2]){let n=+m[2];if(m[3]==='천')n*=1000;v+=n/10000}return v}
+ let v=parseFloat(s.replace(/억$/,''));if(isNaN(v)||!/^\d+(\.\d+)?억?$/.test(s))return NaN;
+ if(v>=1000)v=v/10000;return v;
+}
+document.addEventListener('submit',ev=>{ev.preventDefault();if(ev.target.id==='addf'&&st.det){
+ const raw=$('ap').value,p=parseEok(raw),fl=$('af').value;
+ if(!(p>=1&&p<=100)){$('aerr').textContent=raw?`'${raw}'은(는) 읽을 수 없어요. 19.2 또는 19억 2천처럼 넣어 주세요.`:'호가를 넣어 주세요.';$('ap').focus();return}
+ const key=lkey(st.det.id,st.det.k);(st.ls[key]=st.ls[key]||[]).push({p:Math.round(p*1e4)/1e4,fl});st.ls[key].sort((a,b)=>a.p-b.p);
+ renderAll();$('af').value=fl;toast(`호가 ${eok(p)}를 추가했습니다`);
+ const hero=document.querySelector('.hero');if(hero)hero.scrollIntoView({behavior:'smooth',block:'start'});
+}});
 document.addEventListener('input',ev=>{
  if(ev.target.id==='q'){st.q=ev.target.value;if(document.body.classList.contains('det')&&innerWidth<900)go('#home');renderHome()}
  if(ev.target.id==='cash'){st.cash=parseFloat(ev.target.value)||0;renderHome();renderDetail();save();const r=capacity(st.cash,st.first);document.querySelector('#v-budget .big').textContent=eok(r.p)+'까지'}
