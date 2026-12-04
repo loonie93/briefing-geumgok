@@ -226,7 +226,7 @@ const listings=(id,k)=>st.ls[lkey(id,k)]||[];
 function judge(e,l){
  const k=(l.fl==='low'?-.04:l.fl==='top'?-.015:0);
  const b=e.base*(1+k),lo=b*(1-e.err),hi=b*(1+e.err),top=hi*1.02,cap=CAP();
- const tgt=Math.min(lo,l.p*(1-(l.cut?.01:0)-(l.long?.01:0)));
+ const tgt=lo;
  let v,c;
  if(l.p>top){v='관망';c='r'}else if(l.p<=tgt){v='적극 검토';c='g'}else if(l.p<=hi){v='협상 후 검토';c='y'}else{v='조건부';c='y'}
  return{v,c,lo,hi,top,tgt,over:l.p>cap};
@@ -286,7 +286,7 @@ function renderDetail(){
    <div class="fig"><svg id="band" role="img" aria-label="매물 호가와 적정 구간 비교"></svg></div>
    <div class="legend"><span><i style="background:var(--mint)"></i>적정 구간</span><span><i style="background:var(--hot)"></i>매물 호가</span><span><i style="background:var(--ink);border-radius:50%"></i>실거래</span></div></div>`;
  }
- const rows=L.map((l,i)=>{const j=judge(e,l);return `<li><span class="vp ${j.c}">${j.v}</span><span><b class="num red">호가 ${eok(l.p)}</b> <small style="color:var(--mute)">${l.fl==='low'?'저층':l.fl==='top'?'탑층':'중층 이상'}${l.long?' · 장기노출':''}${l.cut?' · 가격인하':''}</small><br><small style="color:var(--mute)">목표 ${eok(j.tgt)} · ${l.p<=j.hi?'적정 상단 이하':'적정 상단보다 '+eok(l.p-j.hi)+' 높음'}${j.over?' · 예산 초과':''}</small></span><span></span><button class="del" data-del="${i}" aria-label="매물 삭제">✕</button></li>`}).join('');
+ const rows=L.map((l,i)=>{const j=judge(e,l);return `<li><span class="vp ${j.c}">${j.v}</span><span><b class="num red">호가 ${eok(l.p)}</b> <small style="color:var(--mute)">${l.fl==='low'?'저층':l.fl==='top'?'탑층':'중층 이상'}</small><br><small style="color:var(--mute)">목표 ${eok(j.tgt)} · ${l.p<=j.hi?'적정 상단 이하':'적정 상단보다 '+eok(l.p-j.hi)+' 높음'}${j.over?' · 예산 초과':''}</small></span><span></span><button class="del" data-del="${i}" aria-label="매물 삭제">✕</button></li>`}).join('');
  el.innerHTML=`
  <div class="dh"><button class="back" id="back" aria-label="목록으로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5-7 7 7 7"/></svg></button><span class="sp"></span>
   <button class="ib" id="share" aria-label="링크 복사"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></button>
@@ -299,7 +299,6 @@ function renderDetail(){
  ${e?`<h3>매물 호가 추가</h3>
  <p style="margin:-4px 0 10px;font-size:14px;color:var(--mute)">네이버 부동산 등에서 본 이 평형 매물의 호가를 넣으세요. 이 기기에만 저장됩니다.</p>
  <form class="add" id="addf"><input id="ap" style="color:var(--hot);font-weight:700" type="number" inputmode="decimal" step="0.05" min="1" placeholder="호가 (억 원)" aria-label="호가"><select id="af" aria-label="층"><option value="mid">중층 이상</option><option value="low">저층 1~3층</option><option value="top">탑층</option></select><button class="btn" type="submit">추가</button></form>
- <div class="opt"><label><input type="checkbox" id="along"> 8주 넘게 노출</label><label><input type="checkbox" id="acut"> 최근 호가 인하</label></div>
  <ul class="lst">${rows}</ul>
  ${L.length?'<div style="display:flex;gap:8px;margin-top:12px"><button class="btn sub" id="memo">협상 메모 복사</button><button class="btn sub" id="clr">매물 모두 지우기</button></div>':''}
  <h3>실거래 요약</h3>
@@ -352,7 +351,7 @@ function renderInfo(){
  <li>저층(1~3층) 거래는 4% 낮게 나오는 것으로 보고 중층 기준으로 환산.</li>
  <li>기준 기간 중앙값보다 15% 넘게 낮은 거래는 특수거래로 보고 제외.</li>
  <li>적정 구간: 표본 10건 이상 ±1.5%, 5~9건 ±2.5%, 그보다 적으면 ±3.5%.</li>
- <li>판정: 협상 목표가 이하 '적극 검토', 적정 상단 이하 '협상 후 검토', 상단 +2% 이하 '조건부', 그 위 '관망'.</li></ul>
+ <li>협상 목표가는 층을 반영한 적정 구간 하단입니다. 판정: 협상 목표가 이하 '적극 검토', 적정 상단 이하 '협상 후 검토', 상단 +2% 이하 '조건부', 그 위 '관망'.</li></ul>
  <h3>데이터와 한계</h3>
  <p style="color:var(--mute);font-size:15px">실거래는 국토교통부 공개 실거래가를 정리한 디아파트(dapt.kr)의 단지·면적별 최근 10건에서 2026년 12월 5일에 옮겼습니다. 계약 후 30일 안에 신고되므로 최근 한 달은 덜 잡힙니다. 큰 결정 전에는 <a href="https://rt.molit.go.kr" style="color:var(--ink)">국토교통부 실거래가 공개시스템</a>에서 다시 확인하세요.</p>
  <p style="color:var(--mute);font-size:15px">매물 호가는 싣지 않습니다. 이용자가 직접 본 호가를 입력하면 그 기기에만 저장됩니다. 청솔마을주공6단지는 실거래 자료를 찾지 못해 빠졌습니다.</p>
@@ -413,7 +412,7 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('#clr')&&st.det){delete st.ls[lkey(st.det.id,st.det.k)];renderAll();return}
  if(ev.target.closest('#memo')&&st.det){const c=D.find(x=>x.id===st.det.id),e=eg(c.id,st.det.k);const txt=`[부리핑] ${c.name} 전용 ${st.det.k}㎡\n적정 매수가 ${eok(e.lo)}~${eok(e.hi)} (실거래 ${e.n}건)\n`+listings(c.id,st.det.k).map(l=>{const j=judge(e,l);return `- 호가 ${eok(l.p)} → ${j.v}, 협상 목표 ${eok(j.tgt)}`}).join('\n');navigator.clipboard?.writeText(txt).then(()=>toast('협상 메모를 복사했습니다'),()=>toast('복사가 안 되는 환경입니다'));return}
 });
-document.addEventListener('submit',ev=>{ev.preventDefault();if(ev.target.id==='addf'&&st.det){const p=parseFloat($('ap').value);if(!(p>0)){toast('호가를 억 원 단위로 넣어 주세요');return}const key=lkey(st.det.id,st.det.k);(st.ls[key]=st.ls[key]||[]).push({p,fl:$('af').value,long:$('along').checked,cut:$('acut').checked});st.ls[key].sort((a,b)=>a.p-b.p);renderAll();toast('매물을 추가했습니다')}});
+document.addEventListener('submit',ev=>{ev.preventDefault();if(ev.target.id==='addf'&&st.det){const p=parseFloat($('ap').value);if(!(p>0)){toast('호가를 억 원 단위로 넣어 주세요');return}const key=lkey(st.det.id,st.det.k);(st.ls[key]=st.ls[key]||[]).push({p,fl:$('af').value});st.ls[key].sort((a,b)=>a.p-b.p);renderAll();toast('매물을 추가했습니다')}});
 document.addEventListener('input',ev=>{
  if(ev.target.id==='q'){st.q=ev.target.value;if(document.body.classList.contains('det')&&innerWidth<900)go('#home');renderHome()}
  if(ev.target.id==='cash'){st.cash=parseFloat(ev.target.value)||0;renderHome();renderDetail();save();const r=capacity(st.cash,st.first);document.querySelector('#v-budget .big').textContent=eok(r.p)+'까지'}
