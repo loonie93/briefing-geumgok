@@ -222,7 +222,9 @@ body.det .bnav{display:none}
  <section class="view" id="v-home">
   <div class="seg" style="margin:0 0 10px" role="group" aria-label="보기 방식"><button id="m-c">단지별</button><button id="m-p">평형별 비교</button></div>
   <div class="chips" role="group" aria-label="면적대">
-   <button class="chip" data-g="all">전체</button><button class="chip" data-g="s">20평대 이하</button><button class="chip" data-g="m">30평대</button><button class="chip" data-g="l">40평 이상</button><button class="chip" id="bonly">내 예산 안</button>
+   <button class="chip" data-g="all">전 평형</button><button class="chip" data-g="s">20평대 이하</button><button class="chip" data-g="m">30평대</button><button class="chip" data-g="l">40평 이상</button><button class="chip" id="bonly">내 예산 안</button>
+  </div>
+  <div class="chips rgc" role="group" aria-label="지역" id="rgchips">
   </div>
   <div class="bar2"><span id="cnt"></span><select id="sort" aria-label="정렬"><option value="hi">적정가 높은 순</option><option value="lo">적정가 낮은 순</option><option value="n">거래 많은 순</option><option value="nm">이름 순</option></select></div>
   <div id="cards"></div>
@@ -401,7 +403,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='';
-const VER='1796485473';
+const VER='1796485540';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,5);
@@ -944,9 +946,14 @@ function cardHTML(c){
  <div class="szt"><div class="szh"><span>평형</span><span>최저 호가</span><span>적정 매수가</span><span>판정</span></div>${show.map(row).join('')}
  ${more>0?`<button class="szm" data-exp="${c.id}">평형 ${more}개 더보기 ▾</button>`:ex&&rows.length>4?`<button class="szm" data-exp="${c.id}">접기 ▴</button>`:''}</div></article>`;
 }
+const RG0={gm5:'금곡',da10:'금곡',jg9:'금곡',dw8:'금곡',sw7:'금곡',gr:'금곡',sg:'금곡',yc:'금곡',hr3:'금곡',ds:'금곡',ib:'정자',wu:'정자',lf:'정자',hj6:'정자',ng4:'정자',nt3:'정자',jw6:'정자',jd2:'정자',pv:'정자',ip:'정자',hs4:'정자',hs3:'정자',pt:'수내',pr:'수내',yj35:'수내',yj5:'수내',yj2:'수내',kg:'구미',sbwb:'분당동',sbsb:'분당동',sbhd:'서현',sbhy:'서현',sbsh:'서현',imhs:'이매',pgb:'백현'};
+const RGS=['정자','수내','서현','분당동','이매','금곡','구미','백현','죽전','보정'];
+const rgOf=c=>RG0[c.id]||c.rg||(/보정동/.test(c.road)?'보정':/죽전동/.test(c.road)?'죽전':'기타');
+const inR=c=>!st.rg||st.rg==='all'||rgOf(c)===st.rg;
+function renderRg(){const el=$('rgchips');if(!el)return;const cnt={};D.forEach(c=>{const r=rgOf(c);cnt[r]=(cnt[r]||0)+1});el.innerHTML=[['all','전 지역',D.length],...RGS.filter(r=>cnt[r]).map(r=>[r,r+(r==='죽전'||r==='보정'?'(용인)':''),cnt[r]])].map(([v,t,n])=>`<button class="chip" data-rg="${v}" aria-pressed="${(st.rg||'all')===v}">${t} <small style="opacity:.6">${n}</small></button>`).join('')}
 function filtered(){
  const q=st.q.trim().replace(/\s/g,'');const cap=CAP();
- let r=D.filter(c=>Object.keys(c.t).some(k=>inG(k,c.id))&&(!q||c.name.replace(/\s/g,'').includes(q)||c.road.includes(q)));
+ let r=D.filter(c=>inR(c)&&Object.keys(c.t).some(k=>inG(k,c.id))&&(!q||c.name.replace(/\s/g,'').includes(q)||c.road.includes(q)));
  if(st.budgetOnly)r=r.filter(c=>Object.keys(c.t).filter(k=>inG(k,c.id)).some(k=>{const e=eg(c.id,k);return e&&e.mid<=cap}));
  const val=c=>Math.max(...Object.keys(c.t).filter(k=>inG(k,c.id)).map(k=>eg(c.id,k)?.mid||0));
  const cnt=c=>Object.keys(c.t).reduce((s,k)=>s+c.t[k].length,0);
@@ -959,7 +966,7 @@ function renderBySize(){
  const q=st.q.trim().replace(/\s/g,'');
  let html='',total=0;
  GRP.forEach(([g,sub,a,b])=>{
-  const items=[];D.forEach(c=>{if(q&&!c.name.replace(/\s/g,'').includes(q))return;Object.keys(c.t).forEach(k=>{const n=PYk(c.id+'|'+k);if(n<a||n>b||!inG(k,c.id))return;const e=eg(c.id,k);if(!e)return;const L=listings(c.id,k);if(st.vf&&(!L.length||judge(e,L[0],L[0].p).c!==st.vf))return;items.push({c,k,e,L})})});
+  const items=[];D.forEach(c=>{if(!inR(c))return;if(q&&!c.name.replace(/\s/g,'').includes(q))return;Object.keys(c.t).forEach(k=>{const n=PYk(c.id+'|'+k);if(n<a||n>b||!inG(k,c.id))return;const e=eg(c.id,k);if(!e)return;const L=listings(c.id,k);if(st.vf&&(!L.length||judge(e,L[0],L[0].p).c!==st.vf))return;items.push({c,k,e,L})})});
   if(!items.length)return;total+=items.length;
   let mn=Infinity,mx=-Infinity;items.forEach(({e,L})=>{[e.lo,e.hi,e.max,...L.map(x=>x.p)].forEach(v=>{mn=Math.min(mn,v);mx=Math.max(mx,v)})});
   const pad=(mx-mn)*.04||.3;mn-=pad;mx+=pad;const P=v=>((v-mn)/(mx-mn)*100).toFixed(2);
@@ -977,13 +984,14 @@ function renderBySize(){
  $('cards').innerHTML=(html||'<div class="empty">조건에 맞는 평형이 없습니다.</div>')+'<div class="legend" style="margin:4px 0 12px"><span><i style="background:var(--band)"></i>적정 구간</span><span><i style="background:var(--hot)"></i>매물 호가</span><span><i style="background:var(--ink);width:2px"></i>역대 최고가</span></div>';
 }
 function renderHome(){
+ renderRg();
  $('m-c').setAttribute('aria-pressed',st.mode==='c');$('m-p').setAttribute('aria-pressed',st.mode==='p');
  document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===st.grp));
  $('sort').style.visibility=st.mode==='p'?'hidden':'visible';$('bonly').style.display=st.mode==='p'?'none':'';
  if(st.mode==='p'){renderBySize();return}
  $('cnt').style.cssText='';
  const r=filtered();
- $('cnt').textContent=`${r.length}개 단지`+(st.budgetOnly?` · ${eok(CAP())} 이하`:'');
+ $('cnt').textContent=`${r.length}개 단지`+(st.rg&&st.rg!=='all'?` · ${st.rg}`:'')+(st.budgetOnly?` · ${eok(CAP())} 이하`:'');
  $('cards').innerHTML=r.map(cardHTML).join('')||'<div class="empty">조건에 맞는 단지가 없습니다.</div>';
  document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===st.grp));
  $('bonly').setAttribute('aria-pressed',st.budgetOnly);$('sort').value=st.sort;
@@ -1367,6 +1375,7 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-vfx]')){st.vf=null;renderAll();return}
  const v=ev.target.closest('[data-v]');if(v){st.vf=null;st.view=v.dataset.v;go('#'+st.view);return}
  if(ev.target.closest('#m-c')){st.mode='c';st.vf=null;renderAll();return}if(ev.target.closest('#m-p')){st.mode='p';renderAll();return}
+ const rgb=ev.target.closest('[data-rg]');if(rgb){st.rg=rgb.dataset.rg;renderAll();return}
  const g=ev.target.closest('[data-g]');if(g){st.grp=g.dataset.g;renderAll();return}
  if(ev.target.closest('#bonly')){st.budgetOnly=!st.budgetOnly;renderAll();return}
  const sk=ev.target.closest('.seg [data-k]');if(sk&&st.det){go('#d-'+st.det.id+'-'+sk.dataset.k);return}
