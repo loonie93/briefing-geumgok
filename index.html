@@ -428,7 +428,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='';
-const VER='1796486841';
+const VER='1796487034';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,5);
@@ -1120,7 +1120,7 @@ function engine(c,k){
  return{key,raw,win,n,tb,err,m6,fit,tadj,A,B,s3n:s3.length,Craw,C,w3n:w3.length,g4,chn:ch.length/2,b0,sw,parts,base,lo,hi,capd,lofit,mid:(lo+hi)/2,last:raw[0].d,max,maxD,min:Math.min(...raw.map(r=>r.p))};
 }
 const E={};D.forEach(c=>Object.keys(c.t).forEach(k=>{E[c.id+'|'+k]=engine(c,k)}));
-const eg=(id,k)=>E[id+'|'+k];
+const eg=(id,k)=>E[id+'|'+k];window.__d={D,eg:(i,k)=>E[i+"|"+k],listings:(i,k)=>listings(i,k)};
 
 
 const LIMIT=p=>p<=15?6:p<=25?4:2;
@@ -1243,7 +1243,7 @@ function renderDetail(){
   const askLine=!L.length?'<span class="mute">기록 없음</span>':`<b class="num red">${eok(lo)}${hi>lo?' ~ '+eok(hi):''}</b>`;
   const askSub=A?(A.n?`네이버 매물 ${A.n}개의 최저~최고`:'네이버 지도 대표 호가'):'매물 기록 없음';
   const verdict=L.length?`<div class="vline">`+L.map((l,i)=>{const j=judge(e,l,lo);return `<span><span class="vp ${j.c}">${j.v}</span> ${L.length>1?(i?'최고':'최저'):'호가'} <b class="num red">${eok(l.p)}</b></span>`}).join('<span style="color:var(--line)">|</span>')+`</div>`:'';
-  const rowsS=[['매물 호가',askLine,askSub],['적정 매수가',`<b class="num grn">${eok(e.mid)}</b>`,`범위 ${eok(e.lo)} ~ ${eok(e.hi)}의 가운데 · 실거래·매물 4개 요소 반영`],['역대 최고가',`<b class="num">${eok(e.max)}</b>`,`${e.maxD.slice(2).replace(/-/g,'.')} · `+(exc?`매물이 모두 더 비싸 ${eok(lo)}까지 관망`:'넘으면 매수 포기')]];
+  const rowsS=[['매물 호가',askLine,askSub],['적정 매수가',`<b class="num grn">${eok(e.mid)}</b>`,`범위 ${eok(e.lo)} ~ ${eok(e.hi)}의 가운데`+(e.lofit?` · 하단을 매물 최저 호가 ${eok(e.lo)}에 맞춤(계산값 ${eok(e.lofit)})`:' · 실거래·매물 4개 요소 반영')],['역대 최고가',`<b class="num">${eok(e.max)}</b>`,`${e.maxD.slice(2).replace(/-/g,'.')} · `+(exc?`매물이 모두 더 비싸 ${eok(lo)}까지 관망`:'넘으면 매수 포기')]];
   const ex=x=>e.parts.find(p=>p[0]===x)?Math.round(W3[x]/e.sw*100)+'%':'제외';
   const why=`<details class="why"><summary>계산 근거 보기</summary>
    <table class="tr" style="margin-top:4px"><tr style="color:var(--mute);font-size:12.5px"><td>요소</td><td>값</td><td>비중</td></tr>
