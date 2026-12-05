@@ -434,7 +434,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796487566';
+const VER='1796487648';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,5);
@@ -1571,7 +1571,7 @@ function initMini(){const box=$('hmap');if(!box)return;const items=window.__mini
   const lab=new Set(keep.slice().sort((u,v)=>(u.x.a-u.x.e.mid)-(v.x.a-v.x.e.mid)).slice(0,5).map(q=>q.x.c.id));
   keep.forEach(q=>{const el=document.createElement('span');const L=lab.has(q.x.c.id);el.className=L?'hmk':'hmd';if(L)el.innerHTML=`${eok(q.x.a)}<small>${Math.round(PYk(q.x.c.id+'|'+q.x.k))}평</small>`;
    new kakao.maps.CustomOverlay({map:m,position:new kakao.maps.LatLng(q.p[0],q.p[1]),content:el,yAnchor:L?1.25:.5,zIndex:L?3:1})});
-  if(keep.length===1){m.setCenter(new kakao.maps.LatLng(keep[0].p[0],keep[0].p[1]));m.setLevel(5)}else m.setBounds(bounds,24,24,24,24);KMINI=m});
+  if(keep.length===1){m.setCenter(new kakao.maps.LatLng(keep[0].p[0],keep[0].p[1]));m.setLevel(5)}else{m.setBounds(bounds,16,16,16,16);const lv=m.getLevel();m.setLevel(lv-1);const bb=m.getBounds();if(!keep.every(q=>bb.contain(new kakao.maps.LatLng(q.p[0],q.p[1]))))m.setLevel(lv)}KMINI=m});
 }
 function initKakao(){
  if(KM){KM.relayout();return}
