@@ -140,7 +140,7 @@ body.det .bnav{display:none}
  .bnav{display:none!important}
  .back{display:none!important}
 }
-.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .bnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;font-size:12px;color:var(--mute);min-height:56px}
 .bnav button svg{width:22px;height:22px}
 .bnav button[aria-current=page]{color:var(--ink);font-weight:700}
@@ -164,6 +164,7 @@ body.det .bnav{display:none}
 .rbt{position:relative;height:14px;margin:30px 8px 0;border-radius:99px;background:var(--panel)}
 .rbt>i{position:absolute;top:0;bottom:0}.rbt>i:first-child{border-radius:99px 0 0 99px}.rbt>i:nth-last-of-type(1){border-radius:0 99px 99px 0}
 .szb{display:flex;flex-direction:column;align-items:center;line-height:1.2;min-width:72px}.szb b{font-size:15px}.szb small{font-size:11px;color:var(--mute);white-space:nowrap}
+.bdn{margin-top:10px;font-size:13px;opacity:.85}.bdn summary{cursor:pointer;font-weight:700}.bdn p{margin:6px 0 0;line-height:1.55}
 .rbf{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;background:var(--mintk);border-radius:2px}
 .rbf em{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:800;color:#fff;background:var(--mintk);padding:2px 7px;border-radius:6px;white-space:nowrap}
 .rbd{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}.rbd.o{background:var(--bg);border:3px solid var(--hot)}
@@ -210,7 +211,7 @@ body.det .bnav{display:none}
   <div class="brand" style="display:flex;align-items:center;gap:7px"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 22 24 9 40 22" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="5" y="28" width="38" height="10" rx="5" fill="var(--line)"/><rect x="14" y="28" width="20" height="10" rx="5" fill="#3b7cf6"/><circle cx="20" cy="33" r="6.4" fill="#ff6b52" stroke="var(--bg)" stroke-width="2.4"/></svg>부리핑<span>분당</span></div>
   <button class="bchip" id="bchip" data-hbud aria-label="내 예산">예산 입력</button>
   <nav class="tabs-d" aria-label="메뉴">
-   <button data-v="main">홈</button><button data-v="home">단지</button><button data-v="map">지도</button><button data-v="cmp">비교</button><button data-v="saved">관심</button><button data-v="budget">예산</button><button data-v="info">안내</button>
+   <button data-v="main">홈</button><button data-v="home">단지</button><button data-v="map">지도</button><button data-v="cmp">비교</button><button data-v="saved">관심</button><button data-v="info">안내</button>
   </nav>
  </div>
  <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="단지 이름 검색 (예: 한라, 계룡)" autocomplete="off"></label>
@@ -364,7 +365,6 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
  <button data-v="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>지도</button>
  <button data-v="cmp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>비교</button>
  <button data-v="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/></svg>관심</button>
- <button data-v="budget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12.5h2M3 9h18"/></svg>예산</button>
 </nav>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="dlg" aria-labelledby="dlgt"><form id="cf" novalidate>
@@ -404,7 +404,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='';
-const VER='1796486495';
+const VER='1796486575';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,5);
@@ -1384,7 +1384,7 @@ function renderMain(){
   <button class="go" data-hgo>내 예산으로 매물 보기</button>${st.cashSet?'':'<button data-hskip style="border:0;background:none;color:#c9d1cb;font-size:14px;text-decoration:underline;min-height:40px">예산 없이 둘러보기</button>'}</section>`
  :`<section class="bud" aria-label="내 예산"><div><div class="k">내 예산으로 살 수 있는 집값</div><div class="big num">${eok(cap)}<small>까지</small></div></div>
   <div class="g"><div><span>자기자본</span><b class="num">${eok(st.cash)}</b></div><div><span>주담대</span><b class="num">${eok(r.loan)}</b></div><div><span>세금·수수료 (별도)</span><b class="num">${eok(r.tax+r.fee)}</b></div></div>
-  <div class="f"><span>${st.first?'생애최초 · LTV 70%':'LTV 40%'} · 한도 ${LIMIT(cap)}억</span><button data-hedit>예산 바꾸기</button></div></section>`}
+  <div class="f"><span>${st.first?'생애최초 · LTV 70%':'LTV 40%'} · 한도 ${LIMIT(cap)}억</span><button data-hedit>예산 바꾸기</button></div><details class="bdn"><summary>대출은 이렇게 계산했어요</summary><p>살 수 있는 집값은 자기자본과 주택담보대출만으로 계산해요. 취득세·중개보수 약 ${eok(r.tax+r.fee)}은 따로 준비하세요.</p><p>분당구는 규제지역이라 무주택자 LTV 40%, 생애최초 70%이고, 집값 구간별 대출 한도(15억 이하 6억, 25억 이하 4억, 초과 2억)를 반영했어요. 소득에 따른 DSR 한도는 빠져 있으니 은행에서 꼭 확인하세요.</p></details></section>`}
  <section class="msec" aria-label="이번 주 판정"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>이번 주 판정</h2><span style="font-size:13px;color:var(--mute)">평형별 가장 싼 매물 기준</span></div>
   <div class="vt">${[['g','적극 검토'],['y','협상 후 검토'],['n','관망']].map(([c,t])=>`<button class="${c}" data-vf="${c}" aria-label="${t} ${cnt[c]}건 목록 보기"><span>${t}</span><b class="num">${cnt[c]}<small>건</small></b><em>목록 보기 ›</em></button>`).join('')}</div></section>
  <section class="msec" aria-label="예산 안 적극 검토"><h2>${hasB?'예산 안에서 지금 볼 만한 매물':'지금 볼 만한 적극 검토 매물'}</h2><div class="s">가장 싼 호가가 적정 매수가 안에 들어온 평형</div>
@@ -1537,7 +1537,7 @@ function route(){
  const h=location.hash.slice(1);
  const m=h.match(/^d-([a-z0-9]+)(?:-(\d+))?$/);
  if(m){st.det={id:m[1],k:m[2]||null};document.body.classList.add('det')}
- else{document.body.classList.remove('det');if(['main','home','map','cmp','saved','budget','info'].includes(h))st.view=h;else if(!h)st.view='main'}
+ else{document.body.classList.remove('det');if(h==='budget'){st.budEdit=true;location.replace('#main');return}if(['main','home','map','cmp','saved','info'].includes(h))st.view=h;else if(!h)st.view='main'}
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+st.view));document.body.classList.toggle('vh',st.view==='home');document.body.classList.toggle('vs',['main','home','map'].includes(st.view));
  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v===st.view?'page':'false'));
  renderAll();
