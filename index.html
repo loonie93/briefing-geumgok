@@ -185,6 +185,7 @@ body.det .bnav{display:none}
 
 <div class="app">
 <div class="pane" id="listpane">
+ <div class="inst" id="inst" hidden><img src="icon-192.png" alt=""><div class="tx"><b>부리핑을 앱으로 쓰기</b><span id="inst-t">홈 화면에 추가하면 앱처럼 바로 열 수 있어요.</span></div><button class="btn" id="inst-b" hidden>설치</button><button class="x" id="inst-x" aria-label="닫기">×</button></div>
  <section class="view" id="v-main"></section>
  <section class="view" id="v-home">
   <div class="seg" style="margin:0 0 10px" role="group" aria-label="보기 방식"><button id="m-c">단지별</button><button id="m-p">평형별 비교</button></div>
@@ -248,6 +249,13 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .add{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px}
 .add input,.add select,.fld input{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:46px}
 .btn{border:0;background:var(--ink);color:var(--bg);border-radius:10px;padding:0 16px;font-weight:700;min-height:46px}
+.inst{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.inst[hidden]{display:none}
+.inst img{width:40px;height:40px;border-radius:10px;flex:none}
+.inst .tx{flex:1;font-size:14px;line-height:1.4}
+.inst .tx b{display:block;font-size:15px}
+.inst .btn{min-height:38px;padding:0 14px;font-size:14px}
+.inst .x{border:0;background:none;color:var(--mute);font-size:20px;line-height:1;padding:4px 6px}
 .btn.sub{background:var(--panel);color:var(--ink)}
 .lst{list-style:none;margin:10px 0 0;padding:0}
 .lst li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -1245,6 +1253,24 @@ let rz=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAni
 if(!location.hash&&innerWidth>=900){history.replaceState(null,'','#d-hr3-84')}
 route();
 }
+</script>
+<script>
+/* 홈 화면 앱(PWA): 오프라인 저장 + 설치 안내 */
+(()=>{
+ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+ const box=document.getElementById('inst'),btn=document.getElementById('inst-b'),txt=document.getElementById('inst-t');
+ if(!box)return;
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ let off=false;try{off=localStorage.getItem('inst-off')==='1'}catch(e){}
+ if(standalone||off)return;
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ let ev=null;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;btn.hidden=false;box.hidden=false});
+ if(ios){txt.textContent=/CriOS|FxiOS|KAKAOTALK|NAVER/.test(ua)?'Safari로 열어서 공유 버튼 → "홈 화면에 추가"를 누르세요.':'공유 버튼(또는 ⋯ 메뉴) → "홈 화면에 추가"를 누르세요.';box.hidden=false}
+ btn.onclick=async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice}catch(e){}ev=null;box.hidden=true};
+ document.getElementById('inst-x').onclick=()=>{box.hidden=true;try{localStorage.setItem('inst-off','1')}catch(e){}};
+ addEventListener('appinstalled',()=>{box.hidden=true});
+})();
 </script>
 </body>
 </html>
