@@ -167,6 +167,8 @@ body.det .bnav{display:none}
 .rbf em{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:800;color:#fff;background:var(--mintk);padding:2px 7px;border-radius:6px;white-space:nowrap}
 .rbd{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}.rbd.o{background:var(--bg);border:3px solid var(--hot)}
 .rbz{position:relative;height:16px;margin:0 8px;font-size:11px;color:var(--mute)}.rbz span{position:absolute;text-align:center;overflow:hidden;white-space:nowrap}
+.rbr{border-top:1px solid var(--line);padding-top:8px}.rbrh{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:4px}
+.rbri{display:grid;grid-template-columns:5.2em 3em 1fr auto;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:14px}.rbri span{color:var(--mute)}.rbri b{font-size:15px;text-align:right}.rbri .vp{font-style:normal;font-size:11px;padding:2px 7px}
 .rbl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
 .rbl div{background:var(--panel);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .rbl span{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:5px}.rbl b{font-size:16px;line-height:1.25}.rbl small{font-size:11px;color:var(--mute)}
@@ -399,7 +401,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='';
-const VER='1796485031';
+const VER='1796485124';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,5);
@@ -998,7 +1000,8 @@ function drawBand(e,L){
   <div class="rbz">${Z.map(z=>`<span style="left:${P(z[0])};width:calc(${P(z[1])} - ${P(z[0])})">${z[2]}</span>`).join('')}</div>
   <div class="rbl"><div><span><i class="d"></i>매물 호가</span><b class="num">${lo!=null?eok(lo)+(hi>lo?' ~ '+eok(hi):''):'-'}</b></div>
    <div><span><i class="s"></i>적정 매수가</span><b class="num grn">${eok(e.mid)}</b><small>${eok(e.lo)} ~ ${eok(e.hi)}</small></div>
-   <div><span><i class="m"></i>역대 최고가</span><b class="num">${eok(e.max)}</b><small>넘으면 매수 포기</small></div></div></div>`;
+   <div><span><i class="m"></i>역대 최고가</span><b class="num">${eok(e.max)}</b><small>넘으면 매수 포기</small></div></div>
+  ${(()=>{const t=e.raw.filter(r=>!r.out).slice(0,5);if(!t.length)return'';return `<div class="rbr"><div class="rbrh">최근 실거래 ${t.length}건</div>${t.map(r=>{const c=r.p<=e.lo?'g':r.p<=e.hi?'y':r.p>e.max-.001?'r':'n';return `<div class="rbri"><span>${r.d.slice(2).replace(/-/g,'.')}</span><span>${r.f}층</span><b class="num">${eok(r.p)}</b><i class="vp ${c}">${{g:'적정 아래',y:'적정 안',n:'적정 위',r:'최고가'}[c]}</i></div>`}).join('')}</div>`})()}</div>`;
 }
 const fairBand=(F,lo,hi,txt)=>`<rect x="${F.Lm}" y="${F.Y(hi)}" width="${F.W-F.R-F.Lm}" height="${Math.max(F.Y(lo)-F.Y(hi),2)}" fill="var(--band)" opacity=".45"/><line x1="${F.Lm}" x2="${F.W-F.R}" y1="${F.Y(hi)}" y2="${F.Y(hi)}" stroke="var(--mintk)" stroke-dasharray="4 3" opacity=".8"/><line x1="${F.Lm}" x2="${F.W-F.R}" y1="${F.Y(lo)}" y2="${F.Y(lo)}" stroke="var(--mintk)" stroke-dasharray="4 3" opacity=".8"/><text x="${F.W-F.R-4}" y="${F.Y(lo)+14}" text-anchor="end" style="font-size:11.5px;font-weight:800;fill:var(--mintk)">${txt}</text><line x1="${F.Lm}" x2="${F.W-F.R}" y1="${F.Y((lo+hi)/2)}" y2="${F.Y((lo+hi)/2)}" stroke="var(--mintk)" stroke-width="1.6"/>`;
 function drawC1(e){const s=$('c1');if(!s)return;const x0=T0-183*DAY,x1=T0;const pts=e.raw.filter(r=>r.age<=183);
