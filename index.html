@@ -163,6 +163,7 @@ body.det .bnav{display:none}
 .rbv{margin:0;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .rbt{position:relative;height:14px;margin:30px 8px 0;border-radius:99px;background:var(--panel)}
 .rbt>i{position:absolute;top:0;bottom:0}.rbt>i:first-child{border-radius:99px 0 0 99px}.rbt>i:nth-last-of-type(1){border-radius:0 99px 99px 0}
+.szb{display:flex;flex-direction:column;align-items:center;line-height:1.2;min-width:72px}.szb b{font-size:15px}.szb small{font-size:11px;color:var(--mute);white-space:nowrap}
 .rbf{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;background:var(--mintk);border-radius:2px}
 .rbf em{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:800;color:#fff;background:var(--mintk);padding:2px 7px;border-radius:6px;white-space:nowrap}
 .rbd{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}.rbd.o{background:var(--bg);border:3px solid var(--hot)}
@@ -403,7 +404,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='';
-const VER='1796486416';
+const VER='1796486495';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,5);
@@ -1236,7 +1237,7 @@ function renderDetail(){
    ${why}
    <button class="btn cta" data-ask id="ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg>부리핑 상담문의</button></div>`;
   if(wk.length){const s=[...wk].reverse();const dd=(a,b)=>b==null?'-':`<span class="${a>b?'red':a<b?'grn':''}">${a>b?'▲':a<b?'▼':''} ${pct(a/b-1)}</span>`;
-   body+=`<h3>주별 매물 구간</h3><table class="tr wt"><tr style="color:var(--mute);font-size:13px"><td>주</td><td>매물</td><td>최하단</td><td>최상단</td><td>하단 변동</td><td>상단 변동</td></tr>`+s.map((x,i)=>{const p=s[i+1];return `<tr><td class="num">${x.w.slice(5).replace('-','/')}${i===0?' (이번 주)':''}</td><td class="num">${x.n?x.n+'개':'대표'}</td><td class="num red">${eok(x.lo)}</td><td class="num red">${eok(x.hi)}</td><td class="num">${dd(x.lo,p&&p.lo)}</td><td class="num">${dd(x.hi,p&&p.hi)}</td></tr>`}).join('')+`</table>${s.length<2?'<p class="note">1주차 기록입니다. 매주 쌓이면 주간 변동률이 계산되어 적정 구간에 반영됩니다.</p>':''}`}
+   body+=`<h3>주별 매물 구간</h3><table class="tr wt"><tr style="color:var(--mute);font-size:12px;white-space:nowrap"><td>주</td><td>매물</td><td>최하단</td><td>최상단</td><td>하단 변동</td><td>상단 변동</td></tr>`+s.map((x,i)=>{const p=s[i+1];return `<tr><td class="num">${x.w.slice(5).replace('-','/')}${i===0?' (이번 주)':''}</td><td class="num">${x.n?x.n+'개':'대표'}</td><td class="num red">${eok(x.lo)}</td><td class="num red">${eok(x.hi)}</td><td class="num">${dd(x.lo,p&&p.lo)}</td><td class="num">${dd(x.hi,p&&p.hi)}</td></tr>`}).join('')+`</table>${s.length<2?'<p class="note">1주차 기록입니다. 매주 쌓이면 주간 변동률이 계산되어 적정 구간에 반영됩니다.</p>':''}`}
   const cc=(id,t,v,n)=>`<div class="cc"><div class="ct">${t}<b class="num">${v}</b></div><div class="fig"><svg id="${id}"></svg></div><p>${n}</p></div>`;
   body+=`</div><div class="dsec" data-sec="calc"><h3>적정 매수가 산출 요소</h3><div class="cg">
    ${cc('c1','① 최근 6개월 실거래 변동률',e.m6==null?'거래 부족':`6개월 ${pct(e.m6*6)} · 월 ${pct(e.m6)}`,`빨간 선이 추세입니다. 기준가 ${eok(e.tb)} → 오늘 시점 ${eok(e.A)}`)}
@@ -1265,7 +1266,7 @@ function renderDetail(){
  <h2 class="dname">${esc(c.name)}</h2>
  <div class="facts"><div><small>준공</small><b>${c.yr}년 (${age}년차)</b></div><div><small>세대수</small><b>${c.hh?c.hh.toLocaleString()+'세대':'확인 필요'}</b></div><div><small>평형</small><b>${ks.map(x=>Math.round(PYk(c.id+'|'+x))+'평').join(' · ')}</b></div><div><small>주소</small><b>${esc(c.road)}</b></div></div>
  <div class="links"><a class="lk" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 지도</a><a class="lk" href="https://fin.land.naver.com/" target="_blank" rel="noopener">네이버 부동산에서 매물 보기</a></div>
- <div class="dnav"><div class="seg" role="group" aria-label="평형">${ks.map(x=>`<button data-k="${x}" aria-pressed="${x===k}">${PL(c.id,x)}</button>`).join('')}</div>
+ <div class="dnav"><div class="seg" role="group" aria-label="평형">${ks.map(x=>`<button class="szb" data-k="${x}" aria-pressed="${x===k}"><b>${Math.round(PYk(c.id+'|'+x))}평</b><small>${AR[c.id+'|'+x]||x}㎡</small></button>`).join('')}</div>
  ${e?`<div class="stabs" role="tablist" aria-label="보기">${SECS.map(([a,b])=>`<button role="tab" data-sec-t="${a}" aria-selected="${st.sec===a}">${b}</button>`).join('')}</div>`:''}</div>
  <div class="dbody" data-cur="${st.sec}">${body}</div>
  ${e?'<div class="mcta"><button class="btn" data-ask>부리핑 상담문의</button></div>':''}`;
@@ -1305,12 +1306,9 @@ function drawBand(e,L){
  w.innerHTML=`<svg id="band" style="display:none"></svg><div class="rb">
   ${j?`<p class="rbv">최저 호가 <b class="num red">${eok(lo)}</b>는 <span class="vp ${j.c}">${j.v}</span> 구간이에요</p>`:''}
   <div class="rbt">${Z.map(z=>`<i style="left:${P(z[0])};width:calc(${P(z[1])} - ${P(z[0])});background:${z[3]}"></i>`).join('')}
-   <span class="rbf" style="left:${P(e.mid)}"><em>적정 ${eok(e.mid)}</em></span>
+   <span class="rbf" style="left:${P(e.mid)}"><em style="${(()=>{const q=(e.mid-a)/(b-a)*100;return q<14?'left:-2px;transform:none':q>86?'left:auto;right:-2px;transform:none':''})()}">적정 ${eok(e.mid)}</em></span>
    ${L.map((l,i)=>`<span class="rbd${i?' o':''}" style="left:${P(l.p)}"></span>`).join('')}</div>
-  <div class="rbz">${Z.map(z=>`<span style="left:${P(z[0])};width:calc(${P(z[1])} - ${P(z[0])})">${z[2]}</span>`).join('')}</div>
-  <div class="rbl"><div><span><i class="d"></i>매물 호가</span><b class="num">${lo!=null?eok(lo)+(hi>lo?' ~ '+eok(hi):''):'-'}</b></div>
-   <div><span><i class="s"></i>적정 매수가</span><b class="num grn">${eok(e.mid)}</b><small>${eok(e.lo)} ~ ${eok(e.hi)}</small></div>
-   <div><span><i class="m"></i>역대 최고가</span><b class="num">${eok(e.max)}</b><small>넘으면 매수 포기</small></div></div>
+  <div class="rbz">${Z.map(z=>`<span style="left:${P(z[0])};width:calc(${P(z[1])} - ${P(z[0])})">${(z[1]-z[0])/(b-a)>.13?z[2]:''}</span>`).join('')}</div>
   ${(()=>{const t=e.raw.filter(r=>!r.out).slice(0,5);if(!t.length)return'';return `<div class="rbr"><div class="rbrh">최근 실거래 ${t.length}건</div>${t.map(r=>{const c=r.p<=e.lo?'g':r.p<=e.hi?'y':r.p>e.max-.001?'r':'n';return `<div class="rbri"><span>${r.d.slice(2).replace(/-/g,'.')}</span><span>${r.f}층</span><b class="num">${eok(r.p)}</b><i class="vp ${c}">${{g:'적정 아래',y:'적정 안',n:'적정 위',r:'최고가'}[c]}</i></div>`}).join('')}</div>`})()}</div>`;
 }
 const fairBand=(F,lo,hi,txt)=>`<rect x="${F.Lm}" y="${F.Y(hi)}" width="${F.W-F.R-F.Lm}" height="${Math.max(F.Y(lo)-F.Y(hi),2)}" fill="var(--band)" opacity=".45"/><line x1="${F.Lm}" x2="${F.W-F.R}" y1="${F.Y(hi)}" y2="${F.Y(hi)}" stroke="var(--mintk)" stroke-dasharray="4 3" opacity=".8"/><line x1="${F.Lm}" x2="${F.W-F.R}" y1="${F.Y(lo)}" y2="${F.Y(lo)}" stroke="var(--mintk)" stroke-dasharray="4 3" opacity=".8"/><text x="${F.W-F.R-4}" y="${F.Y(lo)+14}" text-anchor="end" style="font-size:11.5px;font-weight:800;fill:var(--mintk)">${txt}</text><line x1="${F.Lm}" x2="${F.W-F.R}" y1="${F.Y((lo+hi)/2)}" y2="${F.Y((lo+hi)/2)}" stroke="var(--mintk)" stroke-width="1.6"/>`;
