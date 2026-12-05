@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="부리핑">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -22,7 +22,7 @@
    COLOUR white / near-black ink, mint field #b8f5d0 for "fair", coral for "too high", amber for "negotiate"
    TYPE Pretendard throughout, tabular figures
    LAYOUT phone: list → full-screen detail, bottom tab bar; desktop: list pane 400px + detail pane */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f0e);--ink:light-dark(#111412,#eef2ef);--mute:light-dark(#646b66,#9fa8a2);--line:light-dark(#e6e9e7,#262b28);--panel:light-dark(#f4f6f5,#171a18);--mint:light-dark(#b8f5d0,#1d4a32);--mintk:light-dark(#0b5a31,#b8f5d0);--hot:light-dark(#d9432c,#ff7d66);--amb:light-dark(#b26b00,#f3b351);--ambbg:light-dark(#fff1d6,#3a2c12);--hotbg:light-dark(#ffe4de,#3d1d17)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f0e);--ink:light-dark(#111412,#eef2ef);--mute:light-dark(#646b66,#9fa8a2);--line:light-dark(#e6e9e7,#262b28);--panel:light-dark(#f4f6f5,#171a18);--mint:light-dark(#dbe8ff,#1e3a6e);--mintk:light-dark(#1d4ed8,#a9c7ff);--band:light-dark(#9ec2ff,#2f5fb3);--hot:light-dark(#d9432c,#ff7d66);--amb:light-dark(#b26b00,#f3b351);--ambbg:light-dark(#fff1d6,#3a2c12);--hotbg:light-dark(#ffe4de,#3d1d17)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
@@ -127,7 +127,7 @@ body.det .bnav{display:none}
 .prow .pn small{color:var(--mute)}
 .trk{grid-column:1/-1;position:relative;height:14px;background:var(--panel);border-radius:7px}
 .trk i{position:absolute;top:0;bottom:0;border-radius:7px}
-.trk .tb{background:var(--mint)}
+.trk .tb{background:var(--band)}
 .trk .ta{background:var(--hot);top:4px;bottom:4px;opacity:.85}
 .trk .tm{width:2px;background:var(--ink);border-radius:0;top:-2px;bottom:-2px}
 .prow .pv{grid-column:1/-1;font-size:13px;color:var(--mute)}
@@ -137,7 +137,7 @@ body.det .bnav{display:none}
 </style>
 <header class="top">
  <div class="row1">
-  <div class="brand">부리핑<span>분당</span></div>
+  <div class="brand" style="display:flex;align-items:center;gap:7px"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 22 24 9 40 22" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="5" y="28" width="38" height="10" rx="5" fill="var(--line)"/><rect x="14" y="28" width="20" height="10" rx="5" fill="#3b7cf6"/><circle cx="20" cy="33" r="6.4" fill="#ff6b52" stroke="var(--bg)" stroke-width="2.4"/></svg>부리핑<span>분당</span></div>
   <nav class="tabs-d" aria-label="메뉴">
    <button data-v="home">단지</button><button data-v="map">지도</button><button data-v="cmp">비교</button><button data-v="saved">관심</button><button data-v="budget">예산</button><button data-v="info">안내</button>
   </nav>
@@ -320,7 +320,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
 const VWORLD_KEY='';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='';
-const VER='1796481368';
+const VER='1796482576';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,5);
@@ -615,7 +615,7 @@ function renderBySize(){
     <span class="pv"><span class="grn">적정 ${eok(e.lo)}~${eok(e.hi)}</span>${L.length?` · <span class="red">호가 ${eok(lo)}${hi>lo?'~'+eok(hi):''}</span>`:''} · 최고 ${eok(e.max)}</span></button>`}).join('')+`</section>`;
  });
  $('cnt').textContent=`평형 ${total}개 · 적정가 낮은 순`;
- $('cards').innerHTML=(html||'<div class="empty">조건에 맞는 평형이 없습니다.</div>')+'<div class="legend" style="margin:4px 0 12px"><span><i style="background:var(--mint)"></i>적정 구간</span><span><i style="background:var(--hot)"></i>매물 호가</span><span><i style="background:var(--ink);width:2px"></i>역대 최고가</span></div>';
+ $('cards').innerHTML=(html||'<div class="empty">조건에 맞는 평형이 없습니다.</div>')+'<div class="legend" style="margin:4px 0 12px"><span><i style="background:var(--band)"></i>적정 구간</span><span><i style="background:var(--hot)"></i>매물 호가</span><span><i style="background:var(--ink);width:2px"></i>역대 최고가</span></div>';
 }
 function renderHome(){
  $('m-c').setAttribute('aria-pressed',st.mode==='c');$('m-p').setAttribute('aria-pressed',st.mode==='p');
@@ -696,7 +696,7 @@ function renderDetail(){
    <div id="loanbox">${loanHTML(key)}</div>`;
   body+=`</div><div class="dsec" data-sec="trend"><h3>참고자료 · 장기 추이</h3><div class="yrs" role="group" aria-label="기간">${[1,2,3,4,5].map(n=>`<button data-yrs="${n}" aria-pressed="${st.yrs===n}">${n}년</button>`).join('')}</div>
    <div class="fig" style="height:280px"><svg id="lt" role="img" aria-label="주별 매물 구간, 적정 매수 구간, 실거래 추이"></svg></div>
-   <div class="legend"><span><i style="background:var(--hot)"></i>주별 매물 구간</span><span><i style="background:var(--mint)"></i>적정 매수 구간</span><span><i style="background:var(--ink);border-radius:50%"></i>실거래</span><span><i style="background:var(--amb)"></i>연평균 실거래가</span></div>
+   <div class="legend"><span><i style="background:var(--hot)"></i>주별 매물 구간</span><span><i style="background:var(--band)"></i>적정 매수 구간</span><span><i style="background:var(--ink);border-radius:50%"></i>실거래</span><span><i style="background:var(--amb)"></i>연평균 실거래가</span></div>
    <p class="note">연평균은 국토교통부 실거래 집계(디아파트) 기준이며 2026년은 12월 3일까지입니다. 과거 적정 구간은 그 시점까지의 실거래로 다시 계산한 값이고, 주별 매물 구간은 ${wk.length?wk[0].w:'기록 시작'}부터 기록했습니다.</p>`;
   body+=`</div><div class="dsec" data-sec="trade"><h3>실거래 요약</h3>
    <div class="stats"><div><small>실거래 기준가</small><b class="num">${eok(e.tb)}</b></div><div><small>최근 거래일</small><b class="num">${e.last.slice(2).replace(/-/g,'.')}</b></div><div><small>역대 최고</small><b class="num">${eok(e.max)}</b></div><div><small>1년 최저</small><b class="num">${eok(e.min)}</b></div></div>
@@ -806,7 +806,7 @@ function drawLT(e){const s=$('lt');if(!s)return;const N=st.yrs||1,x0=T0-N*365.25
  const vals=[...ya.map(p=>p[1]),...tr.map(r=>r.p),...bs.filter(Boolean).flatMap(b=>[b[1],b[2]]),...wk.flatMap(w=>[w.lo,w.hi]),e.max];
  const xt=N===1?mticks(x0,x1,s.clientWidth<420?3:2):Array.from({length:N},(_,i)=>{const y=TODAY.getFullYear()-N+1+i;return[new Date(y,0,1).getTime(),y+'년']});
  const F=frame(s,x0,x1,...yr(vals,.5),{xt});if(!F)return;let h=F.h;
- let run=[];const flush=()=>{if(run.length>1)h+=`<path d="M${run.map(b=>F.X(b[0])+' '+F.Y(b[2])).join(' L')} L${[...run].reverse().map(b=>F.X(b[0])+' '+F.Y(b[1])).join(' L')}Z" fill="var(--mint)" opacity=".9"/>`;run=[]};
+ let run=[];const flush=()=>{if(run.length>1)h+=`<path d="M${run.map(b=>F.X(b[0])+' '+F.Y(b[2])).join(' L')} L${[...run].reverse().map(b=>F.X(b[0])+' '+F.Y(b[1])).join(' L')}Z" fill="var(--band)" opacity=".9"/>`;run=[]};
  bs.forEach(b=>{if(b&&b[0]>=x0)run.push(b);else flush()});flush();
  h+=`<line x1="${F.X(T0)}" x2="${F.X(T0)}" y1="${F.Y(e.hi)}" y2="${F.Y(e.lo)}" stroke="var(--mintk)" stroke-width="6" stroke-linecap="round"/><text x="${F.X(T0)-8}" y="${F.Y(e.lo)+16}" text-anchor="end" style="font-size:12px;font-weight:800;fill:var(--mintk)">현재 적정 ${eok(e.lo)}~${eok(e.hi)}</text>`;
  h+=`<line x1="${F.Lm}" x2="${F.W-F.R}" y1="${F.Y(e.max)}" y2="${F.Y(e.max)}" stroke="var(--ink)" stroke-dasharray="3 3"/><text x="${F.Lm+4}" y="${F.Y(e.max)-5}" style="font-size:11.5px;fill:var(--ink)">역대 최고 ${eok(e.max)}</text>`;
@@ -834,14 +834,14 @@ function renderCmp(){
  $('v-cmp').innerHTML=`<h3 style="margin-top:4px">단지 비교하기</h3><p style="margin:-4px 0 12px;font-size:14px;color:var(--mute)">단지와 평형을 골라 최대 3개까지 비교합니다.</p>${slots}
   ${its.length<3?'<button class="btn sub" id="cadd" style="width:100%;margin-bottom:6px">+ 비교할 단지 추가</button>':''}
   <div class="fig" style="height:${its.length*78+34}px;margin-top:14px"><svg id="cmpc" role="img" aria-label="선택한 평형의 매물 호가, 적정 매수가, 역대 최고가 비교"></svg></div>
-  <div class="legend"><span><i style="background:var(--mint)"></i>적정 매수가</span><span><i style="background:var(--hot)"></i>매물 호가</span><span><i style="background:var(--ink);width:3px"></i>역대 최고가</span></div>${tab}`;
+  <div class="legend"><span><i style="background:var(--band)"></i>적정 매수가</span><span><i style="background:var(--hot)"></i>매물 호가</span><span><i style="background:var(--ink);width:3px"></i>역대 최고가</span></div>${tab}`;
  requestAnimationFrame(()=>drawCmp(its));
 }
 function drawCmp(its){const s=$('cmpc');if(!s)return;const W=s.clientWidth,Hh=s.clientHeight;if(!W)return;its=its.filter(x=>x.e);if(!its.length)return;
  const vals=its.flatMap(x=>[x.e.lo,x.e.hi,x.e.max,...x.L.map(l=>l.p)]);const[x0,x1]=yr(vals,.3),Lm=10,R=12,X=v=>Lm+(v-x0)/(x1-x0)*(W-Lm-R);let h='';
  const xs=niceStep(x1-x0,W<380?4:6);for(let v=Math.ceil(x0/xs)*xs;v<=x1;v+=xs)h+=`<line x1="${X(v)}" x2="${X(v)}" y1="0" y2="${Hh-22}" stroke="var(--line)"/><text x="${X(v)}" y="${Hh-6}" text-anchor="middle" class="ax">${fE(v)}</text>`;
  its.forEach((x,i)=>{const y=i*78+4,ty=y+32,e=x.e;h+=`<text x="${Lm}" y="${y+12}" style="font-size:13px;font-weight:800;fill:var(--ink)">${'ABC'[i]} ${esc(short(x.c.name))} ${PL(x.c.id,x.k)}</text>`;
-  h+=`<rect x="${X(e.lo)}" y="${ty-9}" width="${Math.max(X(e.hi)-X(e.lo),3)}" height="18" rx="5" fill="var(--mint)"/>`;
+  h+=`<rect x="${X(e.lo)}" y="${ty-9}" width="${Math.max(X(e.hi)-X(e.lo),3)}" height="18" rx="5" fill="var(--band)"/>`;
   if(x.L.length){const a=x.L[0].p,b=x.L[x.L.length-1].p;h+=`<line x1="${X(a)}" x2="${X(b)}" y1="${ty}" y2="${ty}" stroke="var(--hot)" stroke-width="6" stroke-linecap="round"/>`+x.L.map(l=>`<circle cx="${X(l.p)}" cy="${ty}" r="5.5" fill="var(--hot)" stroke="var(--bg)" stroke-width="1.5"/>`).join('')}
   h+=`<line x1="${X(e.max)}" x2="${X(e.max)}" y1="${ty-14}" y2="${ty+14}" stroke="var(--ink)" stroke-width="3"/>`;
   h+=`<text x="${Lm}" y="${ty+30}" style="font-size:12.5px;font-weight:700"><tspan style="fill:var(--mintk)">적정 ${eok(e.lo)}~${eok(e.hi)}</tspan><tspan dx="8" style="fill:var(--hot)">호가 ${x.L.length?eok(x.L[0].p)+(x.L.length>1?'~'+eok(x.L[x.L.length-1].p):''):'-'}</tspan><tspan dx="8" style="fill:var(--ink)">최고 ${eok(e.max)}</tspan></text>`});
