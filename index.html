@@ -320,7 +320,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
 const VWORLD_KEY='';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='';
-const VER='1796481285';
+const VER='1796481368';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,5);
@@ -552,7 +552,9 @@ function engine(c,k){
  const h=HIST[key],tm=Math.max(...raw.map(r=>r.p)),max=Math.max(tm,h?h.mx[0]:0);
  const maxD=h&&h.mx[0]>=tm?h.mx[1]:raw.find(r=>r.p===tm).d;
  let lo=base*(1-err),hi=base*(1+err),capd=false;if(hi>max){hi=max;lo=Math.min(lo,max);capd=true}
- return{key,raw,win,n,tb,err,m6,fit,tadj,A,B,s3n:s3.length,Craw,C,w3n:w3.length,g4,chn:ch.length/2,b0,sw,parts,base,lo,hi,capd,mid:base,last:raw[0].d,max,maxD,min:Math.min(...raw.map(r=>r.p))};
+ /* 매물 최저 호가가 적정 하단보다 낮으면 적정 하단을 그 호가로 */
+ const lw=wk.length?wk[wk.length-1].lo:null;let lofit=null;if(lw!=null&&lw<lo){lofit=lo;lo=lw}
+ return{key,raw,win,n,tb,err,m6,fit,tadj,A,B,s3n:s3.length,Craw,C,w3n:w3.length,g4,chn:ch.length/2,b0,sw,parts,base,lo,hi,capd,lofit,mid:base,last:raw[0].d,max,maxD,min:Math.min(...raw.map(r=>r.p))};
 }
 const E={};D.forEach(c=>Object.keys(c.t).forEach(k=>{E[c.id+'|'+k]=engine(c,k)}));
 const eg=(id,k)=>E[id+'|'+k];
@@ -670,7 +672,7 @@ function renderDetail(){
    <tr><td>②-1 최근 3개월 매물 구간 중앙값 ${e.w3n}주 평균 ${e.Craw?'(공급 평당 '+man(e.Craw/PYk(key)*1e4)+')':'(기록 없음)'}${e.Craw&&Math.abs(e.Craw-e.C)>.001?` · ${eok(e.Craw)}이 ①의 ±10%를 벗어나 ${eok(e.C)}로 제한`:''}</td><td class="num">${eok(e.C)}</td><td class="num">${ex('C')}</td></tr>
    <tr><td>③ 최근 4주 매물 최상단·최하단 주간 변동률 평균 (${e.chn}주 비교)</td><td class="num">${pct(e.g4,2)}</td><td class="num">곱하기</td></tr>
    <tr><td><b>적정 기준가</b> = (①②②-1 가중평균 ${eok(e.b0)}) × (1${e.g4<0?'−':'+'}${Math.abs(e.g4*100).toFixed(2)}%)</td><td class="num"><b>${eok(e.base)}</b></td><td></td></tr>
-   <tr><td><b>적정 매수구간</b> = 기준가 ±${(e.err*100).toFixed(1)}% (표본 ${e.n}건)</td><td class="num grn" colspan="2"><b>${eok(e.lo)}~${eok(e.hi)}</b></td></tr>${e.capd?`<tr><td colspan="3">상단이 역대 최고가 ${eok(e.max)}를 넘어 최고가로 제한했습니다.</td></tr>`:''}</table>
+   <tr><td><b>적정 매수구간</b> = 기준가 ±${(e.err*100).toFixed(1)}% (표본 ${e.n}건)</td><td class="num grn" colspan="2"><b>${eok(e.lo)}~${eok(e.hi)}</b></td></tr>${e.capd?`<tr><td colspan="3">상단이 역대 최고가 ${eok(e.max)}를 넘어 최고가로 제한했습니다.</td></tr>`:''}${e.lofit?`<tr><td colspan="3">매물 최저 호가 ${eok(e.lo)}가 계산상 적정 하단 ${eok(e.lofit)}보다 낮아 적정 하단을 ${eok(e.lo)}로 내렸습니다.</td></tr>`:''}</table>
    <ul><li>판정: 적정 하단 이하 적극 검토 → 적정 상단 이하 협상 후 검토 → 역대 최고가 이하 관망 → 그 위 매수 포기</li>${A?`<li>매물 호가 출처: 네이버 부동산 ${A.n?'매물 목록':'지도 대표 호가'}, ${A.w} 화면 기준</li>`:''}</ul></details>`;
   body=`<div class="dsec" data-sec="sum"><div class="hero"><div class="k">${PL(c.id,k)} · ${A?A.w.slice(5).replace('-','/'):'12/05'} 기준${e.n<=2?' · <span class="warn" style="margin:0">거래 적음, 참고용</span>':''}</div>
    <div class="sum">${rowsS.map(([a,b,c2])=>`<div class="srow"><span class="lab">${a}</span><span class="val">${b}</span><span class="sub">${c2}</span></div>`).join('')}</div>
@@ -881,6 +883,7 @@ function renderInfo(){
  <li>저층(1~3층) 거래는 4% 낮게 나오는 것으로 보고 중층 기준으로 환산.</li>
  <li>기준 기간 중앙값보다 15% 넘게 낮은 거래는 특수거래로 보고 제외.</li>
  <li>적정 매수구간: 적정 기준가 ±오차. 실거래 표본 10건 이상 ±1.5%, 5~9건 ±2.5%, 그보다 적으면 ±3.5%.</li>
+ <li>매물 최저 호가가 계산된 적정 하단보다 낮으면, 적정 하단을 그 최저 호가로 내립니다.</li>
  <li>역대 최고가: 국토교통부 실거래 집계(디아파트)의 면적별 최고가.</li>
  <li>협상 목표가는 층을 반영한 적정 구간 하단입니다. 판정: 협상 목표가(적정 하단) 이하 '적극 검토', 적정 상단 이하 '협상 후 검토', 그 위로 역대 실거래 최고가 이하는 '관망', 역대 최고가보다 비싸면 '매수 포기'. 역대 최고가보다 비싼 호가는 적정 구간 안이어도 매수 포기로 봅니다. 단, 나온 매물이 모두 역대 최고가보다 비싸면 가장 싼 매물 가격까지는 관망으로 봅니다.</li></ul>
  <h3>데이터와 한계</h3>
