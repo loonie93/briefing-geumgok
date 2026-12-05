@@ -103,6 +103,14 @@ button{cursor:pointer}
 <body>
 <style>
 .far .kpin{padding:0!important;width:22px;height:22px;justify-content:center;border-width:3px!important}.far .kpin span{display:none}.far .kpin i{width:10px!important;height:10px!important}
+.kmk{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:78px;padding:0;border:0;background:none;font-family:Pretendard,system-ui,sans-serif;cursor:pointer;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.kmk .h{display:flex;align-items:center;justify-content:center;gap:4px;color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px 8px 0 0;white-space:nowrap}.kmk .h small{font-size:10px;font-weight:600;opacity:.85}
+.kmk .b{display:flex;flex-direction:column;gap:1px;background:#fff;color:#111;padding:5px 9px 6px;border-radius:0 0 8px 8px}
+.kmk .b>span{display:flex;align-items:baseline;gap:5px;white-space:nowrap}.kmk .b i{font-style:normal;font-size:11px;font-weight:600;opacity:.7}.kmk .b b{font-size:16px;font-weight:800;letter-spacing:-.02em}.kmk .b u{text-decoration:none;font-size:12px;font-weight:700;margin-left:1px}
+.kmk .c{display:none;color:#fff;font-size:13px;font-weight:800;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.kmk .t{align-self:center;width:0;height:0;border:6px solid transparent;border-bottom:0;border-top:7px solid #fff;margin-top:-1px}
+.far .kmk{min-width:0}.far .kmk .h,.far .kmk .b{display:none}.far .kmk .c{display:block}.kmk:focus-visible{outline:3px solid #111;outline-offset:2px}
+.far .kmk .t{border-top-color:var(--tc)}
 .bchip{display:none;margin-left:auto;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:14px;font-weight:700;font-family:inherit}.bchip b{color:var(--mintk)}
 .top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-left)) 10px}
 .top .row1{display:flex;align-items:center;gap:10px;justify-content:space-between}
@@ -370,7 +378,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='';
-const VER='1796484621';
+const VER='1796484724';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,5);
@@ -1149,11 +1157,12 @@ function renderMap(){
  s.innerHTML=h;
 }
 let KM=null;
+function pickK(c){const R={g:0,y:1,n:2,r:3};let b=null;Object.keys(c.t).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(!e||!L.length)return;const j=judge(e,L[0],L[0].p),x={k,e,j,a:L[0].p,d:Math.abs(+k-84)};if(!b||R[j.c]<R[b.j.c]||(R[j.c]===R[b.j.c]&&x.d<b.d))b=x});return b}
 function bestJ(c){let best=null;const rank={g:0,y:1,n:2,r:3};Object.keys(c.t).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(!e||!L.length)return;const j=judge(e,L[0],L[0].p);if(!best||rank[j.c]<rank[best.c])best=j});return best}
 function initKakao(){
  if(KM){KM.relayout();return}
  $('msvg').style.display='none';$('lmap').style.display='block';
- $('mapnote').innerHTML='지도: 카카오맵. 멀리서는 점, 확대하면 단지 이름이 보여요. 점을 누르면 그 자리로 확대됩니다. 색은 그 단지에서 가장 좋은 판정 <span style="color:var(--mintk)">● 적극 검토</span> <span style="color:var(--amb)">● 협상 후 검토</span> <span style="color:var(--mute)">● 관망</span>';
+ $('mapnote').innerHTML='지도: 카카오맵. 카드는 단지별 대표 평형(가장 좋은 판정)의 최저 호가와 적정 매수가입니다. 멀리서는 호가만, 누르면 확대됩니다. 색: <span style="color:var(--mintk)">● 적극 검토</span> <span style="color:var(--amb)">● 협상 후 검토</span> <span style="color:var(--mute)">● 관망</span>';
  const boot=()=>kakao.maps.load(async()=>{
   KM=new kakao.maps.Map($('lmap'),{center:new kakao.maps.LatLng(37.3595,127.1135),level:6});
   KM.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);
@@ -1163,11 +1172,11 @@ function initKakao(){
    ps.keywordSearch(c.qn||(c.name+' 아파트'),(d,stt)=>{if(stt===kakao.maps.services.Status.OK&&d.length){const a=d.find(x=>x.category_group_code==='AP'||/아파트/.test(x.category_name))||d[0];cache[c.id]=[+a.y,+a.x];try{localStorage.setItem('bg-geo-k',JSON.stringify(cache))}catch(e){}res(cache[c.id])}else res(null)},{location:ctr,radius:15000,sort:kakao.maps.services.SortBy.ACCURACY})});
   const bounds=new kakao.maps.LatLngBounds();let n=0;
   for(const c of D){const p=await geo(c);if(!p)continue;const ll=new kakao.maps.LatLng(p[0],p[1]);bounds.extend(ll);n++;
-   const j=bestJ(c),col=j?({g:'var(--mintk)',y:'var(--amb)',n:'var(--mute)',r:'var(--hot)'})[j.c]:'var(--mute)';
-   const el=document.createElement('button');el.type='button';el.setAttribute('aria-label',c.name);
-   el.style.cssText=`transform:translateY(-50%);display:inline-flex;align-items:center;gap:6px;background:var(--bg);color:var(--ink);border:2px solid ${col};border-radius:99px;padding:6px 11px;font:700 13px Pretendard,sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.15);cursor:pointer`;
-   el.className='kpin';el.innerHTML=`<i style="width:9px;height:9px;border-radius:50%;background:${col}"></i><span>${esc(short(c.name))}</span>`;el.onclick=()=>{if(KM.getLevel()>=6){KM.setLevel(4,{anchor:ll,animate:true});return}go('#d-'+c.id)};
-   new kakao.maps.CustomOverlay({position:ll,content:el,yAnchor:.5,clickable:true}).setMap(KM)}
+   const pk=pickK(c);if(!pk)continue;const VC={g:'#1d4ed8',y:'#b45309',n:'#6b7280',r:'#dc2626'}[pk.j.c],VB={g:'#2563eb',y:'#d97706',n:'#4b5563',r:'#dc2626'}[pk.j.c];
+   const el=document.createElement('button');el.type='button';el.className='kmk';el.setAttribute('aria-label',`${c.name} ${PL(c.id,pk.k)} 호가 ${eok(pk.a)} 적정 ${eok(pk.e.mid)} ${pk.j.v}`);
+   el.innerHTML=`<span class="h" style="background:${VB}">${Math.round(PYk(c.id+'|'+pk.k))}평<small>${pk.j.v}</small></span><span class="b"><span><i>호가</i><b>${eok(pk.a).replace('억','')}<u>억</u></b></span><span style="color:${VC}"><i>적정</i><b>${eok(pk.e.mid).replace('억','')}<u>억</u></b></span></span><span class="c" style="background:${VB}">${eok(pk.a)}</span><span class="t" style="--tc:${VB}"></span>`;
+   el.onclick=()=>{if(KM.getLevel()>=6){KM.setLevel(4,{anchor:ll,animate:true});return}go('#d-'+c.id+'-'+pk.k)};
+   new kakao.maps.CustomOverlay({position:ll,content:el,yAnchor:1,clickable:true,zIndex:{g:4,y:3,n:2,r:1}[pk.j.c]}).setMap(KM)}
   if(n)KM.setBounds(bounds,40,40,40,40);
   const zl=()=>$('lmap').classList.toggle('far',KM.getLevel()>=6);zl();kakao.maps.event.addListener(KM,'zoom_changed',zl);
  });
