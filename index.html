@@ -166,6 +166,11 @@ body.det .bnav{display:none}
 .rbt>i{position:absolute;top:0;bottom:0}.rbt>i:first-child{border-radius:99px 0 0 99px}.rbt>i:nth-last-of-type(1){border-radius:0 99px 99px 0}
 .szb{display:flex;flex-direction:column;align-items:center;line-height:1.2;min-width:72px}.szb b{font-size:15px}.szb small{font-size:11px;color:var(--mute);white-space:nowrap}
 .bdn{margin-top:10px;font-size:13px;opacity:.85}.bdn summary{cursor:pointer;font-weight:700}.bdn p{margin:6px 0 0;line-height:1.55}
+.hmapw{position:relative;display:block;height:200px;border-radius:16px;overflow:hidden;border:1px solid var(--line);cursor:pointer;margin-top:8px;background:var(--panel)}
+#hmap{position:absolute;inset:0}#hmap *{pointer-events:none}
+.hmapc{position:absolute;right:10px;bottom:10px;z-index:5;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:7px 12px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.hmk{display:inline-flex;align-items:baseline;gap:3px;background:#2563eb;color:#fff;font:800 12px Pretendard,sans-serif;padding:4px 7px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.25)}.hmk small{font-size:10px;font-weight:600;opacity:.85}
+.hmapx{display:flex;align-items:center;justify-content:center;height:100%;color:var(--mute);font-size:14px}
 .rbf{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;background:var(--mintk);border-radius:2px}
 .rbf em{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:800;color:#fff;background:var(--mintk);padding:2px 7px;border-radius:6px;white-space:nowrap}
 .rbd{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}.rbd.o{background:var(--bg);border:3px solid var(--hot)}
@@ -428,7 +433,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='';
-const VER='1796487034';
+const VER='1796487364';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,5);
@@ -1412,6 +1417,7 @@ function renderMain(){
   <div class="f"><span>${st.first?'생애최초 · LTV 70%':'LTV 40%'} · 한도 ${LIMIT(cap)}억</span><button data-hedit>예산 바꾸기</button></div><details class="bdn"><summary>대출은 이렇게 계산했어요</summary><p>살 수 있는 집값은 자기자본과 주택담보대출만으로 계산해요. 취득세·중개보수 약 ${eok(r.tax+r.fee)}은 따로 준비하세요.</p><p>분당구는 규제지역이라 무주택자 LTV 40%, 생애최초 70%이고, 집값 구간별 대출 한도(15억 이하 6억, 25억 이하 4억, 초과 2억)를 반영했어요. 소득에 따른 DSR 한도는 빠져 있으니 은행에서 꼭 확인하세요.</p></details></section>`}
  <section class="msec" aria-label="이번 주 판정"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>이번 주 판정</h2><span style="font-size:13px;color:var(--mute)">평형별 가장 싼 매물 기준</span></div>
   <div class="vt">${[['g','적극 검토'],['y','협상 후 검토'],['n','관망']].map(([c,t])=>`<button class="${c}" data-vf="${c}" aria-label="${t} ${cnt[c]}건 목록 보기"><span>${t}</span><b class="num">${cnt[c]}<small>건</small></b><em>목록 보기 ›</em></button>`).join('')}</div></section>
+ ${(()=>{const pool=hasB?hot.filter(x=>x.a<=cap):hot;const m={};pool.forEach(x=>{if(!m[x.c.id]||x.a<m[x.c.id].a)m[x.c.id]=x});window.__mini=Object.values(m);return `<section class="msec" aria-label="지도로 보기"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="font-size:18px">지도로 보기</h2><span style="font-size:13px;color:var(--mute)">${hasB?'예산 안 ':''}적극 검토 ${window.__mini.length}곳</span></div><div class="hmapw" data-gomap role="button" tabindex="0" aria-label="지도 탭에서 크게 보기"><div id="hmap"></div><span class="hmapc">지도에서 크게 보기 ›</span></div></section>`})()}
  <section class="msec" aria-label="예산 안 적극 검토"><h2>${hasB?'예산 안에서 지금 볼 만한 매물':'지금 볼 만한 적극 검토 매물'}</h2><div class="s">가장 싼 호가가 적정 매수가 안에 들어온 평형</div>
   ${inB.length?inB.map(card).join(''):`<div class="es"><span><b>예산 안의 적극 검토 매물이 없어요</b><span>예산을 바꾸거나 아래 평형을 살펴보세요</span></span></div>`}
   <div class="mleg"><span><i style="width:12px;height:12px;border-radius:50%;background:var(--hot)"></i>최저 호가</span><span><i style="width:12px;height:12px;border-radius:50%;border:2.5px solid var(--hot);box-sizing:border-box"></i>최고 호가</span><span><i style="width:16px;height:8px;border-radius:4px;background:var(--band)"></i>적정 구간</span><span><i style="width:16px;height:8px;border-radius:4px;background:var(--hotbg)"></i>역대 최고가 초과</span></div></section>
@@ -1420,6 +1426,7 @@ function renderMain(){
  <section class="msec" aria-label="지난주 대비 호가 변화"><h2 style="font-size:18px">지난주 대비 호가 변화</h2>${moves.length?`<div class="nl">${moves.slice(0,5).map(x=>row({c:x.c,k:x.k},`<b class="num">${eok(x.lo)}</b><span style="color:${x.d<0?'var(--mintk)':'var(--hot)'}">${x.d<0?'▼':'▲'} ${eok(Math.abs(x.d))}</span>`)).join('')}</div>`:`<div class="es">${icoT}<span><b>2주차 기록부터 보여드려요</b><span>${+ASK_DATE.slice(5,7)}월 ${+ASK_DATE.slice(8)}일이 첫 기록입니다. 다음 주에 호가가 내린 평형이 여기 뜹니다</span></span></div>`}</section>
  <button class="mall" data-v="home">전체 단지·평형 보기</button>
  <p style="text-align:center;margin:16px 0 0"><button data-v="info" style="border:0;background:none;color:var(--mute);font-size:14px;text-decoration:underline;min-height:44px">계산 기준과 데이터 안내</button></p>`;
+ requestAnimationFrame(initMini);
 }
 
 /* ---------- 단지 비교 ---------- */
@@ -1546,6 +1553,21 @@ function renderMap(){
 let KM=null;
 function pickK(c){const R={g:0,y:1,n:2,r:3};let b=null;Object.keys(c.t).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(!e||!L.length)return;const j=judge(e,L[0],L[0].p),x={k,e,j,a:L[0].p,d:Math.abs(+k-84)};if(!b||R[j.c]<R[b.j.c]||(R[j.c]===R[b.j.c]&&x.d<b.d))b=x});return b}
 function bestJ(c){let best=null;const rank={g:0,y:1,n:2,r:3};Object.keys(c.t).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(!e||!L.length)return;const j=judge(e,L[0],L[0].p);if(!best||rank[j.c]<rank[best.c])best=j});return best}
+let KMINI=null;
+function loadK(cb){if(window.kakao&&kakao.maps&&kakao.maps.Map)return cb();if(window.kakao&&kakao.maps&&kakao.maps.load)return kakao.maps.load(cb);(window.__kq=window.__kq||[]).push(cb);if(window.__kl)return;window.__kl=1;const sc=document.createElement('script');sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+encodeURIComponent(KAKAO_KEY)+'&autoload=false&libraries=services,clusterer';sc.onload=()=>kakao.maps.load(()=>{(window.__kq||[]).splice(0).forEach(f=>f())});sc.onerror=()=>{const h=$('hmap');if(h)h.innerHTML='<div class="hmapx">지도를 불러오지 못했어요</div>'};document.head.appendChild(sc)}
+function geoK(c){return new Promise(res=>{let cache={};try{cache=JSON.parse(localStorage.getItem('bg-geo-k')||'{}')}catch(e){}if(cache[c.id])return res(cache[c.id]);
+ const ps=new kakao.maps.services.Places(),ctr=new kakao.maps.LatLng(37.3595,127.1135);
+ ps.keywordSearch(c.qn||(c.name+' 아파트'),(d,stt)=>{if(stt===kakao.maps.services.Status.OK&&d.length){const a=d.find(x=>x.category_group_code==='AP'||/아파트/.test(x.category_name))||d[0];try{const c2=JSON.parse(localStorage.getItem('bg-geo-k')||'{}');c2[c.id]=[+a.y,+a.x];localStorage.setItem('bg-geo-k',JSON.stringify(c2))}catch(e){}res([+a.y,+a.x])}else res(null)},{location:ctr,radius:15000,sort:kakao.maps.services.SortBy.ACCURACY})})}
+function initMini(){const box=$('hmap');if(!box)return;const items=window.__mini||[];
+ if(!items.length){box.innerHTML='<div class="hmapx">표시할 적극 검토 단지가 없어요</div>';return}
+ loadK(async()=>{const b2=$('hmap');if(!b2)return;
+  const m=new kakao.maps.Map(b2,{center:new kakao.maps.LatLng(37.3595,127.1135),level:7,draggable:false,scrollwheel:false,disableDoubleClickZoom:true,keyboardShortcuts:false});
+  const bounds=new kakao.maps.LatLngBounds();let n=0;
+  for(const x of items){const p=await geoK(x.c);if(!p)continue;const ll=new kakao.maps.LatLng(p[0],p[1]);bounds.extend(ll);n++;
+   const el=document.createElement('span');el.className='hmk';el.innerHTML=`${eok(x.a)}<small>${Math.round(PYk(x.c.id+'|'+x.k))}평</small>`;
+   new kakao.maps.CustomOverlay({map:m,position:ll,content:el,yAnchor:1.2})}
+  if(n===1)m.setCenter(bounds.getSouthWest()),m.setLevel(5);else if(n)m.setBounds(bounds,30,30,30,30);KMINI=m});
+}
 function initKakao(){
  if(KM){KM.relayout();return}
  if(window.__kming)return;window.__kming=true;
@@ -1570,9 +1592,7 @@ function initKakao(){
   if(n)KM.setBounds(bounds,40,40,40,40);
   const zl=()=>$('lmap').classList.toggle('far',KM.getLevel()>=6);zl();kakao.maps.event.addListener(KM,'zoom_changed',zl);
  });
- if(window.kakao&&kakao.maps)return boot();
- const sc=document.createElement('script');sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+encodeURIComponent(KAKAO_KEY)+'&autoload=false&libraries=services,clusterer';sc.onload=boot;
- sc.onerror=()=>{KM=null;$('msvg').style.display='';$('lmap').style.display='none';$('mapnote').textContent='카카오맵을 불러오지 못해 개략도로 보여드립니다.'};document.head.appendChild(sc);
+ loadK(boot);setTimeout(()=>{if(!KM&&!(window.kakao&&kakao.maps&&kakao.maps.Map)){$('msvg').style.display='';$('lmap').style.display='none';$('mapnote').textContent='카카오맵을 불러오지 못해 개략도로 보여드립니다.';window.__kming=false}},8000);
 }
 async function initLeaflet(){
  if(LM)return;$('msvg').style.display='none';$('lmap').style.display='block';
@@ -1607,6 +1627,7 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTime
 
 document.addEventListener('click',ev=>{
  const xb=ev.target.closest('[data-exp]');if(xb){const id=xb.dataset.exp;st.exp=st.exp||[];st.exp=st.exp.includes(id)?st.exp.filter(x=>x!==id):[...st.exp,id];renderHome();renderSaved();return}
+ if(ev.target.closest('[data-gomap]')){go('#map');return}
  if(ev.target.closest('[data-hbud]')){st.budEdit=true;if(st.view!=='main'||document.body.classList.contains('det'))go('#main');else renderMain();window.scrollTo(0,0);setTimeout(()=>$('hcash')?.focus(),80);return}
  const hc=ev.target.closest('[data-hc]');if(hc){const i=$('hcash');if(i){i.value=hc.dataset.hc;i.dispatchEvent(new Event('input',{bubbles:true}))}return}
  if(ev.target.closest('[data-hgo]')){const v=parseFloat(($('hcash')||{}).value);if(!(v>0)){toast('자기자본을 억 원 단위로 넣어 주세요');$('hcash')?.focus();return}st.cash=v;st.cashSet=true;st.budEdit=false;save();renderAll();window.scrollTo(0,0);return}
