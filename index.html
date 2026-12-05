@@ -282,7 +282,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
 const VWORLD_KEY='';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='';
-const VER='1796477695';
+const VER='1796479690';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,5);
@@ -487,7 +487,7 @@ function loanHTML(key){
  <tr><td>LTV ${Math.round(ltv*100)}% (${st.first?'생애최초':st.reg?'규제지역':'비규제지역'})</td><td class="num">${eok(kb.mid*ltv)}</td></tr>
  <tr><td>시세 구간 한도 (${kb.mid<=15?'15억 이하':kb.mid<=25?'15억 초과~25억 이하':'25억 초과'})</td><td class="num">${eok(cap)}</td></tr>
  ${kb.lo?`<tr><td>KB 하한가 기준</td><td class="num">${eok(f(kb.lo))}</td></tr>`:''}${kb.hi?`<tr><td>KB 상한가 기준</td><td class="num">${eok(f(kb.hi))}</td></tr>`:''}</table>
- <p class="note" style="margin-top:8px">대출가능금액 = min(KB시세 × LTV, 시세 구간 한도). LTV는 규제지역 40%, 비규제지역 70%, 생애최초는 지역과 관계없이 70%. 한도는 KB시세 15억 이하 6억, 15억 초과~25억 이하 4억, 25억 초과 2억. 소득에 따른 DSR 한도는 빠져 있습니다.</p></div>`;
+ <p class="note" style="margin-top:8px">대출가능금액 = min(KB시세 × LTV, 시세 구간 한도). LTV는 규제지역 40%, 비규제지역 70%, 생애최초는 지역과 관계없이 70%. 한도는 생애최초 포함 모든 경우에 KB시세 15억 이하 6억, 15억 초과~25억 이하 4억, 25억 초과 2억. 소득에 따른 DSR 한도는 빠져 있습니다.</p></div>`;
 }
 function renderDetail(){
  const el=$('detail');
