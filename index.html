@@ -439,7 +439,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796523347';
+const VER='1796523548';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,5);
@@ -1105,19 +1105,19 @@ const MG=(()=>{const acc={};
   g[ym]=clamp(nb.length?med(nb):def,-.03,.03)}
  g.__n=acc;return g})();
 /* 거래일 t0 → 기준일 t1 까지의 가격 변동계수 */
-function tfac(t0,t1){let s=0,cur=t0;while(cur<t1){const d=new Date(cur),nx=new Date(d.getFullYear(),d.getMonth()+1,1).getTime(),en=Math.min(nx,t1);s+=(MG[ymOf(cur)]??0)*(en-cur)/(30.44*DAY);cur=en}return clamp(Math.exp(s),.7,1.6)}
+function tfac(t0,t1){let s=0,cur=t0;while(cur<t1){const d=new Date(cur),nx=new Date(d.getFullYear(),d.getMonth()+1,1).getTime(),en=Math.min(nx,t1);s+=(MG[ymOf(cur)]??0)*(en-cur)/(30.44*DAY);cur=en}return clamp(Math.exp(s),.8,1.3)}
 const wmed=w=>w.ps&&w.ps.length?med([...new Set(w.ps)]):(w.lo+w.hi)/2;
 function engine(c,k,asOf){
  asOf=asOf||T0;const key=c.id+'|'+k;
  const raw=(c.t[k]||[]).map(([d,f,p])=>({d,f,p,t:tOf(d),adj:f<=3?p/0.96:p})).filter(r=>r.t<=asOf).map(r=>({...r,age:Math.round((asOf-r.t)/DAY)})).sort((a,b)=>a.d<b.d?1:-1);
  if(!raw.length)return null;
- const win=1095;/* 최근 3년 실거래 */
+ let win=365;if(!raw.some(r=>r.age<=365))win=730;
  const inW=raw.filter(r=>r.age<=win);if(!inW.length)return null;
  raw.forEach(r=>{r.fx=tfac(r.t,asOf);r.adjT=r.adj*r.fx});
  const m0=med(inW.map(r=>r.adjT));
  raw.forEach(r=>{r.inW=r.age<=win;r.out=r.adjT<m0*0.85||r.adjT>m0*1.2});
  const used=inW.filter(r=>!r.out),n=used.length;
- /* ① 최근 3년 실거래: 거래별 시점 보정 후 중앙값 */
+ /* ① 최근 1년 실거래: 거래별 시점 보정 후 중앙값 */
  const tb=med(used.map(r=>r.adj)),A=med(used.map(r=>r.adjT));
  /* 6개월 추세선(그래프 표시용) */
  const s6=raw.filter(r=>r.age<=183&&!r.out);let m6=null,fit=null;
@@ -1151,7 +1151,7 @@ function engine(c,k,asOf){
  const maxD=hm>=tm?h.mx[1]:raw.find(r=>r.p===tm).d;
  /* 표본 신뢰도 */
  const la=raw[0].age,why=[];let sc=0;
- sc+=n>=10?2:n>=4?1:0;why.push(`3년 거래 ${n}건`);
+ sc+=n>=10?2:n>=4?1:0;why.push(`1년 거래 ${n}건`);
  if(W0&&W0.n>=5){sc++;why.push(`매물 ${W0.n}개`)}else why.push(W0&&W0.n?`매물 ${W0.n}개뿐`:'매물 수 정보 없음');
  if(cv!=null){if(cv<=.04){sc++;why.push(`가격 편차 ${(cv*100).toFixed(1)}%로 작음`)}else if(cv>.08){sc--;why.push(`가격 편차 ${(cv*100).toFixed(1)}%로 큼`)}else why.push(`가격 편차 ${(cv*100).toFixed(1)}%`)}
  if(la<=60){sc++;why.push(`최근 거래 ${la}일 전`)}else if(la>180){sc--;why.push(`최근 거래 ${la}일 전으로 오래됨`)}else why.push(`최근 거래 ${la}일 전`);
@@ -1275,7 +1275,7 @@ function renderDetail(){
  const age=2026-c.yr+1,q=encodeURIComponent('분당구 금곡동 '+c.name);
  const wk=weeks(key),A=wk[wk.length-1];
  let body='';
- if(!e){const hh=HIST[key];body=`<div class="hero"><div class="k">${PL(c.id,k)}</div><div class="sum"><div class="srow"><span class="lab">매물 호가</span><span class="val">${L.length?`<b class="num red">${eok(L[0].p)}${L.length>1?' ~ '+eok(L[L.length-1].p):''}</b>`:'<span class="mute">기록 없음</span>'}</span><span class="sub">${A&&A.n?'네이버 매물 '+A.n+'개':''}</span></div><div class="srow"><span class="lab">적정 매수가</span><span class="val"><span class="mute">계산 안 함</span></span><span class="sub">최근 3년 실거래가 없어 적정가를 내지 않았습니다</span></div>${hh?`<div class="srow"><span class="lab">역대 최고가</span><span class="val"><b class="num">${eok(hh.mx[0])}</b></span><span class="sub">${hh.mx[1].slice(2).replace(/-/g,'.')} · 넘으면 매수 포기</span></div>`:''}</div></div>`}
+ if(!e){const hh=HIST[key];body=`<div class="hero"><div class="k">${PL(c.id,k)}</div><div class="sum"><div class="srow"><span class="lab">매물 호가</span><span class="val">${L.length?`<b class="num red">${eok(L[0].p)}${L.length>1?' ~ '+eok(L[L.length-1].p):''}</b>`:'<span class="mute">기록 없음</span>'}</span><span class="sub">${A&&A.n?'네이버 매물 '+A.n+'개':''}</span></div><div class="srow"><span class="lab">적정 매수가</span><span class="val"><span class="mute">계산 안 함</span></span><span class="sub">최근 2년 실거래가 없어 적정가를 내지 않았습니다</span></div>${hh?`<div class="srow"><span class="lab">역대 최고가</span><span class="val"><b class="num">${eok(hh.mx[0])}</b></span><span class="sub">${hh.mx[1].slice(2).replace(/-/g,'.')} · 넘으면 매수 포기</span></div>`:''}</div></div>`}
  else{
   const lo=L.length?L[0].p:null,hi=L.length?L[L.length-1].p:null,exc=L.length&&lo>e.max;
   const askLine=!L.length?'<span class="mute">기록 없음</span>':`<b class="num red">${eok(lo)}${hi>lo?' ~ '+eok(hi):''}</b>`;
@@ -1290,13 +1290,13 @@ function renderDetail(){
   const s3t=e.s3n===2?` (${e.s3.map(r=>eok(r.p)).join(', ')})`:e.s3n===1?` (${e.s3[0].d.slice(2).replace(/-/g,'.')} ${eok(e.s3[0].p)})`:'';
   const why=`<details class="why"><summary>계산 근거 보기</summary>
    <table class="tr" style="margin-top:4px"><tr style="color:var(--mute);font-size:12.5px"><td>요소</td><td>값</td><td>비중</td></tr>
-   <tr><td>① 최근 3년 실거래 ${e.n}건을 거래별로 시점 보정한 뒤 중앙값 (보정 전 ${eok(e.tb)})</td><td class="num">${eok(e.A)}</td><td class="num">${ex('A')}</td></tr>
+   <tr><td>① 최근 ${e.win===365?'1년':'2년'} 실거래 ${e.n}건을 거래별로 시점 보정한 뒤 중앙값 (보정 전 ${eok(e.tb)})</td><td class="num">${eok(e.A)}</td><td class="num">${ex('A')}</td></tr>
    <tr><td>② 최근 3개월 실거래 ${e.s3n}건 ${e.Bm||'(거래 없음, 비중 재배분)'}${s3t}</td><td class="num">${eok(e.B)}</td><td class="num">${ex('B')}</td></tr>
    <tr><td>③ 현재 매물 호가 중앙값 ${e.Craw==null?'(기록 없음)':e.Cps?'(중복 매물 제거)':'(매물 최저·최고의 가운데)'}${e.Craw!=null&&Math.abs(e.Craw-e.C)>.001?` · ${eok(e.Craw)}이 ①의 ±10%를 벗어나 ${eok(e.C)}로 제한`:''}</td><td class="num">${eok(e.C)}</td><td class="num">${ex('C')}</td></tr>
    <tr><td>①②③ 가중평균</td><td class="num">${eok(e.b0)}</td><td></td></tr>
    <tr><td>④ 시장 추세: 4주 매물 중앙값 ${e.T==null?'':pct(e.T,2)+' · '}${e.Twhy}</td><td class="num">${e.Tok?pct(e.g4,2):'0%'}</td><td class="num">곱하기</td></tr>
    <tr><td><b>적정 기준가</b></td><td class="num"><b>${eok(e.base)}</b></td><td></td></tr>
-   <tr><td>⑤ 구간 폭 ±${(e.err*100).toFixed(1)}% · ${e.tier} (3년 ${e.n}건${e.cv!=null?`, 가격 편차 ${(e.cv*100).toFixed(1)}%`:''}${e.Tok?', 추세 변동 +0.5%p':''})</td><td class="num grn" colspan="2"><b>${eok(e.lo)}~${eok(e.hi)}</b></td></tr>
+   <tr><td>⑤ 구간 폭 ±${(e.err*100).toFixed(1)}% · ${e.tier} (1년 ${e.n}건${e.cv!=null?`, 가격 편차 ${(e.cv*100).toFixed(1)}%`:''}${e.Tok?', 추세 변동 +0.5%p':''})</td><td class="num grn" colspan="2"><b>${eok(e.lo)}~${eok(e.hi)}</b></td></tr>
    <tr><td>추천 매수가 = 적정 하단 · 협상 시작가 = 하단 −${(e.err/2*100).toFixed(2)}% · 최대 매수가 = 하단과 기준가의 가운데</td><td class="num" colspan="2">${eok(e.neg)} / ${eok(e.rec)} / ${eok(e.maxb)}</td></tr></table>
    <ul><li>판정: 적정 하단 이하 <b>적극 매수 검토</b> → 기준가 이하 <b>매수 추천</b> → 적정 상단 이하 <b>협상 후 매수</b> → 역대 최고가 이하 <b>신중 검토</b> → 그 위 <b>매수 비추천</b>. 저층(1~3층)은 기준가를 4% 낮춰 판정해요.</li><li>시점 보정: 같은 평형의 연속 실거래로 월별 변동률을 구해, 거래일부터 오늘까지의 변동계수를 거래마다 곱했어요.</li>${A?`<li>매물 호가 출처: 네이버 부동산 ${A.n?'매물 목록':'지도 대표 호가'}, ${A.w} 화면 기준</li>`:''}</ul></details>`;
   body=`<div class="dsec" data-sec="sum"><div class="hero"><div class="k">${PL(c.id,k)} · ${A?A.w.slice(5).replace('-','/'):'12/05'} 기준</div>${conf}
@@ -1311,7 +1311,7 @@ function renderDetail(){
    body+=`<h3>주별 매물 구간</h3><table class="tr wt"><tr style="color:var(--mute);font-size:12px;white-space:nowrap"><td>주</td><td>매물</td><td>최하단</td><td>최상단</td><td>하단 변동</td><td>상단 변동</td></tr>`+s.map((x,i)=>{const p=s[i+1];return `<tr><td class="num">${x.w.slice(5).replace('-','/')}${i===0?' (이번 주)':''}</td><td class="num">${x.n?x.n+'개':'대표'}</td><td class="num red">${eok(x.lo)}</td><td class="num red">${eok(x.hi)}</td><td class="num">${dd(x.lo,p&&p.lo)}</td><td class="num">${dd(x.hi,p&&p.hi)}</td></tr>`}).join('')+`</table>${s.length<2?'<p class="note">1주차 기록입니다. 매주 쌓이면 주간 변동률이 계산되어 적정 구간에 반영됩니다.</p>':''}`}
   const cc=(id,t,v,n)=>`<div class="cc"><div class="ct">${t}<b class="num">${v}</b></div><div class="fig"><svg id="${id}"></svg></div><p>${n}</p></div>`;
   body+=`</div><div class="dsec" data-sec="calc"><h3>적정 매수가 산출 요소</h3><div class="cg">
-   ${cc('c1','① 3년 실거래 시점 보정',`${eok(e.tb)} → ${eok(e.A)}`,`빈 점이 실제 거래가, 채운 점이 오늘 시점으로 보정한 값이에요. 보정 후 중앙값 ${eok(e.A)}`)}
+   ${cc('c1','① 1년 실거래 시점 보정',`${eok(e.tb)} → ${eok(e.A)}`,`빈 점이 실제 거래가, 채운 점이 오늘 시점으로 보정한 값이에요. 보정 후 중앙값 ${eok(e.A)}`)}
    ${cc('c2','② 3개월 실거래',e.B?`${e.Bm} ${eok(e.B)}`:'거래 없음',e.B?`공급 평당 ${man(e.B/PYk(key)*1e4)} · ${e.s3n}건`:'최근 3개월 거래가 없어 비중을 ①③에 재배분')}
    ${cc('c3','③ 현재 매물 중앙값',e.Craw?eok(e.Craw):'기록 없음',e.Craw?(e.Cps?'중복 매물을 뺀 호가 중앙값':'매물 최저·최고의 가운데 (개별 호가 기록 전)'):'매물 기록이 없어 제외')}
    ${cc('c4','④ 4주 매물 중앙값 추세',e.T==null?`${e.w5n}주 기록`:pct(e.T,2),e.Twhy)}</div>`;
@@ -1324,11 +1324,12 @@ function renderDetail(){
    <div class="fig" style="height:280px"><svg id="lt" role="img" aria-label="주별 매물 구간, 적정 매수 구간, 실거래 추이"></svg></div>
    <div class="legend"><span><i style="background:var(--hot)"></i>주별 매물 구간</span><span><i style="background:var(--band)"></i>적정 매수 구간</span><span><i style="background:var(--ink);border-radius:50%"></i>실거래</span><span><i style="background:var(--amb)"></i>연평균 실거래가</span></div>
    <p class="note">연평균은 국토교통부 실거래 집계(디아파트) 기준이며 2026년은 12월 3일까지입니다. 과거 적정 구간은 그 시점까지의 실거래로 다시 계산한 값이고, 주별 매물 구간은 ${wk.length?wk[0].w:'기록 시작'}부터 기록했습니다.</p>`;
-  body+=`</div><div class="dsec" data-sec="trade"><h3>실거래 요약</h3>
-   <div class="stats"><div><small>실거래 기준가</small><b class="num">${eok(e.tb)}</b></div><div><small>최근 거래일</small><b class="num">${e.last.slice(2).replace(/-/g,'.')}</b></div><div><small>역대 최고</small><b class="num">${eok(e.max)}</b></div><div><small>1년 최저</small><b class="num">${eok(e.min)}</b></div></div>
-   <h3>반영한 실거래</h3>
-   <table class="tr">${e.raw.map(r=>`<tr class="${r.out||!r.inW?'x':''}"><td class="num">${r.d.slice(2).replace(/-/g,'.')}</td><td class="num">${r.f}층</td><td class="num"><b>${eok(r.p)}</b></td><td style="font-size:12px;color:var(--mute)">${r.out?'특수거래 제외':!r.inW?'기준가 기간 밖':r.f<=3?'저층 보정':''}</td></tr>`).join('')}</table>
-   <p class="note">공개 실거래 정리 사이트의 최근 10건 기준이라 빠진 거래가 있을 수 있습니다.</p></div>`;
+  body+=`</div><div class="dsec" data-sec="trade"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">실거래</h3><div class="yrs" role="group" aria-label="실거래 기간">${[1,2,3].map(n=>`<button data-tyr="${n}" aria-pressed="${(st.tyr||1)===n}">${n}년</button>`).join('')}</div></div>
+   <div id="trbox">${tradeHTML(e)}</div>
+   <div class="fig" style="height:240px;margin-top:10px"><svg id="trc" role="img" aria-label="기간별 실거래 그래프"></svg></div>
+   <div class="legend"><span><i style="background:var(--ink);border-radius:50%"></i>실거래</span><span><i style="background:var(--bg);border:2px solid var(--ink);border-radius:50%"></i>저층(1~3층)</span><span><i style="background:var(--amb)"></i>연평균</span><span><i style="background:var(--band)"></i>현재 적정 구간</span></div>
+   <div id="trlist">${tradeList(e)}</div>
+   <p class="note">점은 평형별로 최근 거래 기록(최근 10건 안팎)이라 오래된 기간은 빠진 거래가 있어요. 연평균은 국토교통부 실거래 집계(디아파트) 기준이에요.</p></div>`;
  }
  el.innerHTML=`
  <div class="dh"><button class="back" id="back" aria-label="목록으로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5-7 7 7 7"/></svg></button><span class="sp dt">${esc(short(c.name))}</span>
@@ -1363,7 +1364,7 @@ function mticks(x0,x1,every=1){const a=[];let d=new Date(x0);d=new Date(d.getFul
 const none=(s,t)=>{s.innerHTML=`<text x="${s.clientWidth/2}" y="${s.clientHeight/2}" text-anchor="middle" class="ax" style="font-size:13px">${t}</text>`};
 const dotT=(x,y,r,fill,t)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="var(--ink)" stroke-width="1.2"><title>${t}</title></circle>`;
 function drawDetail(){if(!st.det)return;const c=D.find(d=>d.id===st.det.id),k=st.det.k,e=eg(c.id,k);if(!e)return;const L=listings(c.id,k);
- drawBand(e,L);drawFH(c,k);drawC1(e);drawC2(e,k);drawC3(e,k);drawC4(e);drawLT(e)}
+ drawBand(e,L);drawFH(c,k);drawC1(e);drawC2(e,k);drawC3(e,k);drawC4(e);drawLT(e);drawTR(e)}
 
 /* 메인: 판정 구간 자(ruler) — 적극 검토 / 협상 후 검토 / 관망 / 매수 포기 */
 function tw(t,fs){let w=0;for(const ch of String(t))w+=ch.charCodeAt(0)>255?fs*1.02:fs*.62;return w}
@@ -1393,7 +1394,7 @@ function drawFH(c,k){const s=$('fh');if(!s)return;const pts=[];for(let i=12;i>=0
  const z=pts[pts.length-1];h+=`<text x="${F.X(z.t)-8}" y="${F.Y(z.b)-9}" text-anchor="end" style="font-size:12px;font-weight:800;fill:var(--mintk)">${eok(z.b)}</text>`;s.innerHTML=h;
  const p4=pts.find(p=>p.t>=T0-28*DAY-1),v=$('fhv');if(v&&p4&&p4!==z)v.innerHTML=`4주 전 대비 <span class="${z.b>p4.b?'red':z.b<p4.b?'grn':''}">${pct(z.b/p4.b-1)}</span>`}
 function drawC1(e){const s=$('c1');if(!s)return;const x0=T0-e.win*DAY,x1=T0;const pts=e.raw.filter(r=>r.inW);
- if(!pts.length)return none(s,'최근 3년 거래가 없습니다');
+ if(!pts.length)return none(s,'최근 1년 거래가 없습니다');
  const F=frame(s,x0,x1,...yr([...pts.flatMap(r=>[r.adj,r.adjT]),e.lo,e.hi]),{xt:mticks(x0,x1,s.clientWidth<330?4:3)});if(!F)return;let h=F.h+fairBand(F,e.lo,e.hi,`기준가 ${eok(e.mid)}`);
  h+=`<line x1="${F.Lm}" x2="${F.W-F.R}" y1="${F.Y(e.A)}" y2="${F.Y(e.A)}" stroke="var(--hot)" stroke-width="2" stroke-dasharray="5 3"/><text x="${F.Lm+4}" y="${F.Y(e.A)-6}" style="font-size:12px;font-weight:800;fill:var(--hot)">보정 중앙값 ${eok(e.A)}</text>`;
  pts.forEach(r=>{const X=F.X(tOf(r.d));h+=`<line x1="${X}" x2="${X}" y1="${F.Y(r.adj)}" y2="${F.Y(r.adjT)}" stroke="var(--ink)" opacity=".35"/>`+dotT(X,F.Y(r.adj),3.5,'var(--bg)',`${r.d} ${r.f}층 ${eok(r.p)}`)+(r.out?'':dotT(X,F.Y(r.adjT),4.5,'var(--ink)',`${r.d} 보정 ×${r.fx.toFixed(3)} → ${eok(r.adjT)}`))});
@@ -1418,6 +1419,21 @@ function drawC4(e){const s=$('c4');if(!s)return;const w=weeks(e.key).slice(-8);
  const z=p[p.length-1];h+=`<text x="${z[0]-8}" y="${z[1]-9}" text-anchor="end" style="font-size:12px;font-weight:800;fill:var(--hot)">중앙값 ${eok(m[m.length-1])}</text>`;
  s.innerHTML=h}
 function bandAt(raw,t){const a=raw.filter(r=>{const g=(t-tOf(r.d))/DAY;return g>=0&&g<=365});if(a.length<2)return null;const m0=med(a.map(r=>r.adj)),u=a.filter(r=>r.adj>=m0*.85),m=med(u.map(r=>r.adj)),n=u.length,er=n>=10?.015:n>=5?.025:.035;return[m*(1-er),m*(1+er)]}
+function tradeSet(e){const N=st.tyr||1;return e.raw.filter(r=>r.age<=N*365)}
+function tradeHTML(e){const N=st.tyr||1,t=tradeSet(e);if(!t.length)return `<p class="note" style="margin-top:10px">최근 ${N}년 거래 기록이 없어요.</p>`;const ps=t.map(r=>r.p);
+ return `<div class="stats" style="margin-top:10px"><div><small>${N}년 거래</small><b class="num">${t.length}건</b></div><div><small>평균</small><b class="num">${eok(mean(ps))}</b></div><div><small>최저</small><b class="num">${eok(Math.min(...ps))}</b></div><div><small>최고</small><b class="num">${eok(Math.max(...ps))}</b></div></div>`}
+function tradeList(e){const t=tradeSet(e);if(!t.length)return'';return `<table class="tr" style="margin-top:8px">${t.map(r=>`<tr class="${r.out?'x':''}"><td class="num">${r.d.slice(2).replace(/-/g,'.')}</td><td class="num">${r.f}층</td><td class="num"><b>${eok(r.p)}</b></td><td style="font-size:12px;color:var(--mute)">${r.out?'특수거래 (적정가 제외)':r.inW?'적정가 반영':'적정가 기간 밖'}${r.f<=3?' · 저층':''}</td></tr>`).join('')}</table>`}
+function drawTR(e){const s=$('trc');if(!s)return;const N=st.tyr||1,x0=T0-N*365.25*DAY,x1=T0+10*DAY,t=tradeSet(e),h0=HIST[e.key];
+ const ya=h0?h0.y.map((v,i)=>v==null?null:[i===6?new Date(2026,5,15).getTime():new Date(2020+i,6,1).getTime(),v,2020+i]).filter(p=>p&&p[0]>=x0):[];
+ if(!t.length&&!ya.length)return none(s,`최근 ${N}년 거래가 없습니다`);
+ const vals=[...t.map(r=>r.p),...ya.map(p=>p[1]),e.lo,e.hi];
+ const F=frame(s,x0,x1,...yr(vals,.4),{xt:mticks(x0,x1,N===1?(s.clientWidth<420?3:2):N===2?6:6)});if(!F)return;let h=F.h;
+ h+=`<rect x="${F.X(T0-20*DAY)}" y="${F.Y(e.hi)}" width="${F.X(x1)-F.X(T0-20*DAY)}" height="${Math.max(F.Y(e.lo)-F.Y(e.hi),2)}" fill="var(--band)" opacity=".9"><title>현재 적정 ${eok(e.lo)}~${eok(e.hi)}</title></rect>`;
+ if(ya.length>1)h+=`<polyline points="${ya.map(p=>F.X(p[0])+','+F.Y(p[1])).join(' ')}" fill="none" stroke="var(--amb)" stroke-width="2.5"/>`;
+ ya.forEach(p=>h+=`<rect x="${F.X(p[0])-5}" y="${F.Y(p[1])-5}" width="10" height="10" fill="var(--amb)" transform="rotate(45 ${F.X(p[0])} ${F.Y(p[1])})"><title>${p[2]}년 평균 ${eok(p[1])}</title></rect><text x="${F.X(p[0])}" y="${F.Y(p[1])+20}" text-anchor="middle" style="font-size:11px;font-weight:700;fill:var(--amb)">${eok(p[1])}</text>`);
+ t.forEach(r=>h+=dotT(F.X(tOf(r.d)),F.Y(r.p),4.5,r.f<=3||r.out?'var(--bg)':'var(--ink)',`${r.d} ${r.f}층 ${eok(r.p)}`));
+ if(t.length){const m=t.reduce((a,b)=>b.p>a.p?b:a);h+=`<text x="${F.X(tOf(m.d))}" y="${F.Y(m.p)-10}" text-anchor="middle" style="font-size:12px;font-weight:800;fill:var(--ink)">최고 ${eok(m.p)}</text>`}
+ s.innerHTML=h}
 function drawLT(e){const s=$('lt');if(!s)return;const N=st.yrs||1,x0=T0-N*365.25*DAY,x1=T0+10*DAY,h0=HIST[e.key];
  const ya=h0?h0.y.map((v,i)=>v==null?null:[i===6?new Date(2026,5,15).getTime():new Date(2020+i,6,1).getTime(),v,2020+i]).filter(p=>p&&p[0]>=x0):[];
  const tr=e.raw.filter(r=>tOf(r.d)>=x0);
@@ -1573,7 +1589,7 @@ function renderBudget(){
 function renderInfo(){
  $('v-info').innerHTML=`<h3 style="margin-top:4px">이렇게 계산합니다</h3>
  <ul style="padding-left:20px;color:var(--mute);font-size:15px">
- <li>① 최근 3년 실거래(50%): 거래마다 그 거래일부터 오늘까지의 가격 변동계수를 곱해 오늘 시점으로 환산한 뒤 중앙값. 변동계수는 같은 평형의 연속 실거래로 구한 월별 변동률을 이어 만든 지수입니다.</li>
+ <li>① 최근 1년 실거래(50%, 1년 안에 거래가 없으면 2년): 거래마다 그 거래일부터 오늘까지의 가격 변동계수를 곱해 오늘 시점으로 환산한 뒤 중앙값. 변동계수는 같은 평형의 연속 실거래로 구한 월별 변동률을 이어 만든 지수입니다.</li>
  <li>② 최근 3개월 실거래(30%): 3건 이상 중앙값, 2건 평균(개별 가격 함께 표시), 1건은 그 가격, 0건이면 비중을 ①③에 재배분.</li>
  <li>③ 현재 매물 호가 중앙값(20%): 중복 매물을 뺀 중앙값(개별 호가 기록 전에는 최저·최고의 가운데). ①의 ±10% 안에서만 반영.</li>
  <li>④ 시장 추세: 4주 전과 현재의 매물 중앙값 변화율을, 1.5% 이상이고 4주 중 3주 이상 같은 방향일 때만 ±3% 안에서 곱합니다.</li>
@@ -1582,7 +1598,7 @@ function renderInfo(){
  <li>추천 매수가 = 적정 하단, 협상 시작가 = 하단에서 구간 폭의 절반 더 낮춘 값, 최대 매수가 = 하단과 기준가의 가운데. 적정 하단보다 2% 이상 낮은 매물은 급매 후보로 표시.</li>
  <li>매물 최저 호가가 계산된 적정 하단보다 낮으면, 적정 하단을 그 최저 호가로 내립니다.</li>
  <li>역대 최고가: 국토교통부 실거래 집계(디아파트)의 면적별 최고가.</li>
- <li>적정 기준가 = 최근 3년 실거래(거래별 시점 보정 후 중앙값) 50% + 최근 3개월 실거래 30% + 현재 매물 호가 중앙값 20%. 최근 4주 매물 중앙값 추세는 유의할 때만 곱해요. 구간 폭은 거래 수·가격 편차·변동성에 따라 ±2~7%. 판정: 적정 하단 이하 '적극 매수 검토', 기준가 이하 '매수 추천', 적정 상단 이하 '협상 후 매수', 역대 최고가 이하 '신중 검토', 그 위 '매수 비추천'. 저층(1~3층)은 기준가를 4% 낮춰 판정합니다.</li></ul>
+ <li>적정 기준가 = 최근 1년 실거래(거래별 시점 보정 후 중앙값) 50% + 최근 3개월 실거래 30% + 현재 매물 호가 중앙값 20%. 최근 4주 매물 중앙값 추세는 유의할 때만 곱해요. 구간 폭은 거래 수·가격 편차·변동성에 따라 ±2~7%. 판정: 적정 하단 이하 '적극 매수 검토', 기준가 이하 '매수 추천', 적정 상단 이하 '협상 후 매수', 역대 최고가 이하 '신중 검토', 그 위 '매수 비추천'. 저층(1~3층)은 기준가를 4% 낮춰 판정합니다.</li></ul>
  <h3>데이터와 한계</h3>
  <p style="color:var(--mute);font-size:15px">실거래는 국토교통부 공개 실거래가를 정리한 디아파트(dapt.kr)의 단지·면적별 최근 10건에서 2026년 12월 5일에 옮겼습니다. 계약 후 30일 안에 신고되므로 최근 한 달은 덜 잡힙니다. 큰 결정 전에는 <a href="https://rt.molit.go.kr" style="color:var(--ink)">국토교통부 실거래가 공개시스템</a>에서 다시 확인하세요.</p>
  <p style="color:var(--mute);font-size:15px">빨간 호가 일부는 네이버 부동산 지도 말풍선에 표시된 단지별 대표 매매 호가를 2026년 12월 5일 화면에서 옮긴 것입니다(평형당 한 개). 매물 목록을 받은 평형은 주마다 최저·최고 호가를 기록합니다. KB부동산 시세는 이용자가 직접 넣으며 그 기기에만 저장됩니다. 청솔마을주공6단지는 실거래 자료를 찾지 못해 빠졌습니다.</p>
@@ -1709,6 +1725,7 @@ document.addEventListener('click',ev=>{
  const o=ev.target.closest('[data-open]');if(o){go('#d-'+o.dataset.open+(o.dataset.k?'-'+o.dataset.k:''));return}
  if(ev.target.closest('#back')){history.length>1?history.back():go('#'+st.view);return}
  if(ev.target.closest('#share')){const u=location.href;navigator.clipboard?.writeText(u).then(()=>toast('링크를 복사했습니다'),()=>toast(u));return}
+ const ty=ev.target.closest('[data-tyr]');if(ty){st.tyr=+ty.dataset.tyr;save();document.querySelectorAll('[data-tyr]').forEach(x=>x.setAttribute('aria-pressed',x===ty));const c=D.find(d=>d.id===st.det.id),e=eg(c.id,st.det.k);$('trbox').innerHTML=tradeHTML(e);$('trlist').innerHTML=tradeList(e);drawTR(e);return}
  const yb=ev.target.closest('[data-yrs]');if(yb){st.yrs=+yb.dataset.yrs;save();document.querySelectorAll('[data-yrs]').forEach(x=>x.setAttribute('aria-pressed',x===yb));drawDetail();return}
  if(ev.target.closest('[data-ask]')){openAsk();return}
  const sb=ev.target.closest('[data-sec-t]');if(sb){st.sec=sb.dataset.secT;save();document.querySelector('.dbody').dataset.cur=st.sec;document.querySelectorAll('[data-sec-t]').forEach(x=>x.setAttribute('aria-selected',x===sb));sb.scrollIntoView({inline:'center',block:'nearest'});const dn=document.querySelector('.dnav');if(innerWidth<900&&dn&&dn.getBoundingClientRect().top<=60)window.scrollTo(0,dn.offsetTop-52);drawDetail();return}
