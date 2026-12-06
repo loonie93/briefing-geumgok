@@ -533,7 +533,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796573415';
+const VER='1796576717';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,6);
@@ -1515,7 +1515,9 @@ function renderDetail(){
   const lo=L.length?L[0].p:null,hi=L.length?L[L.length-1].p:null,exc=L.length&&lo>e.max;
   const askLine=(!L.length?'<span class="mute">기록 없음</span>':`<b class="num red">${eok(lo)}${hi>lo?' ~ '+eok(hi):''}</b>`)+(DEMO&&!c.L?`<button class="ownreg" data-ownreg="${key}">매물 등록</button>`:'')+(L[0]&&L[0].own?`<button class="ownb" data-ownv="${L[0].own.oid}">최저 매물 호가 · 소유자 등록 매물 ›</button>`:'');
   const askSub=A?(A.n?`네이버 매물 ${A.n}개의 최저~최고`:'네이버 지도 대표 호가'):'매물 기록 없음';
-  const verdict=L.length?`<div class="vline">`+L.map((l,i)=>{const j=judge(e,l,lo);return `<span><span class="vp ${j.c}">${j.v}</span> ${L.length>1?(i?'최고':'최저'):'호가'} <b class="num red">${eok(l.p)}</b></span>`}).join('<span style="color:var(--line)">|</span>')+`</div>`:'';
+  /* 판정은 최저가, 중위값에 가장 가까운 매물, 최고가 세 가지만 */
+  const vsel=(()=>{const n=L.length;if(n<=1)return L.map(l=>[l,'호가']);if(n===2)return[[L[0],'최저'],[L[1],'최고']];const ps=L.map(l=>l.p).slice().sort((x,y)=>x-y),m=n%2?ps[(n-1)/2]:(ps[n/2-1]+ps[n/2])/2;let bi=1;for(let i=1;i<n-1;i++)if(Math.abs(L[i].p-m)<Math.abs(L[bi].p-m))bi=i;return[[L[0],'최저'],[L[bi],'중위'],[L[n-1],'최고']]})();
+  const verdict=L.length?`<div class="vline">`+vsel.map(([l,t])=>{const j=judge(e,l,lo);return `<span><span class="vp ${j.c}">${j.v}</span> ${t} <b class="num red">${eok(l.p)}</b></span>`}).join('<span style="color:var(--line)">|</span>')+`</div>${L.length>3?`<p class="note" style="margin:4px 0 0">매물 ${L.length}개 중 최저가, 중위값에 가장 가까운 가격, 최고가만 판정했어요.</p>`:''}`:'';
   const j0=L.length?judge(e,L[0],lo):null;
   const rowsS=[[`매물 호가 <button class="albtn${AL()[key]?' on':''}" data-al aria-label="매물 호가 알림 설정"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${AL()[key]?'알림 켜짐':'알림'}</button>`,askLine,askSub],['적정 기준가',`<b class="num grn">${eok(e.base)}</b>`,`적정 구간 ${eok(e.lo)} ~ ${eok(e.hi)} (±${(e.err*100).toFixed(1)}%, ${e.tier})`],[c.L?'3년 내 최고가':'역대 최고가',`<b class="num">${eok(e.max)}</b>`,`${e.maxD.slice(2).replace(/-/g,'.')}`]];
   const guide=`<div class="pg3"><div><small>협상 시작가</small><b class="num">${eok(e.neg)}</b><span>처음 제안할 가격</span></div><div class="on"><small><span aria-hidden="true">★</span> 추천 매수가</small><b class="num">${eok(e.rec)}</b><span>이 가격 이하면 적극 매수 검토</span></div><div><small>최대 매수가</small><b class="num">${eok(e.maxb)}</b><span>이 이상은 매수 비추천</span></div></div>`;
