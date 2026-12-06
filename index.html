@@ -459,7 +459,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796539996';
+const VER='1796540133';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,5);
@@ -1247,7 +1247,7 @@ function fsheetHTML(sec){const f=FF();const chip=(grp,v,t,on,n)=>`<button class=
  const n=D.filter(c=>inR(c)&&Object.keys(c.t).some(k=>passK(c.id,k))).length;
  return `<div class="fsh"><b>${ti}</b><button class="x" data-fc aria-label="닫기">×</button></div>${h}<div class="fsf"><button class="btn" data-fr style="flex:0 0 auto">초기화</button><button class="btn cta" data-fc style="flex:1">단지 ${n}개 보기</button></div>`}
 function openF(sec){st.fsec=sec;const el=$('fsheet');el.querySelector('.fsb').innerHTML=fsheetHTML(sec);el.hidden=false}
-function applyF(){save();renderFbar();if(!$('fsheet').hidden)$('fsheet').querySelector('.fsb').innerHTML=fsheetHTML(st.fsec);if(st.view==='map'){if(window.kmDraw)window.kmDraw()}else renderHome()}
+function applyF(){save();renderFbar();if(!$('fsheet').hidden)$('fsheet').querySelector('.fsb').innerHTML=fsheetHTML(st.fsec);if(st.view==='map'){if(window.kmDraw)window.kmDraw(true)}else renderHome()}
 function renderRg(){renderFbar();return;const el=$('rgchips');if(!el)return;const cnt={};D.forEach(c=>{const r=rgOf(c);cnt[r]=(cnt[r]||0)+1});el.innerHTML=[['all','전 지역',D.length],...RGS.filter(r=>cnt[r]).map(r=>[r,r+(r==='죽전'||r==='보정'||r==='마북'||r==='동천'?'(용인)':''),cnt[r]])].map(([v,t,n])=>`<button class="chip" data-rg="${v}" aria-pressed="${(st.rg||'all')===v}">${t} <small style="opacity:.6">${n}</small></button>`).join('')}
 function filtered(){
  const q=st.q.trim().replace(/\s/g,'');const cap=CAP();
@@ -1762,13 +1762,17 @@ function initKakao(){
   const POS={};for(const c of D){const p=await geo(c);if(p)POS[c.id]=new kakao.maps.LatLng(p[0],p[1])}
   const cs={width:'54px',height:'54px',lineHeight:'54px',borderRadius:'50%',background:'rgba(37,99,235,.82)',border:'3px solid rgba(255,255,255,.9)',color:'#fff',textAlign:'center',fontWeight:'800',fontSize:'17px',boxShadow:'0 2px 6px rgba(0,0,0,.25)',fontFamily:'Pretendard,sans-serif'};
   const cl=new kakao.maps.MarkerClusterer({map:KM,averageCenter:true,minLevel:6,gridSize:64,minClusterSize:2,styles:[cs,{...cs,width:'64px',height:'64px',lineHeight:'64px'}],calculator:[6]});
-  window.kmDraw=()=>{cl.clear();const ovs=[];for(const c of D){const ll=POS[c.id];if(!ll||!inR(c))continue;
-   const pk=pickK(c);if(!pk)continue;const VC={g:'#1d4ed8',b:'#0f766e',y:'#b45309',n:'#6b7280',r:'#dc2626'}[pk.j.c],VB={g:'#2563eb',b:'#0d9488',y:'#d97706',n:'#4b5563',r:'#dc2626'}[pk.j.c];
+  window.kmDraw=(fit)=>{cl.clear();const ovs=[],pts=[];for(const c of D){const ll=POS[c.id];if(!ll||!inR(c))continue;
+   const pk=pickK(c);if(!pk)continue;pts.push(ll);const VC={g:'#1d4ed8',b:'#0f766e',y:'#b45309',n:'#6b7280',r:'#dc2626'}[pk.j.c],VB={g:'#2563eb',b:'#0d9488',y:'#d97706',n:'#4b5563',r:'#dc2626'}[pk.j.c];
    const el=document.createElement('button');el.type='button';el.className='kmk';el.setAttribute('aria-label',`${c.name} ${PL(c.id,pk.k)} 호가 ${eok(pk.a)} 적정 ${eok(pk.e.mid)} ${pk.j.v}`);
    el.innerHTML=`<span class="h" style="background:${VB}">${Math.round(PYk(c.id+'|'+pk.k))}평<small>${pk.j.v}</small></span><span class="b"><span><i>호가</i><b>${eok(pk.a).replace('억','')}<u>억</u></b></span><span style="color:${VC}"><i>적정</i><b>${eok(pk.e.mid).replace('억','')}<u>억</u></b></span></span><span class="c" style="background:${VB}">${eok(pk.a)}</span><span class="t" style="--tc:${VB}"></span>`;
    el.onclick=()=>{if(KM.getLevel()>=6){KM.setLevel(4,{anchor:ll,animate:true});return}go('#d-'+c.id+'-'+pk.k)};
    ovs.push(new kakao.maps.CustomOverlay({position:ll,content:el,yAnchor:1,clickable:true,zIndex:{g:5,b:4,y:3,n:2,r:1}[pk.j.c]}))}
-   cl.addMarkers(ovs);const nt=$('mapcnt');if(nt)nt.textContent=fCount()?`필터에 맞는 단지 ${ovs.length}개`:''};
+   cl.addMarkers(ovs);const nt=$('mapcnt');if(nt)nt.textContent=fCount()?(ovs.length?`필터에 맞는 단지 ${ovs.length}개`:'필터에 맞는 단지가 없어요'):'';
+   if(fit){if(!fCount()){KM.setLevel(5);KM.panTo(new kakao.maps.LatLng(37.3565,127.1105))}
+    else if(pts.length===1){KM.setLevel(4);KM.panTo(pts[0])}
+    else if(pts.length>1){const med=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]},my=med(pts.map(q=>q.getLat())),mx=med(pts.map(q=>q.getLng()));
+     let keep=pts.filter(q=>Math.abs(q.getLat()-my)<.09&&Math.abs(q.getLng()-mx)<.11);if(!keep.length)keep=pts;const bd=new kakao.maps.LatLngBounds();keep.forEach(q=>bd.extend(q));KM.setBounds(bd,70,40,40,40);if(KM.getLevel()<4)KM.setLevel(4)}}};
   window.kmDraw();
   /* 기본: 레벨 5(축척 250m), 서비스 지역 안에 있으면 내 위치 중심 */
   KM.setCenter(new kakao.maps.LatLng(37.3565,127.1105));KM.setLevel(5);
