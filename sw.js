@@ -19,6 +19,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;      // 지도·폰트 등 외부 요청은 건드리지 않음
+  if (url.pathname.startsWith('/apt/')) return;          // 단지별 정적 페이지는 그대로 네트워크로
   if (url.pathname.endsWith('/version.txt')) return;    // 새 버전 확인은 항상 네트워크로
 
   e.respondWith(

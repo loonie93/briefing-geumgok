@@ -29,10 +29,16 @@ jobs:
           MOLIT_KEY: ${{ secrets.MOLIT_KEY }}
           KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
         run: python3 scripts/update_rt.py ${{ github.event.inputs.months || '3' }} ${{ github.event.inputs.rebuild == 'true' && '--rebuild' || '' }}
+      - name: 단지별 페이지·사이트맵 다시 만들기
+        continue-on-error: true
+        run: |
+          pip install -q playwright
+          python3 -m playwright install --with-deps chromium
+          python3 scripts/build_seo.py
       - name: 커밋·푸시
         if: ${{ !cancelled() }}
         run: |
-          git add index.html version.txt data/rt
+          git add index.html version.txt data/rt apt sitemap.xml
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
