@@ -496,7 +496,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796545463';
+const VER='1796545682';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,6);
@@ -1664,6 +1664,7 @@ function renderMain(){
  const icoT='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--mute)" stroke-width="1.8" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>';
  const row=(x,right)=>`<button data-open="${x.c.id}" data-k="${x.k}"><span><b style="font-size:16px">${esc(x.c.name)}</b><small>${PL(x.c.id,x.k)}</small></span><span class="pr">${right}</span></button>`;
  el.innerHTML=`<div class="mh"><p>${+ASK_DATE.slice(5,7)}월 ${+ASK_DATE.slice(8)}일 기준 · ${D.length}개 단지 · ${nPy}개 평형</p></div>
+ ${briefHTML()}
  ${(!st.cashSet||st.budEdit)?`<section class="bud" aria-label="내 예산 입력"><div><div class="k">${st.cashSet?'예산 바꾸기':'집 사는 데 쓸 수 있는 내 돈(자기자본) 기준'}</div><div style="font-size:24px;font-weight:800;margin-top:4px;line-height:1.35">예산을 알려주세요</div></div>
   <label class="in"><input id="hcash" type="number" inputmode="decimal" min="0" step="0.1" placeholder="예: 8" value="${st.cashSet?st.cash:''}" aria-label="자기자본 (억 원)"><span>억 원</span></label>
   <div class="ch" role="group" aria-label="빠른 입력">${[3,5,8,10,15].map(v=>`<button data-hc="${v}" aria-pressed="${st.cashSet&&st.cash===v}">${v}억</button>`).join('')}</div>
@@ -1680,7 +1681,7 @@ function renderMain(){
   ${inB.length?inB.map(card).join(''):`<div class="es"><span><b>예산 안의 적극 매수 검토 매물이 없어요</b><span>예산을 바꾸거나 아래 평형을 살펴보세요</span></span></div>`}
   <div class="mleg"><span><i style="width:12px;height:12px;border-radius:50%;background:var(--hot)"></i>최저 호가</span><span><i style="width:12px;height:12px;border-radius:50%;border:2.5px solid var(--hot);box-sizing:border-box"></i>최고 호가</span><span><i style="width:16px;height:8px;border-radius:4px;background:var(--band)"></i>적정 구간</span><span><i style="width:16px;height:8px;border-radius:4px;background:var(--hotbg)"></i>역대 최고가 초과</span></div></section>
  ${near.length?`<section class="msec" aria-label="예산을 조금 넘는 적극 검토"><h2 style="font-size:18px">예산을 조금 넘는 적극 검토</h2><div class="nl">${near.map(x=>row(x,`<b class="num">${eok(x.a)}</b><span>예산 ${eok(x.a-cap)} 초과</span>`)).join('')}</div></section>`:''}
- ${briefHTML()}${underHTML()}
+ ${underHTML()}
  <section class="msec" aria-label="관심 단지"><h2 style="font-size:18px">관심 단지</h2>${favs.length?`<div class="nl">${favs.map(x=>row(x,`<span class="vp ${x.j.c}">${x.j.v}</span><b class="num" style="margin-top:4px">${eok(x.a)}</b>`)).join('')}</div>`:`<div class="es">${icoH}<span><b>하트를 누른 단지가 여기 모입니다</b><span>판정이 바뀌면 이 자리에서 먼저 보여드려요</span></span></div>`}</section>
  <section class="msec" aria-label="지난주 대비 호가 변화"><h2 style="font-size:18px">지난주 대비 호가 변화</h2>${moves.length?`<div class="nl">${moves.slice(0,5).map(x=>row({c:x.c,k:x.k},`<b class="num">${eok(x.lo)}</b><span style="color:${x.d<0?'var(--mintk)':'var(--hot)'}">${x.d<0?'▼':'▲'} ${eok(Math.abs(x.d))}</span>`)).join('')}</div>`:`<div class="es">${icoT}<span><b>2주차 기록부터 보여드려요</b><span>${+ASK_DATE.slice(5,7)}월 ${+ASK_DATE.slice(8)}일이 첫 기록입니다. 다음 주에 호가가 내린 평형이 여기 뜹니다</span></span></div>`}</section>
  <button class="mall" data-v="home">전체 단지·평형 보기</button>${RGX&&RGX.regions.length?'<button class="mall" data-rgo style="margin-top:8px">서울·경기 다른 지역 단지 보기</button>':''}
@@ -1732,7 +1733,7 @@ const RGC={};
 function regStat(rg){if(RGC[rg])return RGC[rg];const b=brief(),md=a=>{a=a.slice().sort((x,y)=>x-y);const n=a.length;return n?n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2:null},inR=c=>!rg||rg===cityOf(c)||rg===rgOf(c),now=[],prev=[];let hot=0,keys=0;
  D.filter(inR).forEach(c=>Object.keys(c.t).forEach(k=>{const py=PYk(c.id+'|'+k);c.t[k].forEach(t=>{const age=(b.t1-tOf(t[0]))/DAY,v=(t[1]<=3?t[2]/.96:t[2])/py*1e4;if(age<=92)now.push(v);else if(age<=184)prev.push(v)});const e=eg(c.id,k),L=listings(c.id,k);if(e&&L.length){keys++;if(judge(e,L[0],L[0].p).c==='g')hot++}}));
  return RGC[rg]={n:now.length,pn:prev.length,ppy:md(now),chg:now.length>=5&&prev.length>=5?md(now)/md(prev)-1:null,hot,keys}}
-function briefHTML(){const b=brief(),tab=st.bf||'nw',rg=st.brg||'',f=d=>`${d.getMonth()+1}/${d.getDate()}`,inR=x=>!rg||rg===x.city||rg===x.rg,L=b[tab].filter(inR),sh=st.bfAll?L:L.slice(0,5),S=regStat(rg);
+function briefHTML(){const b=brief(),tab=st.bf||'nw',rg=st.brg||'',f=d=>`${d.getMonth()+1}/${d.getDate()}`,inR=x=>!rg||rg===x.city||rg===x.rg,L=b[tab].filter(inR),sh=st.bfAll?L:L.slice(0,3),S=regStat(rg);
  const rgs=RGS.filter(r=>D.some(c=>rgOf(c)===r)),lab=r=>r===''?'전체':r==='성남'?'분당':r==='용인'?'용인 수지·기흥':r.endsWith('동')?r:r+'동';
  const tile=(k,t,cls)=>`<button data-bf="${k}" aria-pressed="${tab===k}"><span>${t}</span><b class="num ${cls}">${b[k].filter(inR).length}<small>건</small></b></button>`;
  const row=x=>`<button data-open="${x.c.id}" data-k="${x.k}"><span><b style="font-size:16px">${esc(x.c.name)}</b><small>${PL(x.c.id,x.k)} · ${x.d.slice(5).replace('-','/')} · ${x.f}층</small></span><span class="pr"><b class="num">${eok(x.p)}</b>${tab==='hi'?`<span style="color:var(--hot)">▲ ${eok(x.up)} 신고가</span>`:tab==='dn'?`<span style="color:var(--mintk)">▼ ${eok(-x.dn)}</span>`:x.up?'<span style="color:var(--hot)">신고가</span>':''}</span></button>`;
@@ -1741,8 +1742,8 @@ function briefHTML(){const b=brief(),tab=st.bf||'nw',rg=st.brg||'',f=d=>`${d.get
  <div class="brc" role="group" aria-label="지역">${['','성남','용인',...rgs].map(r=>`<button data-brg="${r}" aria-pressed="${rg===r}">${lab(r)}</button>`).join('')}</div>
  <div class="brs">${sumT}</div>
  <div class="bft">${tile('nw','신규 실거래','')}${tile('hi','신고가','red')}${tile('dn','하락 거래','grn')}</div>
- ${L.length?`<div class="nl">${sh.map(row).join('')}</div>${L.length>5?`<button class="mall" data-bfall style="margin-top:8px">${st.bfAll?'접기':`${L.length}건 모두 보기`}</button>`:''}`:'<div class="empty" style="padding:14px">이 기간에 해당하는 거래가 없어요</div>'}
- <p class="note" style="margin-top:8px">국토부 실거래 신고 기준이라 최근 계약은 늦게 잡힐 수 있어요. 신고가는 역대 최고가를 넘은 거래, 하락 거래는 직전 3건 중앙값보다 3% 넘게 낮은 거래(1~3층 제외)예요. 평당가는 공급면적 기준이고 거래된 평형 구성에 따라 달라질 수 있어요.</p></section>`}
+ ${L.length?`<div class="nl">${sh.map(row).join('')}</div>${L.length>3?`<button class="mall" data-bfall style="margin-top:8px">${st.bfAll?'접기':`${L.length}건 모두 보기`}</button>`:''}`:'<div class="empty" style="padding:14px">이 기간에 해당하는 거래가 없어요</div>'}
+ <details class="bdn" style="margin-top:8px"><summary style="font-size:13px;color:var(--mute);cursor:pointer">브리핑 기준 보기</summary><p class="note" style="margin-top:6px">국토부 실거래 신고 기준이라 최근 계약은 늦게 잡힐 수 있어요. 신고가는 역대 최고가를 넘은 거래, 하락 거래는 직전 3건 중앙값보다 3% 넘게 낮은 거래(1~3층 제외)예요. 평당가는 공급면적 기준이고 거래된 평형 구성에 따라 달라질 수 있어요.</p></details></section>`}
 function underHTML(){const L=Object.values(relAll()).filter(r=>r.d<=-.05).sort((a,b)=>a.d-b.d);if(!L.length)return '';const sh=st.udAll?L.slice(0,20):L.slice(0,5);
  return `<section class="msec" aria-label="상대적 저평가 후보"><h2 style="font-size:18px">상대적 저평가 후보</h2><p class="csub" style="margin:2px 0 10px">같은 동네 비슷한 평형보다 2~3년 새 덜 오른 곳이에요.</p>
  <div class="nl">${sh.map(r=>`<button data-open="${r.c.id}" data-k="${r.k}"><span><b style="font-size:16px">${esc(r.c.name)}</b><small>${PL(r.c.id,r.k)} · ${r.scope} ${r.n}곳과 비교</small></span><span class="pr"><b class="num" style="color:var(--mintk)">${pct(r.d)}</b><span style="color:var(--mute);font-weight:500;white-space:nowrap">${pct(r.g)} vs 주변 ${pct(r.pg)}</span></span></button>`).join('')}</div>
