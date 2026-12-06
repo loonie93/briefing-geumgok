@@ -372,6 +372,21 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .cpk button:disabled{opacity:.35}
 .cks{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:6px}.cks button{font-size:11px;padding:3px 6px}
 .cks button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ownreg{margin-left:8px;padding:4px 10px;border-radius:99px;border:0;background:#3b7cf6;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;vertical-align:middle;min-height:28px}
+.ownb{display:block;margin-top:6px;padding:6px 10px;border-radius:10px;border:0;background:var(--mint);color:var(--mintk);font-size:13px;font-weight:800;cursor:pointer;text-align:left}
+.osh{display:flex;justify-content:space-between;align-items:center;font-size:18px}.osh button{border:0;background:none;font-size:18px;color:var(--mute);min-width:40px;min-height:40px;cursor:pointer}
+#ownsheet h4{margin:18px 0 8px;font-size:15px}#ownsheet h4 small{font-weight:500;color:var(--mute);font-size:12.5px}
+.osn{font-size:13.5px;color:var(--mute);line-height:1.55;margin:6px 0 0}.osn b{color:var(--ink)}
+.odemo{background:var(--ambbg);color:var(--amb);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;margin:10px 0 0;line-height:1.5}
+.ofl{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mute);font-weight:600;margin-top:10px}.ofl input{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:16px;font-weight:700;padding:11px 12px;font-family:inherit;min-width:0;width:100%}
+.og2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.oerr{font-size:12.5px;color:var(--hot);margin-top:4px;min-height:1em}.oerr.ok{color:var(--mintk)}
+.oseg{display:flex;gap:6px}.oseg button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;padding:0 4px}.oseg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ophs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ophs.d2{grid-template-columns:1fr 1fr}.oph{position:relative;aspect-ratio:1;border:1.5px dashed var(--line);border-radius:12px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;cursor:pointer;background:var(--panel)}
+.ophs.d2 .oph{aspect-ratio:auto;min-height:56px;align-items:center}.oph i{position:absolute;inset:0;background-size:cover;background-position:center}.oph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.oph span{position:relative;font-size:12px;font-weight:700;color:var(--mute);padding:4px 6px}.oph.has{border-style:solid}.oph.has:not(.doc) span{background:rgba(0,0,0,.55);color:#fff;width:100%;text-align:center}.oph.doc{border-color:var(--mintk)}.oph.doc span{color:var(--mintk)}
+.ophs.view .oph{cursor:default;border-style:solid}
+.oag{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--mute);margin-top:14px;line-height:1.5}.oag input{width:20px;height:20px;flex:none;accent-color:#3b7cf6}
+.ovh{display:flex;flex-direction:column;gap:3px;align-items:flex-start;margin-top:10px}.ovh b{font-size:17px;margin-top:6px}.ovh small{font-size:13px;color:var(--mute)}.ovh .big{font-size:34px;font-weight:800;letter-spacing:-.02em;color:var(--hot)}.ovh .grn{color:var(--mintk)}
 .hh{margin:4px 0 14px}.hh h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.3}.hh p{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
 .hb{border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--panel)}
 .hb-r{display:flex;gap:8px}.hb-in{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:50px}.hb-in span{font-size:14px;color:var(--mute);font-weight:700;white-space:nowrap}
@@ -479,6 +494,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
 </nav>
 <div class="toast" id="toast" role="status"></div>
 <div id="fsheet" class="sheet" hidden><div class="sbd" data-fc></div><div class="fsb"></div></div>
+<div id="ownsheet" class="sheet" hidden><div class="sbd" data-ownc></div><div class="fsb"></div></div>
 <div id="alsheet" class="sheet" hidden><div class="sbd" data-alc></div><div class="fsb"></div></div>
 <dialog id="dlg" aria-labelledby="dlgt"><form id="cf" novalidate>
  <div class="dlh"><b id="dlgt">부리핑 상담문의</b><button type="button" class="ib" id="dlx" aria-label="닫기">✕</button></div>
@@ -517,7 +533,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796571696';
+const VER='1796572403';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,6);
@@ -1286,7 +1302,7 @@ const CAP=()=>capacity(st.cash,st.first).p;
 
 const inG=(k,id)=>passK(id,k);
 const lkey=(id,k)=>id+'|'+k;
-const listings=(id,k)=>{const w=weeks(lkey(id,k)).pop();if(!w)return[];const t=w.w.slice(5).replace('-','/');
+const listingsN=(id,k)=>{const w=weeks(lkey(id,k)).pop();if(!w)return[];const t=w.w.slice(5).replace('-','/');
  if(w.it&&w.it.length)return w.it.map(([p,dong,fl,dir])=>{const f=fl.split('/')[0],fn=+f;return{p,dong,floor:fl,dir,w:w.w,fl:f==='저'||(fn&&fn<=3)?'low':'mid',src:'n',tag:`${dong} ${fl}층 ${dir} · ${t} 기준`}});
  if(!w.n)return[{p:w.lo,fl:'mid',src:'n',tag:`네이버 지도 대표 호가 · 공급 ${w.sup}㎡ · ${t} 기준`}];
  const a=[{p:w.lo,fl:'mid',src:'n',tag:`최저 · 네이버 매물 ${w.n}개 · ${t} 기준`}];if(w.hi>w.lo)a.push({p:w.hi,fl:'mid',src:'n',tag:`최고 · 네이버 매물 ${w.n}개 · ${t} 기준`});return a};
@@ -1481,7 +1497,7 @@ function renderDetail(){
  if(!e){const hh=HIST[key];body=`<div class="hero"><div class="k">${PL(c.id,k)}</div><div class="sum"><div class="srow"><span class="lab">매물 호가</span><span class="val">${L.length?`<b class="num red">${eok(L[0].p)}${L.length>1?' ~ '+eok(L[L.length-1].p):''}</b>`:'<span class="mute">기록 없음</span>'}</span><span class="sub">${A&&A.n?'네이버 매물 '+A.n+'개':''}</span></div><div class="srow"><span class="lab">적정 매수가</span><span class="val"><span class="mute">계산 안 함</span></span><span class="sub">최근 2년 실거래가 없어 적정가를 내지 않았습니다</span></div>${hh?`<div class="srow"><span class="lab">역대 최고가</span><span class="val"><b class="num">${eok(hh.mx[0])}</b></span><span class="sub">${hh.mx[1].slice(2).replace(/-/g,'.')} · 넘으면 매수 포기</span></div>`:''}</div></div>`}
  else{
   const lo=L.length?L[0].p:null,hi=L.length?L[L.length-1].p:null,exc=L.length&&lo>e.max;
-  const askLine=!L.length?'<span class="mute">기록 없음</span>':`<b class="num red">${eok(lo)}${hi>lo?' ~ '+eok(hi):''}</b>`;
+  const askLine=(!L.length?'<span class="mute">기록 없음</span>':`<b class="num red">${eok(lo)}${hi>lo?' ~ '+eok(hi):''}</b>`)+(DEMO&&!c.L?`<button class="ownreg" data-ownreg="${key}">매물 등록</button>`:'')+(L[0]&&L[0].own?`<button class="ownb" data-ownv="${L[0].own.oid}">최저 매물 호가 · 소유자 등록 매물 ›</button>`:'');
   const askSub=A?(A.n?`네이버 매물 ${A.n}개의 최저~최고`:'네이버 지도 대표 호가'):'매물 기록 없음';
   const verdict=L.length?`<div class="vline">`+L.map((l,i)=>{const j=judge(e,l,lo);return `<span><span class="vp ${j.c}">${j.v}</span> ${L.length>1?(i?'최고':'최저'):'호가'} <b class="num red">${eok(l.p)}</b></span>`}).join('<span style="color:var(--line)">|</span>')+`</div>`:'';
   const j0=L.length?judge(e,L[0],lo):null;
@@ -1693,7 +1709,7 @@ function renderMain(){
  const sumT=S.n?`최근 3개월 실거래 <b>${S.n}건</b>, 평당가 <b>${man(S.ppy)}원</b>${S.chg==null?'':` <b class="${S.chg>0?'red':'grn'}">(${pct(S.chg)})</b>`}`:'최근 3개월 실거래가 없어요';
  const ico={loan:'<path d="M4 7h16v12H4z"/><path d="M4 11h16M8 15h3"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',ask:'<path d="M4 5h16v11H8l-4 4z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'};
  const sc=(attr,i,t)=>`<button ${attr}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[i]}</svg><span>${t}</span></button>`;
- el.innerHTML=`<div class="hh"><h1>부동산 매수의 기준, 부리핑</h1><p>${+ASK_DATE.slice(5,7)}월 ${+ASK_DATE.slice(8)}일 기준 · ${D.length}개 단지 · ${nPy}개 평형</p></div>
+ el.innerHTML=`${DEMO?'<p class="odemo" style="margin:0 0 12px">미리보기 모드예요. 소유자 매물 등록 화면과 예시 매물은 이 주소(?demo=1)로 들어온 사람에게만 보여요.</p>':''}<div class="hh"><h1>부동산 매수의 기준, 부리핑</h1><p>${+ASK_DATE.slice(5,7)}월 ${+ASK_DATE.slice(8)}일 기준 · ${D.length}개 단지 · ${nPy}개 평형</p></div>
  ${(!hasB||st.budEdit)?`<section class="hb" aria-label="내 예산 입력"><div class="hb-r"><label class="hb-in"><span>내 돈</span><input id="hcash" type="number" inputmode="decimal" min="0" step="0.1" placeholder="예: 8" value="${hasB?st.cash:''}" aria-label="자기자본 (억 원)"><span>억</span></label><button class="hb-go" data-hgo>예산 적용</button></div>
   <div class="hb-c" role="group" aria-label="빠른 입력">${[3,5,8,10,15].map(v=>`<button data-hc="${v}" aria-pressed="${hasB&&st.cash===v}">${v}억</button>`).join('')}<label><input id="hfirst" type="checkbox"${st.first?' checked':''}>생애최초</label></div>
   <div class="hb-p" id="hpv">${hasB?`대출 포함 <b class="num">${eok(cap)}</b>까지 살 수 있어요`:'금액을 넣으면 살 수 있는 집값을 바로 계산해요'}</div></section>`
@@ -1707,6 +1723,7 @@ function renderMain(){
  <div class="hsc">${sc('data-hloan','loan','대출·자금 계산')}${sc('data-albox','bell','매물 알림')}${sc('data-ask','ask','상담 문의')}${sc('data-v="info"','info','계산 기준')}</div>
  ${favs.length?car('관심 단지','',favs.slice(0,10).map(x=>hc(x,`<span class="vp ${x.j.c}">${x.j.v}</span>`,eok(x.a),`적정 ${eok(x.e.mid)}`,'')).join(''),'<button class="hmore" data-v="saved">전체 ›</button>'):''}
  ${car(hasB?'예산 안에서 지금 볼 만한 매물':'지금 볼 만한 매물','가장 싼 호가가 추천 매수가 이하인 평형',inB.length||near.length?inB.map(x=>hotC(x)).join('')+near.map(x=>hotC(x,1)).join(''):`<div class="es" style="flex:1"><span><b>${hasB?'예산 안의 ':''}적극 매수 검토 매물이 없어요</b><span>${rg?'다른 지역을 골라 보세요':'예산을 바꿔 보세요'}</span></span></div>`,cnt.g?`<button class="hmore" data-vf="g">${cnt.g}건 전체 ›</button>`:'')}
+ ${(()=>{const ow=ownAll().filter(o=>{const c=byId(o.id);return c&&inRg(c)&&listings(o.id,o.k)[0]?.own===o});return ow.length?car('소유자가 직접 올린 최저가 매물','등기부등본으로 소유자를 확인한 매물이에요',ow.map(o=>{const c=byId(o.id),n=listingsN(o.id,o.k)[0];return hc({c,k:o.k},`<span class="vp g">소유자 등록${o.sample||o.mine?' (예시)':''}</span>`,eok(o.p),n?`다른 최저 호가보다 <b class="grn">${eok(n.p-o.p)} 낮음</b>`:'이 평형 유일한 매물',`${esc(o.dong)}동 ${ownFl(o)}층 · ${esc(o.repair)}`)}).join(''),''):''})()}
  ${under.length?car('상대적 저평가 후보','같은 동네 비슷한 평형보다 2~3년 새 덜 오른 곳',under.map(x=>hc(x,'<span class="vp b">덜 오름</span>',pct(x.d),`이 평형 ${pct(x.g)}`,`주변 ${x.n}곳 ${pct(x.pg)}`)).join(''),''):''}
  ${B.hi.length?car('최근 신고가',`${f(b.from)}~${f(b.to)} 계약분`,B.hi.slice(0,10).map(x=>hc(x,'<span class="vp r">신고가</span>',eok(x.p),`<b class="red">▲ ${eok(x.up)}</b> · ${x.f}층`,x.d.slice(5).replace('-','/')+' 계약')).join(''),''):''}
  <section class="msec" aria-label="이번 주 판정"><div class="hsh"><h2>이번 주 판정</h2><span style="font-size:13px;color:var(--mute)">${lab(rg)} · 평형별 가장 싼 매물 기준</span></div>
@@ -1718,6 +1735,61 @@ function renderMain(){
  requestAnimationFrame(()=>{initMini();const bc=el.querySelector('.brc'),on=bc&&bc.querySelector('[aria-pressed=true]');if(on)bc.scrollLeft=Math.max(0,on.offsetLeft-bc.offsetLeft-bc.clientWidth/2+on.offsetWidth/2)});
 }
 
+/* ---------- 소유자 직접 등록 매물 (미리보기: 주소에 ?demo=1) ---------- */
+const DEMO=(()=>{try{if(new URLSearchParams(location.search).has('demo'))sessionStorage.setItem('demo','1');return sessionStorage.getItem('demo')==='1'}catch(e){return false}})();
+const OWN=[];   /* 인증을 마친 소유자 매물. {oid,id,k,p,dong,ho,lease:{dep,rent}|null,repair,close,date} */
+const OWNP={};  /* 사진 미리보기(이 기기 메모리에만) */
+const OPH=['거실','주방','방1','방2','방3','화장실1','화장실2'];
+let OSMP=null;
+function ownAll(){if(!DEMO)return OWN;if(!OSMP){OSMP=[];const pick=[];D.forEach(c=>Object.keys(c.t).forEach(k=>{if(pick.length<3&&!pick.some(x=>x[0]===c.id)&&eg(c.id,k)&&eg(c.id,k).conf==='높음'){const a=listingsN(c.id,k);if(a.length>2)pick.push([c.id,k,a[0].p])}}));
+  const S=[['103',1204,null,'올수리','3개월 이내'],['101',702,{dep:5,rent:0},'부분수리','6개월 이내'],['105',1503,null,'기본','2개월 이내']];
+  pick.forEach(([id,k,lo],i)=>OSMP.push({oid:'s'+i,id,k,p:Math.floor(lo*.985*100)/100,dong:S[i][0],ho:S[i][1],lease:S[i][2],repair:S[i][3],close:S[i][4],date:ASK_DATE,sample:true}))}
+ return[...OWN,...OSMP,...(st.own||[])]}
+const ownOf=(id,k)=>{const a=ownAll().filter(o=>o.id===id&&o.k===k);return a.length?a.reduce((m,o)=>o.p<m.p?o:m):null};
+const ownFl=o=>Math.floor(o.ho/100)||1;
+const listings=(id,k)=>{const a=listingsN(id,k),o=ownOf(id,k);if(!o||(a.length&&o.p>=a[0].p))return a;const f=ownFl(o);return[{p:o.p,dong:o.dong+'동',floor:String(f),dir:'',w:o.date,fl:f<=3?'low':'mid',src:'o',own:o,tag:`소유자 등록 매물 · ${o.dong}동 ${f}층`},...a]};
+const OF={};
+function ownForm(key){const[id,k]=key.split('|'),c=byId(id),a=listingsN(id,k),lo=listings(id,k)[0]?.p??null;Object.assign(OF,{key,lo,lease:'x',repair:'',close:'',ph:{},doc:{}});
+ const seg=(f,vals)=>`<div class="oseg" data-ofs="${f}">${vals.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${OF[f]===v}">${t}</button>`).join('')}</div>`;
+ const file=(attr,t,cap)=>`<label class="oph"><input type="file" accept="image/*${cap?',application/pdf':''}" ${attr} hidden><i></i><span>${t}</span></label>`;
+ const bx=$('ownsheet').querySelector('.fsb');bx.innerHTML=`<div class="osh"><b>매물 등록</b><button data-ownc aria-label="닫기">✕</button></div>
+ <p class="osn"><b>${esc(c.name)} ${PL(id,k)}</b><br>${lo!=null?`현재 최저 호가 <b class="num">${eok(lo)}</b>보다 낮은 가격만 등록할 수 있어요.`:'지금 등록된 매물이 없어 가격 제한 없이 등록할 수 있어요.'} 소유자 인증을 마친 뒤 게시돼요.</p>
+ ${DEMO?'<p class="odemo">미리보기 화면이에요. 입력한 내용과 파일은 어디에도 전송되지 않고, 등록한 매물은 이 기기에서만 보여요.</p>':''}
+ <h4>매물 정보</h4>
+ <label class="ofl">희망 매도가 (억)<input id="of-p" inputmode="decimal" placeholder="${lo!=null?'예: '+(Math.floor((lo-.1)*10)/10):'예: 12.5'}"></label><div class="oerr" id="of-pe"></div>
+ <div class="og2"><label class="ofl">동<input id="of-dong" inputmode="numeric" placeholder="예: 103"></label><label class="ofl">호수<input id="of-ho" inputmode="numeric" placeholder="예: 1204"></label></div>
+ <div class="ofl">세안고 (세입자 있는 상태로 매도)${seg('lease',[['x','X 아니에요'],['o','O 세입자 있어요']])}</div>
+ <div class="og2" id="of-lease" hidden><label class="ofl">보증금 (억)<input id="of-dep" inputmode="decimal" placeholder="예: 5"></label><label class="ofl">월세 (만원)<input id="of-rent" inputmode="numeric" placeholder="없으면 0"></label></div>
+ <div class="ofl">수리 상태${seg('repair',[['기본','기본'],['부분수리','부분수리'],['올수리','올수리']])}</div>
+ <div class="ofl">계약 시 잔금 기간${seg('close',[['2개월 이내','2개월 이내'],['3개월 이내','3개월 이내'],['6개월 이내','6개월 이내']])}</div>
+ <h4>사진 <small>거실·주방·방·화장실</small></h4><div class="ophs">${OPH.map((t,i)=>file(`data-ownph="${i}"`,t)).join('')}</div>
+ <h4>소유자 인증</h4><p class="osn" style="margin-top:0">등기부등본의 소유자와 신분증의 이름이 같은지 확인해요. 신분증은 주민등록번호 뒷자리를 가리고 올려 주세요.</p>
+ <div class="ophs d2">${file('data-owndoc="reg"','등기부등본',1)}${file('data-owndoc="id"','신분증',1)}</div>
+ <div class="og2"><label class="ofl">소유자 이름<input id="of-name" autocomplete="name"></label><label class="ofl">연락처<input id="of-tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
+ <label class="oag"><input type="checkbox" id="of-ag">매물 정보 공개와 소유자 확인을 위한 개인정보 수집·이용에 동의해요. 호수와 연락처는 공개되지 않아요.</label>
+ <button class="btn" data-ownsub style="width:100%;margin-top:12px">등록 신청하기</button>`;
+ $('ownsheet').hidden=false;bx.scrollTop=0}
+function ownView(oid){const o=ownAll().find(x=>x.oid===oid);if(!o)return;const c=byId(o.id),key=o.id+'|'+o.k,e=eg(o.id,o.k),n=listingsN(o.id,o.k)[0],ph=OWNP[oid]||{},f=ownFl(o);
+ const r=(t,v)=>`<tr><td>${t}</td><td>${v}</td></tr>`;
+ const bx=$('ownsheet').querySelector('.fsb');bx.innerHTML=`<div class="osh"><b>소유자 등록 매물</b><button data-ownc aria-label="닫기">✕</button></div>
+ ${o.sample?'<p class="odemo">화면 확인용 예시 매물이에요. 실제 매물이 아니에요.</p>':o.mine?'<p class="odemo">미리보기로 등록한 매물이에요. 이 기기에서만 보여요.</p>':''}
+ <div class="ovh"><span class="vp g">${o.sample||o.mine?'소유자 인증 (예시)':'소유자 인증 완료'}</span><b>${esc(c.name)}</b><small>${PL(o.id,o.k)} · ${esc(o.dong)}동 ${f}층</small><div class="big num">${eok(o.p)}</div>
+ <small>${n?`다른 매물 최저 호가 ${eok(n.p)}보다 <b class="grn">${eok(n.p-o.p)} 낮아요</b>`:''}${e?`${n?' · ':''}추천 매수가 ${eok(e.rec)}`:''}</small></div>
+ <table class="tr dsrt" style="margin-top:10px">${r('위치',`${esc(o.dong)}동 ${f}층 <small style="color:var(--mute)">(호수는 문의 시 안내)</small>`)}${r('세안고',o.lease?`O · 보증금 ${eok(o.lease.dep)}${o.lease.rent?` / 월세 ${o.lease.rent}만원`:''}`:'X · 바로 입주 가능')}${r('수리 상태',esc(o.repair))}${r('잔금 기간','계약 후 '+esc(o.close))}${r('등록일',o.date.slice(2).replace(/-/g,'.'))}</table>
+ <h4>사진</h4><div class="ophs view">${OPH.map((t,i)=>`<div class="oph${ph[i]?' has':''}">${ph[i]?`<img src="${ph[i]}" alt="${t}">`:'<i></i>'}<span>${t}</span></div>`).join('')}</div>
+ <button class="btn" data-ask style="width:100%;margin-top:14px">이 매물 문의하기</button>${o.mine?`<button data-owndel="${o.oid}" style="width:100%;margin-top:8px;border:0;background:none;color:var(--mute);text-decoration:underline;min-height:40px">미리보기 매물 삭제</button>`:''}`;
+ $('ownsheet').hidden=false;bx.scrollTop=0}
+function ownSubmit(){const v=i=>($(i)||{}).value?.trim()||'',p=parseFloat(v('of-p')),ho=parseInt(v('of-ho')),err=m=>{toast(m);return false};
+ if(!(p>0))return err('희망 매도가를 억 단위로 넣어 주세요');if(OF.lo!=null&&!(p<OF.lo))return err(`현재 최저 호가 ${eok(OF.lo)}보다 낮아야 등록돼요`);
+ if(!v('of-dong')||!(ho>0))return err('동과 호수를 넣어 주세요');let lease=null;if(OF.lease==='o'){const d=parseFloat(v('of-dep'));if(!(d>0))return err('세입자 보증금을 넣어 주세요');lease={dep:d,rent:parseInt(v('of-rent'))||0}}
+ if(!OF.repair)return err('수리 상태를 골라 주세요');if(!OF.close)return err('잔금 기간을 골라 주세요');if(!OF.doc.reg||!OF.doc.id)return err('등기부등본과 신분증을 올려 주세요');
+ if(!v('of-name')||!v('of-tel'))return err('소유자 이름과 연락처를 넣어 주세요');if(!$('of-ag').checked)return err('개인정보 수집·이용에 동의해 주세요');
+ const[id,k]=OF.key.split('|'),oid='m'+Date.now();(st.own=st.own||[]).push({oid,id,k,p,dong:v('of-dong').replace(/동$/,''),ho,lease,repair:OF.repair,close:OF.close,date:ASK_DATE,mine:true});OWNP[oid]={...OF.ph};save();
+ $('ownsheet').hidden=true;toast('등록 신청이 접수됐어요 (미리보기)');RELC=null;renderAll();return true}
+function ownThumb(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,720/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*s;cv.height=im.height*s;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL('image/jpeg',.8))};im.onerror=()=>cb(null);im.src=r.result};r.readAsDataURL(file)}
+document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.dataset.ownph!=null&&t.files[0]){const lb=t.closest('.oph');ownThumb(t.files[0],u=>{if(!u)return;OF.ph[t.dataset.ownph]=u;lb.classList.add('has');lb.querySelector('i').style.backgroundImage=`url(${u})`})}
+ if(t.dataset&&t.dataset.owndoc&&t.files[0]){OF.doc[t.dataset.owndoc]=true;const lb=t.closest('.oph');lb.classList.add('has','doc');lb.querySelector('span').textContent=(t.dataset.owndoc==='reg'?'등기부등본':'신분증')+' ✓'}});
+document.addEventListener('input',ev=>{if(ev.target.id==='of-p'){const p=parseFloat(ev.target.value),m=$('of-pe');m.textContent=p>0&&OF.lo!=null&&!(p<OF.lo)?`현재 최저 호가 ${eok(OF.lo)}보다 낮아야 등록돼요`:p>0&&OF.lo!=null?`현재 최저 호가보다 ${eok(OF.lo-p)} 낮아요. 등록되면 이 평형 최저가로 표시돼요`:'';m.className='oerr'+(p>0&&OF.lo!=null&&p<OF.lo?' ok':'')}});
 /* ---------- 부대비용 ---------- */
 function costOf(key,price){const big=parseFloat(AR[key]||key.split('|')[1])>85,tr=price<=6?.01:price<=9?(price*2/3-3)/100:.03,acq=price*tr,edu=acq*.1,agr=big?price*.002:0,cut=st.first&&price<=12?Math.min(acq,.02):0,fr=feeR(price),fee=price*fr,etc=(st.etc??150)/1e4;
  return{big,tr,acq,edu,agr,cut,fr,fee,etc,tot:acq+edu+agr-cut+fee+etc}}
@@ -2058,6 +2130,13 @@ document.addEventListener('click',ev=>{
  const f=ev.target.closest('[data-fav]');if(f){ev.stopPropagation();const id=f.dataset.fav;st.fav=st.fav.includes(id)?st.fav.filter(x=>x!==id):[...st.fav,id];toast(st.fav.includes(id)?'관심 단지에 담았습니다':'관심 단지에서 뺐습니다');renderAll();return}
  const vf=ev.target.closest('[data-vf]');if(vf){const hr=st.view==='main'?(st.brg||''):'';st.F={ct:hr==='성남'||hr==='용인'?hr:'all',dg:hr&&hr!=='성남'&&hr!=='용인'?[hr]:[],sz:[],pr:[],vd:['g','b','y'].includes(vf.dataset.vf)?[vf.dataset.vf]:[]};st.vf=['g','b','y'].includes(vf.dataset.vf)?null:vf.dataset.vf;st.mode='p';st.grp='all';st.q='';if($('q'))$('q').value='';st.view='home';go('#home');window.scrollTo(0,0);return}
  if(ev.target.closest('[data-vfx]')){st.vf=null;renderAll();return}
+ const orb=ev.target.closest('[data-ownreg]');if(orb){ownForm(orb.dataset.ownreg);return}
+ const ovb=ev.target.closest('[data-ownv]');if(ovb){ev.stopPropagation();ownView(ovb.dataset.ownv);return}
+ if(ev.target.closest('[data-ownsub]')){ownSubmit();return}
+ const odl=ev.target.closest('[data-owndel]');if(odl){st.own=(st.own||[]).filter(o=>o.oid!==odl.dataset.owndel);save();$('ownsheet').hidden=true;toast('삭제했어요');renderAll();return}
+ const osg=ev.target.closest('[data-ofs] button');if(osg){const f=osg.parentElement.dataset.ofs;OF[f]=osg.dataset.v;osg.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===osg)));if(f==='lease')$('of-lease').hidden=OF.lease!=='o';return}
+ if(ev.target.closest('#ownsheet [data-ask]')){$('ownsheet').hidden=true}
+ if(ev.target.closest('[data-ownc]')){$('ownsheet').hidden=true;return}
  if(ev.target.closest('[data-hloan]')){let t=null;for(const id of st.fav||[]){const c=D.find(x=>x.id===id);if(c){const k=Object.keys(c.t).find(k=>eg(c.id,k));if(k){t=[c.id,k];break}}}if(!t){let best=null;D.forEach(c=>Object.keys(c.t).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(e&&L.length&&judge(e,L[0],L[0].p).c==='g'&&(!best||e.n>best[2]))best=[c.id,k,e.n]}));t=best||[D[0].id,Object.keys(D[0].t)[0]]}st.sec='loan';save();go('#d-'+t[0]+'-'+t[1]);toast('이 단지 기준으로 계산해요. 다른 단지도 KB·대출 탭에서 쓸 수 있어요');setTimeout(()=>{const n=document.querySelector('.dsrg');if(n)n.scrollIntoView({block:'start'})},500);return}
  if(ev.target.closest('[data-brand]')){st.vf=null;st.view='main';go('#main');window.scrollTo(0,0);const m=$('v-main');if(m&&m.parentElement)m.parentElement.scrollTop=0;return}
  const v=ev.target.closest('[data-v]');if(v){st.vf=null;st.view=v.dataset.v;go('#'+st.view);return}
