@@ -103,6 +103,7 @@ button{cursor:pointer}
 </style>
 </head>
 <body>
+<noscript><p><a href="/apt/">단지별 적정 매수가 목록 보기</a></p></noscript>
 <style>
 .far .kpin{padding:0!important;width:22px;height:22px;justify-content:center;border-width:3px!important}.far .kpin span{display:none}.far .kpin i{width:10px!important;height:10px!important}
 .kmk{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:78px;padding:0;border:0;background:none;font-family:Pretendard,system-ui,sans-serif;cursor:pointer;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
@@ -484,7 +485,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796544799';
+const VER='1796544941';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,6);
@@ -1241,7 +1242,7 @@ function loadIdx(){if(RGX)return Promise.resolve(RGX);
  return RGP._=RGP._||fetch('data/rt/index.json?v='+VER).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>(RGX=j)).catch(e=>{delete RGP._;throw e})}
 function setRg(k){const f=FF();f.rn=k;f.dg=[];f.ct='all';st.vf=null;delete RGF[k];applyF();
  if(k&&!REG[k])loadRg(k).then(()=>{if(FF().rn===k)applyF()},()=>{if(FF().rn===k){FF().rn='';toast('지역 실거래를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요');applyF()}})}
-window.__d={D,AR,eg:(i,k)=>E[i+"|"+k],listings:(i,k)=>listings(i,k),MG,tfac,judge:(e,l)=>judge(e,l,l.p)};
+window.__d={D,AR,eg:(i,k)=>E[i+"|"+k],listings:(i,k)=>listings(i,k),MG,tfac,judge:(e,l)=>judge(e,l,l.p)};window.__seo=()=>({asof:ASK_DATE,today:[TODAY.getFullYear(),TODAY.getMonth()+1,TODAY.getDate()],list:D.map(c=>({id:c.id,name:c.name,road:c.road,yr:c.yr,hh:c.hh,rg:rgOf(c),city:cityOf(c),sizes:Object.keys(c.t).map(k=>{const key=c.id+'|'+k,e=E[key],L=listings(c.id,k),j=e&&L.length?judge(e,L[0],L[0].p):null;return{k,py:Math.round(PYk(key)),ar:AR[key]||k,e:e?{base:e.base,lo:e.lo,hi:e.hi,rec:e.rec,maxb:e.maxb,max:e.max,maxD:e.maxD,conf:e.conf,n1:e.raw.filter(r=>r.age<=365).length}:null,ask:L.length?[L[0].p,L[L.length-1].p,L.length]:null,v:j?j.v:null,tr:(c.t[k]||[]).slice().sort((a,b)=>a[0]<b[0]?1:-1).slice(0,8)}})}))});
 
 
 const LIMIT=p=>p<=15?6:p<=25?4:2;
