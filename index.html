@@ -459,7 +459,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796540223';
+const VER='1796540695';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,6);
@@ -1751,7 +1751,7 @@ function initKakao(){
  renderFbar();if(KM){KM.relayout();if(window.kmDraw)window.kmDraw();return}
  if(window.__kming)return;window.__kming=true;
  $('msvg').style.display='none';$('lmap').style.display='block';
- $('mapnote').innerHTML='지도: 카카오맵. 카드는 단지별 대표 평형(가장 좋은 판정)의 최저 호가와 적정 매수가입니다. 숫자 원은 묶인 단지 수예요. 누르면 확대돼요. 색: <span style="color:var(--mintk)">● 적극 매수 검토</span> <span style="color:#0d9488">● 매수 추천</span> <span style="color:var(--amb)">● 협상 후 매수</span> <span style="color:var(--mute)">● 신중 검토</span> <span style="color:var(--hot)">● 매수 비추천</span>';
+ $('mapnote').innerHTML='<span style="color:var(--mintk)">● 적극 매수 검토</span> <span style="color:#0d9488">● 매수 추천</span> <span style="color:var(--amb)">● 협상 후 매수</span> <span style="color:var(--mute)">● 신중 검토</span> <span style="color:var(--hot)">● 매수 비추천</span>';
  const boot=()=>kakao.maps.load(async()=>{
   KM=new kakao.maps.Map($('lmap'),{center:new kakao.maps.LatLng(37.3595,127.1135),level:6});
   KM.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);
