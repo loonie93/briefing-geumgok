@@ -7,11 +7,18 @@ on:
       months:
         description: '다시 받을 개월 수'
         default: '3'
+      rebuild:
+        description: '서울·경기 지역 파일을 36개월 전부 다시 받기 (true/false)'
+        default: 'false'
 permissions:
   contents: write
+concurrency:
+  group: update-rt-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,13 +27,14 @@ jobs:
       - name: 국토부 실거래 받아서 반영
         env:
           MOLIT_KEY: ${{ secrets.MOLIT_KEY }}
-        run: python3 scripts/update_rt.py ${{ github.event.inputs.months || '3' }}
+        run: python3 scripts/update_rt.py ${{ github.event.inputs.months || '3' }} ${{ github.event.inputs.rebuild == 'true' && '--rebuild' || '' }}
       - name: 커밋·푸시
+        if: ${{ !cancelled() }}
         run: |
-          if git diff --quiet; then echo "변경 없음"; exit 0; fi
+          git add index.html version.txt data/rt
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html version.txt
           git commit -m "실거래 자동 갱신 (국토부 API)"
-          git pull --rebase origin main
-          git push origin main
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

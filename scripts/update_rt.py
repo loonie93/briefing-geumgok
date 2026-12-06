@@ -1,37 +1,86 @@
 #!/usr/bin/env python3
-"""국토교통부 아파트 매매 실거래가 API → index.html 의 실거래 데이터(D) 갱신.
+"""국토교통부 아파트 매매 실거래가 API → 실거래 데이터 갱신.
+
+1) 서울·경기 시군구별 실거래 파일  data/rt/<지역코드>.json  (+ 목록 data/rt/index.json)
+   - 파일이 없는 지역은 최근 36개월을 통째로 받고, 있는 지역은 최근 N개월만 다시 받아 그 기간을 교체합니다.
+2) index.html 의 추천 단지 실거래 데이터(D)  (분당·수지·기흥, data/rt_map.json 으로 단지 연결)
 
 환경변수 MOLIT_KEY : 공공데이터포털 '국토교통부_아파트 매매 실거래가 상세 자료' 인증키
-사용법  python3 scripts/update_rt.py [개월수=3]   (최근 N개월을 다시 받아 그 기간 거래를 통째로 교체)
-        python3 scripts/update_rt.py --fixture dir  (테스트: dir/<LAWD>_<YYYYMM>.xml 사용)
+사용법  python3 scripts/update_rt.py [개월수=3] [--rebuild]
+        --rebuild       지역 파일을 무시하고 36개월을 전부 다시 받음
+        --fixture dir   테스트: dir/<LAWD>_<YYYYMM>.xml 사용 (없는 파일은 거래 0건으로 봄)
 """
-import os, re, sys, json, time, datetime, urllib.parse, urllib.request
+import os, re, sys, json, time, zlib, datetime, threading, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HTML = os.path.join(ROOT, 'index.html')
 MAP = os.path.join(ROOT, 'data', 'rt_map.json')
-LAWD = ['41135', '41465', '41463']          # 성남 분당구, 용인 수지구, 용인 기흥구
+RT = os.path.join(ROOT, 'data', 'rt')
+LAWD = ['41135', '41465', '41463']          # 추천 단지: 성남 분당구, 용인 수지구, 용인 기흥구
+HIST = 36                                   # 지역 파일에 담는 기간(개월)
+WORKERS = 4
 URL = 'https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev'
 KST = datetime.timezone(datetime.timedelta(hours=9))
 ALT = {'aptNm': '아파트', 'umdNm': '법정동', 'excluUseAr': '전용면적', 'dealYear': '년', 'dealMonth': '월',
-       'dealDay': '일', 'dealAmount': '거래금액', 'floor': '층', 'cdealType': '해제여부'}
+       'dealDay': '일', 'dealAmount': '거래금액', 'floor': '층', 'cdealType': '해제여부', 'aptSeq': '일련번호',
+       'jibun': '지번', 'roadNm': '도로명', 'roadNmBonbun': '도로명건물본번호코드',
+       'roadNmBubun': '도로명건물부번호코드', 'buildYear': '건축년도'}
+
+# (지역코드, 시도, 이름, 조회할 법정동 앞 5자리 목록)
+# 구가 새로 생기거나 없어진 시는 옛 코드와 새 코드를 함께 조회해 한 지역으로 묶습니다.
+_SEOUL = [('11110', '종로구'), ('11140', '중구'), ('11170', '용산구'), ('11200', '성동구'), ('11215', '광진구'),
+          ('11230', '동대문구'), ('11260', '중랑구'), ('11290', '성북구'), ('11305', '강북구'), ('11320', '도봉구'),
+          ('11350', '노원구'), ('11380', '은평구'), ('11410', '서대문구'), ('11440', '마포구'), ('11470', '양천구'),
+          ('11500', '강서구'), ('11530', '구로구'), ('11545', '금천구'), ('11560', '영등포구'), ('11590', '동작구'),
+          ('11620', '관악구'), ('11650', '서초구'), ('11680', '강남구'), ('11710', '송파구'), ('11740', '강동구')]
+_GG = [('41111', '수원시 장안구'), ('41113', '수원시 권선구'), ('41115', '수원시 팔달구'), ('41117', '수원시 영통구'),
+       ('41131', '성남시 수정구'), ('41133', '성남시 중원구'), ('41135', '성남시 분당구'), ('41150', '의정부시'),
+       ('41171', '안양시 만안구'), ('41173', '안양시 동안구'),
+       ('41190', '부천시', ['41190', '41192', '41194', '41196']),
+       ('41210', '광명시'), ('41220', '평택시'), ('41250', '동두천시'), ('41271', '안산시 상록구'),
+       ('41273', '안산시 단원구'), ('41281', '고양시 덕양구'), ('41285', '고양시 일산동구'),
+       ('41287', '고양시 일산서구'), ('41290', '과천시'), ('41310', '구리시'), ('41360', '남양주시'),
+       ('41370', '오산시'), ('41390', '시흥시'), ('41410', '군포시'), ('41430', '의왕시'), ('41450', '하남시'),
+       ('41461', '용인시 처인구'), ('41463', '용인시 기흥구'), ('41465', '용인시 수지구'), ('41480', '파주시'),
+       ('41500', '이천시'), ('41550', '안성시'), ('41570', '김포시'),
+       ('41590', '화성시', [str(c) for c in range(41590, 41600)]),
+       ('41610', '광주시'), ('41630', '양주시'), ('41650', '포천시'), ('41670', '여주시'), ('41800', '연천군'),
+       ('41820', '가평군'), ('41830', '양평군')]
+REGIONS = [(r[0], '서울', r[1], [r[0]]) for r in _SEOUL] + \
+          [(r[0], '경기', r[1], r[2] if len(r) > 2 else [r[0]]) for r in _GG]
+
+
+class Quota(Exception):
+    """하루 호출 한도 초과 등, 더 불러도 소용없는 오류."""
+
+
+STOP = threading.Event()
+FATAL = ('20', '21', '22', '30', '31', '32', '33')   # 접근 거부, 키 정지, 한도 초과, 미등록 키, 기한 만료, 미등록 IP, 서명 없음
 
 
 def fetch(lawd, ym, key, fixture=None):
+    """한 시군구·한 달의 응답 XML 목록(페이지별)."""
     if fixture:
         p = os.path.join(fixture, f'{lawd}_{ym}.xml')
         return [open(p, encoding='utf-8').read()] if os.path.exists(p) else []
     k = key if '%' in key else urllib.parse.quote(key, safe='')
     out, page = [], 1
     while True:
+        if STOP.is_set():
+            raise Quota('중단됨')
         u = f'{URL}?serviceKey={k}&LAWD_CD={lawd}&DEAL_YMD={ym}&pageNo={page}&numOfRows=1000'
         for attempt in range(4):
             try:
                 with urllib.request.urlopen(u, timeout=40) as r:
                     txt = r.read().decode('utf-8')
+                check(txt)
                 break
-            except Exception as e:
+            except Quota:
+                raise
+            except Exception:
                 if attempt == 3:
                     raise
                 time.sleep(3 * (attempt + 1))
@@ -42,11 +91,26 @@ def fetch(lawd, ym, key, fixture=None):
         page += 1
 
 
-def parse(txt):
+def check(txt):
+    """오류 응답이면 예외. 공공데이터포털 공통 오류(한도 초과·미등록 키)는 Quota 로 올립니다."""
+    m = re.search(r'<returnReasonCode>(\d+)</returnReasonCode>', txt)
+    msg = re.search(r'<returnAuthMsg>([^<]*)</returnAuthMsg>', txt)
+    if not m:
+        m = re.search(r'<resultCode>([^<]*)</resultCode>', txt)
+        msg = re.search(r'<resultMsg>([^<]*)</resultMsg>', txt)
+    code = m.group(1).strip() if m else '00'
+    if code in ('00', '000', '03', '003'):     # 03 = 자료 없음
+        return
+    err = f"API 오류 {code}: {msg.group(1) if msg else ''}"
+    if code in FATAL:
+        raise Quota(err)
+    raise RuntimeError(err)
+
+
+def parse_full(txt):
+    """거래 한 건 = dict(u 법정동, n 단지명, a 전용면적, d 계약일, f 층, p 억, s 단지 일련번호, j 지번, r 도로명주소, y 준공연도)"""
+    check(txt)
     root = ET.fromstring(txt)
-    code = root.findtext('.//resultCode')
-    if code not in (None, '00', '000'):
-        raise RuntimeError(f"API 오류 {code}: {root.findtext('.//resultMsg')}")
     rows = []
     for it in root.iter('item'):
         g = lambda t: (it.findtext(t) or it.findtext(ALT[t]) or '').strip()
@@ -54,10 +118,25 @@ def parse(txt):
             continue
         try:
             d = f"{int(g('dealYear')):04d}-{int(g('dealMonth')):02d}-{int(g('dealDay')):02d}"
-            rows.append((g('umdNm').split()[-1], g('aptNm'), float(g('excluUseAr')), d, int(g('floor')),
-                         round(int(g('dealAmount').replace(',', '')) / 1e4, 3)))
+            row = {'u': g('umdNm'), 'n': g('aptNm'), 'a': float(g('excluUseAr')), 'd': d, 'f': int(g('floor')),
+                   'p': round(int(g('dealAmount').replace(',', '')) / 1e4, 4)}
         except ValueError:
             continue
+        if not row['u'] or not row['n'] or row['a'] <= 0 or row['p'] <= 0:
+            continue
+        row['s'] = g('aptSeq')
+        row['j'] = g('jibun')
+        rn = g('roadNm')
+        try:
+            b1, b2 = int(g('roadNmBonbun') or 0), int(g('roadNmBubun') or 0)
+        except ValueError:
+            b1 = b2 = 0
+        row['r'] = (rn + (f' {b1}' + (f'-{b2}' if b2 else '') if b1 else '')).strip()
+        try:
+            row['y'] = int(g('buildYear'))
+        except ValueError:
+            row['y'] = None
+        rows.append(row)
     return rows
 
 
@@ -71,20 +150,164 @@ def months(n, today):
     return out
 
 
-def main():
-    args = sys.argv[1:]
-    fixture = None
-    if '--fixture' in args:
-        i = args.index('--fixture'); fixture = args[i + 1]; del args[i:i + 2]
-    n = int(args[0]) if args else 3
-    key = os.environ.get('MOLIT_KEY', '').strip()
-    if not key and not fixture:
-        sys.exit('MOLIT_KEY 가 없습니다. 저장소 Settings → Secrets → Actions 에 MOLIT_KEY 를 등록하세요.')
-    today = datetime.datetime.now(KST).date()
-    if os.environ.get('RT_TODAY'):
-        today = datetime.date.fromisoformat(os.environ['RT_TODAY'])
-    yms = months(n, today)
+def tkey(r):
+    return (r['u'], r['j'], r['n'], r['a'], r['d'], r['f'], r['p'])
 
+
+def load_region(path):
+    """저장된 지역 파일 → 거래 dict 목록."""
+    j = json.load(open(path, encoding='utf-8'))
+    rows = []
+    for c in j['c']:
+        for a, ts in c['t'].items():
+            for d, f, p in ts:
+                rows.append({'u': c['u'], 'n': c['n'], 'a': float(a), 'f': f, 'p': p, 's': c.get('s', ''),
+                             'j': c.get('j', ''), 'r': c.get('r', ''), 'y': c.get('y'),
+                             'd': f'20{d // 10000:02d}-{d // 100 % 100:02d}-{d % 100:02d}'})
+    return rows
+
+
+def build_region(rows):
+    """거래 목록 → 단지 목록. 단지 일련번호가 같거나 (법정동, 지번, 단지명)이 같으면 한 단지로 묶습니다."""
+    par = {}
+
+    def find(x):
+        while par.setdefault(x, x) != x:
+            par[x] = par[par[x]]
+            x = par[x]
+        return x
+
+    for r in rows:
+        a = ('j', r['u'], r['j'], r['n'])
+        if r['s']:
+            par[find(('s', r['s']))] = find(a)
+    grp = {}
+    for r in rows:
+        grp.setdefault(find(('j', r['u'], r['j'], r['n'])), []).append(r)
+    out, used = [], set()
+    for rs in grp.values():
+        last = max(rs, key=lambda r: (r['d'], r['s']))
+        seq = last['s'] or max((r['s'] for r in rs), default='')
+        cid = re.sub(r'[^0-9a-z]', 'n', seq.lower()) if seq else \
+            'h' + format(zlib.crc32('|'.join((last['u'], last['j'], last['n'])).encode()), 'x')
+        while cid in used:
+            cid += 'b'
+        used.add(cid)
+        t = {}
+        for r in rs:
+            t.setdefault(r['a'], []).append((r['d'], r['f'], r['p']))
+        c = {'i': cid, 's': seq, 'n': last['n'], 'u': last['u'], 'j': last['j'],
+             'r': next((r['r'] for r in sorted(rs, key=lambda r: r['d'], reverse=True) if r['r']), ''),
+             'y': next((r['y'] for r in sorted(rs, key=lambda r: r['d'], reverse=True) if r['y']), None),
+             't': {format(a, 'g'): [[int(d[2:4] + d[5:7] + d[8:10]), f, p]
+                                    for d, f, p in sorted(ts, reverse=True)] for a, ts in sorted(t.items())}}
+        out.append(c)
+    out.sort(key=lambda c: (c['u'], c['n'], c['i']))
+    return out
+
+
+def update_regions(key, n, today, fixture, rebuild, cache):
+    """지역 파일 갱신. cache[(코드, 년월)] 에 받은 거래를 남겨 추천 단지 갱신에서 다시 씁니다."""
+    os.makedirs(RT, exist_ok=True)
+    cut_ym = months(HIST, today)[-1]
+    cut = f'{cut_ym[:4]}-{cut_ym[4:]}-01'
+    jobs, plan = [], {}
+    for rk, sido, name, codes in REGIONS:
+        path = os.path.join(RT, rk + '.json')
+        full = rebuild or not os.path.exists(path)
+        yms = months(HIST if full else n, today)
+        plan[rk] = (path, full, yms)
+        jobs += [(rk, c, ym) for c in codes for ym in yms]
+    print(f'지역 {len(REGIONS)}곳, 호출 {len(jobs)}건 이상 예정')
+
+    got, bad, skipped, per = {}, {}, {}, Counter()
+    holes = set()
+    codes_of = {r[0]: r[3] for r in REGIONS}
+
+    def work(job):
+        rk, code, ym = job
+        if STOP.is_set():
+            return job, None, 'stop'
+        try:
+            rows = [r for txt in fetch(code, ym, key, fixture) for r in parse_full(txt)]
+            return job, rows, None
+        except Quota as e:
+            STOP.set()
+            return job, None, str(e)
+        except Exception as e:
+            if len(codes_of[rk]) > 1:          # 여러 코드를 묶은 지역: 없는 코드는 빈 결과로 봄
+                skipped[code] = f'{type(e).__name__}: {e}'
+                holes.add((rk, ym))
+                return job, [], None
+            return job, None, f'{type(e).__name__}: {e}'
+
+    with ThreadPoolExecutor(WORKERS) as ex:
+        for (rk, code, ym), rows, err in ex.map(work, jobs):
+            if err:
+                bad.setdefault(rk, err)
+            else:
+                got.setdefault(rk, {}).setdefault(ym, []).append(rows)
+                cache[(code, ym)] = rows
+                if len(codes_of[rk]) > 1:
+                    per[code] += len(rows)
+
+    for rk, ym in holes:                       # 오류가 난 달에 다른 코드로도 받은 게 없으면 그 지역은 이번에 건드리지 않음
+        if not any(got.get(rk, {}).get(ym, [])):
+            bad.setdefault(rk, f'{ym} 조회 오류')
+    done, total = [], 0
+    for rk, sido, name, codes in REGIONS:
+        path, full, yms = plan[rk]
+        if rk in bad:
+            continue
+        new = []
+        for ym in yms:                         # 코드가 여럿인 지역은 같은 거래가 겹칠 수 있어 최대 건수로 합침
+            cnt, rep = Counter(), {}
+            for rows in got.get(rk, {}).get(ym, []):
+                c2 = Counter()
+                for r in rows:
+                    c2[tkey(r)] += 1
+                    rep[tkey(r)] = r
+                cnt |= c2
+            for k2, v in cnt.items():
+                new += [rep[k2]] * v
+        lo = f'{yms[-1][:4]}-{yms[-1][4:]}-01'
+        old = [] if full else [r for r in load_region(path) if r['d'] < lo]
+        rows = [r for r in old + new if r['d'] >= cut]
+        if not new and full:
+            print(f'  {sido} {name}({rk}): 받은 거래가 없어 건너뜀')
+            continue
+        cs = build_region(rows)
+        json.dump({'k': rk, 'sido': sido, 'name': name, 'asof': str(today), 'from': cut, 'c': cs},
+                  open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        done.append(rk)
+        total += len(new)
+        print(f'  {sido} {name}({rk}): {"전체 " + str(len(yms)) + "개월" if full else "최근 " + str(len(yms)) + "개월"} '
+              f'{len(new)}건 받음 → 단지 {len(cs)}개, 거래 {len(rows)}건')
+    for rk, sido, name, codes in REGIONS:
+        if len(codes) > 1 and rk not in bad:
+            print(f'  {name} 코드별 받은 건수: ' + ', '.join(f'{c}={per[c]}' for c in codes if per[c]) +
+                  (f' / 오류로 건너뛴 코드 {len([c for c in codes if c in skipped])}개' if any(c in skipped for c in codes) else ''))
+    for c, e in skipped.items():
+        print(f'  (코드 {c} 건너뜀: {e})')
+    for rk, err in bad.items():
+        print(f'::warning::지역 {rk} 갱신 실패 (기존 파일 유지): {err}')
+
+    idx = []
+    for rk, sido, name, codes in REGIONS:
+        path = os.path.join(RT, rk + '.json')
+        if os.path.exists(path):
+            j = json.load(open(path, encoding='utf-8'))
+            idx.append({'k': rk, 'sido': sido, 'name': name, 'n': len(j['c']),
+                        'nt': sum(len(ts) for c in j['c'] for ts in c['t'].values()), 'asof': j['asof']})
+    json.dump({'asof': str(today), 'regions': idx}, open(os.path.join(RT, 'index.json'), 'w', encoding='utf-8'),
+              ensure_ascii=False, separators=(',', ':'))
+    print(f'지역 파일 {len(done)}곳 갱신 (받은 거래 {total}건), 실패 {len(bad)}곳, 목록 {len(idx)}곳')
+    return len(done), len(bad)
+
+
+def update_curated(key, n, today, fixture, cache):
+    """index.html 의 추천 단지 실거래(D) 갱신."""
+    yms = months(n, today)
     s = open(HTML, encoding='utf-8').read()
     a = s.index('const D=[') + 8; b = s.index('\n', a)
     D = json.loads(s[a:b].rstrip().rstrip(';'))
@@ -96,10 +319,13 @@ def main():
     total = 0
     for lawd in LAWD:
         for ym in yms:
-            for txt in fetch(lawd, ym, key, fixture):
-                for r in parse(txt):
-                    by.setdefault(r[0] + '|' + r[1], []).append(r); total += 1
-    print(f'받은 거래 {total}건 ({", ".join(yms)})')
+            rows = cache.get((lawd, ym))
+            if rows is None:
+                rows = [r for txt in fetch(lawd, ym, key, fixture) for r in parse_full(txt)]
+            for r in rows:
+                t = (r['u'].split()[-1], r['n'], r['a'], r['d'], r['f'], round(r['p'], 3))
+                by.setdefault(t[0] + '|' + t[1], []).append(t); total += 1
+    print(f'추천 단지: 받은 거래 {total}건 ({", ".join(yms)})')
     if not total:
         sys.exit('받은 거래가 없어 중단합니다.')
 
@@ -143,6 +369,34 @@ def main():
     open(HTML, 'w', encoding='utf-8').write(s)
     open(os.path.join(ROOT, 'version.txt'), 'w').write(v)
     print('index.html 갱신 완료, 기준일', today)
+
+
+def main():
+    args = sys.argv[1:]
+    fixture = None
+    if '--fixture' in args:
+        i = args.index('--fixture'); fixture = args[i + 1]; del args[i:i + 2]
+    rebuild = '--rebuild' in args
+    args = [x for x in args if x != '--rebuild']
+    n = int(args[0]) if args else 3
+    key = os.environ.get('MOLIT_KEY', '').strip()
+    if not key and not fixture:
+        sys.exit('MOLIT_KEY 가 없습니다. 저장소 Settings → Secrets → Actions 에 MOLIT_KEY 를 등록하세요.')
+    today = datetime.datetime.now(KST).date()
+    if os.environ.get('RT_TODAY'):
+        today = datetime.date.fromisoformat(os.environ['RT_TODAY'])
+
+    cache = {}
+    done, bad = update_regions(key, n, today, fixture, rebuild, cache)
+    if STOP.is_set():
+        print('::warning::API 호출이 중단되어(한도 초과 등) 일부 지역만 갱신했습니다. 다음 실행에서 이어서 받습니다.')
+        STOP.clear()
+    try:
+        update_curated(key, n, today, fixture, cache)
+    except Quota as e:
+        sys.exit(f'추천 단지 갱신 실패: {e}')
+    if bad > len(REGIONS) * 0.25:
+        sys.exit(f'지역 {bad}곳이 실패했습니다. 로그의 경고를 확인하세요.')
 
 
 if __name__ == '__main__':
