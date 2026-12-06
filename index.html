@@ -533,7 +533,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796572403';
+const VER='1796573257';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,6);
@@ -1300,7 +1300,7 @@ const feeR=p=>p<=9?.004:p<=12?.005:p<=15?.006:.007;
 function capacity(cash,first){let lo=0,hi=60;for(let i=0;i<60;i++){const p=(lo+hi)/2,loan=Math.min(p*(first?.7:.4),LIMIT(p));if(p-loan<=cash)lo=p;else hi=p}const p=lo;return{p,loan:Math.min(p*(first?.7:.4),LIMIT(p)),tax:p*taxR(p),fee:p*feeR(p)}}
 const CAP=()=>capacity(st.cash,st.first).p;
 
-const inG=(k,id)=>passK(id,k);
+let SRCH=false;const inG=(k,id)=>SRCH||passK(id,k);
 const lkey=(id,k)=>id+'|'+k;
 const listingsN=(id,k)=>{const w=weeks(lkey(id,k)).pop();if(!w)return[];const t=w.w.slice(5).replace('-','/');
  if(w.it&&w.it.length)return w.it.map(([p,dong,fl,dir])=>{const f=fl.split('/')[0],fn=+f;return{p,dong,floor:fl,dir,w:w.w,fl:f==='저'||(fn&&fn<=3)?'low':'mid',src:'n',tag:`${dong} ${fl}층 ${dir} · ${t} 기준`}});
@@ -1395,6 +1395,14 @@ function renderHome(){
  renderRg();
  $('m-c').setAttribute('aria-pressed',st.mode==='c');$('m-p').setAttribute('aria-pressed',st.mode==='p');
  $('sort').style.visibility=st.mode==='p'?'hidden':'visible';$('bonly').style.display=st.mode==='p'?'none':'';
+ const sq=st.q.trim().replace(/\s/g,'').toLowerCase();
+ if(sq){/* 검색어가 있으면 필터와 상관없이 부리핑의 모든 단지에서 찾는다 */
+  const seen=new Set(),pool=[];[D,...Object.values(REG).map(x=>x.list||[])].forEach(a=>a.forEach(c=>{if(!seen.has(c.id)){seen.add(c.id);pool.push(c)}}));
+  const nm=c=>c.name.replace(/\s/g,'').toLowerCase(),r=pool.filter(c=>nm(c).includes(sq)||(c.qn||'').replace(/\s/g,'').toLowerCase().includes(sq)||(c.road||'').replace(/\s/g,'').includes(sq)||(!c.L&&rgOf(c).includes(sq.replace(/동$/,''))&&sq.length>1));
+  r.sort((a,b)=>(!!a.L-!!b.L)||(nm(a).startsWith(sq)?0:1)-(nm(b).startsWith(sq)?0:1)||a.name.localeCompare(b.name,'ko'));
+  $('cnt').style.cssText='';$('cnt').textContent=`검색 결과 ${r.length}개 단지 · 필터와 상관없이 전체에서 찾았어요`;
+  SRCH=true;try{$('cards').innerHTML=r.slice(0,60).map(cardHTML).join('')+(r.length>60?`<p class="note" style="text-align:center">${r.length-60}개가 더 있어요. 검색어를 더 자세히 넣어 보세요.</p>`:'')||'<div class="empty"><b>찾는 단지가 없어요</b><br>단지 이름이나 동 이름을 다시 확인해 주세요.</div>'}finally{SRCH=false}
+  return}
  if(RLOAD()){$('cnt').style.cssText='';$('cnt').textContent='불러오는 중…';$('cards').innerHTML='<div class="empty">지역 실거래를 불러오고 있어요…</div>';return}
  if(st.mode==='p'){renderBySize();return}
  $('cnt').style.cssText='';
