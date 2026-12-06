@@ -283,6 +283,18 @@ def build_region(rows):
     return out
 
 
+def write_names():
+    """검색용 단지 이름 목록 data/rt/names.json (지역을 열지 않아도 검색되도록)."""
+    out = []
+    for rk, sido, name, codes in REGIONS:
+        path = os.path.join(RT, rk + '.json')
+        if os.path.exists(path):
+            j = json.load(open(path, encoding='utf-8'))
+            out.append({'k': rk, 's': sido, 'm': name, 'c': [[c['i'], c['n'], c['u'].split(' ')[0]] for c in j['c']]})
+    json.dump({'r': out}, open(os.path.join(RT, 'names.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    return sum(len(g['c']) for g in out)
+
+
 def update_regions(key, n, today, fixture, rebuild, cache):
     """지역 파일 갱신. cache[(코드, 년월)] 에 받은 거래를 남겨 추천 단지 갱신에서 다시 씁니다."""
     os.makedirs(RT, exist_ok=True)
@@ -378,6 +390,7 @@ def update_regions(key, n, today, fixture, rebuild, cache):
                         'nt': sum(len(ts) for c in j['c'] for ts in c['t'].values()), 'asof': j['asof']})
     json.dump({'asof': str(today), 'regions': idx}, open(os.path.join(RT, 'index.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
+    write_names()
     print(f'지역 파일 {len(done)}곳 갱신 (받은 거래 {total}건), 실패 {len(bad)}곳, 목록 {len(idx)}곳')
     return len(done), len(bad)
 
