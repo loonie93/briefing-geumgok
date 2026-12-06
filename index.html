@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>부리핑 · 부동산 가격 브리핑</title>
+<title>부동산 매수의 기준, 부리핑</title>
 <meta name="description" content="단지별 호가가 적정 가격대 어디쯤인지 한눈에. 실거래가와 매물 호가를 비교해 보세요.">
 <link rel="canonical" href="https://buriping.com/">
 <meta name="naver-site-verification" content="9edaf9b0bfaeb5946675d3f747c57b567c4ffae3">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="부리핑">
 <meta property="og:url" content="https://buriping.com/">
-<meta property="og:title" content="부리핑 · 부동산 가격 브리핑">
+<meta property="og:title" content="부동산 매수의 기준, 부리핑">
 <meta property="og:description" content="단지별 호가가 적정 가격대 어디쯤인지 한눈에. 실거래가와 매물 호가를 비교해 보세요.">
-<meta property="og:image" content="https://buriping.com/og-image.png">
+<meta property="og:image" content="https://buriping.com/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ko_KR">
@@ -1835,7 +1835,7 @@ async function sendAsk(f){
  if(o['배우자소득']!=='유')Object.keys(o).forEach(k=>{if(k.startsWith('배우자 '))delete o[k]});
  if(!FORM_KEY){msg.innerHTML='<span class="red">상담 접수 창구를 연결하는 중입니다. 잠시 후 다시 시도해 주세요.</span>';return}
  const b=$('cfsend');b.disabled=true;b.textContent='보내는 중…';
- try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:FORM_KEY,subject:`[부리핑 상담] ${o['매수희망 단지(평형)']||''} · ${o['이름']}`,from_name:'부리핑 매수가이드',botcheck:'',...o})});const j=await r.json();
+ try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:FORM_KEY,subject:`[부리핑 상담] ${o['매수희망 단지(평형)']||''} · ${o['이름']}`,from_name:'부리핑',botcheck:'',...o})});const j=await r.json();
   if(j.success){f.reset();$('spbox').hidden=true;msg.innerHTML='<span class="grn"><b>상담 요청을 보냈습니다.</b> 남겨 주신 연락처로 곧 연락드리겠습니다.</span>'}else throw 0}
  catch(err){msg.innerHTML='<span class="red">보내지 못했습니다. 잠시 후 다시 시도해 주세요.</span>'}
  b.disabled=false;b.textContent='상담 요청 보내기'}
@@ -1870,7 +1870,7 @@ function renderInfo(){
  <p style="color:var(--mute);font-size:15px">실거래는 국토교통부 실거래가 공개시스템에서 2023년 12월 6일~2026년 12월 6일 계약분(해제 거래 제외)을 받아 넣었습니다. 연평균과 역대 최고가는 디아파트(dapt.kr) 집계를 함께 씁니다. 계약 후 30일 안에 신고되므로 최근 한 달은 덜 잡힙니다. 큰 결정 전에는 <a href="https://rt.molit.go.kr" style="color:var(--ink)">국토교통부 실거래가 공개시스템</a>에서 다시 확인하세요.</p>
  <p style="color:var(--mute);font-size:15px">서울·경기 전체 단지(단지 탭의 지역 필터)는 국토교통부 실거래가 공개 API로 받은 최근 3년 계약분만으로 계산합니다. 매물 호가가 없어 ③은 빠지고 ①②만으로 적정 기준가를 내며, 최고가는 최근 3년 안의 최고가입니다. 전용면적이 1㎡ 안팎으로 이어지는 타입은 한 평형으로 묶고, 시점 보정 지수는 시·구별로 따로 구합니다. 매주 월요일에 갱신합니다.</p>
  <p style="color:var(--mute);font-size:15px">빨간 호가 일부는 네이버 부동산 지도 말풍선에 표시된 단지별 대표 매매 호가를 2026년 12월 5일 화면에서 옮긴 것입니다(평형당 한 개). 매물 목록을 받은 평형은 주마다 최저·최고 호가를 기록합니다. KB부동산 시세는 이용자가 직접 넣으며 그 기기에만 저장됩니다. 청솔마을주공6단지는 실거래 자료를 찾지 못해 빠졌습니다.</p>
- <p class="note">부리핑 매수가이드는 공개 자료에 근거한 참고 정보이며 중개·대출 상담이 아닙니다. 매수 결정과 책임은 이용자에게 있습니다.</p>`;
+ <p class="note">부리핑은 공개 자료에 근거한 참고 정보이며 중개·대출 상담이 아닙니다. 매수 결정과 책임은 이용자에게 있습니다.</p>`;
 }
 let LM=null;
 function renderMap(){
