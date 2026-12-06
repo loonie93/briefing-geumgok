@@ -517,7 +517,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796548073';
+const VER='1796570416';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,6);
@@ -1202,8 +1202,8 @@ function engine(c,k,asOf){
  if(s6.length>=3){const xs=s6.map(r=>-r.age/30.44),ys=s6.map(r=>r.adj);if(Math.max(...xs)-Math.min(...xs)>=2){const mx=mean(xs),my=mean(ys);let a=0,b=0;xs.forEach((x,i)=>{a+=(x-mx)*(ys[i]-my);b+=(x-mx)**2});const sl=a/b;fit={a:my-sl*mx,b:sl};m6=clamp(sl/my,-.03,.03)}}
  /* ② 최근 3개월 실거래 */
  const s3=raw.filter(r=>r.age<=92&&!r.out),s3n=s3.length;
- const B=s3n>=3?med(s3.map(r=>r.adj)):s3n===2?mean(s3.map(r=>r.adj)):s3n===1?s3[0].adj:null;
- const Bm=s3n>=3?'중앙값':s3n===2?'평균':s3n===1?'단일 거래':'';
+ const B=s3n>=2?mean(s3.map(r=>r.adj)):s3n===1?s3[0].adj:null;
+ const Bm=s3n>=2?'평균':s3n===1?'단일 거래':'';
  /* ③ 현재 매물 호가 중앙값(중복 제거) */
  const wk=weeks(key).filter(w=>tOf(w.w)<=asOf),W0=wk.length&&(asOf-tOf(wk[wk.length-1].w))/DAY<=14?wk[wk.length-1]:null;
  const Craw=W0?wmed(W0):null,Cps=!!(W0&&W0.it&&W0.it.length),C=Craw==null?null:A*CW+Craw*(1-CW);
@@ -1914,7 +1914,7 @@ function renderInfo(){
  $('v-info').innerHTML=`<h3 style="margin-top:4px">이렇게 계산합니다</h3>
  <ul style="padding-left:20px;color:var(--mute);font-size:15px">
  <li>① 최근 1년 실거래(40%, 1년 안에 거래가 없으면 2년): 거래마다 그 거래일부터 오늘까지의 가격 변동계수를 곱해 오늘 시점으로 환산한 뒤 중앙값. 변동계수는 같은 평형의 연속 실거래로 구한 월별 변동률을 이어 만든 지수입니다.</li>
- <li>② 최근 3개월 실거래(30%): 3건 이상 중앙값, 2건 평균(개별 가격 함께 표시), 1건은 그 가격, 0건이면 비중을 ①③에 재배분.</li>
+ <li>② 최근 3개월 실거래(30%): 2건 이상이면 평균, 1건은 그 가격, 0건이면 비중을 ①③에 재배분.</li>
  <li>③ 현재 매물 호가 중앙값(1주, 30%): 실거래 기반 가격(①) 75%와 이번 주 매물 호가 중앙값(중복 매물 제거) 25%를 섞은 값.</li>
  <li>④ 시장 추세: 4주 전과 현재의 매물 중앙값 변화율을, 1.5% 이상이고 4주 중 3주 이상 같은 방향일 때만 ±3% 안에서 곱합니다.</li>
  <li>저층(1~3층) 거래는 4% 낮게 나오는 것으로 보고 중층 기준으로 환산. 보정 후 중앙값보다 15% 넘게 낮거나 20% 넘게 높은 거래는 특수거래로 보고 제외.</li>
@@ -1922,7 +1922,7 @@ function renderInfo(){
  <li>추천 매수가 = 적정 하단, 협상 시작가 = 하단에서 구간 폭의 절반 더 낮춘 값, 최대 매수가 = 하단과 기준가의 가운데. 적정 하단보다 2% 이상 낮은 매물은 급매 후보로 표시.</li>
  <li>매물 최저 호가가 계산된 적정 하단보다 낮으면, 적정 하단을 그 최저 호가로 내립니다.</li>
  <li>역대 최고가: 국토교통부 실거래 집계(디아파트)의 면적별 최고가.</li>
- <li>적정 기준가 = 최근 1년 실거래(거래별 시점 보정 후 중앙값) 40% + 최근 3개월 실거래 30% + 현재 매물 호가 중앙값(1주) 30%. 최근 4주 매물 중앙값 추세는 유의할 때만 곱해요. 구간 폭은 거래 수·가격 편차·변동성에 따라 ±2~7%. 판정: 적정 하단 이하 '적극 매수 검토', 기준가 이하 '매수 추천', 적정 상단 이하 '협상 후 매수', 역대 최고가 이하 '신중 검토', 그 위 '매수 비추천'. 저층(1~3층)은 기준가를 4% 낮춰 판정합니다.</li></ul>
+ <li>적정 기준가 = 최근 1년 실거래(거래별 시점 보정 후 중앙값) 40% + 최근 3개월 실거래 평균 30% + 현재 매물 호가 중앙값(1주) 30%. 최근 4주 매물 중앙값 추세는 유의할 때만 곱해요. 구간 폭은 거래 수·가격 편차·변동성에 따라 ±2~7%. 판정: 적정 하단 이하 '적극 매수 검토', 기준가 이하 '매수 추천', 적정 상단 이하 '협상 후 매수', 역대 최고가 이하 '신중 검토', 그 위 '매수 비추천'. 저층(1~3층)은 기준가를 4% 낮춰 판정합니다.</li></ul>
  <h3>데이터와 한계</h3>
  <p style="color:var(--mute);font-size:15px">실거래는 국토교통부 실거래가 공개시스템에서 2023년 12월 6일~2026년 12월 6일 계약분(해제 거래 제외)을 받아 넣었습니다. 연평균과 역대 최고가는 디아파트(dapt.kr) 집계를 함께 씁니다. 계약 후 30일 안에 신고되므로 최근 한 달은 덜 잡힙니다. 큰 결정 전에는 <a href="https://rt.molit.go.kr" style="color:var(--ink)">국토교통부 실거래가 공개시스템</a>에서 다시 확인하세요.</p>
  <p style="color:var(--mute);font-size:15px">서울·경기 전체 단지(단지 탭의 지역 필터)는 국토교통부 실거래가 공개 API로 받은 최근 3년 계약분만으로 계산합니다. 매물 호가가 없어 ③은 빠지고 ①②만으로 적정 기준가를 내며, 최고가는 최근 3년 안의 최고가입니다. 전용면적이 1㎡ 안팎으로 이어지는 타입은 한 평형으로 묶고, 시점 보정 지수는 시·구별로 따로 구합니다. 매주 월요일에 갱신합니다.</p>

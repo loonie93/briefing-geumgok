@@ -91,7 +91,7 @@ def build():
         body = f"""<p class="bc"><a href="/">부리핑</a> › <a href="/apt/">단지 목록</a> › {esc(dong(c))}</p>
 <h1>{esc(c['name'])} 적정 매수가</h1><p class="meta">{esc(info)}</p><p class="meta">{esc(c['road'])} · {asof} 기준</p><p class="lead">{lead}</p>
 <h2>평형별 적정 매수가와 호가</h2>{cards}{trh}
-<h2>적정 매수가는 이렇게 계산해요</h2><p>최근 1년 실거래를 오늘 시점으로 보정한 값(40%), 최근 3개월 실거래(30%), 이번 주 매물 호가를 반영한 값(30%)을 합쳐 기준가를 만들고, 거래량과 가격 편차에 따라 ±2~7%의 적정 구간을 둡니다. 추천 매수가는 적정 구간의 하단입니다.</p>{nh}"""
+<h2>적정 매수가는 이렇게 계산해요</h2><p>최근 1년 실거래를 시점 보정한 중앙값(40%), 최근 3개월 실거래 평균(30%), 이번 주 매물 호가를 반영한 값(30%)을 합쳐 기준가를 만들고, 거래량과 가격 편차에 따라 ±2~7%의 적정 구간을 둡니다. 추천 매수가는 적정 구간의 하단입니다.</p>{nh}"""
         ld = {'@context': 'https://schema.org', '@graph': [
             {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': '부리핑', 'item': SITE + '/'}, {'@type': 'ListItem', 'position': 2, 'name': '단지 목록', 'item': SITE + '/apt/'}, {'@type': 'ListItem', 'position': 3, 'name': c['name'], 'item': f"{SITE}/apt/{c['id']}/"}]},
             {'@type': 'ApartmentComplex', 'name': c['name'], 'url': f"{SITE}/apt/{c['id']}/", 'address': {'@type': 'PostalAddress', 'addressCountry': 'KR', 'addressRegion': '경기도', 'addressLocality': gu(c), 'streetAddress': c['road']}, **({'numberOfAccommodationUnits': c['hh']} if c.get('hh') else {})}]}
