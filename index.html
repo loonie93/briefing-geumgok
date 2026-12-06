@@ -1135,6 +1135,7 @@ function engine(c,k,asOf){
  const G=c.L?MGS[c.L]:MG;raw.forEach(r=>{r.fx=tfac(r.t,asOf,G);r.adjT=r.adj*r.fx});
  const m0=med(inW.map(r=>r.adjT));
  raw.forEach(r=>{r.inW=r.age<=win;r.out=r.adjT<m0*0.85||r.adjT>m0*1.2});
+ if(!inW.some(r=>!r.out))raw.forEach(r=>{r.out=false});/* 거래가 두세 건뿐이고 서로 크게 달라 전부 특수거래로 걸리면, 제외하지 않고 그대로 쓴다 */
  const used=inW.filter(r=>!r.out),n=used.length;
  /* ① 최근 1년 실거래: 거래별 시점 보정 후 중앙값 */
  const tb=med(used.map(r=>r.adj)),A=med(used.map(r=>r.adjT));
