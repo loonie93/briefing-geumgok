@@ -475,7 +475,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796544590';
+const VER='1796545297';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,6);
@@ -1222,7 +1222,7 @@ function buildRg(j){const k=j.k,nm=j.sido+' '+j.name;
    t[key]=[].concat(...g.map(a=>c.t[a].map(([d,f,p])=>[dstr(d),f,p]))).sort((x,y)=>x[0]<y[0]?1:x[0]>y[0]?-1:y[1]-x[1]||y[2]-x[2]);
    AR[id+'|'+key]=g.length>1?g[0].toFixed(2)+'~'+g[g.length-1].toFixed(2):String(g[0])});
   const dg=c.u.split(' ')[0];
-  return CID[id]={id,name:c.n,road:(c.u+' '+(c.r||c.j||'')).trim(),dg,hh:null,yr:c.y||null,t,L:k,qn:nm+' '+dg+' '+c.n}});
+  return CID[id]={id,g:c.g||null,name:c.n,road:(c.u+' '+(c.r||c.j||'')).trim(),dg,hh:null,yr:c.y||null,t,L:k,qn:nm+' '+dg+' '+c.n}});
  MGS[k]=mkMG(list);
  list.forEach(c=>Object.keys(c.t).forEach(x=>{E[c.id+'|'+x]=engine(c,x)}));
  return REG[k]={k,name:nm,short:j.name,list,asof:j.asof,from:j.from}}
@@ -1825,6 +1825,7 @@ function renderMap(){
 let KM=null;
 function pickK(c){const R={g:0,b:1,y:2,n:3,r:4};let b=null;Object.keys(c.t).filter(k=>passK(c.id,k)).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(!e||!L.length)return;const j=judge(e,L[0],L[0].p),x={k,e,j,a:L[0].p,d:Math.abs(+k-84)};if(!b||R[j.c]<R[b.j.c]||(R[j.c]===R[b.j.c]&&x.d<b.d))b=x});return b}
 function bestJ(c){let best=null;const rank={g:0,b:1,y:2,n:3,r:4};Object.keys(c.t).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(!e||!L.length)return;const j=judge(e,L[0],L[0].p);if(!best||rank[j.c]<rank[best.c])best=j});return best}
+function pickR(c){let b=null;Object.keys(c.t).filter(k=>passK(c.id,k)).forEach(k=>{const e=eg(c.id,k);if(!e)return;const d=Math.abs(+k-84);if(!b||d<b.d)b={k,e,d}});return b}
 let KMINI=null;
 function loadK(cb){if(window.kakao&&kakao.maps&&kakao.maps.Map)return cb();if(window.kakao&&kakao.maps&&kakao.maps.load)return kakao.maps.load(cb);(window.__kq=window.__kq||[]).push(cb);if(window.__kl)return;window.__kl=1;const sc=document.createElement('script');sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+encodeURIComponent(KAKAO_KEY)+'&autoload=false&libraries=services,clusterer';sc.onload=()=>kakao.maps.load(()=>{(window.__kq||[]).splice(0).forEach(f=>f())});sc.onerror=()=>{const h=$('hmap');if(h)h.innerHTML='<div class="hmapx">지도를 불러오지 못했어요</div>'};document.head.appendChild(sc)}
 function geoK(c){return new Promise(res=>{let cache={};try{cache=JSON.parse(localStorage.getItem('bg-geo-k')||'{}')}catch(e){}if(cache[c.id])return res(cache[c.id]);
@@ -1859,18 +1860,27 @@ function initKakao(){
   const POS={};for(const c of D){const p=await geo(c);if(p)POS[c.id]=new kakao.maps.LatLng(p[0],p[1])}
   const cs={width:'54px',height:'54px',lineHeight:'54px',borderRadius:'50%',background:'rgba(37,99,235,.82)',border:'3px solid rgba(255,255,255,.9)',color:'#fff',textAlign:'center',fontWeight:'800',fontSize:'17px',boxShadow:'0 2px 6px rgba(0,0,0,.25)',fontFamily:'Pretendard,sans-serif'};
   const cl=new kakao.maps.MarkerClusterer({map:KM,averageCenter:true,minLevel:6,gridSize:64,minClusterSize:2,styles:[cs,{...cs,width:'64px',height:'64px',lineHeight:'64px'}],calculator:[6]});
-  window.kmDraw=(fit)=>{cl.clear();const ovs=[],pts=[];for(const c of D){const ll=POS[c.id];if(!ll||!inR(c))continue;
+  window.kmDraw=(fit)=>{cl.clear();const ovs=[],pts=[],rn=FF().rn,rk=RK();let miss=0;
+   /* 서울·경기 지역: 미리 구해 둔 좌표(g)로 실거래 기반 적정가를 표시 */
+   if(rk)for(const c of REG[rk].list){if(!inR(c))continue;const pk=pickR(c);if(!pk)continue;if(!c.g){miss++;continue}
+    const ll=new kakao.maps.LatLng(c.g[0],c.g[1]);pts.push(ll);
+    const el=document.createElement('button');el.type='button';el.className='kmk';el.setAttribute('aria-label',`${c.name} ${PL(c.id,pk.k)} 최근 실거래 ${eok(pk.e.raw[0].p)} 적정 ${eok(pk.e.mid)}`);
+    el.innerHTML=`<span class="h" style="background:#374151">${Math.round(PYk(c.id+'|'+pk.k))}평<small>${esc(c.name.length>9?c.name.slice(0,9)+'…':c.name)}</small></span><span class="b"><span><i>최근</i><b>${eok(pk.e.raw[0].p).replace('억','')}<u>억</u></b></span><span style="color:#1d4ed8"><i>적정</i><b>${eok(pk.e.mid).replace('억','')}<u>억</u></b></span></span><span class="c" style="background:#374151">${eok(pk.e.mid)}</span><span class="t" style="--tc:#374151"></span>`;
+    el.onclick=()=>{if(KM.getLevel()>=6){KM.setLevel(4,{anchor:ll,animate:true});return}go('#d-'+c.id+'-'+pk.k)};
+    ovs.push(new kakao.maps.CustomOverlay({position:ll,content:el,yAnchor:1,clickable:true,zIndex:2}))}
+   if(!rn)for(const c of D){const ll=POS[c.id];if(!ll||!inR(c))continue;
    const pk=pickK(c);if(!pk)continue;pts.push(ll);const VC={g:'#1d4ed8',b:'#0f766e',y:'#b45309',n:'#6b7280',r:'#dc2626'}[pk.j.c],VB={g:'#2563eb',b:'#0d9488',y:'#d97706',n:'#4b5563',r:'#dc2626'}[pk.j.c];
    const el=document.createElement('button');el.type='button';el.className='kmk';el.setAttribute('aria-label',`${c.name} ${PL(c.id,pk.k)} 호가 ${eok(pk.a)} 적정 ${eok(pk.e.mid)} ${pk.j.v}`);
    el.innerHTML=`<span class="h" style="background:${VB}">${Math.round(PYk(c.id+'|'+pk.k))}평<small>${pk.j.v}</small></span><span class="b"><span><i>호가</i><b>${eok(pk.a).replace('억','')}<u>억</u></b></span><span style="color:${VC}"><i>적정</i><b>${eok(pk.e.mid).replace('억','')}<u>억</u></b></span></span><span class="c" style="background:${VB}">${eok(pk.a)}</span><span class="t" style="--tc:${VB}"></span>`;
    el.onclick=()=>{if(KM.getLevel()>=6){KM.setLevel(4,{anchor:ll,animate:true});return}go('#d-'+c.id+'-'+pk.k)};
    ovs.push(new kakao.maps.CustomOverlay({position:ll,content:el,yAnchor:1,clickable:true,zIndex:{g:5,b:4,y:3,n:2,r:1}[pk.j.c]}))}
-   cl.addMarkers(ovs);const nt=$('mapcnt');if(nt)nt.textContent=FF().rn?'지도에는 추천 단지(분당·수지·기흥)만 표시돼요. 서울·경기 전체 단지는 단지 탭 목록에서 보세요.':fCount()?(ovs.length?`필터에 맞는 단지 ${ovs.length}개`:'필터에 맞는 단지가 없어요'):'';
+   cl.addMarkers(ovs);const nt=$('mapcnt');if(nt)nt.textContent=rn?(!rk?'지역 실거래를 불러오고 있어요…':ovs.length?`${REG[rk].name} 단지 ${ovs.length}개 · 실거래 기반 적정가`+(miss?` (위치를 찾지 못한 ${miss}개는 단지 탭에서 보세요)`:''):miss?'이 지역은 단지 위치 정보를 준비 중이에요. 단지 탭 목록에서 확인하세요.':'필터에 맞는 단지가 없어요'):fCount()?(ovs.length?`필터에 맞는 단지 ${ovs.length}개`:'필터에 맞는 단지가 없어요'):'';
    if(fit){if(!fCount()){KM.setLevel(5);KM.panTo(new kakao.maps.LatLng(37.3565,127.1105))}
     else if(pts.length===1){KM.setLevel(4);KM.panTo(pts[0])}
     else if(pts.length>1){const med=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]},my=med(pts.map(q=>q.getLat())),mx=med(pts.map(q=>q.getLng()));
      let keep=pts.filter(q=>Math.abs(q.getLat()-my)<.09&&Math.abs(q.getLng()-mx)<.11);if(!keep.length)keep=pts;const bd=new kakao.maps.LatLngBounds();keep.forEach(q=>bd.extend(q));KM.setBounds(bd,70,40,40,40);if(KM.getLevel()<4)KM.setLevel(4)}}};
   window.kmDraw();
+  if(FF().rn)setTimeout(()=>window.kmDraw(true),0);
   /* 기본: 레벨 5(축척 250m), 서비스 지역 안에 있으면 내 위치 중심 */
   KM.setCenter(new kakao.maps.LatLng(37.3565,127.1105));KM.setLevel(5);
   const me=document.createElement('button');me.type='button';me.className='kme';me.setAttribute('aria-label','내 위치로 이동');me.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>';$('mapwrap').appendChild(me);
@@ -1880,7 +1890,7 @@ function initKakao(){
     if(far){if(manual)toast('현재 위치가 서비스 지역(분당·수지·기흥) 밖이라 기본 위치로 보여드려요');return}
     if(!dot){const d=document.createElement('span');d.className='kmed';dot=new kakao.maps.CustomOverlay({position:ll,content:d,zIndex:9})}else dot.setPosition(ll);dot.setMap(KM);
     KM.setLevel(5);KM.panTo(ll)},()=>{if(manual)toast('위치 권한이 꺼져 있어 기본 위치로 보여드려요')},{enableHighAccuracy:false,timeout:8000,maximumAge:300000})};
-  me.onclick=()=>locate(true);locate(false);
+  me.onclick=()=>locate(true);if(!FF().rn)locate(false);
   const zl=()=>$('lmap').classList.toggle('far',KM.getLevel()>=6);zl();kakao.maps.event.addListener(KM,'zoom_changed',zl);
  });
  loadK(boot);setTimeout(()=>{if(!KM&&!(window.kakao&&kakao.maps&&kakao.maps.Map)){$('msvg').style.display='';$('lmap').style.display='none';$('mapnote').textContent='카카오맵을 불러오지 못해 개략도로 보여드립니다.';window.__kming=false}},8000);
@@ -1997,7 +2007,7 @@ let rz=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAni
 if(!location.hash&&innerWidth>=900){history.replaceState(null,'','#d-hr3-84')}
 route();
 loadIdx().then(()=>{renderMain();renderFbar();if(!$('fsheet').hidden&&st.fsec==='rg')openF('rg')},()=>{});
-new Set([FF().rn,...(st.fav||[]).map(rkOf),...(st.cmp||[]).map(x=>rkOf(x.id)),...Object.keys(AL()).map(rkOf)].filter(Boolean)).forEach(k=>loadRg(k).then(()=>renderAll(),()=>{if(FF().rn===k){FF().rn='';renderAll()}}));
+new Set([FF().rn,...(st.fav||[]).map(rkOf),...(st.cmp||[]).map(x=>rkOf(x.id)),...Object.keys(AL()).map(rkOf)].filter(Boolean)).forEach(k=>loadRg(k).then(()=>{renderAll();if(st.view==='map'&&FF().rn===k&&window.kmDraw)window.kmDraw(true)},()=>{if(FF().rn===k){FF().rn='';renderAll()}}));
 }
 </script>
 <script>

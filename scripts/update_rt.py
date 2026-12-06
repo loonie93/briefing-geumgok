@@ -6,11 +6,13 @@
 2) index.html 의 추천 단지 실거래 데이터(D)  (분당·수지·기흥, data/rt_map.json 으로 단지 연결)
 
 환경변수 MOLIT_KEY : 공공데이터포털 '국토교통부_아파트 매매 실거래가 상세 자료' 인증키
+         KAKAO_REST_KEY : (선택) 카카오 REST API 키. 있으면 단지 주소를 좌표로 바꿔 지도에 쓸 수 있게 저장합니다.
+           좌표는 data/rt/geo/<지역코드>.json 에 모아 두고, 새로 생긴 단지만 추가로 조회합니다.
 사용법  python3 scripts/update_rt.py [개월수=3] [--rebuild]
         --rebuild       지역 파일을 무시하고 36개월을 전부 다시 받음
         --fixture dir   테스트: dir/<LAWD>_<YYYYMM>.xml 사용 (없는 파일은 거래 0건으로 봄)
 """
-import os, re, sys, json, time, zlib, datetime, threading, urllib.parse, urllib.request
+import os, re, sys, json, time, zlib, datetime, threading, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -51,6 +53,81 @@ _GG = [('41111', '수원시 장안구'), ('41113', '수원시 권선구'), ('411
        ('41820', '가평군'), ('41830', '양평군')]
 REGIONS = [(r[0], '서울', r[1], [r[0]]) for r in _SEOUL] + \
           [(r[0], '경기', r[1], r[2] if len(r) > 2 else [r[0]]) for r in _GG]
+
+
+GEO = os.path.join(RT, 'geo')
+GEO_URL = 'https://dapi.kakao.com/v2/local/search/address.json?analyze_type=similar&size=1&query='
+
+
+def geo_key(c):
+    return f"{c['u']} {c['j']}".strip()
+
+
+def geocode(q, key):
+    """주소 → [위도, 경도]. 못 찾으면 0, 일시 오류면 None(다음에 다시 시도)."""
+    req = urllib.request.Request(GEO_URL + urllib.parse.quote(q), headers={'Authorization': 'KakaoAK ' + key})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                d = json.loads(r.read().decode('utf-8')).get('documents') or []
+            return [round(float(d[0]['y']), 5), round(float(d[0]['x']), 5)] if d else 0
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403):
+                raise Quota(f'카카오 좌표 조회 거부 (HTTP {e.code}): 키 또는 카카오맵 사용 설정을 확인하세요')
+            if e.code == 429:
+                raise Quota('카카오 좌표 조회 한도 초과')
+            time.sleep(2 * (attempt + 1))
+        except Exception:
+            time.sleep(2 * (attempt + 1))
+    return None
+
+
+def update_geo(kakao):
+    """지역 파일의 단지마다 좌표(g)를 붙입니다. 좌표 캐시에 없는 단지만 카카오에 물어봅니다."""
+    os.makedirs(GEO, exist_ok=True)
+    asked = found = 0
+    halt = threading.Event()
+    for rk, sido, name, codes in REGIONS:
+        path = os.path.join(RT, rk + '.json')
+        if not os.path.exists(path):
+            continue
+        j = json.load(open(path, encoding='utf-8'))
+        gp = os.path.join(GEO, rk + '.json')
+        cache = json.load(open(gp, encoding='utf-8')) if os.path.exists(gp) else {}
+        need = sorted({geo_key(c) for c in j['c'] if c['j'] and geo_key(c) not in cache})
+        if need and kakao and not halt.is_set():
+            def work(q):
+                if halt.is_set():
+                    return q, None
+                try:
+                    return q, geocode(f'{"서울" if sido == "서울" else "경기"} {name} {q}', kakao)
+                except Quota as e:
+                    if not halt.is_set():
+                        print(f'::warning::{e}')
+                    halt.set()
+                    return q, None
+            with ThreadPoolExecutor(6) as ex:
+                for q, g in ex.map(work, need):
+                    if g is not None:
+                        cache[q] = g
+                        asked += 1
+                        found += bool(g)
+            json.dump(cache, open(gp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+        ch = False
+        for c in j['c']:
+            g = cache.get(geo_key(c)) or None
+            if c.get('g') != g:
+                ch = True
+                if g:
+                    c['g'] = g
+                else:
+                    c.pop('g', None)
+        if ch:
+            json.dump(j, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    if kakao:
+        print(f'좌표: 새로 조회 {asked}건 중 {found}건 찾음' + (' (중간에 중단됨, 다음 실행에서 이어서)' if halt.is_set() else ''))
+    else:
+        print('좌표: KAKAO_REST_KEY 가 없어 새 단지 좌표 조회는 건너뜀')
 
 
 class Quota(Exception):
@@ -388,6 +465,7 @@ def main():
 
     cache = {}
     done, bad = update_regions(key, n, today, fixture, rebuild, cache)
+    update_geo('' if fixture else os.environ.get('KAKAO_REST_KEY', '').strip())
     if STOP.is_set():
         print('::warning::API 호출이 중단되어(한도 초과 등) 일부 지역만 갱신했습니다. 다음 실행에서 이어서 받습니다.')
         STOP.clear()
