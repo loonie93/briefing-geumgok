@@ -439,7 +439,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796523015';
+const VER='1796523287';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,5);
@@ -1158,12 +1158,13 @@ function engine(c,k,asOf){
  const conf=sc>=4?'높음':sc>=2?'보통':'낮음';
  return{key,raw,win,n,tb,err,tier,cv,m6,fit,A,B,Bm,s3,s3n,Craw,Cps,C,W0,b0,sw,parts,T,Tok,Twhy,Tms,g4,w5n:w5.length,base,lo,hi,rec,neg,maxb,mid:base,last:raw[0].d,max,maxD,min:Math.min(...raw.map(r=>r.p)),conf,confWhy:why};
 }
+const URG=.02;/* 급매 후보: 적정 하단보다 2% 이상 낮은 호가 */
 function judge(e,l,m){
  const k=(l.fl==='low'?-.04:l.fl==='top'?-.015:0);
  const b=e.base*(1+k),lo=b*(1-e.err),hi=b*(1+e.err),cap=CAP();
  let v,c;
  if(l.p<=lo){v='적극 매수 검토';c='g'}else if(l.p<=b){v='매수 추천';c='b'}else if(l.p<=hi){v='협상 후 매수';c='y'}else if(l.p<=e.max){v='신중 검토';c='n'}else{v='매수 비추천';c='r'}
- return{v,c,lo,hi,b,tgt:lo,urg:l.p<lo,gap:lo-l.p,quit:e.max,over:l.p>cap};
+ return{v,c,lo,hi,b,tgt:lo,urg:l.p<=lo*(1-URG),gap:lo-l.p,quit:e.max,over:l.p>cap};
 }
 const E={};D.forEach(c=>Object.keys(c.t).forEach(k=>{E[c.id+'|'+k]=engine(c,k)}));
 const eg=(id,k)=>E[id+'|'+k];window.__d={D,eg:(i,k)=>E[i+"|"+k],listings:(i,k)=>listings(i,k),MG,tfac,judge:(e,l)=>judge(e,l,l.p)};
@@ -1283,7 +1284,7 @@ function renderDetail(){
   const j0=L.length?judge(e,L[0],lo):null;
   const rowsS=[['매물 호가',askLine,askSub],['적정 기준가',`<b class="num grn">${eok(e.base)}</b>`,`적정 구간 ${eok(e.lo)} ~ ${eok(e.hi)} (±${(e.err*100).toFixed(1)}%, ${e.tier})`],['역대 최고가',`<b class="num">${eok(e.max)}</b>`,`${e.maxD.slice(2).replace(/-/g,'.')} · 넘으면 매수 비추천`]];
   const guide=`<div class="pg3"><div><small>협상 시작가</small><b class="num">${eok(e.neg)}</b><span>처음 제안할 가격</span></div><div class="on"><small>추천 매수가</small><b class="num">${eok(e.rec)}</b><span>이 가격 이하면 적극 매수 검토</span></div><div><small>최대 매수가</small><b class="num">${eok(e.maxb)}</b><span>이 이상은 주지 않기</span></div></div>`;
-  const urg=j0&&j0.urg?`<div class="urg"><b>급매 후보</b> 최저 호가 ${eok(lo)}가 ${L[0].fl==='low'?'저층 보정한 ':''}적정 하단 ${eok(j0.lo)}보다 <b>${eok(j0.gap)}</b> (${(j0.gap/j0.lo*100).toFixed(1)}%) 낮아요. 하단을 내리지 않고 급매 후보로 따로 표시해요.</div>`:'';
+  const urg=j0&&j0.urg?`<div class="urg"><b>급매 후보</b> 최저 호가 ${eok(lo)}가 ${L[0].fl==='low'?'저층 보정한 ':''}적정 하단 ${eok(j0.lo)}보다 <b>${eok(j0.gap)}</b> (${(j0.gap/j0.lo*100).toFixed(1)}%) 낮아요. 적정 하단보다 2% 이상 낮은 매물을 급매 후보로 표시해요.</div>`:'';
   const conf=`<details class="conf ${({높음:'h',보통:'m',낮음:'l'})[e.conf]}"><summary>표본 신뢰도 <b>${e.conf}</b></summary><p>${e.confWhy.join(' · ')}</p></details>`;
   const ex=x=>e.parts.find(p=>p[0]===x)?Math.round(W3[x]/e.sw*100)+'%':'제외';
   const s3t=e.s3n===2?` (${e.s3.map(r=>eok(r.p)).join(', ')})`:e.s3n===1?` (${e.s3[0].d.slice(2).replace(/-/g,'.')} ${eok(e.s3[0].p)})`:'';
