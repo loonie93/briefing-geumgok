@@ -1,0 +1,57 @@
+name: 매물·KB시세 주간 갱신 (텐)
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: '사이트에 반영 (false면 수집만 해 보고 끝냄)'
+        default: 'false'
+permissions:
+  contents: write
+concurrency:
+  group: update-ten-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 텐에서 매물·KB시세 받기
+        run: |
+          pip install -q requests beautifulsoup4
+          python3 scripts/ten/fetch_ten.py "$RUNNER_TEMP/ten"
+          head -3 "$RUNNER_TEMP/ten/kb.txt" "$RUNNER_TEMP/ten/w.txt"
+      - name: index.html 에 반영
+        if: ${{ github.event_name == 'schedule' || github.event.inputs.apply == 'true' }}
+        run: |
+          python3 - <<'EOF'
+          import datetime, json, os, re, subprocess, sys
+          t = os.path.join(os.environ['RUNNER_TEMP'], 'ten'); m = json.load(open(os.path.join(t, 'meta.json'), encoding='utf-8'))
+          kst = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date()
+          week = (kst - datetime.timedelta(days=kst.weekday())).isoformat()
+          cmd = ['python3', 'scripts/ten/apply_week.py', '--week', week, '--listings', os.path.join(t, 'w.txt'), '--check', '%d,%d,%d,%d' % (m['keys'], m['cs'], m['ni'], m['nt'])]
+          have = set(re.findall(r"d:'([\d-]+)'", re.search(r"const KB0=\{.*?\};", open('index.html', encoding='utf-8').read()).group(0)))
+          if m['kbdate'] and have != {m['kbdate']}: cmd += ['--kb', os.path.join(t, 'kb.txt'), '--kbdate', m['kbdate']]
+          else: print('KB 시세기준일이 그대로라 KB시세는 건너뜀:', m['kbdate'])
+          sys.exit(subprocess.call(cmd))
+          EOF
+      - name: 단지별 페이지·사이트맵 다시 만들기
+        if: ${{ github.event_name == 'schedule' || github.event.inputs.apply == 'true' }}
+        continue-on-error: true
+        run: |
+          pip install -q playwright
+          python3 -m playwright install --with-deps chromium
+          python3 scripts/build_seo.py
+      - name: 커밋·푸시
+        if: ${{ github.event_name == 'schedule' || github.event.inputs.apply == 'true' }}
+        run: |
+          git add index.html version.txt apt sitemap.xml
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "매물·KB시세 주간 갱신 (텐)"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
