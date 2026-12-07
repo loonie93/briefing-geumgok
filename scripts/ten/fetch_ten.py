@@ -36,9 +36,9 @@ def spec():
 
 
 def req(s, method, url, **kw):
-    for n in range(4):
+    for n in range(2):
         try:
-            r = s.request(method, url, timeout=40, **kw)
+            r = s.request(method, url, timeout=(10, 40), **kw)
             if r.status_code == 200: return r
             err = f'HTTP {r.status_code}'
         except requests.RequestException as e:
@@ -157,7 +157,10 @@ def fetch_listings(T):
 
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else '.'; os.makedirs(out, exist_ok=True); T = spec()
-    date, kb, miss = fetch_kb(T)
+    try:
+        date, kb, miss = fetch_kb(T)
+    except Exception as e:  # 시세조회 서버는 해외에서 접속이 막혀 있을 수 있다. 그때는 매물만 받는다.
+        print('KB시세를 받지 못함:', str(e)[:200]); date, kb, miss = None, [], ['KB시세 접속 실패']
     print('KB시세', len(kb), '개 평형, 시세기준일', date, '· 못 찾은 단지', miss)
     lines, meta = fetch_listings(T)
     print('매물', meta)
@@ -165,7 +168,8 @@ def main():
     open(os.path.join(out, 'w.txt'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
     meta.update(kbdate=(date or '').replace('.', '-'), kb=len(kb), miss=miss)
     json.dump(meta, open(os.path.join(out, 'meta.json'), 'w', encoding='utf-8'), ensure_ascii=False)
-    if len(kb) < 200 or meta['keys'] < 100: sys.exit('수집된 자료가 너무 적습니다. 반영하지 않습니다.')
+    if len(kb) < 200: meta['kbdate'] = ''; json.dump(meta, open(os.path.join(out, 'meta.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    if meta['keys'] < 100: sys.exit('수집된 매물이 너무 적습니다. 반영하지 않습니다.')
 
 
 if __name__ == '__main__':
