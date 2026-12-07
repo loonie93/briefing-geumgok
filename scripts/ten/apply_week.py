@@ -83,6 +83,12 @@ def main():
         s = re.sub(r"KB시세 일반거래가는 \d+년 \d+월 \d+일 기준", f"KB시세 일반거래가는 {y}년 {int(mo)}월 {int(d)}일 기준", s)
         print(f'KB시세 {len(ent)}개 평형, 기준일 {a.kbdate}')
 
+    # 3) 계산 기준일(TODAY)이 이번 주 기준일보다 앞서 있으면 맞춘다. 앞서 있으면 이번 주 매물이 계산에서 빠진다.
+    m = re.search(r'const TODAY=new Date\((\d+),(\d+),(\d+)\);', s)
+    y, mo, d = (int(x) for x in a.week.split('-'))
+    if (int(m.group(1)), int(m.group(2)) + 1, int(m.group(3))) < (y, mo, d):
+        s = s.replace(m.group(0), f'const TODAY=new Date({y},{mo - 1},{d});', 1); print('계산 기준일을', a.week, '로 맞춤')
+
     v = str(int(time.time()))
     s, n = re.subn(r"const VER='\d+';", f"const VER='{v}';", s, count=1); assert n == 1
     open(HTML, 'w', encoding='utf-8').write(s)
