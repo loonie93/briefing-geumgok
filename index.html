@@ -533,7 +533,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796660887';
+const VER='1796661320';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -541,7 +541,8 @@ const D=[{"id":"gm5","name":"청솔마을공무원5단지","road":"금곡로 263
 const ASK_DATE='2026-11-30';
 /* 네이버 부동산 지도 말풍선의 대표 매매 호가 (공급면적 → 전용면적 대응). 사용자가 보낸 화면 기준 */
 const ASK={'gm5|58':{p:15.8,sup:80},'dw8|129':{p:22,sup:152},'jg9|37':{p:11.2,sup:50},'da10|135':{p:21.5,sup:161}};
-/* 주별 매물 구간 기록 (네이버 매물 목록에서 평형별로 요약). 매주 한 줄씩 추가 */
+/* 주별 매물 구간 기록. 1주차는 네이버 매물 목록 요약, 2주차부터는 텐 매물광장 매매 확인매물(중복 제거). 매주 한 줄씩 추가.
+   m=전체 중앙값, it=낮은 호가부터 8건 [억,동,층,향] */
 const SNAP={
  'dchd2|56':[{w:'2026-11-30',lo:11.3,hi:11.3,n:1,it:[[11.3,'201동','10/25','동향']]}],
  'dchd2|85':[{w:'2026-11-30',lo:11.5,hi:13,n:28,it:[[11.5,'205동','저/25','동향'],[11.9,'204동','1/25','남향'],[12,'206동','고/25','동향'],[12,'207동','16/23','남향'],[12.1,'206동','고/25','동향'],[12.2,'201동','6/25','동향'],[12.3,'204동','23/25','남향'],[12.3,'203동','8/25','남향'],[12.3,'204동','25/25','남향'],[12.5,'204동','6/25','남향'],[12.5,'204동','21/25','남향'],[12.5,'203동','고/25','남향'],[12.5,'201동','중/25','동향'],[12.6,'203동','5/25','남향'],[12.8,'207동','6/23','남향'],[12.8,'209동','중/25','남향'],[12.9,'203동','중/25','남향'],[13,'207동','8/23','남향'],[13,'208동','25/25','남향'],[13,'208동','19/25','남향'],[13,'203동','6/25','남향'],[13,'209동','저/25','동향'],[13,'202동','고/24','남향'],[13,'204동','저/25','남향'],[13,'203동','중/25','남향']]},{w:'2026-12-07',lo:12.3,hi:12.5,n:2,m:12.4,it:[[12.3,'204동','25/25',''],[12.5,'204동','6/14','']]}],
@@ -1323,7 +1324,7 @@ const lkey=(id,k)=>id+'|'+k;
 const listingsN=(id,k)=>{const w=weeks(lkey(id,k)).pop();if(!w)return[];const t=w.w.slice(5).replace('-','/');
  if(w.it&&w.it.length)return w.it.map(([p,dong,fl,dir])=>{const f=fl.split('/')[0],fn=+f;return{p,dong,floor:fl,dir,w:w.w,fl:f==='저'||(fn&&fn<=3)?'low':'mid',src:'n',tag:`${dong} ${fl}층 ${dir} · ${t} 기준`}});
  if(!w.n)return[{p:w.lo,fl:'mid',src:'n',tag:`네이버 지도 대표 호가 · 공급 ${w.sup}㎡ · ${t} 기준`}];
- const a=[{p:w.lo,fl:'mid',src:'n',tag:`최저 · 네이버 매물 ${w.n}개 · ${t} 기준`}];if(w.hi>w.lo)a.push({p:w.hi,fl:'mid',src:'n',tag:`최고 · 네이버 매물 ${w.n}개 · ${t} 기준`});return a};
+ const a=[{p:w.lo,fl:'mid',src:'n',tag:`최저 · ${t} 기준`}];if(w.hi>w.lo)a.push({p:w.hi,fl:'mid',src:'n',tag:`최고 · ${t} 기준`});return a};
 /* ---------- list ---------- */
 function cardHTML(c){
  const ks=Object.keys(c.t).filter(k=>inG(k,c.id));
@@ -1528,11 +1529,11 @@ function renderDetail(){
  const age=2026-c.yr+1,q=encodeURIComponent(c.L?c.qn:'분당구 금곡동 '+c.name);
  const wk=weeks(key),A=wk[wk.length-1];
  let body='';
- if(!e){const hh=HIST[key];body=`<div class="hero"><div class="k">${PL(c.id,k)}</div><div class="sum"><div class="srow"><span class="lab">매물 호가</span><span class="val">${L.length?`<b class="num red">${eok(L[0].p)}${L.length>1?' ~ '+eok(L[L.length-1].p):''}</b>`:'<span class="mute">기록 없음</span>'}</span><span class="sub">${A&&A.n?'네이버 매물 '+A.n+'개':''}</span></div><div class="srow"><span class="lab">적정 매수가</span><span class="val"><span class="mute">계산 안 함</span></span><span class="sub">최근 2년 실거래가 없어 적정가를 내지 않았습니다</span></div>${hh?`<div class="srow"><span class="lab">역대 최고가</span><span class="val"><b class="num">${eok(hh.mx[0])}</b></span><span class="sub">${hh.mx[1].slice(2).replace(/-/g,'.')} · 넘으면 매수 포기</span></div>`:''}</div></div>`}
+ if(!e){const hh=HIST[key];body=`<div class="hero"><div class="k">${PL(c.id,k)}</div><div class="sum"><div class="srow"><span class="lab">매물 호가</span><span class="val">${L.length?`<b class="num red">${eok(L[0].p)}${L.length>1?' ~ '+eok(L[L.length-1].p):''}</b>`:'<span class="mute">기록 없음</span>'}</span><span class="sub"></span></div><div class="srow"><span class="lab">적정 매수가</span><span class="val"><span class="mute">계산 안 함</span></span><span class="sub">최근 2년 실거래가 없어 적정가를 내지 않았습니다</span></div>${hh?`<div class="srow"><span class="lab">역대 최고가</span><span class="val"><b class="num">${eok(hh.mx[0])}</b></span><span class="sub">${hh.mx[1].slice(2).replace(/-/g,'.')} · 넘으면 매수 포기</span></div>`:''}</div></div>`}
  else{
   const lo=L.length?L[0].p:null,hi=L.length?L[L.length-1].p:null,exc=L.length&&lo>e.max;
   const askLine=(!L.length?'<span class="mute">기록 없음</span>':`<b class="num red">${eok(lo)}${hi>lo?' ~ '+eok(hi):''}</b>`)+(DEMO&&!c.L?`<button class="ownreg" data-ownreg="${key}">매물 등록</button>`:'')+(L[0]&&L[0].own?`<button class="ownb" data-ownv="${L[0].own.oid}">최저 매물 호가 · 소유자 등록 매물 ›</button>`:'');
-  const askSub=A?(A.n?`네이버 매물 ${A.n}개의 최저~최고`:'네이버 지도 대표 호가'):'매물 기록 없음';
+  const askSub=A?(A.n?'':'네이버 지도 대표 호가'):'매물 기록 없음';
   /* 판정은 최저가, 중위값에 가장 가까운 매물, 최고가 세 가지만 */
   const vsel=(()=>{const n=L.length;if(n<=1)return L.map(l=>[l,'호가']);if(n===2)return[[L[0],'최저'],[L[1],'최고']];const ps=L.map(l=>l.p).slice().sort((x,y)=>x-y),m=n%2?ps[(n-1)/2]:(ps[n/2-1]+ps[n/2])/2;let bi=1;for(let i=1;i<n-1;i++)if(Math.abs(L[i].p-m)<Math.abs(L[bi].p-m))bi=i;return[[L[0],'최저'],[L[bi],'중위'],[L[n-1],'최고']]})();
   const verdict=L.length?`<div class="vline">`+vsel.map(([l,t])=>{const j=judge(e,l,lo);return `<span><span class="vp ${j.c}">${j.v}</span> ${t} <b class="num red">${eok(l.p)}</b></span>`}).join('<span style="color:var(--line)">|</span>')+`</div>${L.length>3?`<p class="note" style="margin:4px 0 0">매물 ${L.length}개 중 최저가, 중위값에 가장 가까운 가격, 최고가만 판정했어요.</p>`:''}`:'';
