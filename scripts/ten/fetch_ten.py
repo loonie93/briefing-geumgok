@@ -151,7 +151,8 @@ def fetch_listings(T):
         it = sorted(G[key].values(), key=lambda x: x[0]); ps = [x[0] for x in it]; top = it[:8]; nt += len(it)
         for x in top: cs += round(x[0] * 100); ni += 1
         cs += round(ps[0] * 100) + round(ps[-1] * 100) + len(it)
-        lines.append('%s=%s,%s,%d,%s;%s' % (key, g(ps[0]), g(ps[-1]), len(it), g(round(statistics.median(ps) * 1000) / 1000), ';'.join('%s,%s,%s' % (g(x[0]), x[1], x[2]) for x in top)))
+        md = statistics.median(ps); kept = [p for p in ps if md * .8 <= p <= md * 1.2]  # 중앙값에서 20% 넘게 벗어난 호가 제외
+        lines.append('%s=%s,%s,%d,%s,%s,%s;%s' % (key, g(ps[0]), g(ps[-1]), len(it), g(round(md * 1000) / 1000), g(kept[0]), g(kept[-1]), ';'.join('%s,%s,%s' % (g(x[0]), x[1], x[2]) for x in top)))
     return lines, {'keys': len(lines), 'cs': cs, 'ni': ni, 'nt': nt, 'raw': {k: len(v) for k, v in RAW.items()}}
 
 

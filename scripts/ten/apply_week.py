@@ -6,7 +6,7 @@
   python3 scripts/ten/make_js.py listings  # 매물 수집용 브라우저 코드 출력
   python3 scripts/ten/apply_week.py --week 2026-12-14 --listings w.txt [--kb kb.txt --kbdate 2026-12-07]
 
-w.txt : listings.js 의 LOUT.lines 를 한 줄에 하나씩 ('단지ID|평형키=최저,최고,건수,중앙값;호가,동,층;...')
+w.txt : listings.js 의 LOUT.lines 를 한 줄에 하나씩 ('단지ID|평형키=최저,최고,건수,중앙값,걸러낸 최저,걸러낸 최고;호가,동,층;...')
 kb.txt: kb.js 의 KBOUT.lines 를 한 줄에 하나씩 ('단지ID|평형키=하한,평균,상한')
 --check 로 LOUT.meta 값(keys,cs,ni,nt)을 넘기면 옮겨 적은 내용이 맞는지 검산한다. 예: --check 192,2422481,795,1063
 """
@@ -34,12 +34,13 @@ def main():
     # 1) 주별 매물 구간
     W = {}; cs = ni = nt = 0
     for l in read_lines(a.listings):
-        key, rest = l.split('=', 1); parts = rest.split(';'); lo, hi, n, m = parts[0].split(',')
+        key, rest = l.split('=', 1); parts = rest.split(';'); h = parts[0].split(','); lo, hi, n, m = h[:4]
+        trim = ',tl:%s,th:%s' % (h[4], h[5]) if len(h) == 6 else ''
         it = [p.split(',') for p in parts[1:]]
         assert all(len(x) == 3 for x in it) and len(it) == min(8, int(n)) and float(lo) == float(it[0][0]), l
         cs += round(float(lo) * 100) + round(float(hi) * 100) + int(n); nt += int(n)
         for x in it: cs += round(float(x[0]) * 100); ni += 1
-        W[key] = "{w:'%s',lo:%s,hi:%s,n:%s,m:%s,it:[%s]}" % (a.week, lo, hi, n, m, ','.join("[%s,'%s','%s','']" % (x[0], x[1], x[2]) for x in it))
+        W[key] = "{w:'%s',lo:%s,hi:%s,n:%s,m:%s%s,it:[%s]}" % (a.week, lo, hi, n, m, trim, ','.join("[%s,'%s','%s','']" % (x[0], x[1], x[2]) for x in it))
     got = (len(W), cs, ni, nt); print('매물', got)
     if a.check:
         want = tuple(int(x) for x in a.check.split(','))
@@ -55,8 +56,9 @@ def main():
         m = re.match(r"\s*'([^']+)':\[(.*)\],?\s*$", ln)
         if m and m.group(1) in W:
             k = m.group(1); done.add(k)
-            if f"w:'{a.week}'" in m.group(2): dup += 1
-            else: ln = " '%s':[%s,%s]," % (k, m.group(2), W[k])
+            old = re.sub(r",?\{w:'%s',[^{}]*\}" % a.week, '', m.group(2)).lstrip(',')  # 같은 주 기록이 있으면 새로 받은 것으로 바꾼다
+            if old != m.group(2): dup += 1
+            ln = " '%s':[%s]," % (k, ','.join(x for x in (old, W[k]) if x))
         out.append(ln)
     if not out[-1].rstrip().endswith(','): out[-1] = out[-1].rstrip() + ','
     for k in W:
@@ -65,7 +67,7 @@ def main():
         out.append(" '%s':[%s%s]," % (k, pre, W[k]))
     out[-1] = out[-1].rstrip(',')
     s = s[:i0] + '\n'.join(out) + s[i1:]
-    print(f'주차 {a.week}: 추가 {len(W) - dup}개 평형, 이미 있어 건너뜀 {dup}개')
+    print(f'주차 {a.week}: 새로 추가 {len(W) - dup}개 평형, 같은 주 기록을 바꿈 {dup}개')
 
     # 2) KB시세 기본값
     if a.kb:
