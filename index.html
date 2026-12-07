@@ -533,7 +533,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796686900';
+const VER='1796687074';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1216,9 +1216,9 @@ const mkMG=LS=>{const acc={};
 /* 거래일 t0 → 기준일 t1 까지의 가격 변동계수 */
 function tfac(t0,t1,G){G=G||MG;let s=0,cur=t0;while(cur<t1){const d=new Date(cur),nx=new Date(d.getFullYear(),d.getMonth()+1,1).getTime(),en=Math.min(nx,t1);s+=(G[ymOf(cur)]??0)*(en-cur)/(30.44*DAY);cur=en}return clamp(Math.exp(s),.8,1.3)}
 /* m: 중복 제거한 전체 매물의 중앙값(it에는 낮은 호가부터 일부만 담을 때) */
-/* 매물 호가 중앙값 = (최저가+최고가)/2. 전체 호가의 중앙값에서 20% 넘게 벗어난 호가는 빼고 남은 것의 최저·최고로 잡는다.
+/* 매물 호가 중앙값 = (최저가+최고가)/2. 전체 호가의 중앙값에서 20% 넘게 벗어난 호가는 빼고 남은 것의 최저·최고로 잡는다(중앙값 5억 이하는 빼지 않는다).
    tl·th: 수집할 때 그렇게 걸러 둔 최저·최고. 없으면 it(건별 호가)로 직접 거르고, 그것도 없으면 lo·hi 그대로 */
-const wmed=w=>{if(w.tl!=null&&w.th!=null)return (w.tl+w.th)/2;const ps=(w.it||[]).map(x=>x[0]);if(ps.length&&(w.m==null||ps.length>=w.n)){const m=med(ps),k=ps.filter(p=>p>=m*.8&&p<=m*1.2);return (Math.min(...k)+Math.max(...k))/2}if(w.m!=null)return (Math.max(w.lo,w.m*.8)+Math.min(w.hi,w.m*1.2))/2;return (w.lo+w.hi)/2};
+const wmed=w=>{if(w.tl!=null&&w.th!=null)return (w.tl+w.th)/2;const ps=(w.it||[]).map(x=>x[0]);if(ps.length&&(w.m==null||ps.length>=w.n)){const m=med(ps),k=m<=5?ps:ps.filter(p=>p>=m*.8&&p<=m*1.2);return (Math.min(...k)+Math.max(...k))/2}if(w.m!=null&&w.m>5)return (Math.max(w.lo,w.m*.8)+Math.min(w.hi,w.m*1.2))/2;return (w.lo+w.hi)/2};
 function engine(c,k,asOf){
  asOf=asOf||T0;const key=c.id+'|'+k;
  const raw=(c.t[k]||[]).map(([d,f,p])=>({d,f,p,t:tOf(d),adj:f<=3?p/0.96:p})).filter(r=>r.t<=asOf).map(r=>({...r,age:Math.round((asOf-r.t)/DAY)})).sort((a,b)=>a.d<b.d?1:-1);
@@ -1558,7 +1558,7 @@ function renderDetail(){
    <table class="tr" style="margin-top:4px"><tr style="color:var(--mute);font-size:12.5px"><td>요소</td><td>값</td><td>비중</td></tr>
    <tr><td>① 최근 ${e.win===365?'1년':'2년'} 실거래 ${e.n}건을 거래별로 시점 보정한 뒤 중앙값 (보정 전 ${eok(e.tb)})</td><td class="num">${eok(e.A)}</td><td class="num">${ex('A')}</td></tr>
    <tr><td>② 최근 3개월 실거래 ${e.s3n}건 ${e.Bm||'(거래 없음, 비중 재배분)'}${s3t}</td><td class="num">${eok(e.B)}</td><td class="num">${ex('B')}</td></tr>
-   <tr><td>③ 현재 매물 호가 중앙값 (1주): 실거래 기반 가격 ${eok(e.A)} × ${Math.round(e.cw*100)}% + 이번 주 매물 호가 중앙값 ${e.Craw==null?'기록 없음':eok(e.Craw)+' (최저가와 최고가의 가운데, 20% 넘게 벗어난 호가 제외)'} × ${Math.round((1-e.cw)*100)}%${e.cw<.5?' (실거래 기반가가 호가 중앙값보다 20% 이상 낮아 비중을 바꿈)':''}</td><td class="num">${eok(e.C)}</td><td class="num">${ex('C')}</td></tr>
+   <tr><td>③ 현재 매물 호가 중앙값 (1주): 실거래 기반 가격 ${eok(e.A)} × ${Math.round(e.cw*100)}% + 이번 주 매물 호가 중앙값 ${e.Craw==null?'기록 없음':eok(e.Craw)+' (최저가와 최고가의 가운데'+(e.W0&&e.W0.m!=null&&e.W0.m<=5?'':', 20% 넘게 벗어난 호가 제외')+')'} × ${Math.round((1-e.cw)*100)}%${e.cw<.5?' (실거래 기반가가 호가 중앙값보다 20% 이상 낮아 비중을 바꿈)':''}</td><td class="num">${eok(e.C)}</td><td class="num">${ex('C')}</td></tr>
    <tr><td>①②③ 가중평균</td><td class="num">${eok(e.b0)}</td><td></td></tr>
    <tr><td>④ 시장 추세: 4주 매물 중앙값 ${e.T==null?'':pct(e.T,2)+' · '}${e.Twhy}</td><td class="num">${e.Tok?pct(e.g4,2):'0%'}</td><td class="num">곱하기</td></tr>
    <tr><td><b>적정 기준가</b></td><td class="num"><b>${eok(e.base)}</b></td><td></td></tr>
@@ -2027,7 +2027,7 @@ function renderInfo(){
  <ul style="padding-left:20px;color:var(--mute);font-size:15px">
  <li>① 최근 1년 실거래(40%, 1년 안에 거래가 없으면 2년): 거래마다 그 거래일부터 오늘까지의 가격 변동계수를 곱해 오늘 시점으로 환산한 뒤 중앙값. 변동계수는 같은 평형의 연속 실거래로 구한 월별 변동률을 이어 만든 지수입니다.</li>
  <li>② 최근 3개월 실거래(30%): 2건 이상이면 평균, 1건은 그 가격, 0건이면 비중을 ①③에 재배분.</li>
- <li>③ 현재 매물 호가 중앙값(1주, 30%): 실거래 기반 가격(①) 75%와 이번 주 매물 호가 중앙값 25%를 섞은 값. 매물 호가 중앙값은 중복 매물을 뺀 전체 호가의 중앙값에서 20% 넘게 벗어난 호가를 제외하고, 남은 호가의 (최저가 + 최고가) ÷ 2로 구합니다. 실거래 기반 가격이 매물 호가 중앙값보다 20% 이상 낮으면 실거래 기반 25%, 매물 호가 중앙값 75%로 바꿉니다.</li>
+ <li>③ 현재 매물 호가 중앙값(1주, 30%): 실거래 기반 가격(①) 75%와 이번 주 매물 호가 중앙값 25%를 섞은 값. 매물 호가 중앙값은 중복 매물을 뺀 전체 호가의 중앙값에서 20% 넘게 벗어난 호가를 제외하고, 남은 호가의 (최저가 + 최고가) ÷ 2로 구합니다. 중앙값이 5억 이하인 평형은 제외 없이 계산합니다. 실거래 기반 가격이 매물 호가 중앙값보다 20% 이상 낮으면 실거래 기반 25%, 매물 호가 중앙값 75%로 바꿉니다.</li>
  <li>④ 시장 추세: 4주 전과 현재의 매물 중앙값 변화율을, 1.5% 이상이고 4주 중 3주 이상 같은 방향일 때만 ±3% 안에서 곱합니다.</li>
  <li>저층(1~3층) 거래는 4% 낮게 나오는 것으로 보고 중층 기준으로 환산. 보정 후 중앙값보다 15% 넘게 낮거나 20% 넘게 높은 거래는 특수거래로 보고 제외.</li>
  <li>⑤ 적정 매수구간: 기준가 ± 구간 폭. 거래 충분·가격 안정 ±2%, 보통 ±3%, 부족 ±4~5%, 극소 ±5~7%(가격 편차·추세에 따라 가산).</li>

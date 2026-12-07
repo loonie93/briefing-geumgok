@@ -59,7 +59,7 @@
     O.lines = Object.keys(G).sort().map(key => {
       const it = [...G[key].values()].sort((a, b) => a[0] - b[0]), ps = it.map(x => x[0]), top = it.slice(0, 8);
       nt += it.length; top.forEach(x => { cs += Math.round(x[0] * 100); ni++; }); cs += Math.round(ps[0] * 100) + Math.round(ps[ps.length - 1] * 100) + it.length;
-      const md = med(ps), kept = ps.filter(p => p >= md * .8 && p <= md * 1.2); // 중앙값에서 20% 넘게 벗어난 호가 제외
+      const md = med(ps), kept = md <= 5 ? ps : ps.filter(p => p >= md * .8 && p <= md * 1.2); // 중앙값에서 20% 넘게 벗어난 호가 제외(중앙값 5억 이하는 그대로)
       return key + '=' + ps[0] + ',' + ps[ps.length - 1] + ',' + it.length + ',' + Math.round(md * 1000) / 1000 + ',' + kept[0] + ',' + kept[kept.length - 1] + ';' + top.map(x => x.join(',')).join(';');
     });
     O.meta = { keys: O.lines.length, cs, ni, nt }; O.end = 1;
