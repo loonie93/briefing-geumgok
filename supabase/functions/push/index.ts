@@ -86,7 +86,25 @@ if (D) {
         await db("PATCH", `push_outbox?id=eq.${row.id}`, fail ? { tries: row.tries + 1, last: st.join(",") } : { sent_at: new Date().toISOString(), tries: row.tries + 1, last: st.join(",") || "기기 없음" });
         out.push({ id: row.id, st });
       }
-      return Response.json({ ok: true, sent: out });
+      // 보유 기간: 게시가 끝난 지 30일 지난 매물은 사진 파일을 지운 뒤 행을 지움(비공개 정보·알림 기록은 함께 지워짐)
+      const purged: string[] = [];
+      try {
+        const cut = new Date(Date.now() - 30 * 86400000).toISOString();
+        const old = await db("GET", `listings?select=id,photos,listing_private(deed_path)&closed_at=lt.${cut}&status=in.(rejected,withdrawn,expired)&limit=20`);
+        for (const l of old) {
+          const del = async (bucket: string, paths: string[]) => {
+            if (!paths.length) return true;
+            const r = await fetch(`${URL0}/storage/v1/object/${bucket}`, { method: "DELETE", headers: { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json" }, body: JSON.stringify({ prefixes: paths }) });
+            await r.body?.cancel();
+            return r.ok;
+          };
+          const lp = Array.isArray(l.listing_private) ? l.listing_private[0] : l.listing_private;
+          const okP = await del("listing-photos", Object.values(l.photos || {}).filter((x) => typeof x === "string") as string[]);
+          const okD = await del("deeds", lp && lp.deed_path ? [lp.deed_path] : []);
+          if (okP && okD) { await db("DELETE", `listings?id=eq.${l.id}`); purged.push(l.id); }
+        }
+      } catch (_) { /* 다음 실행 때 다시 시도 */ }
+      return Response.json({ ok: true, sent: out, purged });
     } catch (e) {
       return Response.json({ error: String((e as Error).message || e) }, { status: 500 });
     }
