@@ -133,6 +133,17 @@ revoke all on function public.push_kick(), public.push_daily(), public.push_retr
 revoke all on function public.set_listing_push(uuid,uuid,jsonb), public.push_pubkey() from public;
 grant execute on function public.set_listing_push(uuid,uuid,jsonb), public.push_pubkey() to anon, authenticated;
 
+-- 관리자 기기 등록 직후 보내는 시험 알림
+create or replace function public.admin_test_push() returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception '관리자만 할 수 있어요'; end if;
+  insert into push_outbox (target, title, body, url) values ('admin', '부리핑 알림이 켜졌어요', '새 매물 등록 신청이 오면 이렇게 알려 드려요.', '/?admin=1');
+  perform public.push_kick();
+end $$;
+revoke all on function public.admin_test_push() from public, anon;
+grant execute on function public.admin_test_push() to authenticated;
+
 -- 발송 함수(service_role)가 읽고 고칠 표
 grant usage on schema public to service_role;
 grant select, update on public.push_keys, public.push_outbox, public.listing_private to service_role;

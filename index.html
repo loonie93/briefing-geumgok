@@ -536,7 +536,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796741134';
+const VER='1796741314';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1898,7 +1898,7 @@ async function pushSub(){if(!pushOK())throw new Error(pushWhy());
 async function ownPush(id){const m=(st.mine||[]).find(x=>x.id===id);if(!m)return;try{const sub=await pushSub();await sbRpc('set_listing_push',{p_id:m.id,p_token:m.tok,p_push:sub});m.push=1;save();toast('이 기기로 알림을 보내 드릴게요');ownMy(id)}catch(e){toast(e.message)}}
 const admUid=()=>{try{return JSON.parse(new TextDecoder().decode(ub64(ADM.t.split('.')[1]))).sub}catch(e){return null}};
 const admPushOn=()=>{try{return localStorage.getItem('bp-adm-push')||''}catch(e){return ''}};
-async function admPush(on){try{if(on){const sub=await pushSub();await admReq('POST','/rest/v1/push_subs',{endpoint:sub.endpoint,sub,user_id:admUid()},'resolution=merge-duplicates,return=minimal');localStorage.setItem('bp-adm-push',sub.endpoint);toast('새 신청이 오면 이 기기로 알려 드릴게요')}
+async function admPush(on){try{if(on){const sub=await pushSub();await admReq('POST','/rest/v1/push_subs',{endpoint:sub.endpoint,sub,user_id:admUid()},'resolution=merge-duplicates,return=minimal');localStorage.setItem('bp-adm-push',sub.endpoint);toast('알림을 켰어요. 시험 알림을 보냈어요');sbRpc('admin_test_push',{},true).catch(()=>{})}
   else{const ep=admPushOn();if(ep)await admReq('DELETE','/rest/v1/push_subs?endpoint=eq.'+encodeURIComponent(ep));localStorage.removeItem('bp-adm-push');toast('이 기기의 승인 알림을 껐어요')}admOpen()}catch(e){toast(e.message)}}
 function openLink(u){try{const q=new URL(u,location.href).searchParams;if(q.has('admin')){admOpen();return}const id=q.get('my'),m=id&&(st.mine||[]).find(x=>x.id===id);if(m){const[c,k]=m.key.split('|');go('#d-'+c+'-'+k);mineSync().then(()=>ownMy(id));ownMy(id)}}catch(e){}}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.bpUrl){sbLoad();openLink(ev.data.bpUrl)}});
@@ -1928,7 +1928,7 @@ async function admOpen(){if(!ADM){sheetBox(`<div class="osh"><b>관리자 로그
   <div class="adr" hidden><label class="ofl">반려 사유 (고객에게 그대로 전달돼요)<input maxlength="80" placeholder="예: 등기권리증의 주소가 매물과 달라요"></label><button class="btn" data-admnogo="${r.id}" style="width:100%;margin-top:8px">반려 확정</button></div></div>`};
  const bx=sheetBox(`<div class="osh"><b>관리자</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn">${esc(ADM.e)} · <button data-admout style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">로그아웃</button><br>로그인한 동안 ‘매물 호가 수정하기’로 저장한 값은 모든 이용자에게 적용돼요.</p>
- ${admPushOn()?'<p class="osn">새 신청이 오면 이 기기로 알림을 보내요. <button data-admpush="0" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">끄기</button></p>':pushOK()?'<button class="btn" data-admpush="1" style="width:100%;margin-top:10px">승인 알림 받기</button>':`<p class="osn">${pushWhy()}.</p>`}
+ ${admPushOn()?'<p class="osn">새 신청이 오면 이 기기로 알림을 보내요. <button data-admpush="1" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">시험 알림 다시 보내기</button> · <button data-admpush="0" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">끄기</button></p>':pushOK()?'<button class="btn" data-admpush="1" style="width:100%;margin-top:10px">승인 알림 받기</button>':`<p class="osn">${pushWhy()}.</p>`}
  <h4>확인할 신청 ${pend.length}건</h4>${pend.length?pend.map(card).join(''):'<p class="osn">기다리는 신청이 없어요.</p>'}
  <h4>게시 중 ${live.length}건</h4>${live.length?live.map(r=>`<div class="adc">${head(r)}<p class="osn">${esc(r.dong)}동 ${pv(r).ho||''}호 · ${esc(pv(r).owner_name||'')} · ${dOf(r.expires_at)}까지</p><div class="adb"><button class="btn ghost" data-admwd="${r.id}">내리기</button></div></div>`).join(''):'<p class="osn">게시 중인 매물이 없어요.</p>'}`);
  bx.querySelectorAll('img[data-deed]').forEach(async im=>{try{const r=await fetch(`${SB}/storage/v1/object/authenticated/deeds/${im.dataset.deed}`,{headers:sbHd(true)});if(!r.ok)throw 0;im.src=URL.createObjectURL(await r.blob())}catch(e){im.alt='등기권리증 사진을 불러오지 못했어요'}})}
