@@ -521,7 +521,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
    <div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))"><label>배우자 소득 최근년도 (백만원)<input name="배우자 소득 최근년도(백만원)" inputmode="decimal"></label><label>배우자 소득 직전년도 (백만원)<input name="배우자 소득 직전년도(백만원)" inputmode="decimal"></label></div>
    <fieldset><legend>배우자 보유 대출 (억)</legend><div class="g3"><label>신용대출<input name="배우자 신용대출(억)" inputmode="decimal"></label><label>주담대<input name="배우자 주담대(억)" inputmode="decimal"></label><label>담보대출<input name="배우자 담보대출(억)" inputmode="decimal"></label></div></fieldset>
   </div>
-  <label class="w chk"><input type="checkbox" name="개인정보 수집·이용 동의" value="동의" required>상담 답변을 위해 위 정보(이름·연락처·소득·대출)를 수집·이용하는 데 동의합니다. 상담 목적 외에는 쓰지 않으며, 상담이 끝나고 1년 뒤 삭제합니다.</label>
+  <label class="w chk"><input type="checkbox" name="개인정보 수집·이용 동의" value="동의" required>상담 답변을 위해 위 정보(이름·연락처·소득·대출)를 수집·이용하는 데 동의합니다. 상담 목적 외에는 쓰지 않으며, 상담이 끝나고 1년 뒤 삭제합니다. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></label>
  </div>
  <p id="cfmsg" role="status"></p>
  <div class="dlf"><button type="submit" class="btn" id="cfsend">상담 요청 보내기</button></div>
@@ -537,7 +537,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796744080';
+const VER='1796744465';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1811,7 +1811,7 @@ function renderMain(){
 
 /* ---------- 서버(Supabase): 소유자 등록 매물 · 관리자 호가 수정 ---------- */
 const SB='https://hwkckiakaxzcomukuahx.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3a2NraWFrYXh6Y29tdWt1YWh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MjQzNTgsImV4cCI6MjExMjMwMDM1OH0.REePelvpIb947Qit3Mc6KGYIfZv68JSTKh9nrq_AtAo';
-const OWN_LIVE=false;   /* true 로 바꾸면 모든 이용자에게 '매물 등록' 버튼이 보인다. 그 전에는 주소에 ?reg=1 로 들어온 기기만 */
+const OWN_LIVE=true;   /* true 로 바꾸면 모든 이용자에게 '매물 등록' 버튼이 보인다. 그 전에는 주소에 ?reg=1 로 들어온 기기만 */
 const OREG=(()=>{try{if(new URLSearchParams(location.search).has('reg'))localStorage.setItem('bp-reg','1');return OWN_LIVE||localStorage.getItem('bp-reg')==='1'}catch(e){return OWN_LIVE}})();
 const sbHd=(auth,ct)=>{const h={apikey:SBK,Authorization:'Bearer '+(auth&&ADM?ADM.t:SBK)};if(ct)h['Content-Type']=ct;return h};
 const sbJ=async r=>{const x=await r.text();let j=null;try{j=x?JSON.parse(x):null}catch(e){}if(!r.ok)throw new Error(j&&(j.message||j.msg||j.error_description)||'서버에 연결하지 못했어요');return j};
@@ -1855,7 +1855,8 @@ function ownForm(key){const[id,k]=key.split('|'),c=byId(id);Object.assign(OF,{ke
  <h4>소유자 인증</h4><p class="osn" style="margin-top:0">등기권리증(등기필정보) 사진으로 소유자를 확인해요. <b>보안스티커는 떼지 말고, 일련번호와 주민등록번호는 가리고</b> 찍어 주세요. 확인이 끝나면 사진은 바로 지워요.</p>
  <div class="ophs d2">${file('data-owndoc="reg"','등기권리증 사진')}</div>
  <label class="ofl">소유자 이름<input id="of-name" autocomplete="name"></label>
- <label class="oag"><input type="checkbox" id="of-ag">매물 정보 공개와 소유자 확인을 위한 개인정보 수집·이용에 동의해요. 호수와 휴대폰번호는 공개되지 않아요.</label>
+ <h4>개인정보 수집·이용 동의</h4><p class="osn" style="margin-top:0">· 수집 항목: 소유자 이름, 휴대폰번호, 동·호수, 매도 희망가, 세입자 조건, 수리 상태, 잔금 기간, 매물 사진, 등기권리증 사진<br>· 이용 목적: 소유자 확인, 매물 게시, 매수 문의 연결<br>· 보유 기간: 게시 종료 후 30일. 등기권리증 사진은 확인 즉시 삭제<br>· <b>호수, 이름, 휴대폰번호, 등기권리증 사진은 공개되지 않아요.</b><br>· 정보는 Supabase가 운영하는 대한민국(서울) 서버에 암호화 통신으로 저장돼요.<br>· 동의하지 않을 수 있으며, 그 경우 매물을 등록할 수 없어요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침 보기</a></p>
+ <label class="oag"><input type="checkbox" id="of-ag">[필수] 위 개인정보 수집·이용에 동의해요.</label>
  <label class="oag"><input type="checkbox" id="of-push" ${pushOK()?'checked':'disabled'}>승인·반려·게시 만료 소식을 이 기기 알림으로 받을게요.${pushOK()?'':`<br><small>${pushWhy()}.</small>`}</label>
  <button class="btn" data-ownsub style="width:100%;margin-top:12px">등록 신청하기</button>`)}
 function ownView(oid){const o=OWN.find(x=>x.oid===oid);if(!o)return;const c=byId(o.id),e=eg(o.id,o.k),n=listingsN(o.id,o.k)[0],ph=OWNP[oid]||{},f=ownFl(o);
@@ -2165,7 +2166,7 @@ function renderInfo(){
  <p style="color:var(--mute);font-size:15px">실거래는 국토교통부 실거래가 공개시스템에서 2023년 12월 6일~2026년 12월 6일 계약분(해제 거래 제외)을 받아 넣었습니다. 연평균과 역대 최고가는 디아파트(dapt.kr) 집계를 함께 씁니다. 계약 후 30일 안에 신고되므로 최근 한 달은 덜 잡힙니다. 큰 결정 전에는 <a href="https://rt.molit.go.kr" style="color:var(--ink)">국토교통부 실거래가 공개시스템</a>에서 다시 확인하세요.</p>
  <p style="color:var(--mute);font-size:15px">서울·경기 전체 단지(단지 탭의 지역 필터)는 국토교통부 실거래가 공개 API로 받은 최근 3년 계약분만으로 계산합니다. 매물 호가가 없어 ③은 빠지고 ①②만으로 적정 기준가를 내며, 최고가는 최근 3년 안의 최고가입니다. 전용면적이 1㎡ 안팎으로 이어지는 타입은 한 평형으로 묶고, 시점 보정 지수는 시·구별로 따로 구합니다. 매주 월요일에 갱신합니다.</p>
  <p style="color:var(--mute);font-size:15px">빨간 호가 일부는 네이버 부동산 지도 말풍선에 표시된 단지별 대표 매매 호가를 2026년 12월 5일 화면에서 옮긴 것입니다(평형당 한 개). 매물 목록을 받은 평형은 주마다 최저·최고 호가를 기록합니다. KB시세 일반거래가는 2026년 11월 30일 기준 매매 평균가를 기본값으로 넣었고, 이용자가 고친 값은 그 기기에만 저장됩니다. 청솔마을주공6단지는 실거래 자료를 찾지 못해 빠졌습니다.</p>
- <p class="note">부리핑은 공개 자료에 근거한 참고 정보이며 중개·대출 상담이 아닙니다. 매수 결정과 책임은 이용자에게 있습니다.</p><p style="text-align:center;margin-top:18px"><button data-adm style="border:0;background:none;color:var(--mute);font-size:12px;min-height:36px;padding:0 12px">관리자</button></p>`;
+ <p class="note">부리핑은 공개 자료에 근거한 참고 정보이며 중개·대출 상담이 아닙니다. 매수 결정과 책임은 이용자에게 있습니다.</p><p style="text-align:center;margin-top:18px"><a href="privacy.html" style="color:var(--mute);font-size:12px;margin-right:6px">개인정보처리방침</a><button data-adm style="border:0;background:none;color:var(--mute);font-size:12px;min-height:36px;padding:0 12px">관리자</button></p>`;
 }
 let LM=null;
 function renderMap(){
