@@ -536,7 +536,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796741314';
+const VER='1796741621';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1202,6 +1202,8 @@ const save=()=>{try{const{det,q,budEdit,skipB,vf,exp,cq,tall,fsec,alMode,dsrP,li
 /* 지도 대표 호가만 있는 평형은 1주차 매물 구간(하단=상단)으로 취급 */
 Object.keys(ASK).forEach(key=>{if(!SNAP[key])SNAP[key]=[{w:ASK_DATE,lo:ASK[key].p,hi:ASK[key].p,n:0,sup:ASK[key].sup}]});
 const weeks=key=>[...(SNAP[key]||[])].sort((a,b)=>a.w<b.w?-1:1);
+/* 화면 표시용: 관리자가 이번 주 호가를 고쳤으면 그 주의 최하단·최상단·건수를 고친 값으로 바꾼다 */
+const weeksA=key=>{const w=weeks(key),v=AOV[key];if(!v||v.week!==LAST_W||!(v.lo>0))return w;const r={w:LAST_W,lo:v.lo,hi:v.hi,n:v.n||0,adm:true},i=w.findIndex(x=>x.w===LAST_W);if(i>=0)w[i]=r;else{w.push(r);w.sort((a,b)=>a.w<b.w?-1:1)}return w};
 const LAST_W=Object.values(SNAP).flat().reduce((m,x)=>x.w>m?x.w:m,ASK_DATE);/* 가장 최근 매물 기준일 */
 
 /* 시점 보정 지수: 같은 평형의 연속 실거래 쌍에서 월 변동률을 뽑아 월별 중앙값으로 잇는다 */
@@ -1550,7 +1552,7 @@ function renderDetail(){
  const ks=Object.keys(c.t);let k=st.det.k&&c.t[st.det.k]?st.det.k:ks[0];st.det.k=k;
  const e=eg(c.id,k),L=listings(c.id,k),fav=st.fav.includes(c.id),key=lkey(c.id,k);
  const age=2026-c.yr+1,q=encodeURIComponent(c.L?c.qn:'분당구 금곡동 '+c.name);
- const wk=weeks(key),A=wk[wk.length-1];
+ const wk=weeksA(key),A=wk[wk.length-1];
  let body='';
  if(!e){const hh=HIST[key];body=`<div class="hero"><div class="k">${PL(c.id,k)}</div><div class="sum"><div class="srow"><span class="lab">매물 호가</span><span class="val">${L.length?`<b class="num red">${eok(L[0].p)}${L.length>1?' ~ '+eok(L[L.length-1].p):''}</b>`:'<span class="mute">기록 없음</span>'}</span><span class="sub"></span></div><div class="srow"><span class="lab">적정 매수가</span><span class="val"><span class="mute">계산 안 함</span></span><span class="sub">최근 2년 실거래가 없어 적정가를 내지 않았습니다</span></div>${hh?`<div class="srow"><span class="lab">역대 최고가</span><span class="val"><b class="num">${eok(hh.mx[0])}</b></span><span class="sub">${hh.mx[1].slice(2).replace(/-/g,'.')} · 넘으면 매수 포기</span></div>`:''}</div></div>`}
  else{
@@ -1599,7 +1601,7 @@ function renderDetail(){
    ${why}
    <button class="btn cta" data-ask id="ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg>부리핑 상담문의</button></div>`;
   if(wk.length){const s=[...wk].reverse();const dd=(a,b)=>b==null?'-':`<span class="${a>b?'red':a<b?'grn':''}">${a>b?'▲':a<b?'▼':''} ${pct(a/b-1)}</span>`;
-   body+=`<h3>주별 매물 구간</h3><table class="tr wt"><tr style="color:var(--mute);font-size:12px;white-space:nowrap"><td>주</td><td>매물</td><td>최하단</td><td>최상단</td><td>하단 변동</td><td>상단 변동</td></tr>`+s.map((x,i)=>{const p=s[i+1];return `<tr><td class="num">${x.w.slice(5).replace('-','/')}${i===0?' (이번 주)':''}</td><td class="num">${x.n?x.n+'개':'대표'}</td><td class="num red">${eok(x.lo)}</td><td class="num red">${eok(x.hi)}</td><td class="num">${dd(x.lo,p&&p.lo)}</td><td class="num">${dd(x.hi,p&&p.hi)}</td></tr>`}).join('')+`</table>${s.length<2?'<p class="note">1주차 기록입니다. 매주 쌓이면 주간 변동률이 계산되어 적정 구간에 반영됩니다.</p>':''}`}
+   body+=`<h3>주별 매물 구간</h3><table class="tr wt"><tr style="color:var(--mute);font-size:12px;white-space:nowrap"><td>주</td><td>매물</td><td>최하단</td><td>최상단</td><td>하단 변동</td><td>상단 변동</td></tr>`+s.map((x,i)=>{const p=s[i+1];return `<tr><td class="num">${x.w.slice(5).replace('-','/')}${i===0?' (이번 주)':''}</td><td class="num">${x.n?x.n+'개':x.adm?'-':'대표'}</td><td class="num red">${eok(x.lo)}</td><td class="num red">${eok(x.hi)}</td><td class="num">${dd(x.lo,p&&p.lo)}</td><td class="num">${dd(x.hi,p&&p.hi)}</td></tr>`}).join('')+`</table>${s.length<2?'<p class="note">1주차 기록입니다. 매주 쌓이면 주간 변동률이 계산되어 적정 구간에 반영됩니다.</p>':''}`}
   const cc=(id,t,v,n)=>`<div class="cc"><div class="ct">${t}<b class="num">${v}</b></div><div class="fig"><svg id="${id}"></svg></div><p>${n}</p></div>`;
   body+=`</div><div class="dsec" data-sec="calc"><h3>적정 매수가 산출 요소</h3><div class="cg">
    ${cc('c1','① 1년 실거래 시점 보정',`${eok(e.tb)} → ${eok(e.A)}`,`빈 점이 실제 거래가, 채운 점이 오늘 시점으로 보정한 값이에요. 보정 후 중앙값 ${eok(e.A)}`)}
@@ -1697,13 +1699,13 @@ function drawC2(e,k){const s=$('c2');if(!s)return;const x0=T0-92*DAY,x1=T0;const
  const av=mean(pts.map(r=>r.u));const ul=e.lo/PYk(e.key)*1e4,uh=e.hi/PYk(e.key)*1e4;const F=frame(s,x0,x1,...yr([...pts.map(r=>r.u),ul,uh],120),{xt:mticks(x0,x1),yf:man,l:58});if(!F)return;let h=F.h+fairBand(F,ul,uh,`적정 평당 ${man((ul+uh)/2)}`);
  h+=`<line x1="${F.Lm}" x2="${F.W-F.R}" y1="${F.Y(av)}" y2="${F.Y(av)}" stroke="var(--hot)" stroke-width="2" stroke-dasharray="5 3"/><text x="${F.W-F.R-2}" y="${F.Y(av)-6}" text-anchor="end" style="font-size:12px;font-weight:800;fill:var(--hot)">평균 ${man(av)}</text>`;
  pts.forEach(r=>h+=dotT(F.X(tOf(r.d)),F.Y(r.u),4.5,'var(--ink)',`${r.d} ${r.f}층 ${eok(r.p)} · 평당 ${man(r.u)}`));s.innerHTML=h}
-function drawC3(e,k){const s=$('c3');if(!s)return;const x0=T0-92*DAY,x1=T0+4*DAY;const w=weeks(e.key).filter(x=>days(x.w)<=92);
+function drawC3(e,k){const s=$('c3');if(!s)return;const x0=T0-92*DAY,x1=T0+4*DAY;const w=weeksA(e.key).filter(x=>days(x.w)<=92);
  if(!w.length)return none(s,'매물 구간 기록이 없습니다');
  const u=v=>v/PYk(e.key)*1e4,mids=w.map(x=>u((x.lo+x.hi)/2)),av=mean(mids);
  const F=frame(s,x0,x1,...yr([...w.flatMap(x=>[u(x.lo),u(x.hi)]),u(e.lo),u(e.hi)],120),{xt:mticks(x0,x1),yf:man,l:58});if(!F)return;let h=F.h+fairBand(F,u(e.lo),u(e.hi),`적정 평당 ${man(u(e.mid))}`);
  h+=`<line x1="${F.Lm}" x2="${F.W-F.R}" y1="${F.Y(av)}" y2="${F.Y(av)}" stroke="var(--hot)" stroke-width="2" stroke-dasharray="5 3"/><text x="${F.Lm+4}" y="${F.Y(av)-6}" style="font-size:12px;font-weight:800;fill:var(--hot)">평균 ${man(av)}</text>`;
  w.forEach((x,i)=>{const X=F.X(tOf(x.w));h+=`<line x1="${X}" x2="${X}" y1="${F.Y(u(x.hi))}" y2="${F.Y(u(x.lo))}" stroke="var(--hot)" stroke-width="6" stroke-linecap="round" opacity=".35"/>`+dotT(X,F.Y(mids[i]),5,'var(--hot)',`${x.w} 중앙값 평당 ${man(mids[i])}`)});s.innerHTML=h}
-function drawC4(e){const s=$('c4');if(!s)return;const w=weeks(e.key).slice(-8);
+function drawC4(e){const s=$('c4');if(!s)return;const w=weeksA(e.key).slice(-8);
  if(!w.length)return none(s,'매물 기록이 없습니다');
  const x1=T0+4*DAY,x0=Math.min(T0-35*DAY,tOf(w[0].w)-4*DAY),m=w.map(wmed);
  const F=frame(s,x0,x1,...yr([...m,e.lo,e.hi],.3),{xt:w.map(x=>[tOf(x.w),x.w.slice(5).replace('-','/')])});if(!F)return;let h=F.h+fairBand(F,e.lo,e.hi,`기준가 ${eok(e.mid)}`);
@@ -1731,7 +1733,7 @@ function drawLT(e){const s=$('lt');if(!s)return;const N=st.yrs||1,x0=T0-N*365.25
  const ya=h0?h0.y.map((v,i)=>v==null?null:[i===6?new Date(2026,5,15).getTime():new Date(2020+i,6,1).getTime(),v,2020+i]).filter(p=>p&&p[0]>=x0):[];
  const tr=e.raw.filter(r=>tOf(r.d)>=x0);
  const bs=[];for(let t=Math.max(x0,T0-400*DAY);t<T0;t+=21*DAY){const[id0,k0]=e.key.split('|'),c0=byId(id0),x=c0&&engine(c0,k0,t);bs.push(x?[t,x.lo,x.hi]:null)}bs.push([T0,e.lo,e.hi]);
- const wk=weeks(e.key).filter(w=>tOf(w.w)>=x0);
+ const wk=weeksA(e.key).filter(w=>tOf(w.w)>=x0);
  const vals=[...ya.map(p=>p[1]),...tr.map(r=>r.p),...bs.filter(Boolean).flatMap(b=>[b[1],b[2]]),...wk.flatMap(w=>[w.lo,w.hi]),e.max];
  const xt=N===1?mticks(x0,x1,s.clientWidth<420?3:2):Array.from({length:N},(_,i)=>{const y=TODAY.getFullYear()-N+1+i;return[new Date(y,0,1).getTime(),y+'년']});
  const F=frame(s,x0,x1,...yr(vals,.5),{xt});if(!F)return;let h=F.h;
@@ -1759,7 +1761,7 @@ function renderMain(){
  const b=brief(),S=regStat(rg),inBr=x=>!rg||rg===x.city||rg===x.rg,B={nw:b.nw.filter(inBr),hi:b.hi.filter(inBr),dn:b.dn.filter(inBr)},f=d=>`${d.getMonth()+1}/${d.getDate()}`;
  const rgs=RGS.filter(x=>D.some(c=>rgOf(c)===x));
  const favs=[];D.filter(c=>st.fav.includes(c.id)).forEach(c=>Object.keys(c.t).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(e&&L.length){const j=judge(e,L[0],L[0].p);favs.push({c,k,e,L,j,a:L[0].p})}}));
- const moves=[];Object.keys(SNAP).forEach(key=>{const w=weeks(key);if(w.length<2)return;const a=w[w.length-1],p=w[w.length-2];if(a.lo!==p.lo){const[id,k]=key.split('|');const c=D.find(d=>d.id===id);if(c&&inRg(c))moves.push({c,k,d:a.lo-p.lo,lo:a.lo})}});moves.sort((x,y)=>x.d-y.d);
+ const moves=[];Object.keys(SNAP).forEach(key=>{const w=weeksA(key);if(w.length<2)return;const a=w[w.length-1],p=w[w.length-2];if(a.lo!==p.lo){const[id,k]=key.split('|');const c=D.find(d=>d.id===id);if(c&&inRg(c))moves.push({c,k,d:a.lo-p.lo,lo:a.lo})}});moves.sort((x,y)=>x.d-y.d);
  const under=Object.values(relAll()).filter(x=>x.d<=-.05&&inRg(x.c)).sort((x,y)=>x.d-y.d).slice(0,10);
  const row=(x,right)=>`<button data-open="${x.c.id}" data-k="${x.k}"><span><b style="font-size:16px">${esc(x.c.name)}</b><small>${PL(x.c.id,x.k)}</small></span><span class="pr">${right}</span></button>`;
  /* 가로 카드 */
