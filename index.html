@@ -186,6 +186,7 @@ body.det .bnav{display:none}
 .fsh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.fsh b{font-size:18px}.fsh .x{border:0;background:none;font-size:26px;line-height:1;color:var(--mute);cursor:pointer;min-width:40px;min-height:40px}
 .fsl{font-size:13px;font-weight:800;color:var(--mute);margin:12px 0 6px}.fsl small{font-weight:500}.fsf{display:flex;gap:8px;margin-top:16px}
 .sheet .chips{flex-wrap:wrap;overflow:visible}
+.og2[hidden]{display:none!important}
 .uaf{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end;margin-top:8px}.uaf label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}.uaf input{width:6.5em;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:15px}.uaf span{display:flex;gap:4px;flex-wrap:wrap}.uaf .albtn{margin-left:0;min-height:34px}.uaf .note{flex-basis:100%;margin:0}
 .albtn{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12px;font-weight:700;cursor:pointer;vertical-align:middle}.albtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .albell{position:relative;border:0;background:none;color:var(--ink);width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-left:auto}.albell[hidden]{display:none}.albell i{position:absolute;top:3px;right:1px;min-width:17px;height:17px;border-radius:9px;background:var(--hot);color:#fff;font:800 11px/17px Pretendard,sans-serif;text-align:center;padding:0 4px;display:none}.albell.on i{display:block}
@@ -534,7 +535,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796697390';
+const VER='1796699910';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1219,7 +1220,13 @@ function tfac(t0,t1,G){G=G||MG;let s=0,cur=t0;while(cur<t1){const d=new Date(cur
 /* m: 중복 제거한 전체 매물의 중앙값(it에는 낮은 호가부터 일부만 담을 때) */
 /* 매물 호가 중앙값 = (최저가+최고가)/2. 전체 호가의 중앙값에서 20% 넘게 벗어난 호가는 빼고 남은 것의 최저·최고로 잡는다(중앙값 5억 이하는 빼지 않는다).
    tl·th: 수집할 때 그렇게 걸러 둔 최저·최고. 없으면 it(건별 호가)로 직접 거르고, 그것도 없으면 lo·hi 그대로 */
-const wmed=w=>{if(w.tl!=null&&w.th!=null)return (w.tl+w.th)/2;const ps=(w.it||[]).map(x=>x[0]);if(ps.length&&(w.m==null||ps.length>=w.n)){const m=med(ps),k=m<=5?ps:ps.filter(p=>p>=m*.8&&p<=m*1.2);return (Math.min(...k)+Math.max(...k))/2}if(w.m!=null&&w.m>5)return (Math.max(w.lo,w.m*.8)+Math.min(w.hi,w.m*1.2))/2;return (w.lo+w.hi)/2};
+const wrng=w=>{if(w.tl!=null&&w.th!=null)return[w.tl,w.th];const ps=(w.it||[]).map(x=>x[0]);if(ps.length&&(w.m==null||ps.length>=w.n)){const m=med(ps),k=m<=5?ps:ps.filter(p=>p>=m*.8&&p<=m*1.2);return[Math.min(...k),Math.max(...k)]}if(w.m!=null&&w.m>5)return[Math.max(w.lo,w.m*.8),Math.min(w.hi,w.m*1.2)];return[w.lo,w.hi]};
+const wmed=w=>{const r=wrng(w);return (r[0]+r[1])/2};
+/* 소유자가 직접 등록한 매물 호가(평형별). 일반 매물과 합쳐 같은 규칙으로 ③에 반영한다 */
+const OWNPX={};
+const crawOf=(W0,ox)=>{ox=ox&&ox.length?ox:null;if(W0&&W0.src==='user')return (W0.lo+W0.hi)/2;
+ if(W0&&!W0.src){const r=wrng(W0);if(!ox)return (r[0]+r[1])/2;const ps=(W0.it||[]).map(x=>x[0]),m=W0.m!=null?W0.m:ps.length?med(ps):(W0.lo+W0.hi)/2,k=m<=5?ox:ox.filter(p=>p>=m*.8&&p<=m*1.2),all=[...r,...k];return (Math.min(...all)+Math.max(...all))/2}
+ if(ox)return (Math.min(...ox)+Math.max(...ox))/2;return W0?(W0.lo+W0.hi)/2:null};
 /* 이번 주 호가 기준: ① 이용자가 직접 고친 값 ② 최근 2주 안의 매물 ③ 매물이 없으면 KB시세 하한가~상한가 */
 let uaEdit=null;
 const askW=key=>{const u=st.ua&&st.ua[key];if(u&&u.lo>0&&u.hi>=u.lo)return{w:u.d||LAST_W,lo:u.lo,hi:u.hi,n:u.n||0,src:'user'};
@@ -1250,7 +1257,7 @@ function engine(c,k,asOf){
  const Bm=s3n>=2?'평균':s3n===1?'단일 거래':'';
  /* ③ 현재 매물 호가 중앙값(중복 제거) */
  const wk=weeks(key).filter(w=>tOf(w.w)<=asOf),Wl=wk.length&&(asOf-tOf(wk[wk.length-1].w))/DAY<=14?wk[wk.length-1]:null,Wx=asOf===T0?askW(key):null,W0=Wx&&Wx.src?Wx:Wl;
- const Craw=W0?(W0.src?(W0.lo+W0.hi)/2:wmed(W0)):null,Cps=!!(W0&&(W0.m!=null||(W0.it&&W0.it.length))),cw=Craw!=null&&A<=Craw*CGAP?CWX:CW,C=Craw==null?null:A*cw+Craw*(1-cw);
+ const Craw=crawOf(W0,asOf===T0?OWNPX[key]:null),Cps=!!(W0&&(W0.m!=null||(W0.it&&W0.it.length))),cw=Craw!=null&&A<=Craw*CGAP?CWX:CW,C=Craw==null?null:A*cw+Craw*(1-cw);
  const parts=[['A',A],['B',B],['C',C]].filter(x=>x[1]!=null),sw=parts.reduce((s,[q])=>s+W3[q],0);
  const b0=parts.reduce((s,[q,v])=>s+W3[q]*v,0)/sw;
  /* ④ 시장 추세: 최근 4주 매물 중앙값 변화율, 유의할 때만 반영 */
@@ -1544,7 +1551,7 @@ function renderDetail(){
  if(!e){const hh=HIST[key];body=`<div class="hero"><div class="k">${PL(c.id,k)}</div><div class="sum"><div class="srow"><span class="lab">매물 호가</span><span class="val">${L.length?`<b class="num red">${eok(L[0].p)}${L.length>1?' ~ '+eok(L[L.length-1].p):''}</b>`:'<span class="mute">기록 없음</span>'}</span><span class="sub"></span></div><div class="srow"><span class="lab">적정 매수가</span><span class="val"><span class="mute">계산 안 함</span></span><span class="sub">최근 2년 실거래가 없어 적정가를 내지 않았습니다</span></div>${hh?`<div class="srow"><span class="lab">역대 최고가</span><span class="val"><b class="num">${eok(hh.mx[0])}</b></span><span class="sub">${hh.mx[1].slice(2).replace(/-/g,'.')} · 넘으면 매수 포기</span></div>`:''}</div></div>`}
  else{
   const lo=L.length?L[0].p:null,hi=L.length?L[L.length-1].p:null,exc=L.length&&lo>e.max;
-  const askLine=(!L.length?'<span class="mute">기록 없음</span>':`<b class="num red">${eok(lo)}${hi>lo?' ~ '+eok(hi):''}</b>`)+(DEMO&&!c.L?`<button class="ownreg" data-ownreg="${key}">매물 등록</button>`:'')+(L[0]&&L[0].own?`<button class="ownb" data-ownv="${L[0].own.oid}">최저 매물 호가 · 소유자 등록 매물 ›</button>`:'');
+  const askLine=(!L.length?'<span class="mute">기록 없음</span>':`<b class="num red">${eok(lo)}${hi>lo?' ~ '+eok(hi):''}</b>`)+(DEMO&&!c.L?`<button class="ownreg" data-ownreg="${key}">매물 등록</button>`:'')+L.filter(l=>l.own).map(l=>`<button class="ownb" data-ownv="${l.own.oid}">소유자 등록 매물 · ${eok(l.p)} ›</button>`).join('');
   const AW=askW(key),uaOn=uaEdit===key;
   const askSub=(AW&&AW.src==='user'?'직접 입력한 호가로 계산했어요':AW&&AW.src==='kb'?`이번 주 매물이 없어 KB시세 하한가~상한가(${AW.w.slice(5).replace('-','/')} 기준)를 적용했어요`:A?(A.n?(A.n<=3?'매물이 3건 이하예요':''):'네이버 지도 대표 호가'):'매물 기록 없음')
    +(askEditable(key)&&!uaOn?` <button class="albtn" data-uaedit>매물 호가 수정하기</button>`:'')
@@ -1775,7 +1782,7 @@ function renderMain(){
  <div class="hsc">${sc('data-hloan','loan','대출·자금 계산')}${sc('data-albox','bell','매물 알림')}${sc('data-ask','ask','상담 문의')}${sc('data-v="info"','info','계산 기준')}</div>
  ${favs.length?car('관심 단지','',favs.slice(0,10).map(x=>hc(x,`<span class="vp ${x.j.c}">${x.j.v}</span>`,eok(x.a),`적정 ${eok(x.e.mid)}`,'')).join(''),'<button class="hmore" data-v="saved">전체 ›</button>'):''}
  ${car(hasB?'예산 안에서 지금 볼 만한 매물':'지금 볼 만한 매물','가장 싼 호가가 추천 매수가 이하인 평형',inB.length||near.length?inB.map(x=>hotC(x)).join('')+near.map(x=>hotC(x,1)).join(''):`<div class="es" style="flex:1"><span><b>${hasB?'예산 안의 ':''}적극 매수 검토 매물이 없어요</b><span>${rg?'다른 지역을 골라 보세요':'예산을 바꿔 보세요'}</span></span></div>`,cnt.g?`<button class="hmore" data-vf="g">${cnt.g}건 전체 ›</button>`:'')}
- ${(()=>{const ow=ownAll().filter(o=>{const c=byId(o.id);return c&&inRg(c)&&listings(o.id,o.k)[0]?.own===o});return ow.length?car('소유자가 직접 올린 최저가 매물','등기부등본으로 소유자를 확인한 매물이에요',ow.map(o=>{const c=byId(o.id),n=listingsN(o.id,o.k)[0];return hc({c,k:o.k},`<span class="vp g">소유자 등록${o.sample||o.mine?' (예시)':''}</span>`,eok(o.p),n?`다른 최저 호가보다 <b class="grn">${eok(n.p-o.p)} 낮음</b>`:'이 평형 유일한 매물',`${esc(o.dong)}동 ${ownFl(o)}층 · ${esc(o.repair)}`)}).join(''),''):''})()}
+ 
  ${under.length?car('상대적 저평가 후보','같은 동네 비슷한 평형보다 2~3년 새 덜 오른 곳',under.map(x=>hc(x,'<span class="vp b">덜 오름</span>',pct(x.d),`이 평형 ${pct(x.g)}`,`주변 ${x.n}곳 ${pct(x.pg)}`)).join(''),''):''}
  ${B.hi.length?car('최근 신고가',`${f(b.from)}~${f(b.to)} 계약분`,B.hi.slice(0,10).map(x=>hc(x,'<span class="vp r">신고가</span>',eok(x.p),`<b class="red">▲ ${eok(x.up)}</b> · ${x.f}층`,x.d.slice(5).replace('-','/')+' 계약')).join(''),''):''}
  <section class="msec" aria-label="이번 주 판정"><div class="hsh"><h2>이번 주 판정</h2><span style="font-size:13px;color:var(--mute)">${lab(rg)} · 평형별 가장 싼 매물 기준</span></div>
@@ -1799,26 +1806,29 @@ function ownAll(){if(!DEMO)return OWN;if(!OSMP){OSMP=[];const pick=[];D.forEach(
  return[...OWN,...OSMP,...(st.own||[])]}
 const ownOf=(id,k)=>{const a=ownAll().filter(o=>o.id===id&&o.k===k);return a.length?a.reduce((m,o)=>o.p<m.p?o:m):null};
 const ownFl=o=>Math.floor(o.ho/100)||1;
-const listings=(id,k)=>{const a=listingsN(id,k),o=ownOf(id,k);if(!o||(a.length&&o.p>=a[0].p))return a;const f=ownFl(o);return[{p:o.p,dong:o.dong+'동',floor:String(f),dir:'',w:o.date,fl:f<=3?'low':'mid',src:'o',own:o,tag:`소유자 등록 매물 · ${o.dong}동 ${f}층`},...a]};
+const listings=(id,k)=>{const a0=listingsN(id,k),os=ownAll().filter(o=>o.id===id&&o.k===k);if(!os.length)return a0;const a=a0.length&&a0[0].src==='kb'?[]:a0;/* 실제 매물이 생기면 KB시세 대체값은 뺀다 */
+ return[...a,...os.map(o=>{const f=ownFl(o);return{p:o.p,dong:o.dong+'동',floor:String(f),dir:'',w:o.date,fl:f<=3?'low':'mid',src:'o',own:o,tag:`소유자 등록 매물 · ${o.dong}동 ${f}층`}})].sort((x,y)=>x.p-y.p)};
+function ownSync(){const prev=Object.keys(OWNPX);prev.forEach(k=>delete OWNPX[k]);ownAll().forEach(o=>{(OWNPX[o.id+'|'+o.k]=OWNPX[o.id+'|'+o.k]||[]).push(o.p)});new Set([...prev,...Object.keys(OWNPX)]).forEach(key=>{const[id,k]=key.split('|'),c=byId(id);if(c&&c.t[k])E[key]=engine(c,k)})}
 const OF={};
+ownSync();
 function ownForm(key){const[id,k]=key.split('|'),c=byId(id),a=listingsN(id,k),lo=listings(id,k)[0]?.p??null;Object.assign(OF,{key,lo,lease:'x',repair:'',close:'',ph:{},doc:{}});
  const seg=(f,vals)=>`<div class="oseg" data-ofs="${f}">${vals.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${OF[f]===v}">${t}</button>`).join('')}</div>`;
  const file=(attr,t,cap)=>`<label class="oph"><input type="file" accept="image/*${cap?',application/pdf':''}" ${attr} hidden><i></i><span>${t}</span></label>`;
  const bx=$('ownsheet').querySelector('.fsb');bx.innerHTML=`<div class="osh"><b>매물 등록</b><button data-ownc aria-label="닫기">✕</button></div>
- <p class="osn"><b>${esc(c.name)} ${PL(id,k)}</b><br>${lo!=null?`현재 최저 호가 <b class="num">${eok(lo)}</b>보다 낮은 가격만 등록할 수 있어요.`:'지금 등록된 매물이 없어 가격 제한 없이 등록할 수 있어요.'} 소유자 인증을 마친 뒤 게시돼요.</p>
+ <p class="osn"><b>${esc(c.name)} ${PL(id,k)}</b><br>등기권리증으로 소유자 확인을 마친 뒤 게시되고, 이 평형의 매물 호가에 함께 반영돼요.</p>
  ${DEMO?'<p class="odemo">미리보기 화면이에요. 입력한 내용과 파일은 어디에도 전송되지 않고, 등록한 매물은 이 기기에서만 보여요.</p>':''}
  <h4>매물 정보</h4>
- <label class="ofl">희망 매도가 (억)<input id="of-p" inputmode="decimal" placeholder="${lo!=null?'예: '+(Math.floor((lo-.1)*10)/10):'예: 12.5'}"></label><div class="oerr" id="of-pe"></div>
+ <div class="og2"><label class="ofl">매도 희망가 (억)<input id="of-p" inputmode="decimal" placeholder="예: 12.5"></label><label class="ofl">휴대폰번호<input id="of-tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
  <div class="og2"><label class="ofl">동<input id="of-dong" inputmode="numeric" placeholder="예: 103"></label><label class="ofl">호수<input id="of-ho" inputmode="numeric" placeholder="예: 1204"></label></div>
  <div class="ofl">세안고 (세입자 있는 상태로 매도)${seg('lease',[['x','X 아니에요'],['o','O 세입자 있어요']])}</div>
  <div class="og2" id="of-lease" hidden><label class="ofl">보증금 (억)<input id="of-dep" inputmode="decimal" placeholder="예: 5"></label><label class="ofl">월세 (만원)<input id="of-rent" inputmode="numeric" placeholder="없으면 0"></label></div>
  <div class="ofl">수리 상태${seg('repair',[['기본','기본'],['부분수리','부분수리'],['올수리','올수리']])}</div>
  <div class="ofl">계약 시 잔금 기간${seg('close',[['2개월 이내','2개월 이내'],['3개월 이내','3개월 이내'],['6개월 이내','6개월 이내']])}</div>
  <h4>사진 <small>거실·주방·방·화장실</small></h4><div class="ophs">${OPH.map((t,i)=>file(`data-ownph="${i}"`,t)).join('')}</div>
- <h4>소유자 인증</h4><p class="osn" style="margin-top:0">등기부등본의 소유자와 신분증의 이름이 같은지 확인해요. 신분증은 주민등록번호 뒷자리를 가리고 올려 주세요.</p>
- <div class="ophs d2">${file('data-owndoc="reg"','등기부등본',1)}${file('data-owndoc="id"','신분증',1)}</div>
- <div class="og2"><label class="ofl">소유자 이름<input id="of-name" autocomplete="name"></label><label class="ofl">연락처<input id="of-tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
- <label class="oag"><input type="checkbox" id="of-ag">매물 정보 공개와 소유자 확인을 위한 개인정보 수집·이용에 동의해요. 호수와 연락처는 공개되지 않아요.</label>
+ <h4>소유자 인증</h4><p class="osn" style="margin-top:0">등기권리증(등기필정보) 사진으로 소유자를 확인해요. <b>보안스티커는 떼지 말고, 일련번호와 주민등록번호는 가리고</b> 찍어 주세요. 확인이 끝나면 사진은 지워요.</p>
+ <div class="ophs d2">${file('data-owndoc="reg"','등기권리증 사진')}</div>
+ <label class="ofl">소유자 이름<input id="of-name" autocomplete="name"></label>
+ <label class="oag"><input type="checkbox" id="of-ag">매물 정보 공개와 소유자 확인을 위한 개인정보 수집·이용에 동의해요. 호수와 휴대폰번호는 공개되지 않아요.</label>
  <button class="btn" data-ownsub style="width:100%;margin-top:12px">등록 신청하기</button>`;
  $('ownsheet').hidden=false;bx.scrollTop=0}
 function ownView(oid){const o=ownAll().find(x=>x.oid===oid);if(!o)return;const c=byId(o.id),key=o.id+'|'+o.k,e=eg(o.id,o.k),n=listingsN(o.id,o.k)[0],ph=OWNP[oid]||{},f=ownFl(o);
@@ -1826,22 +1836,21 @@ function ownView(oid){const o=ownAll().find(x=>x.oid===oid);if(!o)return;const c
  const bx=$('ownsheet').querySelector('.fsb');bx.innerHTML=`<div class="osh"><b>소유자 등록 매물</b><button data-ownc aria-label="닫기">✕</button></div>
  ${o.sample?'<p class="odemo">화면 확인용 예시 매물이에요. 실제 매물이 아니에요.</p>':o.mine?'<p class="odemo">미리보기로 등록한 매물이에요. 이 기기에서만 보여요.</p>':''}
  <div class="ovh"><span class="vp g">${o.sample||o.mine?'소유자 인증 (예시)':'소유자 인증 완료'}</span><b>${esc(c.name)}</b><small>${PL(o.id,o.k)} · ${esc(o.dong)}동 ${f}층</small><div class="big num">${eok(o.p)}</div>
- <small>${n?`다른 매물 최저 호가 ${eok(n.p)}보다 <b class="grn">${eok(n.p-o.p)} 낮아요</b>`:''}${e?`${n?' · ':''}추천 매수가 ${eok(e.rec)}`:''}</small></div>
+ <small>${n&&!n.src?`다른 매물 최저 호가 ${eok(n.p)}`:''}${e?`${n&&!n.src?' · ':''}추천 매수가 ${eok(e.rec)}`:''}</small></div>
  <table class="tr dsrt" style="margin-top:10px">${r('위치',`${esc(o.dong)}동 ${f}층 <small style="color:var(--mute)">(호수는 문의 시 안내)</small>`)}${r('세안고',o.lease?`O · 보증금 ${eok(o.lease.dep)}${o.lease.rent?` / 월세 ${o.lease.rent}만원`:''}`:'X · 바로 입주 가능')}${r('수리 상태',esc(o.repair))}${r('잔금 기간','계약 후 '+esc(o.close))}${r('등록일',o.date.slice(2).replace(/-/g,'.'))}</table>
  <h4>사진</h4><div class="ophs view">${OPH.map((t,i)=>`<div class="oph${ph[i]?' has':''}">${ph[i]?`<img src="${ph[i]}" alt="${t}">`:'<i></i>'}<span>${t}</span></div>`).join('')}</div>
  <button class="btn" data-ask style="width:100%;margin-top:14px">이 매물 문의하기</button>${o.mine?`<button data-owndel="${o.oid}" style="width:100%;margin-top:8px;border:0;background:none;color:var(--mute);text-decoration:underline;min-height:40px">미리보기 매물 삭제</button>`:''}`;
  $('ownsheet').hidden=false;bx.scrollTop=0}
 function ownSubmit(){const v=i=>($(i)||{}).value?.trim()||'',p=parseFloat(v('of-p')),ho=parseInt(v('of-ho')),err=m=>{toast(m);return false};
- if(!(p>0))return err('희망 매도가를 억 단위로 넣어 주세요');if(OF.lo!=null&&!(p<OF.lo))return err(`현재 최저 호가 ${eok(OF.lo)}보다 낮아야 등록돼요`);
+ if(!(p>0&&p<=300))return err('매도 희망가를 억 단위로 넣어 주세요');if(!/^01\d[- ]?\d{3,4}[- ]?\d{4}$/.test(v('of-tel')))return err('휴대폰번호를 넣어 주세요');
  if(!v('of-dong')||!(ho>0))return err('동과 호수를 넣어 주세요');let lease=null;if(OF.lease==='o'){const d=parseFloat(v('of-dep'));if(!(d>0))return err('세입자 보증금을 넣어 주세요');lease={dep:d,rent:parseInt(v('of-rent'))||0}}
- if(!OF.repair)return err('수리 상태를 골라 주세요');if(!OF.close)return err('잔금 기간을 골라 주세요');if(!OF.doc.reg||!OF.doc.id)return err('등기부등본과 신분증을 올려 주세요');
- if(!v('of-name')||!v('of-tel'))return err('소유자 이름과 연락처를 넣어 주세요');if(!$('of-ag').checked)return err('개인정보 수집·이용에 동의해 주세요');
- const[id,k]=OF.key.split('|'),oid='m'+Date.now();(st.own=st.own||[]).push({oid,id,k,p,dong:v('of-dong').replace(/동$/,''),ho,lease,repair:OF.repair,close:OF.close,date:ASK_DATE,mine:true});OWNP[oid]={...OF.ph};save();
+ if(!OF.repair)return err('수리 상태를 골라 주세요');if(!OF.close)return err('잔금 기간을 골라 주세요');if(!OF.doc.reg)return err('등기권리증 사진을 올려 주세요');
+ if(!v('of-name'))return err('소유자 이름을 넣어 주세요');if(!$('of-ag').checked)return err('개인정보 수집·이용에 동의해 주세요');
+ const[id,k]=OF.key.split('|'),oid='m'+Date.now();(st.own=st.own||[]).push({oid,id,k,p,dong:v('of-dong').replace(/동$/,''),ho,lease,repair:OF.repair,close:OF.close,date:ASK_DATE,mine:true});OWNP[oid]={...OF.ph};save();ownSync();
  $('ownsheet').hidden=true;toast('등록 신청이 접수됐어요 (미리보기)');RELC=null;renderAll();return true}
 function ownThumb(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,720/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*s;cv.height=im.height*s;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL('image/jpeg',.8))};im.onerror=()=>cb(null);im.src=r.result};r.readAsDataURL(file)}
 document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.dataset.ownph!=null&&t.files[0]){const lb=t.closest('.oph');ownThumb(t.files[0],u=>{if(!u)return;OF.ph[t.dataset.ownph]=u;lb.classList.add('has');lb.querySelector('i').style.backgroundImage=`url(${u})`})}
- if(t.dataset&&t.dataset.owndoc&&t.files[0]){OF.doc[t.dataset.owndoc]=true;const lb=t.closest('.oph');lb.classList.add('has','doc');lb.querySelector('span').textContent=(t.dataset.owndoc==='reg'?'등기부등본':'신분증')+' ✓'}});
-document.addEventListener('input',ev=>{if(ev.target.id==='of-p'){const p=parseFloat(ev.target.value),m=$('of-pe');m.textContent=p>0&&OF.lo!=null&&!(p<OF.lo)?`현재 최저 호가 ${eok(OF.lo)}보다 낮아야 등록돼요`:p>0&&OF.lo!=null?`현재 최저 호가보다 ${eok(OF.lo-p)} 낮아요. 등록되면 이 평형 최저가로 표시돼요`:'';m.className='oerr'+(p>0&&OF.lo!=null&&p<OF.lo?' ok':'')}});
+ if(t.dataset&&t.dataset.owndoc&&t.files[0]){OF.doc[t.dataset.owndoc]=true;const lb=t.closest('.oph');lb.classList.add('has','doc');lb.querySelector('span').textContent='등기권리증 ✓'}});
 /* ---------- 부대비용 ---------- */
 function costOf(key,price){const big=parseFloat(AR[key]||key.split('|')[1])>85,tr=price<=6?.01:price<=9?(price*2/3-3)/100:.03,acq=price*tr,edu=acq*.1,agr=big?price*.002:0,cut=st.first&&price<=12?Math.min(acq,.02):0,fr=feeR(price),fee=price*fr,etc=(st.etc??150)/1e4;
  return{big,tr,acq,edu,agr,cut,fr,fee,etc,tot:acq+edu+agr-cut+fee+etc}}
@@ -2187,7 +2196,7 @@ document.addEventListener('click',ev=>{
  const orb=ev.target.closest('[data-ownreg]');if(orb){ownForm(orb.dataset.ownreg);return}
  const ovb=ev.target.closest('[data-ownv]');if(ovb){ev.stopPropagation();ownView(ovb.dataset.ownv);return}
  if(ev.target.closest('[data-ownsub]')){ownSubmit();return}
- const odl=ev.target.closest('[data-owndel]');if(odl){st.own=(st.own||[]).filter(o=>o.oid!==odl.dataset.owndel);save();$('ownsheet').hidden=true;toast('삭제했어요');renderAll();return}
+ const odl=ev.target.closest('[data-owndel]');if(odl){st.own=(st.own||[]).filter(o=>o.oid!==odl.dataset.owndel);save();ownSync();$('ownsheet').hidden=true;toast('삭제했어요');renderAll();return}
  const osg=ev.target.closest('[data-ofs] button');if(osg){const f=osg.parentElement.dataset.ofs;OF[f]=osg.dataset.v;osg.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===osg)));if(f==='lease')$('of-lease').hidden=OF.lease!=='o';return}
  if(ev.target.closest('#ownsheet [data-ask]')){$('ownsheet').hidden=true}
  if(ev.target.closest('[data-ownc]')){$('ownsheet').hidden=true;return}
