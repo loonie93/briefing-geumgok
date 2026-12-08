@@ -535,7 +535,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796699910';
+const VER='1796709619';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1553,7 +1553,7 @@ function renderDetail(){
   const lo=L.length?L[0].p:null,hi=L.length?L[L.length-1].p:null,exc=L.length&&lo>e.max;
   const askLine=(!L.length?'<span class="mute">기록 없음</span>':`<b class="num red">${eok(lo)}${hi>lo?' ~ '+eok(hi):''}</b>`)+(DEMO&&!c.L?`<button class="ownreg" data-ownreg="${key}">매물 등록</button>`:'')+L.filter(l=>l.own).map(l=>`<button class="ownb" data-ownv="${l.own.oid}">소유자 등록 매물 · ${eok(l.p)} ›</button>`).join('');
   const AW=askW(key),uaOn=uaEdit===key;
-  const askSub=(AW&&AW.src==='user'?'직접 입력한 호가로 계산했어요':AW&&AW.src==='kb'?`이번 주 매물이 없어 KB시세 하한가~상한가(${AW.w.slice(5).replace('-','/')} 기준)를 적용했어요`:A?(A.n?(A.n<=3?'매물이 3건 이하예요':''):'네이버 지도 대표 호가'):'매물 기록 없음')
+  const askSub=(AW&&AW.src==='user'?'직접 입력한 호가로 계산했어요':AW&&AW.src==='kb'?`이번 주 매물이 없어 KB시세 하한가~상한가(${AW.w.slice(5).replace('-','/')} 기준)를 적용했어요`:A?(A.n?'':'네이버 지도 대표 호가'):'매물 기록 없음')
    +(askEditable(key)&&!uaOn?` <button class="albtn" data-uaedit>매물 호가 수정하기</button>`:'')
    +(uaOn?`<div class="uaf"><label>최저 매물 호가 (억)<input id="ualo" inputmode="decimal" value="${AW?AW.lo:''}"></label><label>최고 매물 호가 (억)<input id="uahi" inputmode="decimal" value="${AW?AW.hi:''}"></label><label>매물 건수<input id="uan" inputmode="numeric" value="${AW&&AW.src!=='kb'&&AW.n?AW.n:''}"></label><span><button class="albtn on" data-uasave>적용</button>${st.ua&&st.ua[key]?'<button class="albtn" data-uareset>원래 값으로</button>':''}<button class="albtn" data-uacancel>닫기</button></span><p class="note">넣은 최저 호가와 최고 호가의 가운데 값으로 적정 기준가를 다시 계산해요. 매물 건수는 표본 신뢰도에 반영돼요. 이 기기에만 저장됩니다.</p></div>`:'');
   /* 판정은 최저가, 중위값에 가장 가까운 매물, 최고가 세 가지만 */
