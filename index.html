@@ -521,7 +521,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
    <div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))"><label>배우자 소득 최근년도 (백만원)<input name="배우자 소득 최근년도(백만원)" inputmode="decimal"></label><label>배우자 소득 직전년도 (백만원)<input name="배우자 소득 직전년도(백만원)" inputmode="decimal"></label></div>
    <fieldset><legend>배우자 보유 대출 (억)</legend><div class="g3"><label>신용대출<input name="배우자 신용대출(억)" inputmode="decimal"></label><label>주담대<input name="배우자 주담대(억)" inputmode="decimal"></label><label>담보대출<input name="배우자 담보대출(억)" inputmode="decimal"></label></div></fieldset>
   </div>
-  <label class="w chk"><input type="checkbox" name="개인정보 수집·이용 동의" value="동의" required>상담 답변을 위해 위 정보(이름·연락처·소득·대출)를 수집·이용하는 데 동의합니다. 상담 목적 외에는 쓰지 않습니다.</label>
+  <label class="w chk"><input type="checkbox" name="개인정보 수집·이용 동의" value="동의" required>상담 답변을 위해 위 정보(이름·연락처·소득·대출)를 수집·이용하는 데 동의합니다. 상담 목적 외에는 쓰지 않으며, 상담이 끝나고 1년 뒤 삭제합니다.</label>
  </div>
  <p id="cfmsg" role="status"></p>
  <div class="dlf"><button type="submit" class="btn" id="cfsend">상담 요청 보내기</button></div>
@@ -537,7 +537,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796743754';
+const VER='1796744080';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1922,12 +1922,12 @@ async function admLogin(email,pw){let j;try{j=await admPost('password',{email,pa
 const admReq=async(method,path,body,pref)=>{await admFresh();const h=sbHd(true,body?'application/json':null);if(pref)h.Prefer=pref;return fetch(SB+path,{method,headers:h,body:body?JSON.stringify(body):undefined}).then(sbJ)};
 async function admAsk(key,v){try{if(v)await admReq('POST','/rest/v1/ask_overrides',{key,lo:v.lo,hi:v.hi,n:v.n,week:LAST_W,updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal');else await admReq('DELETE','/rest/v1/ask_overrides?key=eq.'+encodeURIComponent(key));
   if(v)AOV[key]={...v,week:LAST_W};else delete AOV[key];if(st.ua)delete st.ua[key];toast(v?'모든 이용자에게 적용했어요':'원래 값으로 돌렸어요');uaApply(key)}catch(e){toast(e.message)}}
-let ADL=[];
+let ADL=[],ADC=[];
 async function admOpen(){if(!ADM){sheetBox(`<div class="osh"><b>관리자 로그인</b><button data-ownc aria-label="닫기">✕</button></div>
   <label class="ofl">이메일<input id="ad-e" type="email" autocomplete="username" autocapitalize="off"></label><label class="ofl">비밀번호<input id="ad-p" type="password" autocomplete="current-password"></label>
   <button class="btn" data-admlogin style="width:100%;margin-top:14px">로그인</button>`);return}
  sheetBox(`<div class="osh"><b>관리자</b><button data-ownc aria-label="닫기">✕</button></div><p class="osn">불러오는 중이에요…</p>`);
- try{await admFresh();ADL=await sbGet('listings?select=*,listing_private(*)&status=in.(pending,approved)&order=created_at.asc',true)}catch(e){if(!ADM)return admOpen();sheetBox(`<div class="osh"><b>관리자</b><button data-ownc aria-label="닫기">✕</button></div><p class="osn">${esc(e.message)}</p><button class="btn" data-adm style="width:100%;margin-top:12px">다시 불러오기</button>`);return}
+ try{await admFresh();[ADL,ADC]=await Promise.all([sbGet('listings?select=*,listing_private(*)&status=in.(pending,approved)&order=created_at.asc',true),sbGet('consults?select=*&order=created_at.desc&limit=100',true).catch(()=>[])])}catch(e){if(!ADM)return admOpen();sheetBox(`<div class="osh"><b>관리자</b><button data-ownc aria-label="닫기">✕</button></div><p class="osn">${esc(e.message)}</p><button class="btn" data-adm style="width:100%;margin-top:12px">다시 불러오기</button>`);return}
  const pv=r=>Array.isArray(r.listing_private)?r.listing_private[0]||{}:r.listing_private||{},now=Date.now();
  const head=r=>{const c=byId(r.complex_id),e=c&&c.t[r.size_key]?eg(r.complex_id,r.size_key):null;return`<b>${c?esc(c.name):esc(r.complex_id)} ${c&&c.t[r.size_key]?PL(r.complex_id,r.size_key):esc(r.size_key)}</b><div class="big num">${eok(+r.price)}</div>${e?`<small>추천 매수가 ${eok(e.rec)} · 적정 상한 ${eok(e.max)}</small>`:''}`};
  const pend=ADL.filter(r=>r.status==='pending'),live=ADL.filter(r=>r.status==='approved'&&Date.parse(r.expires_at)>now);
@@ -1937,15 +1937,22 @@ async function admOpen(){if(!ADM){sheetBox(`<div class="osh"><b>관리자 로그
   ${p.deed_path?`<img class="deed" data-deed="${esc(p.deed_path)}" alt="등기권리증">`:'<p class="osn">등기권리증 사진 없음</p>'}
   <div class="adb"><button class="btn" data-admok="${r.id}">승인</button><button class="btn ghost" data-admno="${r.id}">반려</button></div>
   <div class="adr" hidden><label class="ofl">반려 사유 (고객에게 그대로 전달돼요)<input maxlength="80" placeholder="예: 등기권리증의 주소가 매물과 달라요"></label><button class="btn" data-admnogo="${r.id}" style="width:100%;margin-top:8px">반려 확정</button></div></div>`};
+ const cq=ADC.filter(c=>!c.done_at),cd=ADC.filter(c=>c.done_at);
+ const ccard=c=>{const d=c.data||{},tel=String(d['연락처']||'');return`<div class="adc"><b>${esc(d['이름']||'')}</b> <a href="tel:${esc(tel)}">${esc(tel)}</a><br><small>${dOf(c.created_at)} 접수${c.done_at?` · ${dOf(c.done_at)} 처리`:''}</small>
+  <table class="tr dsrt" style="margin-top:8px">${Object.entries(d).filter(([k])=>k!=='이름'&&k!=='연락처').map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
+  <div class="adb">${c.done_at?'':`<button class="btn" data-admcdone="${c.id}">처리 완료</button>`}<button class="btn ghost" data-admcdel="${c.id}">삭제</button></div></div>`};
  const bx=sheetBox(`<div class="osh"><b>관리자</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn">${esc(ADM.e)} · <button data-admout style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">로그아웃</button><br>로그인한 동안 ‘매물 호가 수정하기’로 저장한 값은 모든 이용자에게 적용돼요.</p>
  ${admPushOn()?'<p class="osn">새 신청이 오면 이 기기로 알림을 보내요. <button data-admpush="1" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">시험 알림 다시 보내기</button> · <button data-admpush="0" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">끄기</button></p>':pushOK()?'<button class="btn" data-admpush="1" style="width:100%;margin-top:10px">승인 알림 받기</button>':`<p class="osn">${pushWhy()}.</p>`}
+ <h4>상담 문의 ${cq.length}건</h4>${cq.length?cq.map(ccard).join(''):'<p class="osn">새 상담 문의가 없어요.</p>'}
+ ${cd.length?`<details style="margin-top:10px"><summary class="osn" style="cursor:pointer">처리한 문의 ${cd.length}건 (1년 뒤 자동 삭제)</summary>${cd.map(ccard).join('')}</details>`:''}
  <h4>확인할 신청 ${pend.length}건</h4>${pend.length?pend.map(card).join(''):'<p class="osn">기다리는 신청이 없어요.</p>'}
  <h4>게시 중 ${live.length}건</h4>${live.length?live.map(r=>`<div class="adc">${head(r)}<p class="osn">${esc(r.dong)}동 ${pv(r).ho||''}호 · ${esc(pv(r).owner_name||'')} · ${dOf(r.expires_at)}까지</p><div class="adb"><button class="btn ghost" data-admwd="${r.id}">내리기</button></div></div>`).join(''):'<p class="osn">게시 중인 매물이 없어요.</p>'}`);
  bx.querySelectorAll('img[data-deed]').forEach(async im=>{try{const r=await fetch(`${SB}/storage/v1/object/authenticated/deeds/${im.dataset.deed}`,{headers:sbHd(true)});if(!r.ok)throw 0;im.src=URL.createObjectURL(await r.blob())}catch(e){im.alt='등기권리증 사진을 불러오지 못했어요'}})}
 async function admDecide(id,ok,reason){const r=ADL.find(x=>x.id===id);if(!r)return;const p=Array.isArray(r.listing_private)?r.listing_private[0]||{}:r.listing_private||{};
  try{await admFresh();await sbRpc('admin_decide',{p_id:id,p_ok:ok,p_reason:reason||null},true);let del=true;if(p.deed_path){try{await admReq('DELETE','/storage/v1/object/deeds/'+p.deed_path)}catch(e){del=false}}
   toast((ok?'승인했어요':'반려했어요')+(del?'':' · 등기권리증 사진은 지우지 못했어요'));await sbLoad();admOpen()}catch(e){toast(e.message)}}
+async function admCon(id,del){try{if(del)await admReq('DELETE','/rest/v1/consults?id=eq.'+id);else await admReq('PATCH','/rest/v1/consults?id=eq.'+id,{done_at:new Date().toISOString()},'return=minimal');toast(del?'삭제했어요':'처리 완료로 옮겼어요');admOpen()}catch(e){toast(e.message)}}
 async function admWd(id){try{await admReq('PATCH','/rest/v1/listings?id=eq.'+id,{status:'withdrawn'},'return=minimal');toast('매물을 내렸어요');await sbLoad();admOpen()}catch(e){toast(e.message)}}
 /* ---------- 부대비용 ---------- */
 function costOf(key,price){const big=parseFloat(AR[key]||key.split('|')[1])>85,tr=price<=6?.01:price<=9?(price*2/3-3)/100:.03,acq=price*tr,edu=acq*.1,agr=big?price*.002:0,cut=st.first&&price<=12?Math.min(acq,.02):0,fr=feeR(price),fee=price*fr,etc=(st.etc??150)/1e4;
@@ -2120,11 +2127,12 @@ async function sendAsk(f){
  if(!o['이름']||!o['연락처']){msg.innerHTML='<span class="red">이름과 연락처를 넣어 주세요.</span>';return}
  if(!o['개인정보 수집·이용 동의']){msg.innerHTML='<span class="red">개인정보 수집·이용에 동의해 주세요.</span>';return}
  if(o['배우자소득']!=='유')Object.keys(o).forEach(k=>{if(k.startsWith('배우자 '))delete o[k]});
- if(!FORM_KEY){msg.innerHTML='<span class="red">상담 접수 창구를 연결하는 중입니다. 잠시 후 다시 시도해 주세요.</span>';return}
  const b=$('cfsend');b.disabled=true;b.textContent='보내는 중…';
- try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:FORM_KEY,subject:`[부리핑 상담] ${o['매수희망 단지(평형)']||''} · ${o['이름']}`,from_name:'부리핑',botcheck:'',...o})});const j=await r.json();
-  if(j.success){sbRpc('consult_ping',{}).catch(()=>{});f.reset();$('spbox').hidden=true;msg.innerHTML='<span class="grn"><b>상담 요청을 보냈습니다.</b> 남겨 주신 연락처로 곧 연락드리겠습니다.</span>'}else throw 0}
- catch(err){msg.innerHTML='<span class="red">보내지 못했습니다. 잠시 후 다시 시도해 주세요.</span>'}
+ /* 내용은 부리핑 서버에 저장하고 관리자 기기로 알림. 이메일은 내용 없이 '문의가 왔다'는 예비 알림만 */
+ try{const{['개인정보 수집·이용 동의']:_ag,...data}=o;await sbRpc('submit_consult',{p:data});
+  if(FORM_KEY)fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:FORM_KEY,subject:'[부리핑] 새 상담 문의가 접수됐어요',from_name:'부리핑',botcheck:'',message:'새 상담 문의가 접수됐어요. 부리핑 앱의 관리자 화면에서 내용을 확인해 주세요. (이 메일에는 문의 내용이 들어 있지 않습니다)'})}).catch(()=>{});
+  f.reset();$('spbox').hidden=true;msg.innerHTML='<span class="grn"><b>상담 요청을 보냈습니다.</b> 남겨 주신 연락처로 곧 연락드리겠습니다.</span>'}
+ catch(err){msg.innerHTML=`<span class="red">${err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했습니다. 잠시 후 다시 시도해 주세요.'}</span>`}
  b.disabled=false;b.textContent='상담 요청 보내기'}
 
 /* ---------- budget / info / map ---------- */
@@ -2305,6 +2313,8 @@ document.addEventListener('click',ev=>{
   if((x=g('data-admok'))!=null){T.closest('button').disabled=true;admDecide(x,true);return}
   if((x=g('data-admno'))!=null){const r=T.closest('.adc').querySelector('.adr');r.hidden=!r.hidden;if(!r.hidden)r.querySelector('input').focus();return}
   if((x=g('data-admnogo'))!=null){const v=T.closest('.adr').querySelector('input').value.trim();if(!v){toast('반려 사유를 한 줄 넣어 주세요');return}T.closest('button').disabled=true;admDecide(x,false,v);return}
+  if((x=g('data-admcdone'))!=null){T.closest('button').disabled=true;admCon(x,false);return}
+  if((x=g('data-admcdel'))!=null){const bt=T.closest('button');if(bt.dataset.sure){bt.disabled=true;admCon(x,true)}else{bt.dataset.sure='1';bt.textContent='한 번 더 누르면 삭제'}return}
   if((x=g('data-admwd'))!=null){T.closest('button').disabled=true;admWd(x);return}}
  const osg=ev.target.closest('[data-ofs] button');if(osg){const f=osg.parentElement.dataset.ofs;OF[f]=osg.dataset.v;osg.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===osg)));if(f==='lease')$('of-lease').hidden=OF.lease!=='o';return}
  if(ev.target.closest('#ownsheet [data-ask]')){$('ownsheet').hidden=true}
