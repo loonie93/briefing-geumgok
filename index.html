@@ -537,7 +537,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796742704';
+const VER='1796743754';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -2123,7 +2123,7 @@ async function sendAsk(f){
  if(!FORM_KEY){msg.innerHTML='<span class="red">상담 접수 창구를 연결하는 중입니다. 잠시 후 다시 시도해 주세요.</span>';return}
  const b=$('cfsend');b.disabled=true;b.textContent='보내는 중…';
  try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:FORM_KEY,subject:`[부리핑 상담] ${o['매수희망 단지(평형)']||''} · ${o['이름']}`,from_name:'부리핑',botcheck:'',...o})});const j=await r.json();
-  if(j.success){f.reset();$('spbox').hidden=true;msg.innerHTML='<span class="grn"><b>상담 요청을 보냈습니다.</b> 남겨 주신 연락처로 곧 연락드리겠습니다.</span>'}else throw 0}
+  if(j.success){sbRpc('consult_ping',{}).catch(()=>{});f.reset();$('spbox').hidden=true;msg.innerHTML='<span class="grn"><b>상담 요청을 보냈습니다.</b> 남겨 주신 연락처로 곧 연락드리겠습니다.</span>'}else throw 0}
  catch(err){msg.innerHTML='<span class="red">보내지 못했습니다. 잠시 후 다시 시도해 주세요.</span>'}
  b.disabled=false;b.textContent='상담 요청 보내기'}
 
