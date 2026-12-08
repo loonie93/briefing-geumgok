@@ -537,7 +537,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796742222';
+const VER='1796742704';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1512,17 +1512,25 @@ function dsrCalc(key,price){const d={...DSR0,...(st.dsr||{})},c=byId(key.split('
  const reg=c.L?isReg(c.L):!['마북','보정'].includes(rgOf(c)),ltv=st.first?.7:reg?.4:.7,stress=3*DSRT[d.type][1],sr=(d.rate+stress)/100,lim=d.sec==='b'?.4:.5,yrs=clamp(d.yrs,1,30);
  const room=Math.max(d.inc*lim-d.debt,0)/1e4,/* 억/년 */perEok=pmt(1,sr,yrs)*12,byDsr=perEok?room/perEok:0,byLtv=price*ltv,byCap=LIMIT(price);
  const loan=Math.max(Math.min(byDsr,byLtv,byCap),0),bind=loan===byDsr?'dsr':loan===byCap?'cap':'ltv';
- return{d,reg,ltv,stress,sr,lim,yrs,byDsr,byLtv,byCap,loan,bind,month:pmt(loan,d.rate/100,yrs)*1e4,dsr:d.inc?(d.debt+pmt(loan,sr,yrs)*12*1e4)/d.inc:0,own:price-loan}}
+ /* 원금균등: 매달 원금을 같은 금액으로 갚는다. DSR은 전체 기간의 연평균 원리금(원금/만기 + 총이자/만기)으로 본다 */
+ const N=yrs*12,perEok2=1/yrs+(sr/12)*(N+1)/2/yrs,byDsr2=room/perEok2,loan2=Math.max(Math.min(byDsr2,byLtv,byCap),0),bind2=loan2===byDsr2?'dsr':loan2===byCap?'cap':'ltv',mr=d.rate/100/12;
+ return{d,reg,ltv,stress,sr,lim,yrs,byDsr,byLtv,byCap,loan,bind,month:pmt(loan,d.rate/100,yrs)*1e4,dsr:d.inc?(d.debt+pmt(loan,sr,yrs)*12*1e4)/d.inc:0,own:price-loan,
+  byDsr2,loan2,bind2,m2a:(loan2/N+loan2*mr)*1e4,m2z:(loan2/N)*(1+mr)*1e4,dsr2:d.inc?(d.debt+loan2*perEok2*1e4)/d.inc:0}}
 function dsrResult(key){const e=eg(...key.split('|')),kb=kbOf(key),def=e?e.rec:kb.mid||10,price=(st.dsrP&&st.dsrP[key])||def,r=dsrCalc(key,price);
- const row=(t,v,on,sub)=>`<tr class="${on?'bd':''}"><td>${t}${sub?`<small>${sub}</small>`:''}</td><td class="num">${v}${on?' <em>적용</em>':''}</td></tr>`;
- return `<div class="loan"><div style="font-size:14px;color:var(--mute)">대출 가능 금액 (세 한도 중 가장 작은 값)</div><div class="big num">${eok(r.loan)}</div>
+ const tag=b=>{const a=r.bind===b,c=r.bind2===b;return a&&c?' <em>적용</em>':a?' <em>원리금균등 적용</em>':c?' <em>원금균등 적용</em>':''};
+ const row=(t,v,b,sub)=>`<tr class="${tag(b)?'bd':''}"><td>${t}${sub?`<small>${sub}</small>`:''}</td><td class="num">${v}${tag(b)}</td></tr>`;
+ const BN={ltv:'LTV',cap:'주택가격 구간',dsr:'DSR'},col=(t,v,b)=>`<div><div style="font-size:13px;color:var(--mute)">${t}</div><div class="big num">${eok(v)}</div><div style="font-size:12px;color:var(--mute)">${BN[b]} 한도 적용</div></div>`;
+ const srt=`심사 금리 ${(r.sr*100).toFixed(2)}% = 금리 ${r.d.rate}% + 스트레스 ${r.stress.toFixed(1)}%p`;
+ return `<div class="loan"><div style="font-size:14px;color:var(--mute)">대출 가능 금액 (세 한도 중 가장 작은 값)</div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px">${col('원리금균등',r.loan,r.bind)}${col('원금균등',r.loan2,r.bind2)}</div>
  <table class="tr dsrt" style="margin-top:6px">
- ${row(`① LTV ${Math.round(r.ltv*100)}%`,eok(r.byLtv),r.bind==='ltv',st.first?'생애최초':r.reg?'규제지역 (분당구·수지구)':'비규제지역 (기흥구)')}
- ${row('② 주택가격 구간 한도',eok(r.byCap),r.bind==='cap',price<=15?'15억 이하 6억':price<=25?'15억 초과~25억 이하 4억':'25억 초과 2억')}
- ${row(`③ DSR ${Math.round(r.lim*100)}%`,eok(r.byDsr),r.bind==='dsr',`심사 금리 ${(r.sr*100).toFixed(2)}% = 금리 ${r.d.rate}% + 스트레스 ${r.stress.toFixed(1)}%p`)}
- <tr><td>내 DSR (이 금액을 빌릴 때)</td><td class="num">${(r.dsr*100).toFixed(1)}%</td></tr>
- <tr><td>월 상환액<small>실제 금리 ${r.d.rate}%, ${r.yrs}년 원리금균등</small></td><td class="num">${man(r.month)}원</td></tr>
- </table></div>${fundHTML(key,price,r.loan)}`}
+ ${row(`① LTV ${Math.round(r.ltv*100)}%`,eok(r.byLtv),'ltv',st.first?'생애최초':r.reg?'규제지역 (분당구·수지구)':'비규제지역 (기흥구)')}
+ ${row('② 주택가격 구간 한도',eok(r.byCap),'cap',price<=15?'15억 이하 6억':price<=25?'15억 초과~25억 이하 4억':'25억 초과 2억')}
+ <tr class="${tag('dsr')?'bd':''}"><td>③ DSR ${Math.round(r.lim*100)}%<small>${srt}</small></td><td class="num">원리금균등 ${eok(r.byDsr)}${r.bind==='dsr'?' <em>적용</em>':''}<br>원금균등 ${eok(r.byDsr2)}${r.bind2==='dsr'?' <em>적용</em>':''}</td></tr>
+ <tr><td>내 DSR (이 금액을 빌릴 때)</td><td class="num">원리금균등 ${(r.dsr*100).toFixed(1)}%<br>원금균등 ${(r.dsr2*100).toFixed(1)}%</td></tr>
+ <tr><td>월 상환액 · 원리금균등<small>실제 금리 ${r.d.rate}%, ${r.yrs}년 · 매달 같은 금액</small></td><td class="num">${man(r.month)}원</td></tr>
+ <tr><td>월 상환액 · 원금균등<small>첫 달이 가장 많고 매달 줄어요</small></td><td class="num">첫 달 ${man(r.m2a)}원<br>마지막 달 ${man(r.m2z)}원</td></tr>
+ </table><p class="note" style="margin-top:8px">원금균등의 DSR은 전체 기간의 연평균 원리금으로 계산했어요. 같은 소득이면 원금균등이 DSR 한도가 더 크지만 초기 상환액이 많아요.${Math.abs(r.loan2-r.loan)>.005?` 아래 자금 계획은 원리금균등(${eok(r.loan)}) 기준이에요.`:''}</p></div>${fundHTML(key,price,r.loan)}`}
 function dsrHTML(key){const d={...DSR0,...(st.dsr||{})},e=eg(...key.split('|')),kb=kbOf(key),def=e?e.rec:kb.mid||10,price=(st.dsrP&&st.dsrP[key])||def;
  const inp=(f,t,v,ph)=>`<label>${t}<input data-dsr="${f}" inputmode="decimal" value="${v}" placeholder="${ph||''}"></label>`;
  return `<h3 style="margin-top:22px">DSR·자금 계획 계산기</h3>
