@@ -186,6 +186,7 @@ body.det .bnav{display:none}
 .fsh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.fsh b{font-size:18px}.fsh .x{border:0;background:none;font-size:26px;line-height:1;color:var(--mute);cursor:pointer;min-width:40px;min-height:40px}
 .fsl{font-size:13px;font-weight:800;color:var(--mute);margin:12px 0 6px}.fsl small{font-weight:500}.fsf{display:flex;gap:8px;margin-top:16px}
 .sheet .chips{flex-wrap:wrap;overflow:visible}
+.uaf{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end;margin-top:8px}.uaf label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}.uaf input{width:6.5em;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:15px}.uaf span{display:flex;gap:4px;flex-wrap:wrap}.uaf .albtn{margin-left:0;min-height:34px}.uaf .note{flex-basis:100%;margin:0}
 .albtn{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12px;font-weight:700;cursor:pointer;vertical-align:middle}.albtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .albell{position:relative;border:0;background:none;color:var(--ink);width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-left:auto}.albell[hidden]{display:none}.albell i{position:absolute;top:3px;right:1px;min-width:17px;height:17px;border-radius:9px;background:var(--hot);color:#fff;font:800 11px/17px Pretendard,sans-serif;text-align:center;padding:0 4px;display:none}.albell.on i{display:block}
 .albell+.bchip{margin-left:4px}
@@ -533,7 +534,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796687074';
+const VER='1796697390';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1219,6 +1220,14 @@ function tfac(t0,t1,G){G=G||MG;let s=0,cur=t0;while(cur<t1){const d=new Date(cur
 /* 매물 호가 중앙값 = (최저가+최고가)/2. 전체 호가의 중앙값에서 20% 넘게 벗어난 호가는 빼고 남은 것의 최저·최고로 잡는다(중앙값 5억 이하는 빼지 않는다).
    tl·th: 수집할 때 그렇게 걸러 둔 최저·최고. 없으면 it(건별 호가)로 직접 거르고, 그것도 없으면 lo·hi 그대로 */
 const wmed=w=>{if(w.tl!=null&&w.th!=null)return (w.tl+w.th)/2;const ps=(w.it||[]).map(x=>x[0]);if(ps.length&&(w.m==null||ps.length>=w.n)){const m=med(ps),k=m<=5?ps:ps.filter(p=>p>=m*.8&&p<=m*1.2);return (Math.min(...k)+Math.max(...k))/2}if(w.m!=null&&w.m>5)return (Math.max(w.lo,w.m*.8)+Math.min(w.hi,w.m*1.2))/2;return (w.lo+w.hi)/2};
+/* 이번 주 호가 기준: ① 이용자가 직접 고친 값 ② 최근 2주 안의 매물 ③ 매물이 없으면 KB시세 하한가~상한가 */
+let uaEdit=null;
+const askW=key=>{const u=st.ua&&st.ua[key];if(u&&u.lo>0&&u.hi>=u.lo)return{w:u.d||LAST_W,lo:u.lo,hi:u.hi,n:u.n||0,src:'user'};
+ const w=weeks(key).pop();if(w&&(T0-tOf(w.w))/DAY<=14)return w;
+ const kb=KB0[key];if(kb&&kb.lo>0&&kb.hi>=kb.lo)return{w:kb.d,lo:kb.lo,hi:kb.hi,n:0,src:'kb'};
+ return w||null};
+/* 매물이 3건 이하이거나 KB시세로 대신한 평형은 이용자가 호가를 고쳐 넣을 수 있다 */
+const askEditable=key=>{const w=askW(key);return !w||!!w.src||!(w.n>3)};
 function engine(c,k,asOf){
  asOf=asOf||T0;const key=c.id+'|'+k;
  const raw=(c.t[k]||[]).map(([d,f,p])=>({d,f,p,t:tOf(d),adj:f<=3?p/0.96:p})).filter(r=>r.t<=asOf).map(r=>({...r,age:Math.round((asOf-r.t)/DAY)})).sort((a,b)=>a.d<b.d?1:-1);
@@ -1240,8 +1249,8 @@ function engine(c,k,asOf){
  const B=s3n>=2?mean(s3.map(r=>r.adj)):s3n===1?s3[0].adj:null;
  const Bm=s3n>=2?'평균':s3n===1?'단일 거래':'';
  /* ③ 현재 매물 호가 중앙값(중복 제거) */
- const wk=weeks(key).filter(w=>tOf(w.w)<=asOf),W0=wk.length&&(asOf-tOf(wk[wk.length-1].w))/DAY<=14?wk[wk.length-1]:null;
- const Craw=W0?wmed(W0):null,Cps=!!(W0&&(W0.m!=null||(W0.it&&W0.it.length))),cw=Craw!=null&&A<=Craw*CGAP?CWX:CW,C=Craw==null?null:A*cw+Craw*(1-cw);
+ const wk=weeks(key).filter(w=>tOf(w.w)<=asOf),Wl=wk.length&&(asOf-tOf(wk[wk.length-1].w))/DAY<=14?wk[wk.length-1]:null,Wx=asOf===T0?askW(key):null,W0=Wx&&Wx.src?Wx:Wl;
+ const Craw=W0?(W0.src?(W0.lo+W0.hi)/2:wmed(W0)):null,Cps=!!(W0&&(W0.m!=null||(W0.it&&W0.it.length))),cw=Craw!=null&&A<=Craw*CGAP?CWX:CW,C=Craw==null?null:A*cw+Craw*(1-cw);
  const parts=[['A',A],['B',B],['C',C]].filter(x=>x[1]!=null),sw=parts.reduce((s,[q])=>s+W3[q],0);
  const b0=parts.reduce((s,[q,v])=>s+W3[q]*v,0)/sw;
  /* ④ 시장 추세: 최근 4주 매물 중앙값 변화율, 유의할 때만 반영 */
@@ -1311,7 +1320,7 @@ function loadIdx(){if(RGX)return Promise.resolve(RGX);
  return RGP._=RGP._||fetch('data/rt/index.json?v='+VER).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>(RGX=j)).catch(e=>{delete RGP._;throw e})}
 function setRg(k){const f=FF();f.rn=k;f.dg=[];f.ct='all';st.vf=null;delete RGF[k];applyF();
  if(k&&!REG[k])loadRg(k).then(()=>{if(FF().rn===k)applyF()},()=>{if(FF().rn===k){FF().rn='';toast('지역 실거래를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요');applyF()}})}
-window.__d={D,AR,eg:(i,k)=>E[i+"|"+k],listings:(i,k)=>listings(i,k),MG,tfac,judge:(e,l)=>judge(e,l,l.p)};window.__seo=()=>({asof:LAST_W,today:[TODAY.getFullYear(),TODAY.getMonth()+1,TODAY.getDate()],list:D.map(c=>({id:c.id,name:c.name,road:c.road,yr:c.yr,hh:c.hh,rg:rgOf(c),city:cityOf(c),sizes:Object.keys(c.t).map(k=>{const key=c.id+'|'+k,e=E[key],L=listings(c.id,k),j=e&&L.length?judge(e,L[0],L[0].p):null;return{k,py:Math.round(PYk(key)),ar:AR[key]||k,e:e?{base:e.base,lo:e.lo,hi:e.hi,rec:e.rec,maxb:e.maxb,max:e.max,maxD:e.maxD,conf:e.conf,n1:e.raw.filter(r=>r.age<=365).length}:null,ask:L.length?[L[0].p,L[L.length-1].p,L.length]:null,v:j?j.v:null,tr:(c.t[k]||[]).slice().sort((a,b)=>a[0]<b[0]?1:-1).slice(0,8)}})}))});
+window.__d={D,AR,askW,askEditable,eg:(i,k)=>E[i+"|"+k],listings:(i,k)=>listings(i,k),MG,tfac,judge:(e,l)=>judge(e,l,l.p)};window.__seo=()=>({asof:LAST_W,today:[TODAY.getFullYear(),TODAY.getMonth()+1,TODAY.getDate()],list:D.map(c=>({id:c.id,name:c.name,road:c.road,yr:c.yr,hh:c.hh,rg:rgOf(c),city:cityOf(c),sizes:Object.keys(c.t).map(k=>{const key=c.id+'|'+k,e=E[key],L=listings(c.id,k),j=e&&L.length?judge(e,L[0],L[0].p):null;return{k,py:Math.round(PYk(key)),ar:AR[key]||k,e:e?{base:e.base,lo:e.lo,hi:e.hi,rec:e.rec,maxb:e.maxb,max:e.max,maxD:e.maxD,conf:e.conf,n1:e.raw.filter(r=>r.age<=365).length}:null,ask:L.length?[L[0].p,L[L.length-1].p,L.length]:null,v:j?j.v:null,tr:(c.t[k]||[]).slice().sort((a,b)=>a[0]<b[0]?1:-1).slice(0,8)}})}))});
 
 
 const LIMIT=p=>p<=15?6:p<=25?4:2;
@@ -1323,7 +1332,8 @@ const CAP=()=>capacity(st.cash,st.first).p;
 
 let SRCH=false;const inG=(k,id)=>SRCH||passK(id,k);
 const lkey=(id,k)=>id+'|'+k;
-const listingsN=(id,k)=>{const w=weeks(lkey(id,k)).pop();if(!w)return[];const t=w.w.slice(5).replace('-','/');
+const listingsN=(id,k)=>{const x=askW(lkey(id,k));if(x&&x.src){const tx=x.w.slice(5).replace('-','/'),kb=x.src==='kb',a=[{p:x.lo,fl:'mid',src:x.src,tag:kb?`KB시세 하한가 · ${tx} 기준`:'직접 입력한 최저 호가'}];if(x.hi>x.lo)a.push({p:x.hi,fl:'mid',src:x.src,tag:kb?`KB시세 상한가 · ${tx} 기준`:'직접 입력한 최고 호가'});return a}
+ const w=weeks(lkey(id,k)).pop();if(!w)return[];const t=w.w.slice(5).replace('-','/');
  if(w.it&&w.it.length)return w.it.map(([p,dong,fl,dir])=>{const f=fl.split('/')[0],fn=+f;return{p,dong,floor:fl,dir,w:w.w,fl:f==='저'||(fn&&fn<=3)?'low':'mid',src:'n',tag:`${dong} ${fl}층 ${dir} · ${t} 기준`}});
  if(!w.n)return[{p:w.lo,fl:'mid',src:'n',tag:`네이버 지도 대표 호가 · 공급 ${w.sup}㎡ · ${t} 기준`}];
  const a=[{p:w.lo,fl:'mid',src:'n',tag:`최저 · ${t} 기준`}];if(w.hi>w.lo)a.push({p:w.hi,fl:'mid',src:'n',tag:`최고 · ${t} 기준`});return a};
@@ -1454,7 +1464,7 @@ const NV={erum:126662,yhty1:8604,sirb:121855,dsbj2:100278,mbep2:107938,mj7:1610,
 const AL=()=>st.al=st.al||{};
 const alSig=(key,l)=>[key,l.w||ASK_DATE,l.p,l.dong||'',l.floor||''].join('|');
 function alMatches(){const out=[];Object.entries(AL()).forEach(([key,cfg])=>{const[id,k]=key.split('|'),c=byId(id);if(!c||!c.t[k])return;const e=eg(id,k);
-  listings(id,k).forEach(l=>{const why=[];if(cfg.rec&&e&&l.p<=e.rec)why.push('추천 매수가 이하');(cfg.rg||[]).forEach(([a,b])=>{if(l.p>=a&&l.p<=b)why.push(`${eok(a)}~${eok(b)} 구간`)});
+  listings(id,k).filter(l=>l.src!=='kb'&&l.src!=='user').forEach(l=>{const why=[];if(cfg.rec&&e&&l.p<=e.rec)why.push('추천 매수가 이하');(cfg.rg||[]).forEach(([a,b])=>{if(l.p>=a&&l.p<=b)why.push(`${eok(a)}~${eok(b)} 구간`)});
    if(why.length)out.push({key,c,k,l,why,sig:alSig(key,l),isNew:!(st.alSeen||[]).includes(alSig(key,l))})})});
  return out.sort((a,b)=>(b.isNew-a.isNew)||a.l.p-b.l.p)}
 const alLine=m=>`${m.c.name} ${Math.round(PYk(m.key))}평${m.l.dong?' '+m.l.dong:''}${m.l.floor?' '+m.l.floor+'층':''}${m.l.dir?' '+m.l.dir:''} ${eok(m.l.p)}`;
@@ -1535,7 +1545,10 @@ function renderDetail(){
  else{
   const lo=L.length?L[0].p:null,hi=L.length?L[L.length-1].p:null,exc=L.length&&lo>e.max;
   const askLine=(!L.length?'<span class="mute">기록 없음</span>':`<b class="num red">${eok(lo)}${hi>lo?' ~ '+eok(hi):''}</b>`)+(DEMO&&!c.L?`<button class="ownreg" data-ownreg="${key}">매물 등록</button>`:'')+(L[0]&&L[0].own?`<button class="ownb" data-ownv="${L[0].own.oid}">최저 매물 호가 · 소유자 등록 매물 ›</button>`:'');
-  const askSub=A?(A.n?'':'네이버 지도 대표 호가'):'매물 기록 없음';
+  const AW=askW(key),uaOn=uaEdit===key;
+  const askSub=(AW&&AW.src==='user'?'직접 입력한 호가로 계산했어요':AW&&AW.src==='kb'?`이번 주 매물이 없어 KB시세 하한가~상한가(${AW.w.slice(5).replace('-','/')} 기준)를 적용했어요`:A?(A.n?(A.n<=3?'매물이 3건 이하예요':''):'네이버 지도 대표 호가'):'매물 기록 없음')
+   +(askEditable(key)&&!uaOn?` <button class="albtn" data-uaedit>매물 호가 수정하기</button>`:'')
+   +(uaOn?`<div class="uaf"><label>최저 매물 호가 (억)<input id="ualo" inputmode="decimal" value="${AW?AW.lo:''}"></label><label>최고 매물 호가 (억)<input id="uahi" inputmode="decimal" value="${AW?AW.hi:''}"></label><label>매물 건수<input id="uan" inputmode="numeric" value="${AW&&AW.src!=='kb'&&AW.n?AW.n:''}"></label><span><button class="albtn on" data-uasave>적용</button>${st.ua&&st.ua[key]?'<button class="albtn" data-uareset>원래 값으로</button>':''}<button class="albtn" data-uacancel>닫기</button></span><p class="note">넣은 최저 호가와 최고 호가의 가운데 값으로 적정 기준가를 다시 계산해요. 매물 건수는 표본 신뢰도에 반영돼요. 이 기기에만 저장됩니다.</p></div>`:'');
   /* 판정은 최저가, 중위값에 가장 가까운 매물, 최고가 세 가지만 */
   const vsel=(()=>{const n=L.length;if(n<=1)return L.map(l=>[l,'호가']);if(n===2)return[[L[0],'최저'],[L[1],'최고']];const ps=L.map(l=>l.p).slice().sort((x,y)=>x-y),m=n%2?ps[(n-1)/2]:(ps[n/2-1]+ps[n/2])/2;let bi=1;for(let i=1;i<n-1;i++)if(Math.abs(L[i].p-m)<Math.abs(L[bi].p-m))bi=i;return[[L[0],'최저'],[L[bi],'중위'],[L[n-1],'최고']]})();
   const verdict=L.length?`<div class="vline">`+vsel.map(([l,t])=>{const j=judge(e,l,lo);return `<span><span class="vp ${j.c}">${j.v}</span> ${t} <b class="num red">${eok(l.p)}</b></span>`}).join('<span style="color:var(--line)">|</span>')+`</div>${L.length>3?`<p class="note" style="margin:4px 0 0">매물 ${L.length}개 중 최저가, 중위값에 가장 가까운 가격, 최고가만 판정했어요.</p>`:''}`:'';
@@ -1558,7 +1571,7 @@ function renderDetail(){
    <table class="tr" style="margin-top:4px"><tr style="color:var(--mute);font-size:12.5px"><td>요소</td><td>값</td><td>비중</td></tr>
    <tr><td>① 최근 ${e.win===365?'1년':'2년'} 실거래 ${e.n}건을 거래별로 시점 보정한 뒤 중앙값 (보정 전 ${eok(e.tb)})</td><td class="num">${eok(e.A)}</td><td class="num">${ex('A')}</td></tr>
    <tr><td>② 최근 3개월 실거래 ${e.s3n}건 ${e.Bm||'(거래 없음, 비중 재배분)'}${s3t}</td><td class="num">${eok(e.B)}</td><td class="num">${ex('B')}</td></tr>
-   <tr><td>③ 현재 매물 호가 중앙값 (1주): 실거래 기반 가격 ${eok(e.A)} × ${Math.round(e.cw*100)}% + 이번 주 매물 호가 중앙값 ${e.Craw==null?'기록 없음':eok(e.Craw)+' (최저가와 최고가의 가운데'+(e.W0&&e.W0.m!=null&&e.W0.m<=5?'':', 20% 넘게 벗어난 호가 제외')+')'} × ${Math.round((1-e.cw)*100)}%${e.cw<.5?' (실거래 기반가가 호가 중앙값보다 20% 이상 낮아 비중을 바꿈)':''}</td><td class="num">${eok(e.C)}</td><td class="num">${ex('C')}</td></tr>
+   <tr><td>③ 현재 매물 호가 중앙값 (1주): 실거래 기반 가격 ${eok(e.A)} × ${Math.round(e.cw*100)}% + 이번 주 매물 호가 중앙값 ${e.Craw==null?'기록 없음':eok(e.Craw)+(e.W0&&e.W0.src==='user'?' (직접 입력한 최저가와 최고가의 가운데)':e.W0&&e.W0.src==='kb'?' (매물이 없어 KB시세 하한가와 상한가의 가운데)':' (최저가와 최고가의 가운데'+(e.W0&&e.W0.m!=null&&e.W0.m<=5?'':', 20% 넘게 벗어난 호가 제외')+')')} × ${Math.round((1-e.cw)*100)}%${e.cw<.5?' (실거래 기반가가 호가 중앙값보다 20% 이상 낮아 비중을 바꿈)':''}</td><td class="num">${eok(e.C)}</td><td class="num">${ex('C')}</td></tr>
    <tr><td>①②③ 가중평균</td><td class="num">${eok(e.b0)}</td><td></td></tr>
    <tr><td>④ 시장 추세: 4주 매물 중앙값 ${e.T==null?'':pct(e.T,2)+' · '}${e.Twhy}</td><td class="num">${e.Tok?pct(e.g4,2):'0%'}</td><td class="num">곱하기</td></tr>
    <tr><td><b>적정 기준가</b></td><td class="num"><b>${eok(e.base)}</b></td><td></td></tr>
@@ -2027,7 +2040,7 @@ function renderInfo(){
  <ul style="padding-left:20px;color:var(--mute);font-size:15px">
  <li>① 최근 1년 실거래(40%, 1년 안에 거래가 없으면 2년): 거래마다 그 거래일부터 오늘까지의 가격 변동계수를 곱해 오늘 시점으로 환산한 뒤 중앙값. 변동계수는 같은 평형의 연속 실거래로 구한 월별 변동률을 이어 만든 지수입니다.</li>
  <li>② 최근 3개월 실거래(30%): 2건 이상이면 평균, 1건은 그 가격, 0건이면 비중을 ①③에 재배분.</li>
- <li>③ 현재 매물 호가 중앙값(1주, 30%): 실거래 기반 가격(①) 75%와 이번 주 매물 호가 중앙값 25%를 섞은 값. 매물 호가 중앙값은 중복 매물을 뺀 전체 호가의 중앙값에서 20% 넘게 벗어난 호가를 제외하고, 남은 호가의 (최저가 + 최고가) ÷ 2로 구합니다. 중앙값이 5억 이하인 평형은 제외 없이 계산합니다. 실거래 기반 가격이 매물 호가 중앙값보다 20% 이상 낮으면 실거래 기반 25%, 매물 호가 중앙값 75%로 바꿉니다.</li>
+ <li>③ 현재 매물 호가 중앙값(1주, 30%): 실거래 기반 가격(①) 75%와 이번 주 매물 호가 중앙값 25%를 섞은 값. 매물 호가 중앙값은 중복 매물을 뺀 전체 호가의 중앙값에서 20% 넘게 벗어난 호가를 제외하고, 남은 호가의 (최저가 + 최고가) ÷ 2로 구합니다. 중앙값이 5억 이하인 평형은 제외 없이 계산합니다. 이번 주 매물이 없는 평형은 KB시세 하한가와 상한가의 가운데 값을 대신 씁니다. 매물이 3건 이하이거나 KB시세를 쓴 평형은 '매물 호가 수정하기'에 직접 확인한 최저 매물 호가, 최고 매물 호가, 매물 건수를 넣으면 그 가운데 값으로 다시 계산합니다(넣은 값은 그 기기에만 저장). 실거래 기반 가격이 매물 호가 중앙값보다 20% 이상 낮으면 실거래 기반 25%, 매물 호가 중앙값 75%로 바꿉니다.</li>
  <li>④ 시장 추세: 4주 전과 현재의 매물 중앙값 변화율을, 1.5% 이상이고 4주 중 3주 이상 같은 방향일 때만 ±3% 안에서 곱합니다.</li>
  <li>저층(1~3층) 거래는 4% 낮게 나오는 것으로 보고 중층 기준으로 환산. 보정 후 중앙값보다 15% 넘게 낮거나 20% 넘게 높은 거래는 특수거래로 보고 제외.</li>
  <li>⑤ 적정 매수구간: 기준가 ± 구간 폭. 거래 충분·가격 안정 ±2%, 보통 ±3%, 부족 ±4~5%, 극소 ±5~7%(가격 편차·추세에 따라 가산).</li>
@@ -2155,6 +2168,7 @@ function route(){
  if(m)window.scrollTo(0,0);
 }
 function updChip(){const b=$('bchip');if(b)b.innerHTML=st.cashSet?`예산 <b class="num">${eok(CAP())}</b>`:'예산 입력'}
+function uaApply(key){uaEdit=null;const[id,k]=key.split('|'),c=byId(id);if(c&&c.t[k])E[key]=engine(c,k);renderAll()}
 function renderAll(){updChip();renderMain();renderHome();renderCmp();renderSaved();renderBudget();renderInfo();renderDetail();if(st.view==='map')requestAnimationFrame(renderMap);save()}
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1600)};
 
@@ -2182,6 +2196,10 @@ document.addEventListener('click',ev=>{
  const v=ev.target.closest('[data-v]');if(v){st.vf=null;st.view=v.dataset.v;go('#'+st.view);return}
  if(ev.target.closest('#m-c')){st.mode='c';st.vf=null;renderAll();return}if(ev.target.closest('#m-p')){st.mode='p';renderAll();return}
  const rgb=ev.target.closest('[data-rg]');if(rgb){st.rg=rgb.dataset.rg;renderAll();return}
+ if(ev.target.closest('[data-uaedit]')&&st.det){uaEdit=lkey(st.det.id,st.det.k);renderDetail();return}
+ if(ev.target.closest('[data-uacancel]')){uaEdit=null;renderDetail();return}
+ if(ev.target.closest('[data-uasave]')&&st.det){const key=lkey(st.det.id,st.det.k);let lo=parseEok($('ualo').value),hi=parseEok($('uahi').value);if(isNaN(lo)&&isNaN(hi))return;if(isNaN(lo))lo=hi;if(isNaN(hi))hi=lo;if(lo>hi){const t=lo;lo=hi;hi=t}if(!(lo>=.3&&hi<=300))return;st.ua=st.ua||{};const un=parseInt($('uan').value,10);st.ua[key]={lo:Math.round(lo*1e4)/1e4,hi:Math.round(hi*1e4)/1e4,n:un>0&&un<1000?un:0,d:LAST_W};uaApply(key);return}
+ if(ev.target.closest('[data-uareset]')&&st.det){const key=lkey(st.det.id,st.det.k);if(st.ua)delete st.ua[key];uaApply(key);return}
  if(ev.target.closest('[data-al]')){alSheet('set');return}
  if(ev.target.closest('[data-albox]')){alSheet('inbox');return}
  if(ev.target.closest('[data-alc]')){$('alsheet').hidden=true;if(st.det)renderDetail();return}
