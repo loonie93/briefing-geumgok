@@ -71,6 +71,7 @@ if (D) {
       for (const row of rows) {
         let subs: any[] = [];
         if (row.target === "admin") subs = (await db("GET", "push_subs?select=endpoint,sub")).map((x: any) => x.sub);
+        else if (row.target === "buyer") subs = row.buyer_id ? (await db("GET", `buyer_private?select=push_sub&buyer_id=eq.${row.buyer_id}`)).map((x: any) => x.push_sub) : [];
         else if (row.listing_id) subs = (await db("GET", `listing_private?select=push_sub&listing_id=eq.${row.listing_id}`)).map((x: any) => x.push_sub);
         subs = subs.filter(okSub);
         let fail = 0; const st: number[] = [];
@@ -80,6 +81,7 @@ if (D) {
           st.push(code);
           if (code === 404 || code === 410) {   // 더 이상 쓰지 않는 기기
             if (row.target === "admin") await db("DELETE", `push_subs?endpoint=eq.${encodeURIComponent(s.endpoint)}`);
+            else if (row.target === "buyer") await db("PATCH", `buyer_private?buyer_id=eq.${row.buyer_id}`, { push_sub: null });
             else await db("PATCH", `listing_private?listing_id=eq.${row.listing_id}`, { push_sub: null });
           } else if (code < 200 || code >= 300) fail++;
         }
