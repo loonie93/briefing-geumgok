@@ -178,4 +178,11 @@ create policy bp_deeds_read on storage.objects for select to authenticated using
 drop policy if exists bp_deeds_delete on storage.objects;
 create policy bp_deeds_delete on storage.objects for delete to authenticated using (bucket_id = 'deeds' and public.is_admin());
 
+-- 10) 표 접근 권한 (새 프로젝트는 자동으로 주어지지 않음. 실제 범위는 위의 행 단위 규칙이 제한) ----
+grant usage on schema public to anon, authenticated;
+grant select on public.listings, public.ask_overrides to anon, authenticated;
+grant insert, update, delete on public.listings, public.ask_overrides to authenticated;
+grant select, insert, update, delete on public.listing_private, public.push_subs to authenticated;
+grant select on public.admins to authenticated;
+
 select '설정 완료' as result;
