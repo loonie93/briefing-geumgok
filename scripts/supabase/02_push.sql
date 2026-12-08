@@ -133,6 +133,11 @@ revoke all on function public.push_kick(), public.push_daily(), public.push_retr
 revoke all on function public.set_listing_push(uuid,uuid,jsonb), public.push_pubkey() from public;
 grant execute on function public.set_listing_push(uuid,uuid,jsonb), public.push_pubkey() to anon, authenticated;
 
+-- 발송 함수(service_role)가 읽고 고칠 표
+grant usage on schema public to service_role;
+grant select, update on public.push_keys, public.push_outbox, public.listing_private to service_role;
+grant select, delete on public.push_subs to service_role;
+
 -- 7) 예약: 매일 09:00(한국 시간) 정리·알림, 10분마다 못 보낸 알림 다시 보내기
 select cron.unschedule(jobname) from cron.job where jobname in ('bp-daily','bp-retry');
 select cron.schedule('bp-daily', '0 0 * * *', 'select public.push_daily()');
