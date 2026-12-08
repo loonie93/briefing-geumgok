@@ -1,0 +1,94 @@
+// 부리핑 푸시 알림 발송 (Supabase Edge Function, 외부 라이브러리 없음)
+// DB의 push_outbox 에 쌓인 알림을 관리자 기기(push_subs) 또는 매물 등록 고객 기기(listing_private.push_sub)로 보냅니다.
+// 서명 열쇠(VAPID)는 처음 실행될 때 이 함수가 만들어 push_keys 표에 보관합니다(관리자 권한으로만 읽힘).
+const te = new TextEncoder();
+const b64u = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b as ArrayBuffer))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const ub64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "=")), (c) => c.charCodeAt(0));
+const cat = (...a: Uint8Array[]) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+async function hkdf(salt: Uint8Array, ikm: Uint8Array, info: Uint8Array, len: number) {
+  const k = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, k, len * 8));
+}
+export async function makeKeys() {
+  const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  return { pub: b64u(await crypto.subtle.exportKey("raw", kp.publicKey)), priv: await crypto.subtle.exportKey("jwk", kp.privateKey) };
+}
+// RFC 8291 (aes128gcm) 본문 암호화
+export async function encrypt(sub: { keys: { p256dh: string; auth: string } }, text: string) {
+  const ua = ub64(sub.keys.p256dh), auth = ub64(sub.keys.auth);
+  const kp = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const as = new Uint8Array(await crypto.subtle.exportKey("raw", kp.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", ua, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, kp.privateKey, 256));
+  const ikm = await hkdf(auth, shared, cat(te.encode("WebPush: info\0"), ua, as), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, te.encode("Content-Encoding: aes128gcm\0"), 16);
+  const nonce = await hkdf(salt, ikm, te.encode("Content-Encoding: nonce\0"), 12);
+  const key = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, key, cat(te.encode(text), new Uint8Array([2]))));
+  return cat(salt, new Uint8Array([0, 0, 16, 0, as.length]), as, ct);
+}
+export async function vapid(endpoint: string, pub: string, priv: JsonWebKey, subject: string) {
+  const key = await crypto.subtle.importKey("jwk", priv, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const head = b64u(te.encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const body = b64u(te.encode(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: subject })));
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, te.encode(head + "." + body));
+  return `vapid t=${head}.${body}.${b64u(sig)}, k=${pub}`;
+}
+export async function send(sub: any, payload: unknown, pub: string, priv: JsonWebKey) {
+  const r = await fetch(sub.endpoint, {
+    method: "POST",
+    headers: { "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "86400", Urgency: "high", Authorization: await vapid(sub.endpoint, pub, priv, "https://buriping.com") },
+    body: await encrypt(sub, JSON.stringify(payload)),
+  });
+  await r.body?.cancel();
+  return r.status;
+}
+
+// @ts-ignore Deno 전역
+const D = (globalThis as any).Deno;
+if (D) {
+  const URL0 = D.env.get("SUPABASE_URL"), SR = D.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const db = async (method: string, path: string, body?: unknown) => {
+    const r = await fetch(`${URL0}/rest/v1/${path}`, { method, headers: { apikey: SR, Authorization: `Bearer ${SR}`, "Content-Type": "application/json", Prefer: "return=representation" }, body: body === undefined ? undefined : JSON.stringify(body) });
+    const t = await r.text();
+    if (!r.ok) throw new Error(`${method} ${path}: ${r.status} ${t.slice(0, 200)}`);
+    return t ? JSON.parse(t) : null;
+  };
+  const okSub = (s: any) => s && typeof s.endpoint === "string" && /^https:\/\//.test(s.endpoint) && s.keys && s.keys.p256dh && s.keys.auth;
+  D.serve(async (req: Request) => {
+    try {
+      let k = (await db("GET", "push_keys?select=*&id=eq.1"))[0];
+      if (!k) return Response.json({ error: "push_keys 표가 비어 있습니다" }, { status: 500 });
+      if (!k.pub) {
+        const n = await makeKeys();
+        await db("PATCH", "push_keys?id=eq.1&pub=is.null", n);
+        k = (await db("GET", "push_keys?select=*&id=eq.1"))[0];
+      }
+      if (req.headers.get("x-hook") !== k.hook) return Response.json({ ok: true, ready: !!k.pub });   // 열쇠 준비만 하고 끝
+      const rows = await db("GET", "push_outbox?select=*&sent_at=is.null&tries=lt.5&order=id&limit=50");
+      const out: unknown[] = [];
+      for (const row of rows) {
+        let subs: any[] = [];
+        if (row.target === "admin") subs = (await db("GET", "push_subs?select=endpoint,sub")).map((x: any) => x.sub);
+        else if (row.listing_id) subs = (await db("GET", `listing_private?select=push_sub&listing_id=eq.${row.listing_id}`)).map((x: any) => x.push_sub);
+        subs = subs.filter(okSub);
+        let fail = 0; const st: number[] = [];
+        for (const s of subs) {
+          let code = 0;
+          try { code = await send(s, { title: row.title, body: row.body, url: row.url, tag: `bp-${row.id}`, actions: row.actions || undefined }, k.pub, k.priv); } catch (_) { code = 0; }
+          st.push(code);
+          if (code === 404 || code === 410) {   // 더 이상 쓰지 않는 기기
+            if (row.target === "admin") await db("DELETE", `push_subs?endpoint=eq.${encodeURIComponent(s.endpoint)}`);
+            else await db("PATCH", `listing_private?listing_id=eq.${row.listing_id}`, { push_sub: null });
+          } else if (code < 200 || code >= 300) fail++;
+        }
+        await db("PATCH", `push_outbox?id=eq.${row.id}`, fail ? { tries: row.tries + 1, last: st.join(",") } : { sent_at: new Date().toISOString(), tries: row.tries + 1, last: st.join(",") || "기기 없음" });
+        out.push({ id: row.id, st });
+      }
+      return Response.json({ ok: true, sent: out });
+    } catch (e) {
+      return Response.json({ error: String((e as Error).message || e) }, { status: 500 });
+    }
+  });
+}

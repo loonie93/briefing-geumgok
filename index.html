@@ -536,7 +536,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796740384';
+const VER='1796741134';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1845,6 +1845,7 @@ function ownForm(key){const[id,k]=key.split('|'),c=byId(id);Object.assign(OF,{ke
  <div class="ophs d2">${file('data-owndoc="reg"','등기권리증 사진')}</div>
  <label class="ofl">소유자 이름<input id="of-name" autocomplete="name"></label>
  <label class="oag"><input type="checkbox" id="of-ag">매물 정보 공개와 소유자 확인을 위한 개인정보 수집·이용에 동의해요. 호수와 휴대폰번호는 공개되지 않아요.</label>
+ <label class="oag"><input type="checkbox" id="of-push" ${pushOK()?'checked':'disabled'}>승인·반려·게시 만료 소식을 이 기기 알림으로 받을게요.${pushOK()?'':`<br><small>${pushWhy()}.</small>`}</label>
  <button class="btn" data-ownsub style="width:100%;margin-top:12px">등록 신청하기</button>`)}
 function ownView(oid){const o=OWN.find(x=>x.oid===oid);if(!o)return;const c=byId(o.id),e=eg(o.id,o.k),n=listingsN(o.id,o.k)[0],ph=OWNP[oid]||{},f=ownFl(o);
  const r=(t,v)=>`<tr><td>${t}</td><td>${v}</td></tr>`;
@@ -1860,6 +1861,7 @@ function ownMy(id){const m=(st.mine||[]).find(x=>x.id===id);if(!m)return;const[c
  sheetBox(`<div class="osh"><b>내 등록 매물</b><button data-ownc aria-label="닫기">✕</button></div>
  <div class="ovh"><span class="vp ${m.s==='approved'?'g':m.s==='rejected'?'r':'y'}">${MST[m.s]}</span><b>${c?esc(c.name):''}</b><small>${c?PL(cid,k):''} · 신청일 ${dOf(m.d)}</small><div class="big num">${eok(m.p)}</div></div>
  <p class="osn">${msg}</p>
+ ${m.s!=='rejected'?(m.push?'<p class="osn">승인·반려·만료 소식을 이 기기 알림으로 보내 드려요.</p>':`<p class="osn">${pushOK()?'알림을 켜 두면 승인·반려·만료 소식을 바로 받을 수 있어요.':pushWhy()+'.'}</p>${pushOK()?`<button class="btn ghost" data-ownpush="${id}" style="width:100%;margin-top:8px">알림 받기</button>`:''}`):''}
  ${canExt?`<button class="btn" data-ownext="${id}" style="width:100%;margin-top:12px">4주 연장</button>`:''}
  ${m.s==='rejected'?`<button class="btn" data-ownreg="${m.key}" style="width:100%;margin-top:12px">다시 등록하기</button>`:''}
  ${m.s==='pending'||m.s==='approved'?`<button data-ownwd="${id}" style="width:100%;margin-top:8px;border:0;background:none;color:var(--mute);text-decoration:underline;min-height:40px">${m.s==='pending'?'신청 취소':'매물 내리기'}</button>`:`<button data-ownrm="${id}" style="width:100%;margin-top:8px;border:0;background:none;color:var(--mute);text-decoration:underline;min-height:40px">목록에서 지우기</button>`}`)}
@@ -1872,16 +1874,34 @@ async function ownSubmit(btn){if(OF.busy)return;const v=i=>($(i)||{}).value?.tri
  if(!OF.repair)return err('수리 상태를 골라 주세요');if(!OF.close)return err('잔금 기간을 골라 주세요');if(!OF.doc.reg)return err('등기권리증 사진을 올려 주세요');
  if(!v('of-name'))return err('소유자 이름을 넣어 주세요');if(!$('of-ag').checked)return err('개인정보 수집·이용에 동의해 주세요');
  const[id,k]=OF.key.split('|'),u=uuid(),photos={};OF.busy=true;btn.disabled=true;btn.textContent='보내는 중…';
+ let psub=null;if($('of-push')&&$('of-push').checked){try{psub=await pushSub()}catch(e){toast(e.message)}}
  try{for(const i of Object.keys(OF.ph)){const path=`${u}/${i}.jpg`;await sbPut('listing-photos',path,OF.ph[i].b);photos[i]=path}
   const deed=`${u}/deed.jpg`;await sbPut('deeds',deed,OF.doc.reg);
-  const r=await sbRpc('submit_listing',{p_complex:id,p_size:k,p_price:p,p_dong:v('of-dong').replace(/동$/,''),p_ho:ho,p_lease_dep:lease?lease.dep:null,p_lease_rent:lease?lease.rent:null,p_repair:OF.repair,p_closing:OF.close,p_photos:photos,p_name:v('of-name'),p_phone:v('of-tel'),p_deed:deed,p_push:null});
-  (st.mine=st.mine||[]).push({id:r.id,tok:r.token,key:OF.key,p,d:new Date().toISOString().slice(0,10),s:'pending'});save();toast('등록 신청이 접수됐어요');renderDetail();ownMy(r.id)}
+  const r=await sbRpc('submit_listing',{p_complex:id,p_size:k,p_price:p,p_dong:v('of-dong').replace(/동$/,''),p_ho:ho,p_lease_dep:lease?lease.dep:null,p_lease_rent:lease?lease.rent:null,p_repair:OF.repair,p_closing:OF.close,p_photos:photos,p_name:v('of-name'),p_phone:v('of-tel'),p_deed:deed,p_push:psub});
+  (st.mine=st.mine||[]).push({id:r.id,tok:r.token,key:OF.key,p,d:new Date().toISOString().slice(0,10),s:'pending',push:psub?1:0});save();toast('등록 신청이 접수됐어요');renderDetail();ownMy(r.id)}
  catch(e){toast(e.message||'보내지 못했어요. 잠시 뒤 다시 눌러 주세요');btn.disabled=false;btn.textContent='등록 신청하기'}
  OF.busy=false}
 function ownImg(file,max,cb){const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(b=>cb(b),'image/jpeg',.82)};im.onerror=()=>{URL.revokeObjectURL(u);cb(null)};im.src=u}
 document.addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||!t.files||!t.files[0])return;const lb=t.closest('.oph');
  if(t.dataset.ownph!=null)ownImg(t.files[0],1600,b=>{if(!b){toast('사진을 읽지 못했어요');return}const u=URL.createObjectURL(b);OF.ph[t.dataset.ownph]={b,u};lb.classList.add('has');lb.querySelector('i').style.backgroundImage=`url(${u})`});
  if(t.dataset.owndoc)ownImg(t.files[0],2200,b=>{if(!b){toast('사진을 읽지 못했어요');return}OF.doc[t.dataset.owndoc]=b;lb.classList.add('has','doc');lb.querySelector('span').textContent='등기권리증 ✓'})});
+/* ---------- 푸시 알림 (기기 등록) ---------- */
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const pushWhy=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)?'아이폰은 부리핑을 홈 화면에 추가한 뒤, 그 앱에서 눌러야 알림을 받을 수 있어요':'이 브라우저는 알림을 지원하지 않아요';
+const ub64=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(x.length/4)*4,'=')),c=>c.charCodeAt(0));
+async function pushSub(){if(!pushOK())throw new Error(pushWhy());
+ const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('알림이 꺼져 있어요. 기기 설정에서 부리핑 알림을 켜 주세요');
+ const key=await sbRpc('push_pubkey',{});if(!key)throw new Error('알림 서버가 아직 준비되지 않았어요');
+ const reg=await navigator.serviceWorker.ready,opt={userVisibleOnly:true,applicationServerKey:ub64(key)};let sub;
+ try{sub=await reg.pushManager.subscribe(opt)}catch(e){const old=await reg.pushManager.getSubscription();if(!old)throw new Error('알림을 켜지 못했어요. 잠시 뒤 다시 눌러 주세요');await old.unsubscribe();sub=await reg.pushManager.subscribe(opt)}
+ return sub.toJSON()}
+async function ownPush(id){const m=(st.mine||[]).find(x=>x.id===id);if(!m)return;try{const sub=await pushSub();await sbRpc('set_listing_push',{p_id:m.id,p_token:m.tok,p_push:sub});m.push=1;save();toast('이 기기로 알림을 보내 드릴게요');ownMy(id)}catch(e){toast(e.message)}}
+const admUid=()=>{try{return JSON.parse(new TextDecoder().decode(ub64(ADM.t.split('.')[1]))).sub}catch(e){return null}};
+const admPushOn=()=>{try{return localStorage.getItem('bp-adm-push')||''}catch(e){return ''}};
+async function admPush(on){try{if(on){const sub=await pushSub();await admReq('POST','/rest/v1/push_subs',{endpoint:sub.endpoint,sub,user_id:admUid()},'resolution=merge-duplicates,return=minimal');localStorage.setItem('bp-adm-push',sub.endpoint);toast('새 신청이 오면 이 기기로 알려 드릴게요')}
+  else{const ep=admPushOn();if(ep)await admReq('DELETE','/rest/v1/push_subs?endpoint=eq.'+encodeURIComponent(ep));localStorage.removeItem('bp-adm-push');toast('이 기기의 승인 알림을 껐어요')}admOpen()}catch(e){toast(e.message)}}
+function openLink(u){try{const q=new URL(u,location.href).searchParams;if(q.has('admin')){admOpen();return}const id=q.get('my'),m=id&&(st.mine||[]).find(x=>x.id===id);if(m){const[c,k]=m.key.split('|');go('#d-'+c+'-'+k);mineSync().then(()=>ownMy(id));ownMy(id)}}catch(e){}}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.bpUrl){sbLoad();openLink(ev.data.bpUrl)}});
 /* ---------- 관리자: 로그인, 매물 승인·반려, 호가 수정 공유 ---------- */
 const admSet=a=>{ADM=a;try{a?localStorage.setItem('bp-adm',JSON.stringify(a)):localStorage.removeItem('bp-adm')}catch(e){}};
 const admTok=j=>({t:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in||3600)*1e3,e:(j.user&&j.user.email)||(ADM&&ADM.e)||''});
@@ -1908,6 +1928,7 @@ async function admOpen(){if(!ADM){sheetBox(`<div class="osh"><b>관리자 로그
   <div class="adr" hidden><label class="ofl">반려 사유 (고객에게 그대로 전달돼요)<input maxlength="80" placeholder="예: 등기권리증의 주소가 매물과 달라요"></label><button class="btn" data-admnogo="${r.id}" style="width:100%;margin-top:8px">반려 확정</button></div></div>`};
  const bx=sheetBox(`<div class="osh"><b>관리자</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn">${esc(ADM.e)} · <button data-admout style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">로그아웃</button><br>로그인한 동안 ‘매물 호가 수정하기’로 저장한 값은 모든 이용자에게 적용돼요.</p>
+ ${admPushOn()?'<p class="osn">새 신청이 오면 이 기기로 알림을 보내요. <button data-admpush="0" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">끄기</button></p>':pushOK()?'<button class="btn" data-admpush="1" style="width:100%;margin-top:10px">승인 알림 받기</button>':`<p class="osn">${pushWhy()}.</p>`}
  <h4>확인할 신청 ${pend.length}건</h4>${pend.length?pend.map(card).join(''):'<p class="osn">기다리는 신청이 없어요.</p>'}
  <h4>게시 중 ${live.length}건</h4>${live.length?live.map(r=>`<div class="adc">${head(r)}<p class="osn">${esc(r.dong)}동 ${pv(r).ho||''}호 · ${esc(pv(r).owner_name||'')} · ${dOf(r.expires_at)}까지</p><div class="adb"><button class="btn ghost" data-admwd="${r.id}">내리기</button></div></div>`).join(''):'<p class="osn">게시 중인 매물이 없어요.</p>'}`);
  bx.querySelectorAll('img[data-deed]').forEach(async im=>{try{const r=await fetch(`${SB}/storage/v1/object/authenticated/deeds/${im.dataset.deed}`,{headers:sbHd(true)});if(!r.ok)throw 0;im.src=URL.createObjectURL(await r.blob())}catch(e){im.alt='등기권리증 사진을 불러오지 못했어요'}})}
@@ -2263,6 +2284,8 @@ document.addEventListener('click',ev=>{
  {const T=ev.target,g=a=>{const b=T.closest('['+a+']');return b?b.getAttribute(a):null};let x;
   if((x=g('data-ownmy'))!=null){ev.stopPropagation();ownMy(x);return}
   if((x=g('data-ownext'))!=null){ownExt(x);return}
+  if((x=g('data-ownpush'))!=null){ownPush(x);return}
+  if((x=g('data-admpush'))!=null){admPush(x==='1');return}
   if((x=g('data-ownwd'))!=null){ownWd(x);return}
   if((x=g('data-ownrm'))!=null){st.mine=(st.mine||[]).filter(m=>m.id!==x);save();$('ownsheet').hidden=true;renderDetail();return}
   if(g('data-adm')!=null){admOpen();return}
@@ -2355,7 +2378,7 @@ let rz=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAni
 if(!location.hash&&innerWidth>=900){history.replaceState(null,'','#d-hr3-84')}
 route();
 sbLoad();mineSync();
-try{if(new URLSearchParams(location.search).has('admin'))admOpen()}catch(e){}
+openLink(location.href);
 loadIdx().then(()=>{renderMain();renderFbar();if(!$('fsheet').hidden&&st.fsec==='rg')openF('rg')},()=>{});
 new Set([FF().rn,...(st.fav||[]).map(rkOf),...(st.cmp||[]).map(x=>rkOf(x.id)),...Object.keys(AL()).map(rkOf)].filter(Boolean)).forEach(k=>loadRg(k).then(()=>{renderAll();if(st.view==='map'&&FF().rn===k&&window.kmDraw)window.kmDraw(true)},()=>{if(FF().rn===k){FF().rn='';renderAll()}}));
 }
