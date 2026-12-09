@@ -507,6 +507,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
 <dialog id="dlg" aria-labelledby="dlgt"><form id="cf" novalidate>
  <div class="dlh"><b id="dlgt">부리핑 상담(중개)의뢰</b><button type="button" class="ib" id="dlx" aria-label="닫기">✕</button></div>
  <div class="fg">
+  <p class="w" style="margin:0;font-size:14.5px;font-weight:700;line-height:1.5">부리핑의 공인중개사가 직접 상담하고 중개합니다.</p>
   <label>이름<input name="이름" required autocomplete="name"></label>
   <label>연락처<input name="연락처" required type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
   <fieldset class="w"><legend>상담 종류</legend><div class="rad"><label><input type="radio" name="상담 종류" value="매수 상담" checked>매수 상담</label><label><input type="radio" name="상담 종류" value="매도 상담">매도 상담</label></div></fieldset>
@@ -554,7 +555,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796795742';
+const VER='1796831932';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
