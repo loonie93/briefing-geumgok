@@ -505,7 +505,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
 <div id="ownsheet" class="sheet" hidden><div class="sbd" data-ownc></div><div class="fsb"></div></div>
 <div id="alsheet" class="sheet" hidden><div class="sbd" data-alc></div><div class="fsb"></div></div>
 <dialog id="dlg" aria-labelledby="dlgt"><form id="cf" novalidate>
- <div class="dlh"><b id="dlgt">부리핑 상담문의</b><button type="button" class="ib" id="dlx" aria-label="닫기">✕</button></div>
+ <div class="dlh"><b id="dlgt">부리핑 상담(중개)의뢰</b><button type="button" class="ib" id="dlx" aria-label="닫기">✕</button></div>
  <div class="fg">
   <label>이름<input name="이름" required autocomplete="name"></label>
   <label>연락처<input name="연락처" required type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
@@ -541,7 +541,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
   <label class="w chk"><input type="checkbox" name="개인정보 수집·이용 동의" value="동의" required>상담 답변을 위해 위에 입력한 정보(이름·연락처와 매수·매도 희망 조건, 소득·대출)를 수집·이용하는 데 동의합니다. 상담 목적 외에는 쓰지 않으며, 상담이 끝나고 1년 뒤 삭제합니다. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></label>
  </div>
  <p id="cfmsg" role="status"></p>
- <div class="dlf"><button type="submit" class="btn" id="cfsend">상담 요청 보내기</button></div>
+ <div class="dlf"><button type="submit" class="btn" id="cfsend">상담(중개)의뢰 보내기</button></div>
 </form></dialog>
 
 
@@ -554,7 +554,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796794239';
+const VER='1796794567';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1630,7 +1630,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    ${zone}${bri}
    <div class="fig" id="bandw"><svg id="band" role="img" aria-label="매물 호가, 적정 구간, 실거래, 매수 포기 구간 금액 비교"></svg></div>
    <div class="cc" style="margin-top:14px"><div class="ct">적정 기준가 주간 추이<b class="num" id="fhv"></b></div><div class="fig" style="height:170px"><svg id="fh" role="img" aria-label="최근 12주 적정 기준가 변화"></svg></div><p>매주 토요일 기준으로 다시 계산한 값이에요. 12/05 이전은 그 시점까지의 실거래로만 계산했어요(매물 기록은 12/05부터).</p></div>
-   <button class="btn cta" data-ask id="ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg>부리핑 상담문의</button></div>`;
+   <button class="btn cta" data-ask id="ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg>부리핑 상담(중개)의뢰</button></div>`;
   if(wk.length){const s=[...wk].reverse();const dd=(a,b)=>b==null?'-':`<span class="${a>b?'red':a<b?'grn':''}">${a>b?'▲':a<b?'▼':''} ${pct(a/b-1)}</span>`;
    body+=`<h3>주별 매물 구간</h3><table class="tr wt"><tr style="color:var(--mute);font-size:12px;white-space:nowrap"><td>주</td><td>매물</td><td>최하단</td><td>최상단</td><td>하단 변동</td><td>상단 변동</td></tr>`+s.map((x,i)=>{const p=s[i+1];return `<tr><td class="num">${x.w.slice(5).replace('-','/')}${i===0?' (이번 주)':''}</td><td class="num">${x.n?x.n+'개':x.adm?'-':'대표'}</td><td class="num red">${eok(x.lo)}</td><td class="num red">${eok(x.hi)}</td><td class="num">${dd(x.lo,p&&p.lo)}</td><td class="num">${dd(x.hi,p&&p.hi)}</td></tr>`}).join('')+`</table>${s.length<2?'<p class="note">1주차 기록입니다. 매주 쌓이면 주간 변동률이 계산되어 적정 구간에 반영됩니다.</p>':''}`}
   const cc=(id,t,v,n)=>`<div class="cc"><div class="ct">${t}<b class="num">${v}</b></div><div class="fig"><svg id="${id}"></svg></div><p>${n}</p></div>`;
@@ -1669,7 +1669,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
  <div class="dnav"><div class="seg" role="group" aria-label="평형">${ks.map(x=>`<button class="szb" data-k="${x}" aria-pressed="${x===k}"><b>${Math.round(PYk(c.id+'|'+x))}평</b><small>${AR[c.id+'|'+x]||x}㎡</small></button>`).join('')}</div>
  ${e?`<div class="stabs" role="tablist" aria-label="보기">${SECS.filter(x=>x[0]!=='calc').map(([a,b])=>`<button role="tab" data-sec-t="${a}" aria-selected="${st.sec===a}">${b}</button>`).join('')}</div>`:''}</div>
  <div class="dbody" data-cur="${st.sec}">${body}</div>
- ${e?'<div class="mcta"><button class="btn" data-ask>부리핑 상담문의</button></div>':''}`;
+ ${e?'<div class="mcta"><button class="btn" data-ask>부리핑 상담(중개)의뢰</button></div>':''}`;
  if(e)requestAnimationFrame(drawDetail);
 }
 
@@ -1817,7 +1817,7 @@ function renderMain(){
   <div class="htl">${tile('nw','신규 실거래',B.nw.length,'','data-bf="nw"')}${tile('hi','신고가',B.hi.length,'red','data-bf="hi"')}${tile('dn','하락 거래',B.dn.length,'grn','data-bf="dn"')}${tile('','적극 검토',cnt.g,'blu','data-vf="g"')}</div>
   ${BL?(BL.length?`<div class="nl">${bsh.map(brow).join('')}</div>${BL.length>5?`<button class="mall" data-bfall style="margin-top:0">${st.bfAll?'접기':`${BL.length}건 모두 보기`}</button>`:''}`:'<div class="empty" style="padding:14px">이 기간에 해당하는 거래가 없어요</div>'):''}
   <div class="hnote">실거래 건수는 ${f(b.from)}~${f(b.to)} 계약분 · 누르면 목록이 펼쳐져요</div></section>
- <div class="hsc">${sc('data-hloan','loan','대출·자금 계산')}${sc('data-albox','bell','매물 알림')}${sc('data-ask','ask','상담 문의')}${sc('data-v="info"','info','이용 안내')}</div>
+ <div class="hsc">${sc('data-hloan','loan','대출·자금 계산')}${sc('data-albox','bell','매물 알림')}${sc('data-ask','ask','상담(중개)의뢰')}${sc('data-v="info"','info','이용 안내')}</div>
  ${favs.length?car('관심 단지','',favs.slice(0,10).map(x=>hc(x,`<span class="vp ${x.j.c}">${x.j.v}</span>`,eok(x.a),`적정 ${eok(x.e.mid)}`,'')).join(''),'<button class="hmore" data-v="saved">전체 ›</button>'):''}
  ${car(hasB?'예산 안에서 지금 볼 만한 매물':'지금 볼 만한 매물','가장 싼 호가가 추천 매수가 이하인 평형',inB.length||near.length?inB.map(x=>hotC(x)).join('')+near.map(x=>hotC(x,1)).join(''):`<div class="es" style="flex:1"><span><b>${hasB?'예산 안의 ':''}적극 매수 검토 매물이 없어요</b><span>${rg?'다른 지역을 골라 보세요':'예산을 바꿔 보세요'}</span></span></div>`,cnt.g?`<button class="hmore" data-vf="g">${cnt.g}건 전체 ›</button>`:'')}
  
@@ -2025,7 +2025,7 @@ async function admOpen(){if(!ADM){sheetBox(`<div class="osh"><b>관리자 로그
  ${CALCH?'':'<p class="osn">단지 화면을 연 뒤 들어오면 그 평형의 산출 근거·계산 근거를 볼 수 있어요.</p>'}
  ${admPushOn()?'<p class="osn">새 신청이 오면 이 기기로 알림을 보내요. <button data-admpush="1" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">시험 알림 다시 보내기</button> · <button data-admpush="0" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">끄기</button></p>':pushOK()?'<button class="btn" data-admpush="1" style="width:100%;margin-top:10px">승인 알림 받기</button>':`<p class="osn">${pushWhy()}.</p>`}
  ${pairs.length?`<h4>가격이 맞는 매수·매도 ${pairs.length}건</h4>${pairs.map(pcard).join('')}`:''}
- <h4>상담 문의 ${cq.length}건</h4>${cq.length?cq.map(ccard).join(''):'<p class="osn">새 상담 문의가 없어요.</p>'}
+ <h4>상담(중개)의뢰 ${cq.length}건</h4>${cq.length?cq.map(ccard).join(''):'<p class="osn">새 상담(중개)의뢰가 없어요.</p>'}
  ${cd.length?`<details style="margin-top:10px"><summary class="osn" style="cursor:pointer">처리한 문의 ${cd.length}건 (1년 뒤 자동 삭제)</summary>${cd.map(ccard).join('')}</details>`:''}
  <h4>확인할 신청 ${pend.length}건</h4>${pend.length?pend.map(card).join(''):'<p class="osn">기다리는 신청이 없어요.</p>'}
  <h4>확인할 매수 등록 ${bpend.length}건</h4>${bpend.length?bpend.map(bcard).join(''):'<p class="osn">기다리는 매수 등록이 없어요.</p>'}
@@ -2216,10 +2216,10 @@ async function sendAsk(f){
  const b=$('cfsend');b.disabled=true;b.textContent='보내는 중…';
  /* 내용은 부리핑 서버에 저장하고 관리자 기기로 알림. 이메일은 내용 없이 '문의가 왔다'는 예비 알림만 */
  try{const{['개인정보 수집·이용 동의']:_ag,...data}=o;await sbRpc('submit_consult',{p:data});
-  if(FORM_KEY)fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:FORM_KEY,subject:'[부리핑] 새 상담 문의가 접수됐어요',from_name:'부리핑',botcheck:'',message:'새 상담 문의가 접수됐어요. 부리핑 앱의 관리자 화면에서 내용을 확인해 주세요. (이 메일에는 문의 내용이 들어 있지 않습니다)'})}).catch(()=>{});
-  f.reset();$('spbox').hidden=true;$('cf-sell').hidden=true;$('cf-buy').hidden=false;msg.innerHTML='<span class="grn"><b>상담 요청을 보냈습니다.</b> 남겨 주신 연락처로 곧 연락드리겠습니다.</span>'}
+  if(FORM_KEY)fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:FORM_KEY,subject:'[부리핑] 새 상담(중개)의뢰가 접수됐어요',from_name:'부리핑',botcheck:'',message:'새 상담(중개)의뢰가 접수됐어요. 부리핑 앱의 관리자 화면에서 내용을 확인해 주세요. (이 메일에는 문의 내용이 들어 있지 않습니다)'})}).catch(()=>{});
+  f.reset();$('spbox').hidden=true;$('cf-sell').hidden=true;$('cf-buy').hidden=false;msg.innerHTML='<span class="grn"><b>상담(중개)의뢰를 보냈습니다.</b> 남겨 주신 연락처로 곧 연락드리겠습니다.</span>'}
  catch(err){msg.innerHTML=`<span class="red">${err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했습니다. 잠시 후 다시 시도해 주세요.'}</span>`}
- b.disabled=false;b.textContent='상담 요청 보내기'}
+ b.disabled=false;b.textContent='상담(중개)의뢰 보내기'}
 
 /* ---------- budget / info / map ---------- */
 function renderBudget(){

@@ -13,7 +13,7 @@ begin
   if (select count(*) from consults where created_at > now() - interval '1 hour') >= 60 then raise exception '잠시 뒤 다시 시도해 주세요'; end if;
   insert into consults (data) values (p);
   insert into push_outbox (target, title, body, url)
-  values ('admin', '새 ' || left(v_kind, 10) || ' 문의', case when v_apt <> '' then v_apt || ' · ' else '' end || '눌러서 내용을 확인해 주세요', '/?admin=1');
+  values ('admin', '새 ' || left(v_kind, 10) || ' 의뢰', case when v_apt <> '' then v_apt || ' · ' else '' end || '눌러서 내용을 확인해 주세요', '/?admin=1');
   perform public.push_kick();
 end $$;
 revoke all on function public.submit_consult(jsonb) from public;
