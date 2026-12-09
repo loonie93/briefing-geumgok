@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>부동산 매수의 기준, 부리핑</title>
+<title>부동산 거래의 기준, 부리핑</title>
 <meta name="description" content="얼마에 사야 할지, 어디를 사야 할지. 데이터로 찾는 합리적인 내 집 마련.">
 <link rel="canonical" href="https://buriping.com/">
 <meta name="naver-site-verification" content="9edaf9b0bfaeb5946675d3f747c57b567c4ffae3">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="부리핑">
 <meta property="og:url" content="https://buriping.com/">
-<meta property="og:title" content="부동산 매수의 기준, 부리핑">
+<meta property="og:title" content="부동산 거래의 기준, 부리핑">
 <meta property="og:description" content="얼마에 사야 할지, 어디를 사야 할지. 데이터로 찾는 합리적인 내 집 마련.">
 <meta property="og:image" content="https://buriping.com/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
@@ -540,7 +540,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796789154';
+const VER='1796789681';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1792,7 +1792,7 @@ function renderMain(){
  const sumT=S.n?`최근 3개월 실거래 <b>${S.n}건</b>, 평당가 <b>${man(S.ppy)}원</b>${S.chg==null?'':` <b class="${S.chg>0?'red':'grn'}">(${pct(S.chg)})</b>`}`:'최근 3개월 실거래가 없어요';
  const ico={loan:'<path d="M4 7h16v12H4z"/><path d="M4 11h16M8 15h3"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',ask:'<path d="M4 5h16v11H8l-4 4z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'};
  const sc=(attr,i,t)=>`<button ${attr}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[i]}</svg><span>${t}</span></button>`;
- el.innerHTML=`<div class="hh"><h1>부동산 매수의 기준, 부리핑</h1><p>${+LAST_W.slice(5,7)}월 ${+LAST_W.slice(8)}일 기준 · ${D.length}개 단지 · ${nPy}개 평형</p></div>
+ el.innerHTML=`<div class="hh"><h1>부동산 거래의 기준, 부리핑</h1><p>${+LAST_W.slice(5,7)}월 ${+LAST_W.slice(8)}일 기준 · ${D.length}개 단지 · ${nPy}개 평형</p></div>
  ${(!hasB||st.budEdit)?`<section class="hb" aria-label="내 예산 입력"><div class="hb-r"><label class="hb-in"><span>내 돈</span><input id="hcash" type="number" inputmode="decimal" min="0" step="0.1" placeholder="예: 8" value="${hasB?st.cash:''}" aria-label="자기자본 (억 원)"><span>억</span></label><button class="hb-go" data-hgo>예산 적용</button></div>
   <div class="hb-c" role="group" aria-label="빠른 입력">${[3,5,8,10,15].map(v=>`<button data-hc="${v}" aria-pressed="${hasB&&st.cash===v}">${v}억</button>`).join('')}<label><input id="hfirst" type="checkbox"${st.first?' checked':''}>생애최초</label></div>
   <div class="hb-p" id="hpv">${hasB?`대출 포함 <b class="num">${eok(cap)}</b>까지 살 수 있어요`:'금액을 넣으면 살 수 있는 집값을 바로 계산해요'}</div></section>`
