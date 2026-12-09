@@ -50,7 +50,7 @@ jobs:
       - name: 커밋·푸시
         if: ${{ github.event_name == 'schedule' || github.event.inputs.apply == 'true' }}
         run: |
-          git add index.html version.txt apt sitemap.xml
+          git add index.html version.txt apt sitemap.xml market.json
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

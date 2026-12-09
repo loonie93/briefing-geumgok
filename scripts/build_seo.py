@@ -20,7 +20,11 @@ def load():
         b = p.chromium.launch(); pg = b.new_page()
         pg.goto((ROOT / 'index.html').as_uri(), wait_until='domcontentloaded')
         pg.wait_for_function('typeof window.__seo==="function"', timeout=30000)
-        d = pg.evaluate('window.__seo()'); b.close(); return d
+        d = pg.evaluate('window.__seo()')
+        # 매물 호가 알림용 공개 자료: 평형별 추천 매수가와 이번 주 매물 가격 (서버가 알림 조건과 대조)
+        mk = pg.evaluate('window.__market ? window.__market() : null')
+        if mk: (ROOT / 'market.json').write_text(json.dumps(mk, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+        b.close(); return d
 
 CSS = """*{box-sizing:border-box}body{margin:0;font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#141614;background:#fff;line-height:1.55;word-break:keep-all}
 a{color:inherit}.w{max-width:760px;margin:0 auto;padding:0 18px 56px}header{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #e6e8e6}

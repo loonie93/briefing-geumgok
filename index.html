@@ -539,7 +539,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796746923';
+const VER='1796788181';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1336,7 +1336,7 @@ function loadIdx(){if(RGX)return Promise.resolve(RGX);
  return RGP._=RGP._||fetch('data/rt/index.json?v='+VER).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>(RGX=j)).catch(e=>{delete RGP._;throw e})}
 function setRg(k){const f=FF();f.rn=k;f.dg=[];f.ct='all';st.vf=null;delete RGF[k];applyF();
  if(k&&!REG[k])loadRg(k).then(()=>{if(FF().rn===k)applyF()},()=>{if(FF().rn===k){FF().rn='';toast('지역 실거래를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요');applyF()}})}
-window.__d={D,AR,askW,askEditable,eg:(i,k)=>E[i+"|"+k],listings:(i,k)=>listings(i,k),MG,tfac,judge:(e,l)=>judge(e,l,l.p)};window.__seo=()=>({asof:LAST_W,today:[TODAY.getFullYear(),TODAY.getMonth()+1,TODAY.getDate()],list:D.map(c=>({id:c.id,name:c.name,road:c.road,yr:c.yr,hh:c.hh,rg:rgOf(c),city:cityOf(c),sizes:Object.keys(c.t).map(k=>{const key=c.id+'|'+k,e=E[key],L=listings(c.id,k),j=e&&L.length?judge(e,L[0],L[0].p):null;return{k,py:Math.round(PYk(key)),ar:AR[key]||k,e:e?{base:e.base,lo:e.lo,hi:e.hi,rec:e.rec,maxb:e.maxb,max:e.max,maxD:e.maxD,conf:e.conf,n1:e.raw.filter(r=>r.age<=365).length}:null,ask:L.length?[L[0].p,L[L.length-1].p,L.length]:null,v:j?j.v:null,tr:(c.t[k]||[]).slice().sort((a,b)=>a[0]<b[0]?1:-1).slice(0,8)}})}))});
+window.__d={D,AR,askW,askEditable,eg:(i,k)=>E[i+"|"+k],listings:(i,k)=>listings(i,k),MG,tfac,judge:(e,l)=>judge(e,l,l.p)};window.__market=()=>{const keys={};D.forEach(c=>{if(c.L)return;Object.keys(c.t).forEach(k=>{const key=c.id+'|'+k,e=E[key],ls=listingsN(c.id,k).filter(l=>l.src==='n').map(l=>[l.p,l.dong||'',l.floor||'',l.w||'']);if(!e&&!ls.length)return;keys[key]={nm:c.name+' '+Math.round(PYk(key))+'평',rec:e?Math.round(e.rec*1e4)/1e4:null,ls}})});return{week:LAST_W,keys}};window.__seo=()=>({asof:LAST_W,today:[TODAY.getFullYear(),TODAY.getMonth()+1,TODAY.getDate()],list:D.map(c=>({id:c.id,name:c.name,road:c.road,yr:c.yr,hh:c.hh,rg:rgOf(c),city:cityOf(c),sizes:Object.keys(c.t).map(k=>{const key=c.id+'|'+k,e=E[key],L=listings(c.id,k),j=e&&L.length?judge(e,L[0],L[0].p):null;return{k,py:Math.round(PYk(key)),ar:AR[key]||k,e:e?{base:e.base,lo:e.lo,hi:e.hi,rec:e.rec,maxb:e.maxb,max:e.max,maxD:e.maxD,conf:e.conf,n1:e.raw.filter(r=>r.age<=365).length}:null,ask:L.length?[L[0].p,L[L.length-1].p,L.length]:null,v:j?j.v:null,tr:(c.t[k]||[]).slice().sort((a,b)=>a[0]<b[0]?1:-1).slice(0,8)}})}))});
 
 
 const LIMIT=p=>p<=15?6:p<=25?4:2;
@@ -1485,12 +1485,17 @@ function alMatches(){const out=[];Object.entries(AL()).forEach(([key,cfg])=>{con
  return out.sort((a,b)=>(b.isNew-a.isNew)||a.l.p-b.l.p)}
 const alLine=m=>`${m.c.name} ${Math.round(PYk(m.key))}평${m.l.dong?' '+m.l.dong:''}${m.l.floor?' '+m.l.floor+'층':''}${m.l.dir?' '+m.l.dir:''} ${eok(m.l.p)}`;
 function alBadge(){const b=$('albell');if(!b)return;const n=alMatches().filter(m=>m.isNew).length;b.querySelector('i').textContent=n||'';b.classList.toggle('on',n>0);b.hidden=!Object.keys(AL()).length}
+/* 알림 조건을 서버에 맞춰 둔다: 매주 매물이 갱신되면 앱을 열지 않아도 서버가 푸시를 보낸다 */
+let alSyncT=0;
+function alSync(){clearTimeout(alSyncT);alSyncT=setTimeout(async()=>{try{if(!pushOK()||Notification.permission!=='granted')return;if(!Object.keys(AL()).length&&!st.alSrv)return;
+  const sub=await pushSub();await sbRpc('sync_ask_alerts',{p_sub:sub,p_alerts:Object.entries(AL()).map(([key,c])=>({key,rec:!!c.rec,rg:c.rg||[]}))});st.alSrv=Object.keys(AL()).length?1:0;save()}catch(e){}},1200)}
 function alNotify(){const ms=alMatches().filter(m=>!(st.alNoti||[]).includes(m.sig));if(!ms.length)return;st.alNoti=[...(st.alNoti||[]),...ms.map(m=>m.sig)].slice(-400);save();
+ if(st.alSrv)return;   /* 서버 푸시를 받는 기기는 여기서 또 띄우지 않는다 */
  if(!('Notification' in window)||Notification.permission!=='granted')return;const body=alLine(ms[0])+(ms.length>1?` 외 ${ms.length-1}건`:''),opt={body,icon:'icon-192.png',tag:'buriping-ask'};
  try{if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification('부리핑 매물 알림',opt)).catch(()=>new Notification('부리핑 매물 알림',opt));else new Notification('부리핑 매물 알림',opt)}catch(e){}}
 function alSheet(mode){const el=$('alsheet'),bx=el.querySelector('.fsb');st.alMode=mode;let h='';
  const perm=('Notification' in window)?Notification.permission:'none';
- const permRow=perm==='default'?`<button class="btn" data-alperm style="width:100%;margin-top:10px">이 기기에서 알림 받기 허용</button>`:perm==='denied'?`<p class="note">이 브라우저에서 알림이 차단돼 있어요. 브라우저 설정에서 buriping.com 알림을 허용하면 기기 알림도 받을 수 있어요.</p>`:perm==='granted'?`<p class="note">기기 알림이 켜져 있어요.</p>`:'';
+ const permRow=perm==='default'?`<button class="btn" data-alperm style="width:100%;margin-top:10px">이 기기에서 알림 받기 허용</button>`:perm==='denied'?`<p class="note">이 브라우저에서 알림이 차단돼 있어요. 브라우저 설정에서 buriping.com 알림을 허용하면 기기 알림도 받을 수 있어요.</p>`:perm==='granted'?`<p class="note">기기 알림이 켜져 있어요. 매주 매물이 갱신되거나 소유자 매물이 올라오면 앱을 열지 않아도 알려 드려요.</p>`:'';
  if(mode==='inbox'){const ms=alMatches();
   h=`<div class="fsh"><b>매물 알림</b><button class="x" data-alc aria-label="닫기">×</button></div>
   ${ms.length?`<div class="all">${ms.map(m=>`<button class="ali" data-open="${m.c.id}" data-k="${m.k}"><span><b>${esc(m.c.name)} ${Math.round(PYk(m.key))}평</b>${m.isNew?'<em>새 매물</em>':''}</span><span class="d">${[m.l.dong,m.l.floor?m.l.floor+'층':'',m.l.dir].filter(Boolean).join(' · ')||'동·층 정보 없음'}</span><span class="p"><b class="num red">${eok(m.l.p)}</b><small>${m.why.join(', ')}</small></span></button>`).join('')}</div>`:'<div class="empty">조건에 맞는 매물이 아직 없어요.</div>'}
@@ -1866,7 +1871,7 @@ function ownView(oid){const o=OWN.find(x=>x.oid===oid);if(!o)return;const c=byId
  const r=(t,v)=>`<tr><td>${t}</td><td>${v}</td></tr>`;
  sheetBox(`<div class="osh"><b>소유자 등록 매물</b><button data-ownc aria-label="닫기">✕</button></div>
  <div class="ovh"><span class="vp g">소유자 인증 완료</span><b>${esc(c.name)}</b><small>${PL(o.id,o.k)} · ${esc(o.dong)}동 ${f}층</small><div class="big num">${eok(o.p)}</div>
- <small>${n&&!n.src?`다른 매물 최저 호가 ${eok(n.p)}`:''}${e?`${n&&!n.src?' · ':''}추천 매수가 ${eok(e.rec)}`:''}</small></div>
+ <small>${n&&n.src==='n'?`다른 매물 최저 호가 ${eok(n.p)}`:''}${e?`${n&&n.src==='n'?' · ':''}추천 매수가 ${eok(e.rec)}`:''}</small></div>
  <table class="tr dsrt" style="margin-top:10px">${r('위치',`${esc(o.dong)}동 ${f}층 <small style="color:var(--mute)">(호수는 문의 시 안내)</small>`)}${r('세안고',o.lease?`O · 보증금 ${eok(o.lease.dep)}${o.lease.rent?` / 월세 ${o.lease.rent}만원`:''}`:'X · 바로 입주 가능')}${r('수리 상태',esc(o.repair))}${r('잔금 기간','계약 후 '+esc(o.close))}${r('등록일',dOf(o.date))}</table>
  <h4>사진</h4><div class="ophs view">${OPH.map((t,i)=>`<div class="oph${ph[i]?' has':''}">${ph[i]?`<img src="${esc(ph[i])}" alt="${t}" loading="lazy">`:'<i></i>'}<span>${t}</span></div>`).join('')}</div>
  <button class="btn" data-ask style="width:100%;margin-top:14px">이 매물 문의하기</button>`)}
@@ -2399,10 +2404,10 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-al]')){alSheet('set');return}
  if(ev.target.closest('[data-albox]')){alSheet('inbox');return}
  if(ev.target.closest('[data-alc]')){$('alsheet').hidden=true;if(st.det)renderDetail();return}
- if(ev.target.closest('[data-alperm]')){Notification.requestPermission().then(()=>{alSheet(st.alMode);alNotify()});return}
- if(ev.target.closest('[data-aladd]')){const a=parseFloat($('al-lo').value)||0,b=parseFloat($('al-hi').value);if(!(b>0)||b<a){toast('최대 금액을 최소보다 크게 넣어 주세요');return}const key=lkey(st.det.id,st.det.k),cfg=AL()[key]=AL()[key]||{};(cfg.rg=cfg.rg||[]).push([a,b]);save();alSheet('set');alBadge();alNotify();toast('알림 구간을 등록했어요');return}
- const alrm=ev.target.closest('[data-alrm]');if(alrm){const key=lkey(st.det.id,st.det.k),cfg=AL()[key];cfg.rg.splice(+alrm.dataset.alrm,1);if(!cfg.rec&&!cfg.rg.length)delete AL()[key];save();alSheet('set');alBadge();return}
- const aldel=ev.target.closest('[data-aldel]');if(aldel){delete AL()[aldel.dataset.aldel];save();alSheet('inbox');alBadge();return}
+ if(ev.target.closest('[data-alperm]')){Notification.requestPermission().then(()=>{alSheet(st.alMode);alNotify();alSync()});return}
+ if(ev.target.closest('[data-aladd]')){const a=parseFloat($('al-lo').value)||0,b=parseFloat($('al-hi').value);if(!(b>0)||b<a){toast('최대 금액을 최소보다 크게 넣어 주세요');return}const key=lkey(st.det.id,st.det.k),cfg=AL()[key]=AL()[key]||{};(cfg.rg=cfg.rg||[]).push([a,b]);save();alSync();alSheet('set');alBadge();alNotify();toast('알림 구간을 등록했어요');return}
+ const alrm=ev.target.closest('[data-alrm]');if(alrm){const key=lkey(st.det.id,st.det.k),cfg=AL()[key];cfg.rg.splice(+alrm.dataset.alrm,1);if(!cfg.rec&&!cfg.rg.length)delete AL()[key];save();alSync();alSheet('set');alBadge();return}
+ const aldel=ev.target.closest('[data-aldel]');if(aldel){delete AL()[aldel.dataset.aldel];save();alSheet('inbox');alBadge();alSync();return}
  const dp=ev.target.closest('[data-dsrp]');if(dp&&st.det){const key=lkey(st.det.id,st.det.k);(st.dsrP=st.dsrP||{})[key]=+dp.dataset.dsrp;const i=document.querySelector('[data-dsr="price"]');if(i)i.value=Math.round(+dp.dataset.dsrp*100)/100;$('dsrbox').innerHTML=dsrResult(key);return}
  const fo=ev.target.closest('[data-fo]');if(fo){openF(fo.dataset.fo);return}
  if(ev.target.closest('[data-fr]')){st.F={ct:'all',dg:[],sz:[],pr:[],vd:[]};st.vf=null;applyF();return}
@@ -2456,13 +2461,13 @@ document.addEventListener('input',ev=>{
 });
 $('sort').addEventListener('change',e=>{st.sort=e.target.value;renderAll()});
 document.addEventListener('keydown',ev=>{const g=ev.target.closest&&ev.target.closest('g[data-open]');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();go('#d-'+g.dataset.open)}});
-document.addEventListener('change',ev=>{if(ev.target.matches&&ev.target.matches('[data-alrec]')&&st.det){const key=lkey(st.det.id,st.det.k),cfg=AL()[key]=AL()[key]||{};cfg.rec=ev.target.checked;if(!cfg.rec&&!(cfg.rg||[]).length)delete AL()[key];save();alBadge();alNotify();if(ev.target.checked)toast('추천 매수가 이하 매물 알림을 켰어요')}});
+document.addEventListener('change',ev=>{if(ev.target.matches&&ev.target.matches('[data-alrec]')&&st.det){const key=lkey(st.det.id,st.det.k),cfg=AL()[key]=AL()[key]||{};cfg.rec=ev.target.checked;if(!cfg.rec&&!(cfg.rg||[]).length)delete AL()[key];save();alSync();alBadge();alNotify();if(ev.target.checked)toast('추천 매수가 이하 매물 알림을 켰어요')}});
 const dsrIn=ev=>{const t=ev.target;if(!t.dataset||!t.dataset.dsr||!st.det)return;const key=lkey(st.det.id,st.det.k),f=t.dataset.dsr;if(f==='price'){const v=parseFloat(t.value);if(v>0)(st.dsrP=st.dsrP||{})[key]=v}else if(f==='cash'){const v=parseFloat(t.value);if(v>0){st.cash=v;st.cashSet=true}else st.cashSet=false}else if(f==='etc'){const v=parseFloat(t.value);st.etc=v>=0?v:150}else{st.dsr={...DSR0,...(st.dsr||{})};if(f==='type'||f==='sec')st.dsr[f]=t.value;else{const v=parseFloat(t.value);if(!(v>=0))return;st.dsr[f]=v}}save();$('dsrbox').innerHTML=dsrResult(key)};
 document.addEventListener('input',dsrIn);document.addEventListener('change',dsrIn);
 document.addEventListener('input',ev=>{if(ev.target.id==='cq'){st.cq=ev.target.value;const l=$('cpl');if(l)l.innerHTML=cmpPicks(st.cq)}});
 document.addEventListener('change',ev=>{if(ev.target.id==='cash')renderBudget();const cs=ev.target.dataset&&ev.target.dataset.cs;if(cs!=null){const x=st.cmp[+cs];if(ev.target.dataset.ct==='id'){x.id=ev.target.value;x.k=Object.keys(byId(x.id).t)[0]}else x.k=ev.target.value;save();renderCmp()}});
 window.addEventListener('hashchange',route);
-setTimeout(()=>{alBadge();alNotify()},800);
+setTimeout(()=>{alBadge();alNotify();alSync()},800);
 let rz=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(st.view==='map')renderMap();if(st.det)drawDetail();if(st.view==='cmp')renderCmp()})});ro.observe(document.body);
 if(!location.hash&&innerWidth>=900){history.replaceState(null,'','#d-hr3-84')}
 route();

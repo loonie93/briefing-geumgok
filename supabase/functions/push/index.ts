@@ -45,6 +45,43 @@ export async function send(sub: any, payload: unknown, pub: string, priv: JsonWe
   return r.status;
 }
 
+// 매물 호가 알림: 사이트가 공개하는 market.json(주간 매물, 추천 매수가)과 승인된 소유자 매물을 조건과 대조
+const eokT = (p: number) => String(Math.round(p * 100) / 100) + "억";
+export function alertHits(a: any, m: any, own: any[], week: string) {
+  const items = [
+    ...((m && m.ls) || []).map((l: any[]) => ({ p: +l[0], sig: [l[3] || week, l[0], l[1] || "", l[2] || ""].join("|") })),
+    ...own.filter((o) => o.complex_id + "|" + o.size_key === a.key).map((o) => ({ p: +o.price, sig: "o:" + o.id })),
+  ];
+  const rg = Array.isArray(a.rg) ? a.rg : [], seen = Array.isArray(a.seen) ? a.seen : [];
+  return items.filter((i) => ((a.rec && m && m.rec && i.p <= m.rec) || rg.some((r: any[]) => i.p >= +r[0] && i.p <= +r[1])) && !seen.includes(i.sig)).sort((x, y) => x.p - y.p);
+}
+async function runAlerts(db: any, k: any) {
+  const alerts = await db("GET", "ask_alerts?select=*&limit=3000");
+  if (!alerts.length) return { alerts: 0, sent: 0 };
+  const r = await fetch("https://buriping.com/market.json?t=" + Date.now());
+  if (!r.ok) throw new Error("market.json " + r.status);
+  const mk = await r.json();
+  const own = await db("GET", `listings?select=id,complex_id,size_key,price&status=eq.approved&expires_at=gt.${new Date().toISOString()}`);
+  let sent = 0; const dead = new Set<string>();
+  for (const a of alerts) {
+    if (dead.has(a.endpoint)) continue;
+    const m = mk.keys && mk.keys[a.key], hits = alertHits(a, m, own, mk.week);
+    if (!hits.length) continue;
+    const nm = (m && m.nm) || "관심 평형";
+    let code = 0;
+    try {
+      code = await send(a.sub, { title: "조건에 맞는 매물이 있어요", body: `${nm} ${eokT(hits[0].p)}${hits.length > 1 ? ` 외 ${hits.length - 1}건` : ""} · 눌러서 확인해 보세요`, url: "/?d=" + a.key.replace("|", "-"), tag: "bp-ask-" + a.key }, k.pub, k.priv);
+    } catch (_) { code = 0; }
+    const q = `ask_alerts?endpoint=eq.${encodeURIComponent(a.endpoint)}`;
+    if (code === 404 || code === 410) { dead.add(a.endpoint); await db("DELETE", q); }
+    else if (code >= 200 && code < 300) {
+      sent++;
+      await db("PATCH", `${q}&key=eq.${encodeURIComponent(a.key)}`, { seen: [...(Array.isArray(a.seen) ? a.seen : []), ...hits.map((h: any) => h.sig)].slice(-300) });
+    }
+  }
+  return { alerts: alerts.length, sent };
+}
+
 // @ts-ignore Deno 전역
 const D = (globalThis as any).Deno;
 if (D) {
@@ -66,6 +103,9 @@ if (D) {
         k = (await db("GET", "push_keys?select=*&id=eq.1"))[0];
       }
       if (req.headers.get("x-hook") !== k.hook) return Response.json({ ok: true, ready: !!k.pub });   // 열쇠 준비만 하고 끝
+      let body: any = {};
+      try { body = await req.json(); } catch (_) { body = {}; }
+      if (body && body.alerts) return Response.json({ ok: true, alerts: await runAlerts(db, k) });   // 호가 알림 대조만 하고 끝
       const rows = await db("GET", "push_outbox?select=*&sent_at=is.null&tries=lt.5&order=id&limit=50");
       const out: unknown[] = [];
       for (const row of rows) {
