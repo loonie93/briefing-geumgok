@@ -239,6 +239,7 @@ body.det .bnav{display:none}
 .empty{color:var(--mute);text-align:center;padding:40px 16px}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
 .toast.on{opacity:1}
+.fgc{display:contents}.fgc[hidden]{display:none}
 </style>
 <header class="top">
  <div class="row1">
@@ -508,11 +509,23 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
  <div class="fg">
   <label>이름<input name="이름" required autocomplete="name"></label>
   <label>연락처<input name="연락처" required type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
-  <label class="w">매수희망 단지(평형)<input name="매수희망 단지(평형)" id="cf-apt"></label>
-  <label>매수희망금액 (억)<input name="매수희망금액(억)" inputmode="decimal" placeholder="예: 17.5"></label>
+  <fieldset class="w"><legend>상담 종류</legend><div class="rad"><label><input type="radio" name="상담 종류" value="매수 상담" checked>매수 상담</label><label><input type="radio" name="상담 종류" value="매도 상담">매도 상담</label></div></fieldset>
+  <div class="fgc" id="cf-sell" hidden>
+  <label>매도희망 단지<input name="매도희망 단지" id="cf-sapt"></label>
+  <label>평형<input name="매도희망 평형" id="cf-spy" placeholder="예: 31평"></label>
+  <label>동<input name="매도 동" placeholder="예: 103동"></label>
+  <label>호수<input name="매도 호수" inputmode="numeric" placeholder="예: 1204호"></label>
+  <label>매도희망금액 (억)<input name="매도희망금액(억)" inputmode="decimal" placeholder="예: 19.5"></label>
+  <label>매도계약 시 잔금기간 (개월 이내)<input name="잔금기간(개월 이내)" inputmode="numeric" placeholder="예: 3"></label>
+  </div>
+  <div class="fgc" id="cf-buy">
+  <label>매수희망 단지<input name="매수희망 단지" id="cf-apt"></label>
+  <label>평형<input name="매수희망 평형" id="cf-py" placeholder="예: 31평"></label>
+  <label>동 (여러 개 가능)<input name="매수희망 동" placeholder="예: 101동, 103동"></label>
+  <label>층 (구간 가능)<input name="매수희망 층" placeholder="예: 5~15층"></label>
+  <label class="w">매수희망금액 (억, 구간 가능)<input name="매수희망금액(억)" placeholder="예: 17.5 또는 17~18"></label>
   <label>가용자금 (억)<input name="가용자금(억)" inputmode="decimal"></label>
   <label>대출예정금액 (억)<input name="대출예정금액(억)" inputmode="decimal"></label>
-  <span></span>
   <fieldset class="w"><legend>소득종류</legend><div class="rad"><label><input type="radio" name="소득종류" value="근로소득">근로소득</label><label><input type="radio" name="소득종류" value="사업소득">사업소득</label><label><input type="radio" name="소득종류" value="기타">기타</label></div></fieldset>
   <label>소득금액 최근년도 (백만원)<input name="소득금액 최근년도(백만원)" inputmode="decimal"></label>
   <label>소득금액 직전년도 (백만원)<input name="소득금액 직전년도(백만원)" inputmode="decimal"></label>
@@ -524,7 +537,8 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
    <div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))"><label>배우자 소득 최근년도 (백만원)<input name="배우자 소득 최근년도(백만원)" inputmode="decimal"></label><label>배우자 소득 직전년도 (백만원)<input name="배우자 소득 직전년도(백만원)" inputmode="decimal"></label></div>
    <fieldset><legend>배우자 보유 대출 (억)</legend><div class="g3"><label>신용대출<input name="배우자 신용대출(억)" inputmode="decimal"></label><label>주담대<input name="배우자 주담대(억)" inputmode="decimal"></label><label>담보대출<input name="배우자 담보대출(억)" inputmode="decimal"></label></div></fieldset>
   </div>
-  <label class="w chk"><input type="checkbox" name="개인정보 수집·이용 동의" value="동의" required>상담 답변을 위해 위 정보(이름·연락처·소득·대출)를 수집·이용하는 데 동의합니다. 상담 목적 외에는 쓰지 않으며, 상담이 끝나고 1년 뒤 삭제합니다. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></label>
+  </div>
+  <label class="w chk"><input type="checkbox" name="개인정보 수집·이용 동의" value="동의" required>상담 답변을 위해 위에 입력한 정보(이름·연락처와 매수·매도 희망 조건, 소득·대출)를 수집·이용하는 데 동의합니다. 상담 목적 외에는 쓰지 않으며, 상담이 끝나고 1년 뒤 삭제합니다. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></label>
  </div>
  <p id="cfmsg" role="status"></p>
  <div class="dlf"><button type="submit" class="btn" id="cfsend">상담 요청 보내기</button></div>
@@ -540,7 +554,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796789681';
+const VER='1796794239';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -2192,17 +2206,18 @@ function drawCmp(its){const s=$('cmpc');if(!s)return;const W=s.clientWidth,Hh=s.
  s.innerHTML=h}
 
 /* ---------- 상담문의 ---------- */
-function openAsk(){const d=$('dlg');if(!d)return;const c=st.det&&byId(st.det.id);if(c&&!$('cf-apt').value)$('cf-apt').value=`${c.name} ${PL(c.id,st.det.k)}`;$('cfmsg').textContent='';if(d.showModal)d.showModal();else d.setAttribute('open','')}
+function openAsk(){const d=$('dlg');if(!d)return;const c=st.det&&byId(st.det.id);if(c){const py=Math.round(PYk(lkey(c.id,st.det.k)))+'평';[['cf-apt','cf-py'],['cf-sapt','cf-spy']].forEach(([a,b])=>{if(!$(a).value){$(a).value=c.name;$(b).value=py}})}$('cfmsg').textContent='';if(d.showModal)d.showModal();else d.setAttribute('open','')}
 async function sendAsk(f){
  const msg=$('cfmsg'),fd=new FormData(f),o={};fd.forEach((v,k)=>{if(String(v).trim())o[k]=v});
  if(!o['이름']||!o['연락처']){msg.innerHTML='<span class="red">이름과 연락처를 넣어 주세요.</span>';return}
  if(!o['개인정보 수집·이용 동의']){msg.innerHTML='<span class="red">개인정보 수집·이용에 동의해 주세요.</span>';return}
+ {const off=$(o['상담 종류']==='매도 상담'?'cf-buy':'cf-sell');off.querySelectorAll('[name]').forEach(x=>delete o[x.name])}
  if(o['배우자소득']!=='유')Object.keys(o).forEach(k=>{if(k.startsWith('배우자 '))delete o[k]});
  const b=$('cfsend');b.disabled=true;b.textContent='보내는 중…';
  /* 내용은 부리핑 서버에 저장하고 관리자 기기로 알림. 이메일은 내용 없이 '문의가 왔다'는 예비 알림만 */
  try{const{['개인정보 수집·이용 동의']:_ag,...data}=o;await sbRpc('submit_consult',{p:data});
   if(FORM_KEY)fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:FORM_KEY,subject:'[부리핑] 새 상담 문의가 접수됐어요',from_name:'부리핑',botcheck:'',message:'새 상담 문의가 접수됐어요. 부리핑 앱의 관리자 화면에서 내용을 확인해 주세요. (이 메일에는 문의 내용이 들어 있지 않습니다)'})}).catch(()=>{});
-  f.reset();$('spbox').hidden=true;msg.innerHTML='<span class="grn"><b>상담 요청을 보냈습니다.</b> 남겨 주신 연락처로 곧 연락드리겠습니다.</span>'}
+  f.reset();$('spbox').hidden=true;$('cf-sell').hidden=true;$('cf-buy').hidden=false;msg.innerHTML='<span class="grn"><b>상담 요청을 보냈습니다.</b> 남겨 주신 연락처로 곧 연락드리겠습니다.</span>'}
  catch(err){msg.innerHTML=`<span class="red">${err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했습니다. 잠시 후 다시 시도해 주세요.'}</span>`}
  b.disabled=false;b.textContent='상담 요청 보내기'}
 
@@ -2466,6 +2481,7 @@ document.addEventListener('input',ev=>{
  if(ev.target.id==='kfirst'||ev.target.id==='reg'){if(ev.target.id==='kfirst')st.first=ev.target.checked;else st.reg=ev.target.checked;save();if(st.det)$('loanbox').innerHTML=loanHTML(lkey(st.det.id,st.det.k));renderBudget();renderHome()}
  if(ev.target.dataset&&ev.target.dataset.kb&&st.det){const key=lkey(st.det.id,st.det.k),v=parseEok(ev.target.value),o={...(st.kb[key]||{})};if(ev.target.value.trim()===''){o[ev.target.dataset.kb]=null}else if(v>=1&&v<=200)o[ev.target.dataset.kb]=Math.round(v*1e4)/1e4;else return;st.kb[key]=o;save();$('loanbox').innerHTML=loanHTML(key)}
  if(ev.target.name==='배우자소득'){$('spbox').hidden=ev.target.value!=='유'}
+ if(ev.target.name==='상담 종류'){const sell=ev.target.value==='매도 상담';$('cf-sell').hidden=!sell;$('cf-buy').hidden=sell}
 });
 $('sort').addEventListener('change',e=>{st.sort=e.target.value;renderAll()});
 document.addEventListener('keydown',ev=>{const g=ev.target.closest&&ev.target.closest('g[data-open]');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();go('#d-'+g.dataset.open)}});
