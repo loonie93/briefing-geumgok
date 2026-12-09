@@ -244,7 +244,9 @@ body.det .bnav{display:none}
 <header class="top">
  <div class="row1">
   <button class="brand" data-brand aria-label="부리핑 홈으로" style="display:flex;align-items:center;gap:7px;border:0;background:none;color:inherit;padding:0;cursor:pointer;font-family:inherit"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 22 24 9 40 22" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="5" y="28" width="38" height="10" rx="5" fill="var(--line)"/><rect x="14" y="28" width="20" height="10" rx="5" fill="#3b7cf6"/><circle cx="20" cy="33" r="6.4" fill="#ff6b52" stroke="var(--bg)" stroke-width="2.4"/></svg>부리핑</button>
-  <button id="admbtn" data-adm hidden style="margin-left:8px;margin-right:auto;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;border-radius:99px;padding:5px 11px;cursor:pointer">관리자</button>
+  <span style="display:flex;align-items:center;margin-right:auto">
+  <button id="usrbtn" data-usr style="margin-left:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;border-radius:99px;padding:5px 11px;cursor:pointer">로그인</button>
+  <button id="admbtn" data-adm hidden style="margin-left:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;border-radius:99px;padding:5px 11px;cursor:pointer">관리자</button></span>
   <button class="albell" id="albell" data-albox aria-label="매물 알림" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i></i></button>
   <button class="bchip" id="bchip" data-hbud aria-label="내 예산">예산 입력</button>
   <nav class="tabs-d" aria-label="메뉴">
@@ -555,7 +557,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796832051';
+const VER='1796832915';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1504,7 +1506,7 @@ function alBadge(){const b=$('albell');if(!b)return;const n=alMatches().filter(m
 /* 알림 조건을 서버에 맞춰 둔다: 매주 매물이 갱신되면 앱을 열지 않아도 서버가 푸시를 보낸다 */
 let alSyncT=0;
 function alSync(){clearTimeout(alSyncT);alSyncT=setTimeout(async()=>{try{if(!pushOK()||Notification.permission!=='granted')return;if(!Object.keys(AL()).length&&!st.alSrv)return;
-  const sub=await pushSub();await sbRpc('sync_ask_alerts',{p_sub:sub,p_alerts:Object.entries(AL()).map(([key,c])=>({key,rec:!!c.rec,rg:c.rg||[]}))});st.alSrv=Object.keys(AL()).length?1:0;save()}catch(e){}},1200)}
+  if(!SES())return;const sub=await pushSub();await uRpc('sync_ask_alerts',{p_sub:sub,p_alerts:Object.entries(AL()).map(([key,c])=>({key,rec:!!c.rec,rg:c.rg||[]}))});st.alSrv=Object.keys(AL()).length?1:0;save()}catch(e){}},1200)}
 function alNotify(){const ms=alMatches().filter(m=>!(st.alNoti||[]).includes(m.sig));if(!ms.length)return;st.alNoti=[...(st.alNoti||[]),...ms.map(m=>m.sig)].slice(-400);save();
  if(st.alSrv)return;   /* 서버 푸시를 받는 기기는 여기서 또 띄우지 않는다 */
  if(!('Notification' in window)||Notification.permission!=='granted')return;const body=alLine(ms[0])+(ms.length>1?` 외 ${ms.length-1}건`:''),opt={body,icon:'icon-192.png',tag:'buriping-ask'};
@@ -1576,6 +1578,8 @@ function loanHTML(key){
  ${kb.lo?`<tr><td>KB 하한가 기준</td><td class="num">${eok(f(kb.lo))}</td></tr>`:''}${kb.hi?`<tr><td>KB 상한가 기준</td><td class="num">${eok(f(kb.hi))}</td></tr>`:''}</table>
  <p class="note" style="margin-top:8px">대출가능금액 = min(KB시세 × LTV, 시세 구간 한도). LTV는 규제지역 40%, 비규제지역 70%, 생애최초는 지역과 관계없이 70%. 한도는 생애최초 포함 모든 경우에 KB시세 15억 이하 6억, 15억 초과~25억 이하 4억, 25억 초과 2억. 소득에 따른 DSR 한도는 빠져 있습니다.</p></div>`;
 }
+/* 단지 지도 좌표 (카카오 장소 검색으로 확인해 고정. 기기마다 검색 결과가 달라 엉뚱한 단지에 찍히는 일을 막는다) */
+const GEOFIX={"gm5":[37.354993,127.112488],"da10":[37.353325,127.115506],"jg9":[37.352863,127.113343],"dw8":[37.35127,127.11292],"sw7":[37.35244,127.110132],"gr":[37.352875,127.107306],"sg":[37.352093,127.107323],"yc":[37.35422,127.107295],"hr3":[37.355777,127.107234],"ds":[37.355339,127.105206],"ib":[37.357478,127.107065],"wu":[37.364838,127.112401],"lf":[37.362538,127.111104],"hj6":[37.362706,127.115877],"ng4":[37.367449,127.114471],"hs4":[37.368366,127.118234],"hs3":[37.366937,127.120625],"pv":[37.374727,127.106863],"ip":[37.371662,127.105143],"pt":[37.371851,127.118813],"kg":[37.348114,127.107823],"yj35":[37.373586,127.117343],"yj5":[37.375185,127.114546],"yj2":[37.375735,127.119785],"nt3":[37.367597,127.111285],"jw6":[37.362982,127.121925],"jd2":[37.36022,127.121995],"sbwb":[37.371946,127.127718],"sbsb":[37.370665,127.129202],"sbhd":[37.377824,127.129534],"sbhy":[37.3811,127.125345],"sbsh":[37.383515,127.128633],"imhs":[37.388599,127.125931],"pgb":[37.39318,127.114691],"bs1":[37.336438,127.105649],"bs2":[37.335563,127.105779],"bs3":[37.334703,127.107199],"bs4":[37.334482,127.104658],"dsg2":[37.32729,127.109754],"hfp":[37.331169,127.109919],"dwn":[37.328887,127.110811],"fh":[37.329831,127.114319],"djhs":[37.328045,127.112637],"srh":[37.327518,127.113341],"kmh2":[37.324257,127.116183],"kmh3":[37.322602,127.117539],"hlsy":[37.321859,127.114379],"jhip":[37.317917,127.113606],"dwrd":[37.318551,127.110105],"umi":[37.325,127.123545],"gmsv":[37.327791,127.131755],"gsxi":[37.330242,127.130848],"hdht":[37.331695,127.131022],"hd1":[37.331754,127.128345],"gykv":[37.333625,127.125997],"ndgm":[37.33316,127.132681],"hdvl":[37.332886,127.129349],"dbcv":[37.330303,127.12462],"sths":[37.334,127.122069],"gdsc":[37.322569,127.121366],"hlp2":[37.323303,127.119485],"hysj":[37.325102,127.11906],"ddtr":[37.324778,127.114402],"mj2":[37.33687,127.114587],"mj3":[37.339093,127.114852],"mj10":[37.338204,127.12094],"prg":[37.368968,127.106503],"swsb":[37.380016,127.132435],"pspk":[37.3844,127.140021],"arsk":[37.3953,127.121429],"imjh":[37.395997,127.126955],"bd1":[37.406414,127.114722],"bd3":[37.402634,127.114981],"bd7":[37.396272,127.114932],"mlhi":[37.406483,127.14448],"gdsin":[37.305783,127.126695],"gdgx3":[37.302453,127.118974],"blgs":[37.300952,127.110692],"epgs":[37.296227,127.111462],"yhty1":[37.293996,127.113326],"erum":[37.300163,127.119752],"sirb":[37.294355,127.110977],"stvg":[37.303821,127.109903],"dsbj2":[37.308698,127.109188],"mbsw":[37.309762,127.130424],"sscv":[37.301484,127.114714],"mbep2":[37.307366,127.129202],"hy5":[37.345607,127.117237],"kclsk":[37.346883,127.113361],"mj7":[37.342076,127.123217],"mj12":[37.335225,127.119373],"mj1dl":[37.335181,127.116764],"dcde":[37.341207,127.097174],"ssbd":[37.347416,127.123702],"dcxr":[37.341256,127.101468],"dchd2":[37.338519,127.095965],"dchd1":[37.339774,127.099059],"dccx":[37.3414,127.094024],"dsef":[37.333216,127.091647],"pr":[37.369359,127.12385]};
 let CALCH=null;   /* 지금 열린 평형의 산출 근거 HTML (관리자 화면용) */
 const SECS=[['sum','요약'],['calc','산출 근거'],['loan','KB·대출'],['trend','추이'],['trade','실거래']];
 function renderDetail(){if(st.sec==='calc')st.sec='sum';
@@ -1915,7 +1919,7 @@ async function ownSubmit(btn){if(OF.busy)return;const v=i=>($(i)||{}).value?.tri
  let psub=null;if($('of-push')&&$('of-push').checked){try{psub=await pushSub()}catch(e){toast(e.message)}}
  try{for(const i of Object.keys(OF.ph)){const path=`${u}/${i}.jpg`;await sbPut('listing-photos',path,OF.ph[i].b);photos[i]=path}
   const deed=`${u}/deed.jpg`;await sbPut('deeds',deed,OF.doc.reg);
-  const r=await sbRpc('submit_listing',{p_complex:id,p_size:k,p_price:p,p_dong:v('of-dong').replace(/동$/,''),p_ho:ho,p_lease_dep:lease?lease.dep:null,p_lease_rent:lease?lease.rent:null,p_repair:OF.repair,p_closing:OF.close,p_photos:photos,p_name:v('of-name'),p_phone:v('of-tel'),p_deed:deed,p_push:psub});
+  const r=await uRpc('submit_listing',{p_complex:id,p_size:k,p_price:p,p_dong:v('of-dong').replace(/동$/,''),p_ho:ho,p_lease_dep:lease?lease.dep:null,p_lease_rent:lease?lease.rent:null,p_repair:OF.repair,p_closing:OF.close,p_photos:photos,p_name:v('of-name'),p_phone:v('of-tel'),p_deed:deed,p_push:psub});
   (st.mine=st.mine||[]).push({id:r.id,tok:r.token,key:OF.key,p,d:new Date().toISOString().slice(0,10),s:'pending',push:psub?1:0});save();toast('등록 신청이 접수됐어요');renderDetail();ownMy(r.id)}
  catch(e){toast(e.message||'보내지 못했어요. 잠시 뒤 다시 눌러 주세요');btn.disabled=false;btn.textContent='등록 신청하기'}
  OF.busy=false}
@@ -1945,7 +1949,7 @@ async function buySubmit(btn){if(BF.busy)return;const v=i=>($(i)||{}).value?.tri
  if(!BF.move)return err('입주 희망 시기를 골라 주세요');if(!v('bf-name'))return err('이름을 넣어 주세요');if(!$('bf-ag').checked)return err('개인정보 수집·이용에 동의해 주세요');
  const[id,k]=BF.key.split('|');BF.busy=true;btn.disabled=true;btn.textContent='보내는 중…';
  let psub=null;if($('bf-push')&&$('bf-push').checked){try{psub=await pushSub()}catch(e){toast(e.message)}}
- try{const r=await sbRpc('submit_buyer',{p_complex:id,p_size:k,p_price:p,p_dong:v('bf-dong'),p_ho:v('bf-ho'),p_move:BF.move,p_name:v('bf-name'),p_phone:v('bf-tel'),p_push:psub});
+ try{const r=await uRpc('submit_buyer',{p_complex:id,p_size:k,p_price:p,p_dong:v('bf-dong'),p_ho:v('bf-ho'),p_move:BF.move,p_name:v('bf-name'),p_phone:v('bf-tel'),p_push:psub});
   (st.buys=st.buys||[]).push({id:r.id,tok:r.token,key:BF.key,p,d:new Date().toISOString().slice(0,10),s:'pending',push:psub?1:0});save();toast('매수 등록이 접수됐어요');renderDetail();buyMy(r.id)}
  catch(e){toast(e.message||'보내지 못했어요. 잠시 뒤 다시 눌러 주세요');btn.disabled=false;btn.textContent='매수 등록 신청하기'}
  BF.busy=false}
@@ -1982,8 +1986,82 @@ async function admPush(on){try{if(on){const sub=await pushSub();await admReq('PO
   else{const ep=admPushOn();if(ep)await admReq('DELETE','/rest/v1/push_subs?endpoint=eq.'+encodeURIComponent(ep));localStorage.removeItem('bp-adm-push');toast('이 기기의 승인 알림을 껐어요')}admOpen()}catch(e){toast(e.message)}}
 function openLink(u){try{const q=new URL(u,location.href).searchParams;if(q.has('admin')){admOpen();return}const dd=q.get('d');if(dd&&/^[\w]+-[\w.]+$/.test(dd)){go('#d-'+dd);return}const bid=q.get('buy'),bm=bid&&(st.buys||[]).find(x=>x.id===bid);if(bm){const[c,k]=bm.key.split('|');go('#d-'+c+'-'+k);mineSync().then(()=>buyMy(bid));buyMy(bid);return}const id=q.get('my'),m=id&&(st.mine||[]).find(x=>x.id===id);if(m){const[c,k]=m.key.split('|');go('#d-'+c+'-'+k);mineSync().then(()=>ownMy(id));ownMy(id)}}catch(e){}}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.bpUrl){sbLoad();openLink(ev.data.bpUrl)}});
+/* ---------- 회원: 카카오 로그인(기본) · 이메일 로그인(보조) ---------- */
+let USR=null;try{USR=JSON.parse(localStorage.getItem('bp-usr')||'null')}catch(e){}
+const SES=()=>USR||ADM;   /* 로그인 상태 (관리자 로그인도 로그인으로 본다) */
+const usrBtn=()=>{const b=$('usrbtn');if(b)b.textContent=SES()?'내 정보':'로그인'};
+const usrSet=u=>{USR=u;try{u?localStorage.setItem('bp-usr',JSON.stringify(u)):localStorage.removeItem('bp-usr')}catch(e){}usrBtn()};
+const usrTok=(j,old)=>{const u=j.user||{},m=u.user_metadata||{};return{t:j.access_token,r:j.refresh_token,x:Date.now()+(+j.expires_in||3600)*1e3,id:u.id||(old&&old.id)||'',e:u.email||(old&&old.e)||'',n:m.name||m.nickname||m.full_name||(old&&old.n)||'',p:(u.app_metadata&&u.app_metadata.provider)||(old&&old.p)||''}};
+const authPost=(path,b,tok)=>fetch(SB+'/auth/v1/'+path,{method:b&&b.__put?'PUT':'POST',headers:{apikey:SBK,Authorization:'Bearer '+(tok||SBK),'Content-Type':'application/json'},body:JSON.stringify(b&&b.__put?b.body:b)}).then(sbJ);
+async function usrFresh(){if(!USR){if(ADM){await admFresh();return}throw new Error('로그인이 필요해요')}if(USR.x-Date.now()>6e4)return;try{usrSet(usrTok(await authPost('token?grant_type=refresh_token',{refresh_token:USR.r}),USR))}catch(e){usrSet(null);throw new Error('다시 로그인해 주세요')}}
+const uTok=()=>(USR||ADM||{}).t;
+const uRpc=async(f,b)=>{await usrFresh();return fetch(SB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+uTok(),'Content-Type':'application/json'},body:JSON.stringify(b)}).then(sbJ)};
+const AUTH_ERR={'Invalid login credentials':'이메일이나 비밀번호가 맞지 않아요','Email not confirmed':'메일로 보낸 확인 링크를 먼저 눌러 주세요','User already registered':'이미 가입된 이메일이에요. 로그인해 주세요','Email rate limit exceeded':'확인 메일을 너무 자주 요청했어요. 잠시 뒤 다시 시도해 주세요'};
+const authMsg=e=>{const m=e&&e.message||'';for(const k in AUTH_ERR)if(m.toLowerCase().includes(k.toLowerCase()))return AUTH_ERR[k];return /password/i.test(m)?'비밀번호는 8자 이상으로 정해 주세요':/rate limit|security purposes/i.test(m)?'잠시 뒤 다시 시도해 주세요':m||'잠시 뒤 다시 시도해 주세요'};
+/* 로그인 뒤 이어서 할 일(누르려던 버튼)을 기억해 둔다. 카카오 로그인은 페이지를 떠났다 돌아오므로 sessionStorage 에 둔다 */
+const GATE=['data-ownreg','data-buyreg','data-uaedit','data-al','data-albox','data-ask'];
+const intentSet=o=>{try{o?sessionStorage.setItem('bp-intent',JSON.stringify(o)):sessionStorage.removeItem('bp-intent')}catch(e){}};
+function intentRun(){let o=null;try{o=JSON.parse(sessionStorage.getItem('bp-intent')||'null')}catch(e){}intentSet(null);if(!o||!SES())return;
+ const fire=()=>{const el=document.querySelector(`[${o.a}${o.v?`="${o.v}"`:''}]`)||document.querySelector(`[${o.a}]`);if(el)el.click()};
+ if(o.h&&location.hash!==o.h){location.hash=o.h;setTimeout(fire,350)}else setTimeout(fire,50)}
+async function usrAfterLogin(){usrBtn();$('ownsheet').hidden=true;
+ try{if(USR&&!ADM&&USR.e){const ok=await uRpc('is_admin',{});if(ok)admSet({t:USR.t,r:USR.r,x:USR.x,e:USR.e})}}catch(e){}
+ try{await uRpc('claim_items',{p_listings:(st.mine||[]).map(m=>({id:m.id,token:m.tok})),p_buyers:(st.buys||[]).map(m=>({id:m.id,token:m.tok}))});
+  const it=await uRpc('my_account_items',{});const add=(arr,rows)=>rows.forEach(r=>{if(!arr.some(m=>m.id===r.id))arr.push({id:r.id,tok:r.token,key:r.key,p:+r.price,d:(r.created_at||'').slice(0,10),s:r.status})});
+  st.mine=st.mine||[];st.buys=st.buys||[];add(st.mine,it.listings||[]);add(st.buys,it.buyers||[]);save();await mineSync()}catch(e){}
+ renderAll();toast('로그인했어요');intentRun()}
+/* 카카오·메일 링크에서 돌아왔을 때: 주소 뒤에 붙어 온 로그인 정보를 읽고 지운다 */
+async function authFromHash(){const h=location.hash||'';if(!/[#&](access_token|error_description)=/.test(h))return false;const q=new URLSearchParams(h.slice(1));history.replaceState(null,'',location.pathname+location.search+'#main');
+ if(q.get('error_description')){setTimeout(()=>toast('로그인하지 못했어요: '+q.get('error_description').replace(/\+/g,' ')),400);return true}
+ try{const tok=q.get('access_token'),u=await fetch(SB+'/auth/v1/user',{headers:{apikey:SBK,Authorization:'Bearer '+tok}}).then(sbJ);
+  usrSet(usrTok({access_token:tok,refresh_token:q.get('refresh_token'),expires_in:q.get('expires_in'),user:u}));
+  if(q.get('type')==='recovery'){setTimeout(()=>usrSheet('newpw'),300);return true}
+  setTimeout(usrAfterLogin,300)}catch(e){setTimeout(()=>toast('로그인하지 못했어요. 다시 시도해 주세요'),400)}
+ return true}
+function usrSheet(mode,msg){const hd=t=>`<div class="osh"><b>${t}</b><button data-ownc aria-label="닫기">✕</button></div>`,lk='border:0;background:none;color:var(--mute);text-decoration:underline;padding:0;font:inherit;font-size:13.5px;min-height:36px',note=msg?`<p class="osn" style="font-weight:700;color:var(--ink)">${msg}</p>`:'';
+ if(mode==='me'){const u=SES();sheetBox(`${hd('내 정보')}<div class="ovh"><b>${esc(u.n||u.e||'부리핑 회원')}</b><small>${esc(u.e||'')}${USR&&USR.p==='kakao'?' · 카카오 로그인':''}</small></div>
+  <p class="osn">로그인한 계정으로 등록한 매물과 매수 등록은 다른 기기에서 로그인해도 이어서 볼 수 있어요.</p>
+  <button class="btn ghost" data-usrout style="width:100%;margin-top:12px">로그아웃</button>
+  ${USR?`<button data-usrdel style="${lk};display:block;margin:14px auto 0">회원 탈퇴</button>`:''}`);return}
+ if(mode==='del'){sheetBox(`${hd('회원 탈퇴')}<p class="osn">탈퇴하면 계정 정보와 이 계정으로 등록한 매물·매수 등록, 매물 호가 알림 조건이 삭제되고 되돌릴 수 없어요. 이미 접수된 상담(중개)의뢰 기록은 보유 기간까지 보관돼요.</p>
+  <button class="btn" data-usrdelgo style="width:100%;margin-top:12px;background:var(--red)">탈퇴하기</button><button class="btn ghost" data-usr style="width:100%;margin-top:8px">취소</button>`);return}
+ if(mode==='newpw'){sheetBox(`${hd('새 비밀번호 정하기')}<label class="ofl">새 비밀번호 (8자 이상)<input id="us-p" type="password" autocomplete="new-password"></label><button class="btn" data-usrnewpw style="width:100%;margin-top:14px">비밀번호 바꾸기</button>`);return}
+ if(mode==='join'){sheetBox(`${hd('이메일로 회원가입')}${note}
+  <label class="ofl">이메일<input id="us-e" type="email" autocomplete="username" autocapitalize="off" inputmode="email"></label>
+  <label class="ofl">비밀번호 (8자 이상)<input id="us-p" type="password" autocomplete="new-password"></label>
+  <label class="ofl">비밀번호 확인<input id="us-p2" type="password" autocomplete="new-password"></label>
+  <label class="oag"><input type="checkbox" id="us-ag">[필수] 회원 가입과 로그인을 위한 개인정보(이메일, 로그인 기록) 수집·이용에 동의해요. 회원 탈퇴 때 삭제돼요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></label>
+  <label class="oag"><input type="checkbox" id="us-14">[필수] 만 14세 이상이에요.</label>
+  <button class="btn" data-usrjoin style="width:100%;margin-top:12px">가입하기</button>
+  <button data-usr style="${lk};display:block;margin:10px auto 0">이미 계정이 있어요 · 로그인</button>`);return}
+ if(mode==='find'){sheetBox(`${hd('비밀번호 다시 정하기')}<p class="osn">가입한 이메일을 넣으면 비밀번호를 새로 정하는 링크를 보내 드려요.</p><label class="ofl">이메일<input id="us-e" type="email" autocomplete="username" autocapitalize="off" inputmode="email"></label><button class="btn" data-usrfind style="width:100%;margin-top:14px">메일 보내기</button><button data-usr style="${lk};display:block;margin:10px auto 0">로그인으로 돌아가기</button>`);return}
+ sheetBox(`${hd('로그인')}${note||'<p class="osn">매물·매수 등록, 매물 호가 수정과 알림, 상담(중개)의뢰는 로그인한 뒤 이용할 수 있어요.</p>'}
+  <button class="btn" data-usrkakao style="width:100%;margin-top:10px;background:#FEE500;color:#191600;font-weight:800">카카오로 시작하기</button>
+  <p class="osn" style="font-size:12.5px">처음이면 카카오 계정으로 바로 가입돼요. 계속하면 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하고 만 14세 이상임을 확인한 것으로 봐요.</p>
+  <div style="display:flex;align-items:center;gap:10px;margin:16px 0 4px;color:var(--mute);font-size:12.5px"><span style="flex:1;height:1px;background:var(--line)"></span>또는 이메일로<span style="flex:1;height:1px;background:var(--line)"></span></div>
+  <label class="ofl">이메일<input id="us-e" type="email" autocomplete="username" autocapitalize="off" inputmode="email"></label>
+  <label class="ofl">비밀번호<input id="us-p" type="password" autocomplete="current-password"></label>
+  <button class="btn ghost" data-usrlogin style="width:100%;margin-top:12px">이메일로 로그인</button>
+  <p style="display:flex;justify-content:center;gap:16px;margin:8px 0 0"><button data-usrmode="join" style="${lk}">이메일로 회원가입</button><button data-usrmode="find" style="${lk}">비밀번호를 잊었어요</button></p>`)}
+const REDIR=()=>location.origin+location.pathname;
+async function usrAct(act,btn){const v=i=>($(i)||{}).value||'',em=v('us-e').trim(),busy=on=>{if(btn)btn.disabled=on};
+ try{
+  if(act==='kakao'){location.href=`${SB}/auth/v1/authorize?provider=kakao&redirect_to=${encodeURIComponent(REDIR())}`;return}
+  if(act==='login'){if(!em||!v('us-p')){toast('이메일과 비밀번호를 넣어 주세요');return}busy(true);usrSet(usrTok(await authPost('token?grant_type=password',{email:em,password:v('us-p')})));await usrAfterLogin();return}
+  if(act==='join'){if(!/^\S+@\S+\.\S+$/.test(em)){toast('이메일을 확인해 주세요');return}if(v('us-p').length<8){toast('비밀번호는 8자 이상으로 정해 주세요');return}if(v('us-p')!==v('us-p2')){toast('비밀번호 확인이 서로 달라요');return}if(!$('us-ag').checked||!$('us-14').checked){toast('필수 항목에 동의해 주세요');return}
+   busy(true);const j=await fetch(`${SB}/auth/v1/signup?redirect_to=${encodeURIComponent(REDIR())}`,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:v('us-p')})}).then(sbJ);
+   if(j&&j.access_token){usrSet(usrTok(j));await usrAfterLogin();return}
+   if(j&&j.identities&&!j.identities.length){busy(false);toast('이미 가입된 이메일이에요. 로그인해 주세요');return}
+   usrSheet('login',`<b>${esc(em)}</b>로 확인 메일을 보냈어요. 메일의 링크를 누르면 가입이 끝나요. 메일이 안 보이면 스팸함도 확인해 주세요.`);return}
+  if(act==='find'){if(!/^\S+@\S+\.\S+$/.test(em)){toast('이메일을 확인해 주세요');return}busy(true);await fetch(`${SB}/auth/v1/recover?redirect_to=${encodeURIComponent(REDIR())}`,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify({email:em})}).then(sbJ);usrSheet('login','비밀번호를 새로 정하는 링크를 메일로 보냈어요.');return}
+  if(act==='newpw'){if(v('us-p').length<8){toast('비밀번호는 8자 이상으로 정해 주세요');return}busy(true);await usrFresh();await authPost('user',{__put:1,body:{password:v('us-p')}},USR.t);toast('비밀번호를 바꿨어요');await usrAfterLogin();return}
+  if(act==='out'){if(USR)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+USR.t}}).catch(()=>{});const wasAdm=ADM&&USR&&ADM.e===USR.e;usrSet(null);if(wasAdm||!USR)admSet(null);$('ownsheet').hidden=true;toast('로그아웃했어요');renderAll();return}
+  if(act==='delgo'){busy(true);await uRpc('delete_my_account',{});usrSet(null);admSet(null);st.mine=[];st.buys=[];st.alSrv=0;save();$('ownsheet').hidden=true;toast('탈퇴했어요. 이용해 주셔서 감사합니다');renderAll();return}
+ }catch(e){busy(false);toast(authMsg(e))}}
+/* 로그인이 필요한 버튼: 로그인 전이면 로그인 창을 먼저 띄우고, 로그인 뒤 이어서 실행 */
+document.addEventListener('click',ev=>{if(SES()||!ev.target.closest)return;for(const a of GATE){const el=ev.target.closest(`[${a}]`);if(el){ev.preventDefault();ev.stopImmediatePropagation();intentSet({a,v:el.getAttribute(a)||'',h:location.hash});['fsheet','alsheet'].forEach(i=>{if($(i))$(i).hidden=true});usrSheet('login');return}}},true);
 /* ---------- 관리자: 로그인, 매물 승인·반려, 호가 수정 공유 ---------- */
-const admBtn=()=>{const b=$('admbtn');if(b)b.hidden=!ADM};
+const admBtn=()=>{const b=$('admbtn');if(b)b.hidden=!ADM;if(typeof usrBtn==='function')usrBtn()};
 const admSet=a=>{ADM=a;try{a?localStorage.setItem('bp-adm',JSON.stringify(a)):localStorage.removeItem('bp-adm')}catch(e){}admBtn()};
 const admTok=j=>({t:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in||3600)*1e3,e:(j.user&&j.user.email)||(ADM&&ADM.e)||''});
 const admPost=(q,b)=>fetch(SB+'/auth/v1/token?grant_type='+q,{method:'POST',headers:sbHd(false,'application/json'),body:JSON.stringify(b)}).then(sbJ);
@@ -2218,7 +2296,7 @@ async function sendAsk(f){
  if(o['배우자소득']!=='유')Object.keys(o).forEach(k=>{if(k.startsWith('배우자 '))delete o[k]});
  const b=$('cfsend');b.disabled=true;b.textContent='보내는 중…';
  /* 내용은 부리핑 서버에 저장하고 관리자 기기로 알림. 이메일은 내용 없이 '문의가 왔다'는 예비 알림만 */
- try{const{['개인정보 수집·이용 동의']:_ag,...data}=o;await sbRpc('submit_consult',{p:data});
+ try{const{['개인정보 수집·이용 동의']:_ag,...data}=o;await uRpc('submit_consult',{p:data});
   if(FORM_KEY)fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:FORM_KEY,subject:'[부리핑] 새 상담(중개)의뢰가 접수됐어요',from_name:'부리핑',botcheck:'',message:'새 상담(중개)의뢰가 접수됐어요. 부리핑 앱의 관리자 화면에서 내용을 확인해 주세요. (이 메일에는 문의 내용이 들어 있지 않습니다)'})}).catch(()=>{});
   f.reset();$('spbox').hidden=true;$('cf-sell').hidden=true;$('cf-buy').hidden=false;msg.innerHTML='<span class="grn"><b>상담(중개)의뢰를 보냈습니다.</b> 남겨 주신 연락처로 곧 연락드리겠습니다.</span>'}
  catch(err){msg.innerHTML=`<span class="red">${err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했습니다. 잠시 후 다시 시도해 주세요.'}</span>`}
@@ -2275,7 +2353,7 @@ function bestJ(c){let best=null;const rank={g:0,b:1,y:2,n:3,r:4};Object.keys(c.t
 function pickR(c){let b=null;Object.keys(c.t).filter(k=>passK(c.id,k)).forEach(k=>{const e=eg(c.id,k);if(!e)return;const d=Math.abs(+k-84);if(!b||d<b.d)b={k,e,d}});return b}
 let KMINI=null;
 function loadK(cb){if(window.kakao&&kakao.maps&&kakao.maps.Map)return cb();if(window.kakao&&kakao.maps&&kakao.maps.load)return kakao.maps.load(cb);(window.__kq=window.__kq||[]).push(cb);if(window.__kl)return;window.__kl=1;const sc=document.createElement('script');sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+encodeURIComponent(KAKAO_KEY)+'&autoload=false&libraries=services,clusterer';sc.onload=()=>kakao.maps.load(()=>{(window.__kq||[]).splice(0).forEach(f=>f())});sc.onerror=()=>{const h=$('hmap');if(h)h.innerHTML='<div class="hmapx">지도를 불러오지 못했어요</div>'};document.head.appendChild(sc)}
-function geoK(c){return new Promise(res=>{let cache={};try{cache=JSON.parse(localStorage.getItem('bg-geo-k')||'{}')}catch(e){}if(cache[c.id])return res(cache[c.id]);
+function geoK(c){return new Promise(res=>{if(GEOFIX[c.id])return res(GEOFIX[c.id]);let cache={};try{cache=JSON.parse(localStorage.getItem('bg-geo-k')||'{}')}catch(e){}if(cache[c.id])return res(cache[c.id]);
  const ps=new kakao.maps.services.Places(),ctr=new kakao.maps.LatLng(37.3595,127.1135);
  ps.keywordSearch(c.qn||(c.name+' 아파트'),(d,stt)=>{if(stt===kakao.maps.services.Status.OK&&d.length){const a=d.find(x=>x.category_group_code==='AP'||/아파트/.test(x.category_name))||d[0];try{const c2=JSON.parse(localStorage.getItem('bg-geo-k')||'{}');c2[c.id]=[+a.y,+a.x];localStorage.setItem('bg-geo-k',JSON.stringify(c2))}catch(e){}res([+a.y,+a.x])}else res(null)},{location:ctr,radius:15000,sort:kakao.maps.services.SortBy.ACCURACY})})}
 function initMini(){const box=$('hmap');if(!box)return;const items=window.__mini||[];
@@ -2302,7 +2380,7 @@ function initKakao(){
   KM.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);
   let cache={};try{cache=JSON.parse(localStorage.getItem('bg-geo-k')||'{}')}catch(e){}
   const ps=new kakao.maps.services.Places(),ctr=new kakao.maps.LatLng(37.3595,127.1135);
-  const geo=c=>new Promise(res=>{if(cache[c.id])return res(cache[c.id]);
+  const geo=c=>new Promise(res=>{if(GEOFIX[c.id])return res(GEOFIX[c.id]);if(cache[c.id])return res(cache[c.id]);
    ps.keywordSearch(c.qn||(c.name+' 아파트'),(d,stt)=>{if(stt===kakao.maps.services.Status.OK&&d.length){const a=d.find(x=>x.category_group_code==='AP'||/아파트/.test(x.category_name))||d[0];cache[c.id]=[+a.y,+a.x];try{localStorage.setItem('bg-geo-k',JSON.stringify(cache))}catch(e){}res(cache[c.id])}else res(null)},{location:ctr,radius:15000,sort:kakao.maps.services.SortBy.ACCURACY})});
   const POS={};for(const c of D){const p=await geo(c);if(p)POS[c.id]=new kakao.maps.LatLng(p[0],p[1])}
   const cs={width:'54px',height:'54px',lineHeight:'54px',borderRadius:'50%',background:'rgba(37,99,235,.82)',border:'3px solid rgba(255,255,255,.9)',color:'#fff',textAlign:'center',fontWeight:'800',fontSize:'17px',boxShadow:'0 2px 6px rgba(0,0,0,.25)',fontFamily:'Pretendard,sans-serif'};
@@ -2348,7 +2426,7 @@ async function initLeaflet(){
  LM=L.map('lmap').setView([37.3485,127.1065],16);
  L.tileLayer('https://api.vworld.kr/req/wmts/1.0.0/'+VWORLD_KEY+'/Base/{z}/{y}/{x}.png',{maxZoom:19,attribution:'© VWorld 국토교통부'}).addTo(LM);
  let cache={};try{cache=JSON.parse(localStorage.getItem('bg-geo')||'{}')}catch(e){}
- const geo=c=>new Promise(res=>{if(cache[c.id])return res(cache[c.id]);const cb='vw'+c.id+Date.now(),sc=document.createElement('script');
+ const geo=c=>new Promise(res=>{if(GEOFIX[c.id])return res(GEOFIX[c.id]);if(cache[c.id])return res(cache[c.id]);const cb='vw'+c.id+Date.now(),sc=document.createElement('script');
   window[cb]=d=>{try{const p=d.response.result.point;cache[c.id]=[+p.y,+p.x];try{localStorage.setItem('bg-geo',JSON.stringify(cache))}catch(e){}res(cache[c.id])}catch(e){res(null)}};
   sc.onerror=()=>res(null);sc.src='https://api.vworld.kr/req/address?service=address&request=getcoord&version=2.0&crs=epsg:4326&type=road&refine=true&simple=true&format=json&errorformat=json&callback='+cb+'&key='+encodeURIComponent(VWORLD_KEY)+'&address='+encodeURIComponent('경기도 성남시 분당구 '+c.road);document.head.appendChild(sc);setTimeout(()=>res(null),8000)});
  const pts=[],seen={};
@@ -2404,6 +2482,10 @@ document.addEventListener('click',ev=>{
   if((x=g('data-admpush'))!=null){admPush(x==='1');return}
   if((x=g('data-ownwd'))!=null){ownWd(x);return}
   if((x=g('data-ownrm'))!=null){st.mine=(st.mine||[]).filter(m=>m.id!==x);save();$('ownsheet').hidden=true;renderDetail();return}
+  if(g('data-usr')!=null){usrSheet(SES()?'me':'login');return}
+  if((x=g('data-usrmode'))!=null){usrSheet(x);return}
+  if(g('data-usrkakao')!=null){usrAct('kakao');return}if(g('data-usrlogin')!=null){usrAct('login',T.closest('button'));return}if(g('data-usrjoin')!=null){usrAct('join',T.closest('button'));return}if(g('data-usrfind')!=null){usrAct('find',T.closest('button'));return}if(g('data-usrnewpw')!=null){usrAct('newpw',T.closest('button'));return}
+  if(g('data-usrout')!=null){usrAct('out');return}if(g('data-usrdel')!=null){usrSheet('del');return}if(g('data-usrdelgo')!=null){usrAct('delgo',T.closest('button'));return}
   if(g('data-adm')!=null){admOpen();return}
   if(g('data-admlogin')!=null){const b=T.closest('[data-admlogin]'),em=$('ad-e').value.trim(),pw=$('ad-p').value;if(!em||!pw){toast('이메일과 비밀번호를 넣어 주세요');return}b.disabled=true;admLogin(em,pw).then(()=>{toast('관리자로 로그인했어요');renderAll();admOpen()},er=>{toast(er.message);b.disabled=false});return}
   if(g('data-adminfo')!=null){sheetBox(`<div class="osh"><b>이렇게 계산합니다</b><button data-ownc aria-label="닫기">✕</button></div><button class="btn ghost" data-adm style="margin:4px 0 8px">‹ 관리자 화면</button>${calcInfoHTML()}`);return}
@@ -2497,7 +2579,7 @@ window.addEventListener('hashchange',route);
 setTimeout(()=>{alBadge();alNotify();alSync()},800);
 let rz=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(st.view==='map')renderMap();if(st.det)drawDetail();if(st.view==='cmp')renderCmp()})});ro.observe(document.body);
 if(!location.hash&&innerWidth>=900){history.replaceState(null,'','#d-hr3-84')}
-route();admBtn();
+authFromHash().then(()=>{});route();admBtn();usrBtn();
 sbLoad();mineSync();
 openLink(location.href);
 loadIdx().then(()=>{renderMain();renderFbar();if(!$('fsheet').hidden&&st.fsec==='rg')openF('rg')},()=>{});
