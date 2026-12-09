@@ -539,7 +539,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796788181';
+const VER='1796788758';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1561,7 +1561,7 @@ function loanHTML(key){
  <p class="note" style="margin-top:8px">대출가능금액 = min(KB시세 × LTV, 시세 구간 한도). LTV는 규제지역 40%, 비규제지역 70%, 생애최초는 지역과 관계없이 70%. 한도는 생애최초 포함 모든 경우에 KB시세 15억 이하 6억, 15억 초과~25억 이하 4억, 25억 초과 2억. 소득에 따른 DSR 한도는 빠져 있습니다.</p></div>`;
 }
 const SECS=[['sum','요약'],['calc','산출 근거'],['loan','KB·대출'],['trend','추이'],['trade','실거래']];
-function renderDetail(){
+function renderDetail(){if(!ADM&&st.sec==='calc')st.sec='sum';
  const el=$('detail');
  if(!st.det){el.innerHTML='<div class="placeholder"><div><b style="font-size:18px;color:var(--ink)">단지를 고르세요</b><br>목록에서 단지나 평형을 누르면<br>호가와 적정 매수가를 비교해 드립니다.</div></div>';return}
  const c=byId(st.det.id);if(!c){const rk=rkOf(st.det.id);if(rk&&!REG[rk]&&!RGF[rk]){el.innerHTML='<div class="placeholder"><div>단지 실거래를 불러오고 있어요…</div></div>';loadRg(rk).then(()=>{if(st.det)renderDetail()},()=>{if(st.det)renderDetail()});return}st.det=null;return renderDetail()}
@@ -1614,7 +1614,7 @@ function renderDetail(){
    ${zone}${bri}
    <div class="fig" id="bandw"><svg id="band" role="img" aria-label="매물 호가, 적정 구간, 실거래, 매수 포기 구간 금액 비교"></svg></div>
    <div class="cc" style="margin-top:14px"><div class="ct">적정 기준가 주간 추이<b class="num" id="fhv"></b></div><div class="fig" style="height:170px"><svg id="fh" role="img" aria-label="최근 12주 적정 기준가 변화"></svg></div><p>매주 토요일 기준으로 다시 계산한 값이에요. 12/05 이전은 그 시점까지의 실거래로만 계산했어요(매물 기록은 12/05부터).</p></div>
-   ${why}
+   ${ADM?why:''}
    <button class="btn cta" data-ask id="ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg>부리핑 상담문의</button></div>`;
   if(wk.length){const s=[...wk].reverse();const dd=(a,b)=>b==null?'-':`<span class="${a>b?'red':a<b?'grn':''}">${a>b?'▲':a<b?'▼':''} ${pct(a/b-1)}</span>`;
    body+=`<h3>주별 매물 구간</h3><table class="tr wt"><tr style="color:var(--mute);font-size:12px;white-space:nowrap"><td>주</td><td>매물</td><td>최하단</td><td>최상단</td><td>하단 변동</td><td>상단 변동</td></tr>`+s.map((x,i)=>{const p=s[i+1];return `<tr><td class="num">${x.w.slice(5).replace('-','/')}${i===0?' (이번 주)':''}</td><td class="num">${x.n?x.n+'개':x.adm?'-':'대표'}</td><td class="num red">${eok(x.lo)}</td><td class="num red">${eok(x.hi)}</td><td class="num">${dd(x.lo,p&&p.lo)}</td><td class="num">${dd(x.hi,p&&p.hi)}</td></tr>`}).join('')+`</table>${s.length<2?'<p class="note">1주차 기록입니다. 매주 쌓이면 주간 변동률이 계산되어 적정 구간에 반영됩니다.</p>':''}`}
@@ -1625,6 +1625,7 @@ function renderDetail(){
    ${cc('c3','③ 현재 매물 호가 중앙값 (1주)',e.C?eok(e.C):'기록 없음',e.Craw?`실거래 기반 ${eok(e.A)} ${Math.round(e.cw*100)}% + 매물 호가 중앙값 ${eok(e.Craw)} ${Math.round((1-e.cw)*100)}%`:'매물 기록이 없어 제외')}
    ${cc('c4','④ 4주 매물 중앙값 추세',e.T==null?`${e.w5n}주 기록`:pct(e.T,2),e.Twhy)}</div>${relHTML(key)}`;
   const kb=kbOf(key);
+  if(!ADM)body=body.slice(0,body.lastIndexOf('<div class="dsec" data-sec="calc">'))+'<div hidden>';   /* 산출 근거는 관리자만 */
   body+=`</div><div class="dsec" data-sec="loan"><h3>KB부동산 시세</h3><div class="kbg">${[['lo','하한가'],['mid','일반거래가'],['hi','상한가']].map(([f,t])=>`<label>${t} (억)<input data-kb="${f}" inputmode="decimal" value="${kb[f]??''}" placeholder="-"></label>`).join('')}</div>
    <p class="note" style="margin-top:6px">${KB0[key]?`일반거래가 기본값 ${eok(KB0[key].mid)}은 KB시세 ${KB0[key].d} 기준(매매 평균가)이며 매주 갱신합니다. 다른 값을 넣으면 이 기기에만 저장됩니다.`:`이 평형은 KB시세가 없어 <a href="https://kbland.kr" target="_blank" rel="noopener" style="color:var(--ink)">KB부동산</a>에서 확인한 값을 넣어야 합니다. 이 기기에만 저장됩니다.`}</p>
    <div class="opt"><label><input type="checkbox" id="reg" ${st.reg?'checked':''}> 규제지역${c.L?(isReg(c.L)?' (이 지역 해당)':' (이 지역은 해당 없음)'):' (분당구 해당)'}</label><label><input type="checkbox" id="kfirst" ${st.first?'checked':''}> 생애최초</label></div>
@@ -1651,7 +1652,7 @@ function renderDetail(){
  <div class="facts"><div><small>준공</small><b>${c.yr?`${c.yr}년 (${age}년차)`:'확인 필요'}</b></div><div><small>세대수</small><b>${c.hh?c.hh.toLocaleString()+'세대':'확인 필요'}</b></div><div><small>평형</small><b>${ks.map(x=>Math.round(PYk(c.id+'|'+x))+'평').join(' · ')}</b></div><div><small>주소</small><b>${esc((c.L?REG[c.L].short+' ':'')+c.road)}</b></div></div>
  <div class="links"><a class="lk" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 지도</a><a class="lk" href="${NV[c.id]?`https://fin.land.naver.com/complexes/${NV[c.id]}?tab=article`:`https://search.naver.com/search.naver?query=${encodeURIComponent((c.qn||c.name)+' 매물')}`}" target="_blank" rel="noopener">네이버 부동산에서 매물 보기</a>${KBID[c.id]?`<a class="lk" href="https://kbland.kr/c/${KBID[c.id]}" target="_blank" rel="noopener">KB부동산에서 KB시세 보기</a>`:''}</div>
  <div class="dnav"><div class="seg" role="group" aria-label="평형">${ks.map(x=>`<button class="szb" data-k="${x}" aria-pressed="${x===k}"><b>${Math.round(PYk(c.id+'|'+x))}평</b><small>${AR[c.id+'|'+x]||x}㎡</small></button>`).join('')}</div>
- ${e?`<div class="stabs" role="tablist" aria-label="보기">${SECS.map(([a,b])=>`<button role="tab" data-sec-t="${a}" aria-selected="${st.sec===a}">${b}</button>`).join('')}</div>`:''}</div>
+ ${e?`<div class="stabs" role="tablist" aria-label="보기">${SECS.filter(x=>ADM||x[0]!=='calc').map(([a,b])=>`<button role="tab" data-sec-t="${a}" aria-selected="${st.sec===a}">${b}</button>`).join('')}</div>`:''}</div>
  <div class="dbody" data-cur="${st.sec}">${body}</div>
  ${e?'<div class="mcta"><button class="btn" data-ask>부리핑 상담문의</button></div>':''}`;
  if(e)requestAnimationFrame(drawDetail);
@@ -1801,7 +1802,7 @@ function renderMain(){
   <div class="htl">${tile('nw','신규 실거래',B.nw.length,'','data-bf="nw"')}${tile('hi','신고가',B.hi.length,'red','data-bf="hi"')}${tile('dn','하락 거래',B.dn.length,'grn','data-bf="dn"')}${tile('','적극 검토',cnt.g,'blu','data-vf="g"')}</div>
   ${BL?(BL.length?`<div class="nl">${bsh.map(brow).join('')}</div>${BL.length>5?`<button class="mall" data-bfall style="margin-top:0">${st.bfAll?'접기':`${BL.length}건 모두 보기`}</button>`:''}`:'<div class="empty" style="padding:14px">이 기간에 해당하는 거래가 없어요</div>'):''}
   <div class="hnote">실거래 건수는 ${f(b.from)}~${f(b.to)} 계약분 · 누르면 목록이 펼쳐져요</div></section>
- <div class="hsc">${sc('data-hloan','loan','대출·자금 계산')}${sc('data-albox','bell','매물 알림')}${sc('data-ask','ask','상담 문의')}${sc('data-v="info"','info','계산 기준')}</div>
+ <div class="hsc">${sc('data-hloan','loan','대출·자금 계산')}${sc('data-albox','bell','매물 알림')}${sc('data-ask','ask','상담 문의')}${sc('data-v="info"','info',ADM?'계산 기준':'이용 안내')}</div>
  ${favs.length?car('관심 단지','',favs.slice(0,10).map(x=>hc(x,`<span class="vp ${x.j.c}">${x.j.v}</span>`,eok(x.a),`적정 ${eok(x.e.mid)}`,'')).join(''),'<button class="hmore" data-v="saved">전체 ›</button>'):''}
  ${car(hasB?'예산 안에서 지금 볼 만한 매물':'지금 볼 만한 매물','가장 싼 호가가 추천 매수가 이하인 평형',inB.length||near.length?inB.map(x=>hotC(x)).join('')+near.map(x=>hotC(x,1)).join(''):`<div class="es" style="flex:1"><span><b>${hasB?'예산 안의 ':''}적극 매수 검토 매물이 없어요</b><span>${rg?'다른 지역을 골라 보세요':'예산을 바꿔 보세요'}</span></span></div>`,cnt.g?`<button class="hmore" data-vf="g">${cnt.g}건 전체 ›</button>`:'')}
  
@@ -2002,7 +2003,8 @@ async function admOpen(){if(!ADM){sheetBox(`<div class="osh"><b>관리자 로그
   <table class="tr dsrt" style="margin-top:8px">${Object.entries(d).filter(([k])=>k!=='이름'&&k!=='연락처').map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
   <div class="adb">${c.done_at?'':`<button class="btn" data-admcdone="${c.id}">처리 완료</button>`}<button class="btn ghost" data-admcdel="${c.id}">삭제</button></div></div>`};
  const bx=sheetBox(`<div class="osh"><b>관리자</b><button data-ownc aria-label="닫기">✕</button></div>
- <p class="osn">${esc(ADM.e)} · <button data-admout style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">로그아웃</button><br>로그인한 동안 ‘매물 호가 수정’로 저장한 값은 모든 이용자에게 적용돼요.</p>
+ <p class="osn">${esc(ADM.e)} · <button data-admout style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">로그아웃</button><br>로그인한 동안 ‘매물 호가 수정’으로 저장한 값은 모든 이용자에게 적용돼요.<br>산출 근거(단지 화면의 ‘산출 근거’ 탭, ‘계산 근거 보기’)와 계산 기준은 로그인한 관리자에게만 보여요.</p>
+ <button class="btn ghost" data-adminfo style="width:100%;margin-top:8px">계산 기준 보기</button>
  ${admPushOn()?'<p class="osn">새 신청이 오면 이 기기로 알림을 보내요. <button data-admpush="1" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">시험 알림 다시 보내기</button> · <button data-admpush="0" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">끄기</button></p>':pushOK()?'<button class="btn" data-admpush="1" style="width:100%;margin-top:10px">승인 알림 받기</button>':`<p class="osn">${pushWhy()}.</p>`}
  ${pairs.length?`<h4>가격이 맞는 매수·매도 ${pairs.length}건</h4>${pairs.map(pcard).join('')}`:''}
  <h4>상담 문의 ${cq.length}건</h4>${cq.length?cq.map(ccard).join(''):'<p class="osn">새 상담 문의가 없어요.</p>'}
@@ -2214,7 +2216,7 @@ function renderBudget(){
  <div>${fit.map(x=>`<button class="pill ok" style="width:100%;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center" data-open="${x.c.id}" data-k="${x.k}"><span><b>${esc(x.c.name)}</b><small>${PL(x.c.id,x.k)}</small></span><b class="num">${eok(x.e.mid)}</b></button>`).join('')||'<div class="empty">예산 안에 드는 평형이 없습니다.</div>'}</div>`;
 }
 function renderInfo(){
- $('v-info').innerHTML=`<h3 style="margin-top:4px">이렇게 계산합니다</h3>
+ $('v-info').innerHTML=`${ADM?`<h3 style="margin-top:4px">이렇게 계산합니다</h3>
  <ul style="padding-left:20px;color:var(--mute);font-size:15px">
  <li>① 최근 1년 실거래(40%, 1년 안에 거래가 없으면 2년): 거래마다 그 거래일부터 오늘까지의 가격 변동계수를 곱해 오늘 시점으로 환산한 뒤 중앙값. 변동계수는 같은 평형의 연속 실거래로 구한 월별 변동률을 이어 만든 지수입니다.</li>
  <li>② 최근 3개월 실거래(30%): 2건 이상이면 평균, 1건은 그 가격, 0건이면 비중을 ①③에 재배분.</li>
@@ -2225,7 +2227,7 @@ function renderInfo(){
  <li>추천 매수가 = 적정 하단, 협상 시작가 = 하단에서 구간 폭의 절반 더 낮춘 값, 최대 매수가 = 하단과 기준가의 가운데. 적정 하단보다 2% 이상 낮은 매물은 급매 후보로 표시.</li>
  <li>매물 최저 호가가 계산된 적정 하단보다 낮으면, 적정 하단을 그 최저 호가로 내립니다.</li>
  <li>역대 최고가: 국토교통부 실거래 집계(디아파트)의 면적별 최고가.</li>
- <li>적정 기준가 = 최근 1년 실거래(거래별 시점 보정 후 중앙값) 40% + 최근 3개월 실거래 평균 30% + 현재 매물 호가 중앙값(1주) 30%. 최근 4주 매물 중앙값 추세는 유의할 때만 곱해요. 구간 폭은 거래 수·가격 편차·변동성에 따라 ±2~7%. 판정: 적정 하단 이하 '적극 매수 검토', 기준가 이하 '매수 추천', 적정 상단 이하 '협상 후 매수', 역대 최고가 이하 '신중 검토', 그 위 '매수 비추천'. 저층(1~3층)은 기준가를 4% 낮춰 판정합니다.</li></ul>
+ <li>적정 기준가 = 최근 1년 실거래(거래별 시점 보정 후 중앙값) 40% + 최근 3개월 실거래 평균 30% + 현재 매물 호가 중앙값(1주) 30%. 최근 4주 매물 중앙값 추세는 유의할 때만 곱해요. 구간 폭은 거래 수·가격 편차·변동성에 따라 ±2~7%. 판정: 적정 하단 이하 '적극 매수 검토', 기준가 이하 '매수 추천', 적정 상단 이하 '협상 후 매수', 역대 최고가 이하 '신중 검토', 그 위 '매수 비추천'. 저층(1~3층)은 기준가를 4% 낮춰 판정합니다.</li></ul>`:''}
  <h3>데이터와 한계</h3>
  <p style="color:var(--mute);font-size:15px">실거래는 국토교통부 실거래가 공개시스템에서 2023년 12월 6일~2026년 12월 6일 계약분(해제 거래 제외)을 받아 넣었습니다. 연평균과 역대 최고가는 디아파트(dapt.kr) 집계를 함께 씁니다. 계약 후 30일 안에 신고되므로 최근 한 달은 덜 잡힙니다. 큰 결정 전에는 <a href="https://rt.molit.go.kr" style="color:var(--ink)">국토교통부 실거래가 공개시스템</a>에서 다시 확인하세요.</p>
  <p style="color:var(--mute);font-size:15px">서울·경기 전체 단지(단지 탭의 지역 필터)는 국토교통부 실거래가 공개 API로 받은 최근 3년 계약분만으로 계산합니다. 매물 호가가 없어 ③은 빠지고 ①②만으로 적정 기준가를 내며, 최고가는 최근 3년 안의 최고가입니다. 전용면적이 1㎡ 안팎으로 이어지는 타입은 한 평형으로 묶고, 시점 보정 지수는 시·구별로 따로 구합니다. 매주 월요일에 갱신합니다.</p>
@@ -2381,8 +2383,9 @@ document.addEventListener('click',ev=>{
   if((x=g('data-ownwd'))!=null){ownWd(x);return}
   if((x=g('data-ownrm'))!=null){st.mine=(st.mine||[]).filter(m=>m.id!==x);save();$('ownsheet').hidden=true;renderDetail();return}
   if(g('data-adm')!=null){admOpen();return}
-  if(g('data-admlogin')!=null){const b=T.closest('[data-admlogin]'),em=$('ad-e').value.trim(),pw=$('ad-p').value;if(!em||!pw){toast('이메일과 비밀번호를 넣어 주세요');return}b.disabled=true;admLogin(em,pw).then(()=>{toast('관리자로 로그인했어요');renderDetail();admOpen()},er=>{toast(er.message);b.disabled=false});return}
-  if(g('data-admout')!=null){admSet(null);$('ownsheet').hidden=true;toast('로그아웃했어요');renderDetail();return}
+  if(g('data-admlogin')!=null){const b=T.closest('[data-admlogin]'),em=$('ad-e').value.trim(),pw=$('ad-p').value;if(!em||!pw){toast('이메일과 비밀번호를 넣어 주세요');return}b.disabled=true;admLogin(em,pw).then(()=>{toast('관리자로 로그인했어요');renderAll();admOpen()},er=>{toast(er.message);b.disabled=false});return}
+  if(g('data-adminfo')!=null){$('ownsheet').hidden=true;location.hash='#info';return}
+  if(g('data-admout')!=null){admSet(null);$('ownsheet').hidden=true;toast('로그아웃했어요');if(st.sec==='calc')st.sec='sum';renderAll();return}
   if((x=g('data-admok'))!=null){T.closest('button').disabled=true;admDecide(x,true);return}
   if((x=g('data-admno'))!=null){const r=T.closest('.adc').querySelector('.adr');r.hidden=!r.hidden;if(!r.hidden)r.querySelector('input').focus();return}
   if((x=g('data-admnogo'))!=null){const v=T.closest('.adr').querySelector('input').value.trim();if(!v){toast('반려 사유를 한 줄 넣어 주세요');return}T.closest('button').disabled=true;admDecide(x,false,v);return}

@@ -87,7 +87,7 @@ def build():
                 rows += f"<dt>역대 최고가</dt><dd>{eok(e['max'])} ({esc(e['maxD'])})</dd><dt>최근 1년 거래</dt><dd>{e['n1']}건 · 신뢰도 {esc(e['conf'])}</dd>"
             else:
                 grid = ''; rows = (f"<dt>매물 호가</dt><dd>{eok(s['ask'][0])} ~ {eok(s['ask'][1])}</dd>" if s['ask'] else '') + '<dt>적정 매수가</dt><dd>실거래 부족으로 계산 안 됨</dd>'
-            cards += f"<div class=\"card\">{head}{grid}<dl>{rows}</dl><a class=\"btn\" href=\"{app}\">{s['py']}평 산출 근거·차트 보기</a></div>"
+            cards += f"<div class=\"card\">{head}{grid}<dl>{rows}</dl><a class=\"btn\" href=\"{app}\">{s['py']}평 차트·실거래 보기</a></div>"
         tr = sorted([(t[0], s['py'], t[1], t[2]) for s in c['sizes'] for t in s['tr']], reverse=True)[:12]
         trh = ('<h2>최근 실거래가</h2><table><tr><th>계약일</th><th>평형</th><th>층</th><th>거래가</th></tr>' + ''.join(f"<tr><td>{esc(a)}</td><td>{b}평</td><td>{f}층</td><td><b>{eok(p)}</b></td></tr>" for a, b, f, p in tr) + '</table>') if tr else ''
         near = [x for x in L if x['rg'] == c['rg'] and x['id'] != c['id']][:12]
@@ -95,7 +95,7 @@ def build():
         body = f"""<p class="bc"><a href="/">부리핑</a> › <a href="/apt/">단지 목록</a> › {esc(dong(c))}</p>
 <h1>{esc(c['name'])} 적정 매수가</h1><p class="meta">{esc(info)}</p><p class="meta">{esc(c['road'])} · {asof} 기준</p><p class="lead">{lead}</p>
 <h2>평형별 적정 매수가와 호가</h2>{cards}{trh}
-<h2>적정 매수가는 이렇게 계산해요</h2><p>최근 1년 실거래를 시점 보정한 중앙값(40%), 최근 3개월 실거래 평균(30%), 이번 주 매물 호가를 반영한 값(30%)을 합쳐 기준가를 만들고, 거래량과 가격 편차에 따라 ±2~7%의 적정 구간을 둡니다. 추천 매수가는 적정 구간의 하단입니다.</p>{nh}"""
+<h2>적정 매수가란</h2><p>국토교통부 실거래와 이번 주 매물 호가를 바탕으로 부리핑이 매주 산출하는 값입니다. 추천 매수가는 적정 구간의 하단입니다.</p>{nh}"""
         ld = {'@context': 'https://schema.org', '@graph': [
             {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': '부리핑', 'item': SITE + '/'}, {'@type': 'ListItem', 'position': 2, 'name': '단지 목록', 'item': SITE + '/apt/'}, {'@type': 'ListItem', 'position': 3, 'name': c['name'], 'item': f"{SITE}/apt/{c['id']}/"}]},
             {'@type': 'ApartmentComplex', 'name': c['name'], 'url': f"{SITE}/apt/{c['id']}/", 'address': {'@type': 'PostalAddress', 'addressCountry': 'KR', 'addressRegion': '경기도', 'addressLocality': gu(c), 'streetAddress': c['road']}, **({'numberOfAccommodationUnits': c['hh']} if c.get('hh') else {})}]}
