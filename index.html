@@ -555,7 +555,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796831932';
+const VER='1796832051';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1868,6 +1868,7 @@ function ownForm(key){const[id,k]=key.split('|'),c=byId(id);Object.assign(OF,{ke
  const seg=(f,vals)=>`<div class="oseg" data-ofs="${f}">${vals.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${OF[f]===v}">${t}</button>`).join('')}</div>`;
  const file=(attr,t)=>`<label class="oph"><input type="file" accept="image/*" ${attr} hidden><i></i><span>${t}</span></label>`;
  sheetBox(`<div class="osh"><b>매물 등록</b><button data-ownc aria-label="닫기">✕</button></div>
+ <p class="osn" style="margin:0 0 6px;font-weight:700;color:var(--ink)">부리핑의 공인중개사가 직접 매칭된 매물을 중개합니다.</p>
  <p class="osn"><b>${esc(c.name)} ${PL(id,k)}</b><br>등기권리증으로 소유자 확인을 마친 뒤 게시되고, 이 평형의 매물 호가에 함께 반영돼요. 게시 기간은 승인 후 4주이고, 끝나기 5일 전부터 연장할 수 있어요.</p>
  <h4>매물 정보</h4>
  <div class="og2"><label class="ofl">매도 희망가 (억)<input id="of-p" inputmode="decimal" placeholder="예: 12.5"></label><label class="ofl">휴대폰번호<input id="of-tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
@@ -1928,6 +1929,7 @@ const buysOf=key=>(st.buys||[]).filter(m=>m.key===key&&MST[m.s]);
 const BF={};
 function buyForm(key){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);Object.assign(BF,{key,move:'',busy:false});
  sheetBox(`<div class="osh"><b>매수 등록</b><button data-ownc aria-label="닫기">✕</button></div>
+ <p class="osn" style="margin:0 0 6px;font-weight:700;color:var(--ink)">부리핑의 공인중개사가 직접 매칭된 매물을 중개합니다.</p>
  <p class="osn"><b>${esc(c.name)} ${PL(id,k)}</b><br>이 평형을 사고 싶은 조건을 남겨 주세요. 부리핑이 확인한 뒤 대기 목록에 올리고, 조건에 맞는 매물이 나오면 연락드려요. 등록 기간은 반영 후 4주이고, 끝나기 5일 전부터 연장할 수 있어요.${e?`<br>부리핑 추천 매수가는 <b>${eok(e.rec)}</b>, 적정 상한은 <b>${eok(e.max)}</b>이에요.`:''}</p>
  <h4>매수 희망 조건</h4>
  <div class="og2"><label class="ofl">매수 희망가 (억)<input id="bf-p" inputmode="decimal" placeholder="예: 18.5"></label><label class="ofl">휴대폰번호<input id="bf-tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
