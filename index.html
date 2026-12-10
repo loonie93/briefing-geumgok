@@ -484,6 +484,9 @@ i.zg{background:var(--mintk)}i.zb{background:#5eb8ae;margin:0}i.zy{background:va
 .chd .mt{font-size:11px;color:var(--mute);font-weight:500}
 .chd .cx{position:absolute;top:-6px;right:-2px;border:0;background:none;color:var(--mute);font-size:13px;cursor:pointer;padding:2px}
 .csum{background:var(--mint);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 10px}
+.noask{display:inline-block;font-size:13.5px;font-weight:700;color:var(--mute);background:var(--bg);border:1px dashed var(--line);border-radius:99px;padding:5px 12px}
+.noasks{display:block;font-size:13px;line-height:1.5;color:var(--mute);margin-top:2px}
+.nvlk{display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;color:var(--mintk);text-decoration:none}
 .dha{display:flex;align-items:center;gap:6px;flex:none}
 .dh .ib{width:38px;height:38px;margin:0;border-radius:50%;background:var(--panel);color:var(--ink);transition:transform .12s,background .2s,color .2s;-webkit-tap-highlight-color:transparent}
 .dh .ib:active,.dh .back:active{transform:scale(.9)}
@@ -582,7 +585,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796913653';
+const VER='1796913846';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1619,10 +1622,10 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
  if(!e){const hh=HIST[key];body=`<div class="hero"><div class="k">${PL(c.id,k)}</div><div class="sum"><div class="srow"><span class="lab">매물 호가</span><span class="val">${L.length?`<b class="num red">${eok(L[0].p)}${L.length>1?' ~ '+eok(L[L.length-1].p):''}</b>`:'<span class="mute">기록 없음</span>'}</span><span class="sub"></span></div><div class="srow"><span class="lab">적정 매수가</span><span class="val"><span class="mute">계산 안 함</span></span><span class="sub">최근 2년 실거래가 없어 적정가를 내지 않았습니다</span></div>${hh?`<div class="srow"><span class="lab">역대 최고가</span><span class="val"><b class="num">${eok(hh.mx[0])}</b></span><span class="sub">${hh.mx[1].slice(2).replace(/-/g,'.')} · 넘으면 매수 포기</span></div>`:''}</div></div>`}
  else{
   const lo=L.length?L[0].p:null,hi=L.length?L[L.length-1].p:null,exc=L.length&&lo>e.max;
-  const askLine=(!L.length?'<span class="mute">기록 없음</span>':`<b class="num red">${eok(lo)}${hi>lo?' ~ '+eok(hi):''}</b>`)+mineOf(key).map(m=>`<button class="ownb my" data-ownmy="${m.id}">내 등록 매물 · ${MST[m.s]} ›</button>`).join('')+(BST[key]?`<span class="byb">매수 대기 ${BST[key].n}명 · 희망가 ${eok(BST[key].lo)}${BST[key].hi>BST[key].lo?' ~ '+eok(BST[key].hi):''}</span>`:'')+buysOf(key).map(m=>`<button class="ownb my" data-buymy="${m.id}">내 매수 등록 · ${m.s==='approved'?'대기 중':MST[m.s]} ›</button>`).join('')+L.filter(l=>l.own).map(l=>`<button class="ownb" data-ownv="${l.own.oid}">소유자 등록 매물 · ${eok(l.p)} ›</button>`).join('');
+  const askLine=(!L.length?'<span class="noask">아직 수집 전</span>':`<b class="num red">${eok(lo)}${hi>lo?' ~ '+eok(hi):''}</b>`)+mineOf(key).map(m=>`<button class="ownb my" data-ownmy="${m.id}">내 등록 매물 · ${MST[m.s]} ›</button>`).join('')+(BST[key]?`<span class="byb">매수 대기 ${BST[key].n}명 · 희망가 ${eok(BST[key].lo)}${BST[key].hi>BST[key].lo?' ~ '+eok(BST[key].hi):''}</span>`:'')+buysOf(key).map(m=>`<button class="ownb my" data-buymy="${m.id}">내 매수 등록 · ${m.s==='approved'?'대기 중':MST[m.s]} ›</button>`).join('')+L.filter(l=>l.own).map(l=>`<button class="ownb" data-ownv="${l.own.oid}">소유자 등록 매물 · ${eok(l.p)} ›</button>`).join('');
   const AW=askW(key),uaOn=uaEdit===key;
-  const askSub=(AW&&AW.src==='user'?(AW.adm?'':'직접 입력한 호가로 계산했어요'):AW&&AW.src==='kb'?`이번 주 매물이 없어 KB시세 하한가~상한가(${AW.w.slice(5).replace('-','/')} 기준)를 적용했어요`:A?(A.n?'':'네이버 지도 대표 호가'):'매물 기록 없음')
-   +((OREG&&!c.L)||(askEditable(key)&&!uaOn)?`<div class="akb">${OREG&&!c.L?`<button class="ownreg" data-ownreg="${key}">매물 등록</button><button class="ownreg buy" data-buyreg="${key}">매수 등록</button>`:''}${askEditable(key)&&!uaOn?'<button class="albtn" data-uaedit>매물 호가 수정</button>':''}</div>`:'')
+  const askSub=(AW&&AW.src==='user'?(AW.adm?'':'직접 입력한 호가로 계산했어요'):AW&&AW.src==='kb'?`이번 주 매물이 없어 KB시세 하한가~상한가(${AW.w.slice(5).replace('-','/')} 기준)를 적용했어요`:A?(A.n?'':'네이버 지도 대표 호가'):`<span class="noasks">이 평형은 매물 호가를 아직 모으지 못했어요. 아래 적정가는 국토부 실거래만으로 계산한 값이에요.</span><a class="nvlk" href="https://search.naver.com/search.naver?query=${encodeURIComponent((c.qn||c.name)+' 매물')}" target="_blank" rel="noopener">네이버에서 매물 보기 ›</a>`)
+   +((OREG&&!c.L)||(askEditable(key)&&!uaOn)?`<div class="akb">${OREG&&!c.L?`<button class="ownreg" data-ownreg="${key}">매물 등록</button><button class="ownreg buy" data-buyreg="${key}">매수 등록</button>`:''}${askEditable(key)&&!uaOn?`<button class="albtn" data-uaedit>${L.length?'매물 호가 수정':'본 호가 직접 입력'}</button>`:''}</div>`:'')
    +(uaOn?`<div class="uaf"><label>최저 매물 호가 (억)<input id="ualo" inputmode="decimal" value="${AW?AW.lo:''}"></label><label>최고 매물 호가 (억)<input id="uahi" inputmode="decimal" value="${AW?AW.hi:''}"></label><label>매물 건수<input id="uan" inputmode="numeric" value="${AW&&AW.src!=='kb'&&AW.n?AW.n:''}"></label><span><button class="albtn on" data-uasave>적용</button>${(ADM?AOV[key]:st.ua&&st.ua[key])?'<button class="albtn" data-uareset>원래 값으로</button>':''}<button class="albtn" data-uacancel>닫기</button></span><p class="note">넣은 최저 호가와 최고 호가의 가운데 값으로 적정 기준가를 다시 계산해요. 매물 건수는 표본 신뢰도에 반영돼요. ${ADM?'<b>관리자로 로그인해 있어 모든 이용자에게 적용돼요.</b>':'이 기기에만 저장됩니다.'}</p></div>`:'');
   /* 판정은 최저가, 중위값에 가장 가까운 매물, 최고가 세 가지만 */
   const vsel=(()=>{const n=L.length;if(n<=1)return L.map(l=>[l,'호가']);if(n===2)return[[L[0],'최저'],[L[1],'최고']];const ps=L.map(l=>l.p).slice().sort((x,y)=>x-y),m=n%2?ps[(n-1)/2]:(ps[n/2-1]+ps[n/2])/2;let bi=1;for(let i=1;i<n-1;i++)if(Math.abs(L[i].p-m)<Math.abs(L[bi].p-m))bi=i;return[[L[0],'최저'],[L[bi],'중위'],[L[n-1],'최고']]})();
@@ -1637,7 +1640,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    <div class="zl">${cl.map((c,i)=>bs[i+1]-bs[i]<=0&&i===3?'':`<span class="${i===cur?'on':''}"><i class="z${c}"></i><b>${nm[i]}</b><small class="num">${rg[i]}</small></span>`).join('')}</div></div>`})();
   const r0=e.raw[0],bri=(()=>{const d=lo!=null&&r0?lo/r0.p-1:null,t=[];
    if(d!=null)t.push(`현재 최저 호가 <b>${eok(lo)}</b>는 최근 실거래가 ${eok(r0.p)}(${r0.d.slice(2).replace(/-/g,'.')}, ${r0.f}층)${Math.abs(d)<.0005?'와 같아요.':`보다 <b class="${d>0?'red':'grn'}">${pct(d)}</b> ${d>0?'높아요':'낮아요'}.`}`);else if(r0)t.push(`최근 실거래가는 ${eok(r0.p)}(${r0.d.slice(2).replace(/-/g,'.')}, ${r0.f}층)예요.`);
-   t.push(`최근 1년 실거래 ${e.n}건과 이번 주 매물 호가로 본 적정 매수 검토 범위는 <b>${eok(e.lo)}~${eok(e.hi)}</b>, 추천 매수가는 <b>${eok(e.rec)}</b>예요.`);
+   t.push(`최근 1년 실거래 ${e.n}건${L.length?'과 이번 주 매물 호가':''}${L.length?'로':'으로'} 본 적정 매수 검토 범위는 <b>${eok(e.lo)}~${eok(e.hi)}</b>, 추천 매수가는 <b>${eok(e.rec)}</b>예요.`);
    if(j0)t.push(j0.c==='g'||j0.c==='b'?`지금 가장 싼 매물은 적정 기준가 이하라 <b>${j0.v}</b> 구간이에요.`:j0.c==='y'?`지금 가장 싼 매물은 적정 상단 안쪽이라 <b>${eok(e.neg)}</b>부터 협상해 볼 만해요.`:`지금 가장 싼 매물도 적정 구간을 넘어 <b>${j0.v}</b> 구간이에요. ${eok(e.maxb)} 아래로 내려오는지 지켜보세요.`);
    return `<div class="bri"><div class="zh">부리핑 가격 브리핑</div><p>${t.join(' ')}</p><div class="brf"><span>분석 신뢰도</span><b>${e.conf} · 1년 거래 ${e.n}건</b></div></div>`})();
   const ex=x=>e.parts.find(p=>p[0]===x)?Math.round(W3[x]/e.sw*100)+'%':'제외';
@@ -1695,7 +1698,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
   ${(()=>{const on=st.cmp&&st.cmp.some(x=>x.id===c.id&&x.k===k);return `<button class="ib cmpb" data-cmpadd="${c.id}|${k}" aria-pressed="${!!on}" aria-label="${on?'비교 탭에서 보기':'비교에 담기'}" title="${on?'비교 중 · 눌러서 비교 탭 보기':'비교에 담기'}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.8" y="11" width="4.4" height="9.5" rx="1.3"/><rect x="9.800" y="5" width="4.4" height="15.5" rx="1.3"/>${on?'<path d="m15.5 13.5 2 2 3.5-4"/>':'<path d="M18.5 10.5v6M15.5 13.5h6"/>'}</svg></button>`})()}
   <button class="heart ib" data-fav="${c.id}" aria-pressed="${fav}" aria-label="관심 단지" title="관심 단지">${fav?H:H0}</button></div></div>
  <h2 class="dname">${esc(c.name)}</h2>
- <div class="facts"><div><small>준공</small><b>${c.yr?`${c.yr}년 (${age}년차)`:'확인 필요'}</b></div><div><small>세대수</small><b>${c.hh?c.hh.toLocaleString()+'세대':'확인 필요'}</b></div><div><small>평형</small><b>${ks.map(x=>Math.round(PYk(c.id+'|'+x))+'평').join(' · ')}</b></div><div><small>주소</small><b>${esc((c.L?REG[c.L].short+' ':'')+c.road)}</b></div></div>
+ <div class="facts"><div><small>준공</small><b>${c.yr?`${c.yr}년 (${age}년차)`:'확인 필요'}</b></div><div><small>${c.hh?'세대수':'최근 1년 거래'}</small><b>${c.hh?c.hh.toLocaleString()+'세대':(()=>{let n=0;const t0=+TODAY-365*864e5;Object.values(c.t).forEach(a=>a.forEach(t=>{if(+new Date(t[0])>=t0)n++}));return n+'건'})()}</b></div><div><small>평형</small><b>${ks.map(x=>Math.round(PYk(c.id+'|'+x))+'평').join(' · ')}</b></div><div><small>주소</small><b>${esc((c.L?REG[c.L].short+' ':'')+c.road)}</b></div></div>
  <div class="links"><a class="lk" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 지도</a><a class="lk" href="${NV[c.id]?`https://fin.land.naver.com/complexes/${NV[c.id]}?tab=article`:`https://search.naver.com/search.naver?query=${encodeURIComponent((c.qn||c.name)+' 매물')}`}" target="_blank" rel="noopener">네이버 매물</a>${KBID[c.id]?`<a class="lk" href="https://kbland.kr/c/${KBID[c.id]}" target="_blank" rel="noopener">KB시세</a>`:''}</div>
  <div class="dnav"><div class="seg" role="group" aria-label="평형">${ks.map(x=>`<button class="szb" data-k="${x}" aria-pressed="${x===k}"><b>${Math.round(PYk(c.id+'|'+x))}평</b><small>${AR[c.id+'|'+x]||x}㎡</small></button>`).join('')}</div>
  ${e?`<div class="stabs" role="tablist" aria-label="보기">${SECS.filter(x=>x[0]!=='calc').map(([a,b])=>`<button role="tab" data-sec-t="${a}" aria-selected="${st.sec===a}">${b}</button>`).join('')}</div>`:''}</div>
