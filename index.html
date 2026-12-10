@@ -54,9 +54,9 @@ button{cursor:pointer}
  .row1 .bchip{display:inline-flex}
  #mapwrap{height:calc(100dvh - 250px)!important;min-height:420px}
  .top{padding-top:max(10px,env(safe-area-inset-top))}
- .dh{position:sticky;top:0;z-index:25;background:var(--bg);margin:-14px -16px 0;padding:max(4px,env(safe-area-inset-top)) 6px 4px;border-bottom:1px solid transparent}
- .dt{display:block;font-weight:800;font-size:16px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px;min-width:0}
- .dh{gap:0}.dh .ib{width:38px}.dh .back{width:40px}
+ .dh{position:sticky;top:0;z-index:25;margin:-14px -16px 0;padding:max(6px,env(safe-area-inset-top)) 12px 6px 6px;gap:2px;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+ .dt{display:block;font-weight:800;font-size:17px;letter-spacing:-.02em;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px 0 0;min-width:0}
+ .dh .back{width:40px;height:40px;border-radius:50%}
  .dname{font-size:24px;margin-top:6px}
  .facts{margin:10px 0}.facts div{padding:8px 10px}.facts b{font-size:14px}
  .links .lk{flex:1;justify-content:center;min-height:40px;font-size:13px}
@@ -484,7 +484,14 @@ i.zg{background:var(--mintk)}i.zb{background:#5eb8ae;margin:0}i.zy{background:va
 .chd .mt{font-size:11px;color:var(--mute);font-weight:500}
 .chd .cx{position:absolute;top:-6px;right:-2px;border:0;background:none;color:var(--mute);font-size:13px;cursor:pointer;padding:2px}
 .csum{background:var(--mint);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 10px}
-.cmpb{width:auto!important;padding:0 10px!important;font-size:13px;border-radius:99px!important;border:1px solid var(--line)!important}
+.dha{display:flex;align-items:center;gap:6px;flex:none}
+.dh .ib{width:38px;height:38px;margin:0;border-radius:50%;background:var(--panel);color:var(--ink);transition:transform .12s,background .2s,color .2s;-webkit-tap-highlight-color:transparent}
+.dh .ib:active,.dh .back:active{transform:scale(.9)}
+.dh .ib svg{width:19px;height:19px}
+.dh .cmpb[aria-pressed=true]{background:var(--mint);color:var(--mintk)}
+.dh .heart[aria-pressed=true]{background:color-mix(in srgb,var(--hot) 14%,transparent);color:var(--hot)}
+.dh .heart[aria-pressed=true] svg{animation:hpop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hpop{from{transform:scale(.6)}}
 .slot{display:grid;grid-template-columns:28px minmax(0,1.6fr) minmax(0,1fr) 36px;gap:6px;align-items:center;margin-bottom:8px}
 .slot b{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:14px}
 .slot select{width:100%;font-size:15px;padding:10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
@@ -575,7 +582,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796913221';
+const VER='1796913653';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1681,11 +1688,12 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    <p class="note">국토교통부 실거래가 공개시스템의 2023.12.06~2026.12.06 계약분(계약일 기준, 해제된 거래 제외)이에요. 신고 기한이 30일이라 최근 한 달 거래는 더 늘어날 수 있어요. 연평균은 실거래 집계(디아파트) 기준이에요.</p></div>`;
  }
  el.innerHTML=`
- <div class="dh"><button class="back" id="back" aria-label="목록으로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 5-7 7 7 7"/></svg></button><span class="sp dt">${esc(short(c.name))}</span>
-  <button class="ib" data-brand aria-label="홈으로"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg></button>
-  <button class="ib" id="share" aria-label="링크 복사"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></button>
-  <button class="ib cmpb" data-cmpadd="${c.id}|${k}" aria-label="비교 담기">${st.cmp&&st.cmp.some(x=>x.id===c.id&&x.k===k)?'<b>비교 중</b>':'<b>+ 비교</b>'}</button>
-  <button class="heart ib" data-fav="${c.id}" aria-pressed="${fav}" aria-label="관심 단지">${fav?H:H0}</button></div>
+ <div class="dh"><button class="back" id="back" aria-label="목록으로"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><span class="sp dt">${esc(short(c.name))}</span>
+  <div class="dha">
+  <button class="ib" data-brand aria-label="홈으로" title="홈으로"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.8 12 4l8 6.8V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.8 20.5V15h4.4v5.5"/></svg></button>
+  <button class="ib" id="share" aria-label="공유하기" title="공유하기"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="m7.5 8 4.5-4.5L16.5 8"/><path d="M5 12.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6"/></svg></button>
+  ${(()=>{const on=st.cmp&&st.cmp.some(x=>x.id===c.id&&x.k===k);return `<button class="ib cmpb" data-cmpadd="${c.id}|${k}" aria-pressed="${!!on}" aria-label="${on?'비교 탭에서 보기':'비교에 담기'}" title="${on?'비교 중 · 눌러서 비교 탭 보기':'비교에 담기'}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.8" y="11" width="4.4" height="9.5" rx="1.3"/><rect x="9.800" y="5" width="4.4" height="15.5" rx="1.3"/>${on?'<path d="m15.5 13.5 2 2 3.5-4"/>':'<path d="M18.5 10.5v6M15.5 13.5h6"/>'}</svg></button>`})()}
+  <button class="heart ib" data-fav="${c.id}" aria-pressed="${fav}" aria-label="관심 단지" title="관심 단지">${fav?H:H0}</button></div></div>
  <h2 class="dname">${esc(c.name)}</h2>
  <div class="facts"><div><small>준공</small><b>${c.yr?`${c.yr}년 (${age}년차)`:'확인 필요'}</b></div><div><small>세대수</small><b>${c.hh?c.hh.toLocaleString()+'세대':'확인 필요'}</b></div><div><small>평형</small><b>${ks.map(x=>Math.round(PYk(c.id+'|'+x))+'평').join(' · ')}</b></div><div><small>주소</small><b>${esc((c.L?REG[c.L].short+' ':'')+c.road)}</b></div></div>
  <div class="links"><a class="lk" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 지도</a><a class="lk" href="${NV[c.id]?`https://fin.land.naver.com/complexes/${NV[c.id]}?tab=article`:`https://search.naver.com/search.naver?query=${encodeURIComponent((c.qn||c.name)+' 매물')}`}" target="_blank" rel="noopener">네이버 매물</a>${KBID[c.id]?`<a class="lk" href="https://kbland.kr/c/${KBID[c.id]}" target="_blank" rel="noopener">KB시세</a>`:''}</div>
@@ -2547,7 +2555,7 @@ document.addEventListener('click',ev=>{
  const sk=ev.target.closest('.seg [data-k]');if(sk&&st.det){go('#d-'+st.det.id+'-'+sk.dataset.k);return}
  const o=ev.target.closest('[data-open]');if(o){go('#d-'+o.dataset.open+(o.dataset.k?'-'+o.dataset.k:''));return}
  if(ev.target.closest('#back')){history.length>1?history.back():go('#'+st.view);return}
- if(ev.target.closest('#share')){const u=location.href;navigator.clipboard?.writeText(u).then(()=>toast('링크를 복사했습니다'),()=>toast(u));return}
+ if(ev.target.closest('#share')){const u=location.href,cp=()=>navigator.clipboard?.writeText(u).then(()=>toast('링크를 복사했어요'),()=>toast(u));if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:document.title,url:u}).catch(e=>{if(e&&e.name!=='AbortError')cp()});else cp();return}
  if(ev.target.closest('[data-tall]')){st.tall=!st.tall;const c=byId(st.det.id),e=eg(c.id,st.det.k);$('trlist').innerHTML=tradeList(e);return}
  const ty=ev.target.closest('[data-tyr]');if(ty){st.tyr=+ty.dataset.tyr;save();document.querySelectorAll('[data-tyr]').forEach(x=>x.setAttribute('aria-pressed',x===ty));const c=byId(st.det.id),e=eg(c.id,st.det.k);$('trbox').innerHTML=tradeHTML(e);$('trlist').innerHTML=tradeList(e);drawTR(e);return}
  const yb=ev.target.closest('[data-yrs]');if(yb){st.yrs=+yb.dataset.yrs;save();document.querySelectorAll('[data-yrs]').forEach(x=>x.setAttribute('aria-pressed',x===yb));drawDetail();return}
