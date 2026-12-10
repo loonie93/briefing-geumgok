@@ -265,7 +265,6 @@ body.det .bnav{display:none}
 
 <div class="app">
 <div class="pane" id="listpane">
- <div class="inst" id="inst" hidden><img src="icon-192.png" alt=""><div class="tx"><b>부리핑을 앱으로 쓰기</b><span id="inst-t">홈 화면에 추가하면 앱처럼 바로 열 수 있어요.</span></div><button class="btn" id="inst-b" hidden>설치</button><button class="x" id="inst-x" aria-label="닫기">×</button></div>
  <section class="view" id="v-main"></section>
  <section class="view" id="v-home">
   <div class="seg" style="margin:0 0 10px" role="group" aria-label="보기 방식"><button id="m-c">단지별</button><button id="m-p">평형별 비교</button></div>
@@ -564,7 +563,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796912721';
+const VER='1796912869';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1800,7 +1799,7 @@ function renderMain(){
  const inRg=c=>!rg||rg===cityOf(c)||rg===rgOf(c),lab=x=>x===''?'전체':x==='성남'?'분당':x==='용인'?'용인 수지·기흥':x.endsWith('동')?x:x+'동';
  const all=[];D.filter(inRg).forEach(c=>Object.keys(c.t).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(!e||!L.length)return;const j=judge(e,L[0],L[0].p);all.push({c,k,e,L,j,a:L[0].p,b:L[L.length-1].p})}));
  const cnt={g:0,b:0,y:0,n:0,r:0};all.forEach(x=>cnt[x.j.c]++);
- const hot=all.filter(x=>x.j.c==='g'),cf=x=>({높음:0,보통:1,낮음:2})[x.e.conf]??2,inB=!hasB?hot.slice().sort((x,y)=>cf(x)-cf(y)||(x.a/x.e.mid)-(y.a/y.e.mid)).slice(0,8):hot.filter(x=>x.a<=cap).sort((x,y)=>y.a-x.a).slice(0,8),near=!hasB?[]:hot.filter(x=>x.a>cap).sort((x,y)=>x.a-y.a).slice(0,3);
+ const hot=all.filter(x=>x.j.c==='g'&&x.L[0].src!=='kb'&&x.e.conf!=='낮음'),cf=x=>({높음:0,보통:1,낮음:2})[x.e.conf]??2,inB=!hasB?hot.slice().sort((x,y)=>cf(x)-cf(y)||(x.a/x.e.mid)-(y.a/y.e.mid)).slice(0,8):hot.filter(x=>x.a<=cap).sort((x,y)=>y.a-x.a).slice(0,8),near=!hasB?[]:hot.filter(x=>x.a>cap).sort((x,y)=>x.a-y.a).slice(0,3);
  const nPy=D.reduce((s,c)=>s+Object.keys(c.t).length,0);
  const b=brief(),S=regStat(rg),inBr=x=>!rg||rg===x.city||rg===x.rg,B={nw:b.nw.filter(inBr),hi:b.hi.filter(inBr),dn:b.dn.filter(inBr)},f=d=>`${d.getMonth()+1}/${d.getDate()}`;
  const rgs=RGS.filter(x=>D.some(c=>rgOf(c)===x));
@@ -2202,7 +2201,7 @@ function renderCmp(){
  const full=its.length>=3;
  const picker=full?'':`<div class="cpick" id="cpickbox"><input id="cq" type="search" placeholder="단지·동 이름으로 추가 (예: 정자)" autocomplete="off" value="${esc(st.cq||'')}"><div id="cpl">${cmpPicks(st.cq)}</div>${!st.cq&&!(st.fav||[]).length?'<p class="note" style="margin:6px 2px 0">단지 상세 화면의 <b>비교 담기</b> 버튼으로도 추가할 수 있어요.</p>':''}</div>`;
  if(!its.length){
-  const sug=[];D.forEach(c=>Object.keys(c.t).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(e&&L.length&&(!cap||e.mid<=cap)){const j=judge(e,L[0],L[0].p);if(j.c==='g')sug.push({c,k,d:L[0].p-e.mid})}}));sug.sort((a,b)=>a.d-b.d);
+  const sug=[];D.forEach(c=>Object.keys(c.t).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(e&&L.length&&L[0].src!=='kb'&&e.conf!=='낮음'&&(!cap||e.mid<=cap)){const j=judge(e,L[0],L[0].p);if(j.c==='g')sug.push({c,k,d:L[0].p-e.mid})}}));sug.sort((a,b)=>a.d-b.d);
   $('v-cmp').innerHTML=`<h3 style="margin-top:4px">평형 비교</h3><p class="csub">고민 중인 평형을 최대 3개까지 나란히 놓고 비교해요.</p>${picker}
   ${sug.length?`<h3 style="font-size:16px;margin-top:18px">이런 조합은 어때요? <small style="color:var(--mute);font-weight:600">${cap?'예산 안 ':''}적극 검토</small></h3><div class="nl" style="margin-bottom:10px">${sug.slice(0,3).map(x=>`<button data-open="${x.c.id}" data-k="${x.k}"><span><b style="font-size:15px">${esc(x.c.name)}</b><small>${PL(x.c.id,x.k)}</small></span><span class="pr"><b class="num">${eok(x.d+eg(x.c.id,x.k).mid)}</b><span style="color:var(--mintk)">적정가보다 ${eok(-x.d)} 낮음</span></span></button>`).join('')}</div><button class="btn" data-csug="${sug.slice(0,3).map(x=>x.c.id+'|'+x.k).join(',')}" style="width:100%">이 3곳 비교하기</button>`:''}`;
   return;
@@ -2599,18 +2598,6 @@ new Set([FF().rn,...(st.fav||[]).map(rkOf),...(st.cmp||[]).map(x=>rkOf(x.id)),..
 /* 홈 화면 앱(PWA): 오프라인 저장 + 설치 안내 */
 (()=>{
  if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
- const box=document.getElementById('inst'),btn=document.getElementById('inst-b'),txt=document.getElementById('inst-t');
- if(!box)return;
- const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
- let off=false;try{off=localStorage.getItem('inst-off')==='1'}catch(e){}
- if(standalone||off)return;
- const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- let ev=null;
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;btn.hidden=false;box.hidden=false});
- if(ios){txt.textContent=/CriOS|FxiOS|KAKAOTALK|NAVER/.test(ua)?'Safari로 열어서 공유 버튼 → "홈 화면에 추가"를 누르세요.':'공유 버튼(또는 ⋯ 메뉴) → "홈 화면에 추가"를 누르세요.';box.hidden=false}
- btn.onclick=async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice}catch(e){}ev=null;box.hidden=true};
- document.getElementById('inst-x').onclick=()=>{box.hidden=true;try{localStorage.setItem('inst-off','1')}catch(e){}};
- addEventListener('appinstalled',()=>{box.hidden=true});
 })();
 </script>
 </body>
