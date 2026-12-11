@@ -4,6 +4,9 @@ on:
     - cron: '0 21 * * 0'   # 매주 월요일 06:00 KST
   workflow_dispatch:
     inputs:
+      idxonly:
+        description: '주간 매매가격지수만 받기 (true/false)'
+        default: 'false'
       months:
         description: '다시 받을 개월 수'
         default: '3'
@@ -25,11 +28,18 @@ jobs:
         with:
           python-version: '3.12'
       - name: 국토부 실거래 받아서 반영
+        if: ${{ github.event.inputs.idxonly != 'true' }}
         env:
           MOLIT_KEY: ${{ secrets.MOLIT_KEY }}
           KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
         run: python3 scripts/update_rt.py ${{ github.event.inputs.months || '3' }} ${{ github.event.inputs.rebuild == 'true' && '--rebuild' || '' }}
+      - name: 한국부동산원 주간 매매가격지수 받기
+        continue-on-error: true
+        env:
+          REB_KEY: ${{ secrets.REB_KEY }}
+        run: python3 scripts/update_idx.py
       - name: 단지별 페이지·사이트맵 다시 만들기
+        if: ${{ github.event.inputs.idxonly != 'true' }}
         continue-on-error: true
         run: |
           pip install -q playwright
@@ -39,6 +49,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           git add index.html version.txt data/rt apt sitemap.xml market.json
+          [ -d data/idx ] && git add data/idx
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -95,7 +95,7 @@ def build():
         body = f"""<p class="bc"><a href="/">부리핑</a> › <a href="/apt/">단지 목록</a> › {esc(dong(c))}</p>
 <h1>{esc(c['name'])} 적정 매수가</h1><p class="meta">{esc(info)}</p><p class="meta">{esc(c['road'])} · {asof} 기준</p><p class="lead">{lead}</p>
 <h2>평형별 적정 매수가</h2>{cards}{trh}
-<h2>적정 매수가란</h2><p>국토교통부 실거래(최근 1년 시점 보정 중앙값 70% + 최근 3개월 평균 30%)로 부리핑이 매주 산출하는 값입니다. 추천 매수가는 적정 기준가입니다.</p>{nh}"""
+<h2>적정 매수가란</h2><p>국토교통부 실거래(최근 1년 시점 보정 중앙값 40% + 최근 3개월 평균 30%)와 한국부동산원 주간 아파트 매매가격지수 변동률(30%)로 부리핑이 매주 산출하는 값입니다. 추천 매수가는 적정 기준가입니다.</p>{nh}"""
         ld = {'@context': 'https://schema.org', '@graph': [
             {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': '부리핑', 'item': SITE + '/'}, {'@type': 'ListItem', 'position': 2, 'name': '단지 목록', 'item': SITE + '/apt/'}, {'@type': 'ListItem', 'position': 3, 'name': c['name'], 'item': f"{SITE}/apt/{c['id']}/"}]},
             {'@type': 'ApartmentComplex', 'name': c['name'], 'url': f"{SITE}/apt/{c['id']}/", 'address': {'@type': 'PostalAddress', 'addressCountry': 'KR', 'addressRegion': '경기도', 'addressLocality': gu(c), 'streetAddress': c['road']}, **({'numberOfAccommodationUnits': c['hh']} if c.get('hh') else {})}]}
