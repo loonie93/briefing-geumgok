@@ -94,7 +94,7 @@ def lawd_map(s):
     for r in idx['regions']:
         full = f"{r['sido']} {r['name']}"
         city = f"{r['sido']} {r['name'].split()[0]}"
-        nm = full if full in s else city if city in s else None
+        nm = full if full in s else city if city in s else r['sido'] if r['sido'] in s else None  # 주간 조사에 없는 군 지역은 시·도 지수로
         if nm:
             m[r['k']] = nm
         else:
