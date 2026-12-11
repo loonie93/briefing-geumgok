@@ -588,7 +588,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797005935';
+const VER='1797005995';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,12);
@@ -2475,7 +2475,7 @@ function renderInfo(){
  <p style="color:var(--mute);font-size:15px">실거래는 국토교통부 실거래가 공개시스템에서 2023년 12월 6일~2026년 12월 6일 계약분(해제 거래 제외)을 받아 넣었습니다. 연평균과 역대 최고가는 디아파트(dapt.kr) 집계를 함께 씁니다. 계약 후 30일 안에 신고되므로 최근 한 달은 덜 잡힙니다. 큰 결정 전에는 <a href="https://rt.molit.go.kr" style="color:var(--ink)">국토교통부 실거래가 공개시스템</a>에서 다시 확인하세요.</p>
  <p style="color:var(--mute);font-size:15px">수도권 전체 단지(단지 탭의 지역 필터)는 국토교통부 실거래가 공개 API로 받은 최근 3년 계약분만으로 계산합니다. 계산 방식은 같고, 최고가는 최근 3년 안의 최고가입니다. 전용면적이 1㎡ 안팎으로 이어지는 타입은 한 평형으로 묶고, 시점 보정 지수는 시·구별로 따로 구합니다. 매주 월요일에 갱신합니다.</p>
  <p style="color:var(--mute);font-size:15px">청솔마을주공6단지는 실거래 자료를 찾지 못해 빠졌습니다.</p>
- <p class="note">부리핑은 공개 자료에 근거한 참고 정보이며 중개·대출 상담이 아닙니다. 매수 결정과 책임은 이용자에게 있습니다.</p><p style="text-align:center;margin-top:18px"><a href="privacy.html" style="color:var(--mute);font-size:12px;margin-right:6px">개인정보처리방침</a><button data-adm style="border:0;background:none;color:var(--mute);font-size:12px;min-height:36px;padding:0 12px">관리자</button></p>`;
+ <p class="note">부리핑의 적정 매수가격과 판정은 공개 자료로 계산한 참고 정보이며, 투자 권유나 대출 상담이 아닙니다. 매수 결정과 책임은 이용자에게 있습니다. 매도·매수 등록과 상담(중개) 의뢰로 접수된 거래는 부리핑의 공인중개사가 중개합니다.</p><p style="text-align:center;margin-top:18px"><a href="privacy.html" style="color:var(--mute);font-size:12px;margin-right:6px">개인정보처리방침</a><button data-adm style="border:0;background:none;color:var(--mute);font-size:12px;min-height:36px;padding:0 12px">관리자</button></p>`;
 }
 let LM=null;
 function renderMap(){
