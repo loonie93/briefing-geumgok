@@ -587,7 +587,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796974453';
+const VER='1796974816';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -2213,7 +2213,7 @@ async function admOpen(){if(!ADM){sheetBox(`<div class="osh"><b>관리자 로그
  const bx=sheetBox(`<div class="osh"><b>관리자</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn">${esc(ADM.e)} · <button data-admout style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">로그아웃</button><br>로그인한 동안 ‘매물 호가 수정’으로 저장한 값은 모든 이용자에게 적용돼요.</p>
  <h4>산출 근거 · 계산 기준</h4><p class="osn" style="margin-top:0">이용자 화면에는 나오지 않고 여기에서만 볼 수 있어요.</p>
- <div class="adb" style="margin-top:6px">${CALCH&&byId(CALCH.key.split('|')[0])?`<button class="btn ghost" data-admcalc>${esc(byId(CALCH.key.split('|')[0]).name)} ${Math.round(PYk(CALCH.key))}평 산출 근거</button>`:''}<button class="btn ghost" data-admwk>주별 매물 호가 현황</button><button class="btn ghost" data-adminfo>이렇게 계산합니다</button></div>
+ <div class="adb" style="margin-top:6px">${CALCH&&byId(CALCH.key.split('|')[0])?`<button class="btn ghost" data-admcalc>${esc(byId(CALCH.key.split('|')[0]).name)} ${Math.round(PYk(CALCH.key))}평 산출 근거</button>`:''}${CALCH&&byId(CALCH.key.split('|')[0])?`<button class="btn ghost" data-admwk>${esc(byId(CALCH.key.split('|')[0]).name)} 주별 매물 호가</button>`:''}<button class="btn ghost" data-adminfo>이렇게 계산합니다</button></div>
  ${CALCH?'':'<p class="osn">단지 화면을 연 뒤 들어오면 그 평형의 산출 근거·계산 근거를 볼 수 있어요.</p>'}
  ${admPushOn()?'<p class="osn">새 신청이 오면 이 기기로 알림을 보내요. <button data-admpush="1" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">시험 알림 다시 보내기</button> · <button data-admpush="0" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">끄기</button></p>':pushOK()?'<button class="btn" data-admpush="1" style="width:100%;margin-top:10px">승인 알림 받기</button>':`<p class="osn">${pushWhy()}.</p>`}
  ${pairs.length?`<h4>가격이 맞는 매수·매도 ${pairs.length}건</h4>${pairs.map(pcard).join('')}`:''}
@@ -2616,13 +2616,12 @@ document.addEventListener('click',ev=>{
   if(g('data-adm')!=null){admOpen();return}
   if(g('data-admlogin')!=null){const b=T.closest('[data-admlogin]'),em=$('ad-e').value.trim(),pw=$('ad-p').value;if(!em||!pw){toast('이메일과 비밀번호를 넣어 주세요');return}b.disabled=true;admLogin(em,pw).then(()=>{toast('관리자로 로그인했어요');renderAll();admOpen()},er=>{toast(er.message);b.disabled=false});return}
   if(g('data-adminfo')!=null){sheetBox(`<div class="osh"><b>이렇게 계산합니다</b><button data-ownc aria-label="닫기">✕</button></div><button class="btn ghost" data-adm style="margin:4px 0 8px">‹ 관리자 화면</button>${calcInfoHTML()}`);return}
-  if(g('data-admwk')!=null){const rows=[];D.forEach(c=>Object.keys(c.t).forEach(k=>{const w=weeksA(c.id+'|'+k);if(!w.length)return;const a=w[w.length-1],p=w[w.length-2],e=eg(c.id,k);rows.push({c,k,a,p,e,n:w.length})}));
-   const wkAll=[...new Set(rows.map(r=>r.a.w))].sort(),lastW=wkAll[wkAll.length-1],dd=(a,b)=>b==null?'<span class="mute">-</span>':a===b?'<span class="mute">같음</span>':`<span class="${a>b?'red':'grn'}">${a>b?'▲':'▼'} ${eok(Math.abs(a-b))}</span>`;
-   const cur=rows.filter(r=>r.a.w===lastW),up=cur.filter(r=>r.p&&r.a.lo>r.p.lo).length,dn=cur.filter(r=>r.p&&r.a.lo<r.p.lo).length;
-   sheetBox(`<div class="osh"><b>주별 매물 호가 현황</b><button data-ownc aria-label="닫기">✕</button></div><button class="btn ghost" data-adm style="margin:4px 0 8px">‹ 관리자 화면</button>
-    <p class="osn" style="margin-top:0">최근 수집 주 <b>${lastW||'-'}</b> · 평형 ${cur.length}개 (이전 주만 있는 평형 ${rows.length-cur.length}개) · 최저 호가 상승 ${up} · 하락 ${dn}</p>
-    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="tr wt"><tr style="color:var(--mute);font-size:12px;white-space:nowrap"><td>단지 · 평형</td><td>주</td><td>매물</td><td>최저</td><td>최고</td><td>최저 변동</td><td>적정</td></tr>${rows.sort((x,y)=>x.c.name.localeCompare(y.c.name,'ko')||(+x.k)-(+y.k)).map(r=>`<tr data-open="${r.c.id}" data-k="${r.k}" style="cursor:pointer"><td style="white-space:nowrap"><b>${esc(short(r.c.name).length>10?short(r.c.name).slice(0,10)+'…':short(r.c.name))}</b> <small style="color:var(--mute)">${Math.round(PYk(r.c.id+'|'+r.k))}평</small></td><td class="num">${r.a.w.slice(5).replace('-','/')}${r.a.w!==lastW?' <small style="color:var(--mute)">이전</small>':''}</td><td class="num">${r.a.n?r.a.n+'개':'-'}</td><td class="num red">${eok(r.a.lo)}</td><td class="num red">${eok(r.a.hi)}</td><td class="num">${dd(r.a.lo,r.p?r.p.lo:null)}</td><td class="num grn">${r.e?eok(r.e.mid):'-'}</td></tr>`).join('')}</table></div>
-    <p class="note">줄을 누르면 그 평형으로 이동하고, 추이 탭 아래에서 주별 그래프와 표를 볼 수 있어요. 이 자료는 관리자에게만 보이고 적정 기준가 계산에는 쓰지 않아요.</p>`);return}
+  if(g('data-admwk')!=null&&CALCH){const c=byId(CALCH.key.split('|')[0]);if(!c)return;const dd=(a,b)=>b==null?'<span class="mute">-</span>':a===b?'<span class="mute">같음</span>':`<span class="${a>b?'red':'grn'}">${a>b?'▲':'▼'} ${eok(Math.abs(a-b))}</span>`;
+   const secs=Object.keys(c.t).sort((x,y)=>(+x)-(+y)).map(k=>{const w=weeksA(c.id+'|'+k),e=eg(c.id,k);if(!w.length)return '';const s2=[...w].reverse();
+    return `<h3 style="margin:16px 0 4px;font-size:16px">${Math.round(PYk(c.id+'|'+k))}평 <small style="color:var(--mute);font-weight:600">전용 ${AR[c.id+'|'+k]||k}㎡${e?` · 적정 ${eok(e.mid)}`:''}</small></h3><div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="tr wt"><tr style="color:var(--mute);font-size:12px;white-space:nowrap"><td>주</td><td>매물</td><td>최저</td><td>최고</td><td>최저 변동</td><td>최고 변동</td></tr>${s2.map((x,i)=>{const p=s2[i+1];return `<tr data-open="${c.id}" data-k="${k}" style="cursor:pointer"><td class="num">${x.w.slice(5).replace('-','/')}</td><td class="num">${x.n?x.n+'개':'-'}</td><td class="num red">${eok(x.lo)}</td><td class="num red">${eok(x.hi)}</td><td class="num">${dd(x.lo,p?p.lo:null)}</td><td class="num">${dd(x.hi,p?p.hi:null)}</td></tr>`}).join('')}</table></div>`}).join('');
+   sheetBox(`<div class="osh"><b>주별 매물 호가</b><button data-ownc aria-label="닫기">✕</button></div><button class="btn ghost" data-adm style="margin:4px 0 8px">‹ 관리자 화면</button>
+    <p class="osn" style="margin-top:0"><b>${esc(c.name)}</b> · 평형별 주간 기록</p>${secs||'<p class="note">이 단지는 주별 매물 호가 기록이 없어요.</p>'}
+    <p class="note">줄을 누르면 그 평형으로 이동하고, 추이 탭 아래에서 주별 그래프를 볼 수 있어요. 관리자에게만 보이고 적정 기준가 계산에는 쓰지 않아요.</p>`);return}
   if(g('data-admcalc')!=null&&CALCH){const c=byId(CALCH.key.split('|')[0]);sheetBox(`<div class="osh"><b>산출 근거 · 계산 근거</b><button data-ownc aria-label="닫기">✕</button></div><button class="btn ghost" data-adm style="margin:4px 0 8px">‹ 관리자 화면</button><p class="osn" style="margin-top:0"><b>${c?esc(c.name):''} ${Math.round(PYk(CALCH.key))}평</b></p><div class="dsec">${CALCH.calc}${CALCH.why.replace('<details class="why">','<details class="why" open>')}</div>`);{const[ci,ck]=CALCH.key.split('|'),ce=eg(ci,ck);if(ce)requestAnimationFrame(()=>{drawC1(ce);drawC2(ce,ck);drawC3(ce,ck);drawC4(ce)})}return}
   if(g('data-admout')!=null){admSet(null);$('ownsheet').hidden=true;toast('로그아웃했어요');renderAll();return}
   if((x=g('data-admok'))!=null){T.closest('button').disabled=true;admDecide(x,true);return}
