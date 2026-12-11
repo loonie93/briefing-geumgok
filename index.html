@@ -586,7 +586,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796971902';
+const VER='1796972091';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1377,7 +1377,7 @@ let NIX=null,NIXP=null;
 function loadNames(){return NIXP=NIXP||fetch('data/rt/names.json?v='+VER).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const a=[];j.r.forEach(g=>g.c.forEach(([i,n,u])=>a.push({k:g.k,rn:g.s+' '+g.m,id:'r'+g.k+'a'+i,n,u,z:n.replace(/\s/g,'').toLowerCase()})));return NIX=a}).catch(()=>{NIXP=null;return null})}
 function loadIdx(){if(RGX)return Promise.resolve(RGX);
  return RGP._=RGP._||fetch('data/rt/index.json?v='+VER).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>(RGX=j)).catch(e=>{delete RGP._;throw e})}
-function setRg(k){const f=FF();f.rn=k;f.dg=[];f.ct='all';st.vf=null;delete RGF[k];applyF();
+function setRg(k){const f=FF();f.rn=k;f.rnD=false;f.dg=[];f.ct='all';st.vf=null;delete RGF[k];applyF();
  if(k&&!REG[k])loadRg(k).then(()=>{if(FF().rn===k)applyF()},()=>{if(FF().rn===k){FF().rn='';toast('지역 실거래를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요');applyF()}})}
 window.__d={D,AR,askW,askEditable,eg:(i,k)=>E[i+"|"+k],listings:(i,k)=>listings(i,k),MG,tfac,judge:(e,l)=>judge(e,l,l.p)};window.__market=()=>{const keys={};D.forEach(c=>{if(c.L)return;Object.keys(c.t).forEach(k=>{const key=c.id+'|'+k,e=E[key],ls=listingsN(c.id,k).filter(l=>l.src==='n').map(l=>[l.p,l.dong||'',l.floor||'',l.w||'']);if(!e&&!ls.length)return;keys[key]={nm:c.name+' '+Math.round(PYk(key))+'평',rec:e?Math.round(e.rec*1e4)/1e4:null,ls}})});return{week:LAST_W,keys}};window.__seo=()=>({asof:LAST_W,today:[TODAY.getFullYear(),TODAY.getMonth()+1,TODAY.getDate()],list:D.map(c=>({id:c.id,name:c.name,road:c.road,yr:c.yr,hh:c.hh,rg:rgOf(c),city:cityOf(c),sizes:Object.keys(c.t).map(k=>{const key=c.id+'|'+k,e=E[key],L=listings(c.id,k),j=e&&L.length?judge(e,L[0],L[0].p):null;return{k,py:Math.round(PYk(key)),ar:AR[key]||k,e:e?{base:e.base,lo:e.lo,hi:e.hi,rec:e.rec,maxb:e.maxb,max:e.max,maxD:e.maxD,conf:e.conf,n1:e.raw.filter(r=>r.age<=365).length}:null,ask:L.length?[L[0].p,L[L.length-1].p,L.length]:null,v:j?j.v:null,tr:(c.t[k]||[]).slice().sort((a,b)=>a[0]<b[0]?1:-1).slice(0,8)}})}))});
 
@@ -1418,7 +1418,7 @@ const YI=['죽전','보정','마북','동천'];const cityOf=c=>YI.includes(rgOf(
 const FSZ=[['10','10평대 이하',0,19.99],['20','20평대',20,29.99],['30','30평대',30,39.99],['40','40평대',40,49.99],['50','50평대 이상',50,999]];
 const FPR=[['5','5억 이하',0,5],['10','5~10억',5,10],['15','10~15억',10,15],['20','15~20억',15,20],['30','20~30억',20,30],['99','30억 초과',30,999]];
 const FVD=[['g','적극 매수 검토'],['b','매수 추천'],['y','협상 후 매수']];
-const FF=()=>{const f=st.F=st.F||{};f.ct=f.ct||'all';f.rn=f.rn||'';f.sd=f.sd||'';['dg','sz','pr','vd'].forEach(x=>{if(!Array.isArray(f[x]))f[x]=[]});f.vd=[];if(st.vf)st.vf='';if(!f.rn&&(f.ct!=='all'||f.dg.length)){f.ct='all';f.dg=[]}return f};
+const FF=()=>{const f=st.F=st.F||{};f.ct=f.ct||'all';f.rn=f.rn||'';f.sd=f.sd||'';['dg','sz','pr','vd'].forEach(x=>{if(!Array.isArray(f[x]))f[x]=[]});f.vd=[];if(st.vf)st.vf='';if(!f.rn){f.rn='41135';f.sd='경기';f.rnD=true;f.ct='all';f.dg=[]}return f};
 const inR=c=>{const f=FF();if(c.L)return c.L===f.rn&&(!f.dg.length||f.dg.includes(c.dg));if(f.rn)return true;return(f.ct==='all'||cityOf(c)===f.ct)&&(!f.dg.length||f.dg.includes(rgOf(c)))};
 function passK(id,k){const f=FF();if(!f.sz.length&&!f.pr.length&&!f.vd.length)return true;
  if(f.sz.length){const a=PYk(id+'|'+k);if(!FSZ.some(z=>f.sz.includes(z[0])&&a>=z[2]&&a<=z[3]))return false}
@@ -1426,7 +1426,7 @@ function passK(id,k){const f=FF();if(!f.sz.length&&!f.pr.length&&!f.vd.length)re
  if(f.pr.length){const v=e?e.mid:null;if(v==null||!FPR.some(z=>f.pr.includes(z[0])&&v>z[2]&&v<=z[3]))return false}
  if(f.vd.length){if(!e||!L.length||!f.vd.includes(judge(e,L[0],L[0].p).c))return false}
  return true}
-const fCount=()=>{const f=FF();return(f.ct!=='all'||f.dg.length||f.rn?1:0)+(f.sz.length?1:0)+(f.pr.length?1:0)+(f.vd.length?1:0)};
+const fCount=()=>{const f=FF();return(f.dg.length||(f.rn&&!f.rnD)?1:0)+(f.sz.length?1:0)+(f.pr.length?1:0)+(f.vd.length?1:0)};
 function renderFbar(){const f=FF();const lab=(arr,src,all)=>!arr.length?all:arr.length===1?(src.find(x=>x[0]===arr[0])||[0,arr[0]])[1]:`${(src.find(x=>x[0]===arr[0])||[0,arr[0]])[1]} 외 ${arr.length-1}`;
  const rN=f.rn?((REG[f.rn]||{}).short||((RGX&&RGX.regions.find(x=>x.k===f.rn))||{}).name||'지역'):'';
  const rg=f.rn?rN+(f.dg.length?' '+(f.dg.length===1?f.dg[0]:`${f.dg[0]} 외 ${f.dg.length-1}`):''):f.dg.length?(f.dg.length===1?f.dg[0]+'동'.replace('분당동동','분당동'):`${f.dg[0]} 외 ${f.dg.length-1}`):f.ct==='all'?'지역':f.ct==='성남'?'성남 분당':'용인 수지·기흥';
@@ -2434,14 +2434,15 @@ function initKakao(){
   const cl=new kakao.maps.MarkerClusterer({map:KM,averageCenter:true,minLevel:6,gridSize:64,minClusterSize:2,styles:[cs,{...cs,width:'64px',height:'64px',lineHeight:'64px'}],calculator:[6]});
   /* 필터가 없을 때: 화면에 들어온 서울·경기 지역의 실거래 단지도 함께 보여 준다 (호가 없는 회색 카드) */
   const CURP=Object.values(POS).map(q=>[q.getLat(),q.getLng()]),VR=new Set();
-  const autoList=()=>{if(FF().rn||fCount()||KM.getLevel()>7)return[];const b=KM.getBounds(),sw=b.getSouthWest(),ne=b.getNorthEast(),dy=(ne.getLat()-sw.getLat())*.3,dx=(ne.getLng()-sw.getLng())*.3,out=[];
+  const MF=()=>{const f=FF();return f.rnD&&!f.dg.length?'':f.rn},mCount=()=>fCount();
+  const autoList=()=>{if(MF()||mCount()||KM.getLevel()>7)return[];const b=KM.getBounds(),sw=b.getSouthWest(),ne=b.getNorthEast(),dy=(ne.getLat()-sw.getLat())*.3,dx=(ne.getLng()-sw.getLng())*.3,out=[];
    VR.forEach(k=>{if(REG[k])REG[k].list.forEach(c=>{if(c.g&&c.g[0]>sw.getLat()-dy&&c.g[0]<ne.getLat()+dy&&c.g[1]>sw.getLng()-dx&&c.g[1]<ne.getLng()+dx&&!CURP.some(q=>Math.abs(q[0]-c.g[0])<.0009&&Math.abs(q[1]-c.g[1])<.0011))out.push(c)})});return out};
-  let vrT=0;const viewRg=()=>{clearTimeout(vrT);vrT=setTimeout(()=>{if(FF().rn||fCount()||KM.getLevel()>7||st.view!=='map'){return}
+  let vrT=0;const viewRg=()=>{clearTimeout(vrT);vrT=setTimeout(()=>{if(MF()||mCount()||KM.getLevel()>7||st.view!=='map'){return}
    loadIdx().then(ix=>{const b=KM.getBounds(),sw=b.getSouthWest(),ne=b.getNorthEast(),c=KM.getCenter();
     const hit=ix.regions.filter(r=>r.bb&&r.bb[0]<ne.getLat()&&r.bb[2]>sw.getLat()&&r.bb[1]<ne.getLng()&&r.bb[3]>sw.getLng()).sort((x,y)=>Math.hypot((x.bb[0]+x.bb[2])/2-c.getLat(),(x.bb[1]+x.bb[3])/2-c.getLng())-Math.hypot((y.bb[0]+y.bb[2])/2-c.getLat(),(y.bb[1]+y.bb[3])/2-c.getLng())).slice(0,4);
     let need=false;hit.forEach(r=>{if(!VR.has(r.k)){VR.add(r.k);need=true}});
     Promise.all(hit.map(r=>loadRg(r.k).catch(()=>null))).then(()=>window.kmDraw())}).catch(()=>{})},350)};
-  window.kmDraw=(fit)=>{cl.clear();const ovs=[],pts=[],rn=FF().rn,rk=RK();let miss=0,na=0;
+  window.kmDraw=(fit)=>{cl.clear();const ovs=[],pts=[],rn=MF(),rk=rn?RK():'';let miss=0,na=0;
    /* 서울·경기 지역: 미리 구해 둔 좌표(g)로 실거래 기반 적정가를 표시 */
    for(const c of (rk?REG[rk].list:autoList())){if(rk&&!inR(c))continue;const pk=pickR(c);if(!pk)continue;if(!c.g){miss++;continue}
     const ll=new kakao.maps.LatLng(c.g[0],c.g[1]);if(rk)pts.push(ll);else na++;
@@ -2455,14 +2456,14 @@ function initKakao(){
    el.innerHTML=`<span class="h" style="background:#2563eb"><em>${esc(short(c.name))}</em><small>${Math.round(PYk(c.id+'|'+pk.k))}평</small></span><span class="b"><span><i>최근</i><b>${eok(lastT(pk.e).p).replace('억','')}<u>억</u></b></span><span style="color:#1d4ed8"><i>적정</i><b>${eok(pk.e.mid).replace('억','')}<u>억</u></b></span></span><span class="c" style="background:#2563eb">${eok(pk.e.mid)}</span><span class="t" style="--tc:#2563eb"></span>`;
    el.onclick=()=>{if(KM.getLevel()>=6){KM.setLevel(4,{anchor:ll,animate:true});return}go('#d-'+c.id+'-'+pk.k)};
    ovs.push(new kakao.maps.CustomOverlay({position:ll,content:el,yAnchor:1,clickable:true,zIndex:4}))}
-   cl.addMarkers(ovs);const nt=$('mapcnt');if(nt)nt.textContent=rn?(!rk?'지역 실거래를 불러오고 있어요…':ovs.length?`${REG[rk].name} 단지 ${ovs.length}개 · 실거래 기반 적정가`+(miss?` (위치를 찾지 못한 ${miss}개는 단지 탭에서 보세요)`:''):miss?'이 지역은 단지 위치 정보를 준비 중이에요. 단지 탭 목록에서 확인하세요.':'필터에 맞는 단지가 없어요'):fCount()?(ovs.length?`필터에 맞는 단지 ${ovs.length}개`:'필터에 맞는 단지가 없어요'):na?`카드는 최근 실거래가와 실거래로 계산한 적정 기준가예요`:KM.getLevel()>7?'지도를 확대하면 주변 단지의 실거래 기반 적정가가 보여요':'';
-   if(fit){if(!fCount()){KM.setLevel(5);KM.panTo(new kakao.maps.LatLng(37.3565,127.1105))}
+   cl.addMarkers(ovs);const nt=$('mapcnt');if(nt)nt.textContent=rn?(!rk?'지역 실거래를 불러오고 있어요…':ovs.length?`${REG[rk].name} 단지 ${ovs.length}개 · 실거래 기반 적정가`+(miss?` (위치를 찾지 못한 ${miss}개는 단지 탭에서 보세요)`:''):miss?'이 지역은 단지 위치 정보를 준비 중이에요. 단지 탭 목록에서 확인하세요.':'필터에 맞는 단지가 없어요'):mCount()?(ovs.length?`필터에 맞는 단지 ${ovs.length}개`:'필터에 맞는 단지가 없어요'):na?`카드는 최근 실거래가와 실거래로 계산한 적정 기준가예요`:KM.getLevel()>7?'지도를 확대하면 주변 단지의 실거래 기반 적정가가 보여요':'';
+   if(fit){if(!mCount()){KM.setLevel(5);KM.panTo(new kakao.maps.LatLng(37.3565,127.1105))}
     else if(pts.length===1){KM.setLevel(4);KM.panTo(pts[0])}
     else if(pts.length>1){const med=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]},my=med(pts.map(q=>q.getLat())),mx=med(pts.map(q=>q.getLng()));
      let keep=pts.filter(q=>Math.abs(q.getLat()-my)<.09&&Math.abs(q.getLng()-mx)<.11);if(!keep.length)keep=pts;const bd=new kakao.maps.LatLngBounds();keep.forEach(q=>bd.extend(q));KM.setBounds(bd,70,40,40,40);if(KM.getLevel()<4)KM.setLevel(4)}}};
   window.kmDraw();
   kakao.maps.event.addListener(KM,'idle',viewRg);
-  if(FF().rn)setTimeout(()=>window.kmDraw(true),0);
+  if(MF())setTimeout(()=>window.kmDraw(true),0);
   /* 기본: 레벨 5(축척 250m), 서비스 지역 안에 있으면 내 위치 중심 */
   KM.setCenter(new kakao.maps.LatLng(37.3565,127.1105));KM.setLevel(5);
   const me=document.createElement('button');me.type='button';me.className='kme';me.setAttribute('aria-label','내 위치로 이동');me.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>';$('mapwrap').appendChild(me);
@@ -2472,7 +2473,7 @@ function initKakao(){
     if(far){if(manual)toast('현재 위치가 서비스 지역(서울·경기) 밖이라 기본 위치로 보여드려요');return}
     if(!dot){const d=document.createElement('span');d.className='kmed';dot=new kakao.maps.CustomOverlay({position:ll,content:d,zIndex:9})}else dot.setPosition(ll);dot.setMap(KM);
     KM.setLevel(5);KM.panTo(ll)},()=>{if(manual)toast('위치 권한이 꺼져 있어 기본 위치로 보여드려요')},{enableHighAccuracy:false,timeout:8000,maximumAge:300000})};
-  me.onclick=()=>locate(true);if(!FF().rn)locate(false);
+  me.onclick=()=>locate(true);if(!MF())locate(false);
   const zl=()=>$('lmap').classList.toggle('far',KM.getLevel()>=6);zl();kakao.maps.event.addListener(KM,'zoom_changed',zl);
  });
  loadK(boot);setTimeout(()=>{if(!KM&&!(window.kakao&&kakao.maps&&kakao.maps.Map)){$('msvg').style.display='';$('lmap').style.display='none';$('mapnote').textContent='카카오맵을 불러오지 못해 개략도로 보여드립니다.';window.__kming=false}},8000);
@@ -2588,7 +2589,7 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-more]')){st.lim=(st.lim||60)+60;renderHome();return}
  if(ev.target.closest('[data-rgo]')){st.vf=null;st.mode='c';st.view='home';go('#home');window.scrollTo(0,0);if(!FF().sd&&!FF().rn)FF().sd='서울';openF('rg');return}
  if(ev.target.closest('[data-fc]')){$('fsheet').hidden=true;return}
- const fs=ev.target.closest('[data-fs]');if(fs){const[g,v]=fs.dataset.fs.split('|'),f=FF();if(g==='sd'){f.sd=v;if(!v){setRg('');return}const cur=RGX&&RGX.regions.find(x=>x.k===f.rn);if(!cur||cur.sido!==v){f.rn='';f.dg=[]}applyF();return}if(g==='rn'){setRg(f.rn===v?'':v);return}if(g==='ct'){f.ct=v;f.dg=f.dg.filter(r=>v==='all'||(v==='용인')===YI.includes(r))}else{const i=f[g].indexOf(v);if(i<0)f[g].push(v);else f[g].splice(i,1)}applyF();return}
+ const fs=ev.target.closest('[data-fs]');if(fs){const[g,v]=fs.dataset.fs.split('|'),f=FF();if(g==='sd'){const cur=RGX&&RGX.regions.find(x=>x.k===f.rn);f.sd=v;if(!cur||cur.sido!==v)setRg(v==='서울'?'11680':'41135');else applyF();return}if(g==='rn'){setRg(v);return}if(g==='ct'){f.ct=v;f.dg=f.dg.filter(r=>v==='all'||(v==='용인')===YI.includes(r))}else{const i=f[g].indexOf(v);if(i<0)f[g].push(v);else f[g].splice(i,1)}applyF();return}
  if(ev.target.closest('#bonly')){st.budgetOnly=!st.budgetOnly;renderAll();return}
  const sk=ev.target.closest('.seg [data-k]');if(sk&&st.det){go('#d-'+st.det.id+'-'+sk.dataset.k);return}
  const o=ev.target.closest('[data-open]');if(o){go('#d-'+o.dataset.open+(o.dataset.k?'-'+o.dataset.k:''));return}
