@@ -587,7 +587,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796998164';
+const VER='1796998814';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1278,6 +1278,7 @@ const mkMG=LS=>{const acc={};
   g[ym]=clamp(nb.length?med(nb):def,-.03,.03)}
  g.__n=acc;return g};const MG=mkMG(D),MGS={};
 /* 거래일 t0 → 기준일 t1 까지의 가격 변동계수 */
+const TUP=.5;
 function tfac(t0,t1,G){G=G||MG;let s=0,cur=t0;while(cur<t1){const d=new Date(cur),nx=new Date(d.getFullYear(),d.getMonth()+1,1).getTime(),en=Math.min(nx,t1);s+=(G[ymOf(cur)]??0)*(en-cur)/(30.44*DAY);cur=en}return clamp(Math.exp(s),.8,1.3)}
 /* m: 중복 제거한 전체 매물의 중앙값(it에는 낮은 호가부터 일부만 담을 때) */
 /* 매물 호가 중앙값 = (최저가+최고가)/2. 전체 호가의 중앙값에서 20% 넘게 벗어난 호가는 빼고 남은 것의 최저·최고로 잡는다(중앙값 5억 이하는 빼지 않는다).
@@ -1302,7 +1303,7 @@ function engine(c,k,asOf){
  if(!raw.length)return null;
  let win=365;if(!raw.some(r=>r.age<=365))win=730;
  const inW=raw.filter(r=>r.age<=win);if(!inW.length)return null;
- const G=c.L?MGS[c.L]:MG;raw.forEach(r=>{r.fx=tfac(r.t,asOf,G);r.adjT=r.adj*r.fx});
+ const G=c.L?MGS[c.L]:MG;raw.forEach(r=>{const f0=tfac(r.t,asOf,G);r.fx=f0>1?1+(f0-1)*TUP:f0;r.adjT=r.adj*r.fx});/* 매수 기준이라 보수적으로: 오른 만큼은 절반만, 내린 만큼은 전부 반영 */
  const m0=med(inW.map(r=>r.adjT));
  raw.forEach(r=>{r.inW=r.age<=win;r.out=r.adjT<m0*0.85||r.adjT>m0*1.2});
  if(!inW.some(r=>!r.out))raw.forEach(r=>{r.out=false});/* 거래가 두세 건뿐이고 서로 크게 달라 전부 특수거래로 걸리면, 제외하지 않고 그대로 쓴다 */
@@ -1651,7 +1652,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    <tr><td><b>적정 기준가</b></td><td class="num"><b>${eok(e.base)}</b></td><td></td></tr>
    <tr><td>⑤ 구간 폭 ±${(e.err*100).toFixed(1)}% · ${e.tier} (1년 ${e.n}건${e.cv!=null?`, 가격 편차 ${(e.cv*100).toFixed(1)}%`:''})</td><td class="num grn" colspan="2"><b>${eok(e.lo)}~${eok(e.hi)}</b></td></tr>
    <tr><td>협상 시작가 = 기준가 −${(e.err/2*100).toFixed(2)}% · 추천 매수가 = 기준가 · 최대 매수가 = 기준가와 상단의 가운데</td><td class="num" colspan="2">${eok(e.neg)} / ${eok(e.rec)} / ${eok(e.maxb)}</td></tr></table>
-   <ul><li>판정: 적정 하단 이하 <b>적극 매수 검토</b> → 기준가 이하 <b>매수 추천</b> → 적정 상단 이하 <b>협상 후 매수</b> → 역대 최고가 이하 <b>매수 보류</b> → 그 위 <b>매수 비추천</b>. 저층(1~3층)은 기준을 4% 낮춰 보고, 하단보다 2% 이상 싸면 급매 후보로 표시해요.</li><li>③의 변동률은 한국부동산원 주간아파트가격동향의 시군구 매매가격지수를 4주 전과 비교한 값이고, ±2%를 넘으면 ±2%까지만 반영해요.</li><li>매물 호가는 계산에 쓰지 않아요.</li><li>시점 보정: 같은 평형의 연속 실거래로 월별 변동률을 구해, 거래일부터 오늘까지의 변동계수를 거래마다 곱했어요.</li></ul></details>`;
+   <ul><li>판정: 적정 하단 이하 <b>적극 매수 검토</b> → 기준가 이하 <b>매수 추천</b> → 적정 상단 이하 <b>협상 후 매수</b> → 역대 최고가 이하 <b>매수 보류</b> → 그 위 <b>매수 비추천</b>. 저층(1~3층)은 기준을 4% 낮춰 보고, 하단보다 2% 이상 싸면 급매 후보로 표시해요.</li><li>③의 변동률은 한국부동산원 주간아파트가격동향의 시군구 매매가격지수를 4주 전과 비교한 값이고, ±2%를 넘으면 ±2%까지만 반영해요.</li><li>매물 호가는 계산에 쓰지 않아요.</li><li>시점 보정: 같은 평형의 연속 실거래로 월별 변동률을 구해, 거래일부터 오늘까지의 변동계수를 거래마다 곱했어요. 매수 기준이라 오른 만큼은 절반만, 내린 만큼은 전부 반영해요.</li></ul></details>`;
   body=`<div class="dsec" data-sec="sum"><div class="hero"><div class="k">${PL(c.id,k)} · ${A?A.w.slice(5).replace('-','/'):c.L?REG[c.L].asof.slice(5).replace('-','/'):'12/05'} 기준</div>${conf}
    <div class="sum">${rowsS.map(([a,b,c2])=>`<div class="srow"><span class="lab">${a}</span><span class="val">${b}</span><span class="sub">${c2}</span></div>`).join('')}</div>
    ${guide}${urg}
@@ -2433,7 +2434,7 @@ function renderBudget(){
 }
 const calcInfoHTML=()=>`<h3 style="margin-top:4px">이렇게 계산합니다</h3>
  <ul style="padding-left:20px;color:var(--mute);font-size:15px">
- <li>① 최근 1년 실거래(40%, 1년 안에 거래가 없으면 2년): 거래마다 그 거래일부터 오늘까지의 가격 변동계수를 곱해 오늘 시점으로 환산한 뒤 중앙값. 변동계수는 같은 평형의 연속 실거래로 구한 월별 변동률을 이어 만든 지수입니다.</li>
+ <li>① 최근 1년 실거래(40%, 1년 안에 거래가 없으면 2년): 거래마다 그 거래일부터 오늘까지의 가격 변동계수를 곱해 오늘 시점으로 환산한 뒤 중앙값. 변동계수는 같은 평형의 연속 실거래로 구한 월별 변동률을 이어 만든 지수입니다. 매수 기준이라 보수적으로, 오른 만큼은 절반만 반영하고 내린 만큼은 전부 반영합니다.</li>
  <li>② 최근 3개월 실거래(30%): 2건 이상이면 평균, 1건은 그 가격, 0건이면 비중을 ①③에 재배분합니다.</li>
  <li>③ 주간 매매가격지수 반영가(30%): ①에 그 단지가 있는 시군구의 주간 아파트 매매가격지수 최근 4주 누적 변동률을 곱한 값. 변동률은 ±2%까지만 반영합니다. 자료: 한국부동산원 주간아파트가격동향.</li>
  <li>매물 호가는 계산에 쓰지 않습니다.</li>
