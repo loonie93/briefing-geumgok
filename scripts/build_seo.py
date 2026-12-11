@@ -71,7 +71,7 @@ def build():
         title = f"{c['name']} 적정 매수가·실거래가 | 부리핑"
         if main:
             e = main['e']
-            desc = f"{c['name']} {main['py']}평 적정 매수가 {eok(e['base'])}(구간 {eok(e['lo'])}~{eok(e['hi'])}), 추천 매수가 {eok(e['rec'])}" + (f", 최저 호가 {eok(main['ask'][0])}" if main['ask'] else '') + f". {asof} 기준 실거래가와 매물 호가 비교."
+            desc = f"{c['name']} {main['py']}평 적정 매수가 {eok(e['base'])}(구간 {eok(e['lo'])}~{eok(e['hi'])}), 추천 매수가 {eok(e['rec'])}" + (f", 최저 호가 {eok(main['ask'][0])}" if main['ask'] else '') + f". {asof} 기준 실거래가 확인."
             lead = f"{asof} 기준 {c['name']} {main['py']}평(전용 {main['ar']}㎡)의 적정 기준가는 <b>{eok(e['base'])}</b>, 적정 구간은 {eok(e['lo'])}~{eok(e['hi'])}입니다." + (f" 현재 가장 싼 매물 호가는 {eok(main['ask'][0])}로, 부리핑 판정은 <b>{esc(main['v'])}</b>입니다." if main['ask'] and main['v'] else '')
         else:
             desc = f"{c['name']} 실거래가. {info}. {asof} 기준."
@@ -81,7 +81,7 @@ def build():
             e = s['e']; app = f"/#d-{c['id']}-{s['k']}"
             head = f"<h3><span>{s['py']}평 <small>전용 {esc(s['ar'])}㎡</small></span>{f'''<span class=\"vp\">{esc(s['v'])}</span>''' if s['v'] else ''}</h3>"
             if e:
-                grid = f"<div class=\"g\"><div class=\"m\"><span>적정 기준가</span><b>{eok(e['base'])}</b></div><div class=\"m\"><span>추천 매수가</span><b>{eok(e['rec'])}</b></div><div><span>최저 호가</span><b>{eok(s['ask'][0]) if s['ask'] else '-'}</b></div></div>"
+                grid = f"<div class=\"g\"><div class=\"m\"><span>적정 기준가</span><b>{eok(e['base'])}</b></div><div class=\"m\"><span>추천 매수가</span><b>{eok(e['rec'])}</b></div><div><span>적정 구간</span><b>{eok(e['lo'])}~{eok(e['hi'])}</b></div></div>"
                 rows = f"<dt>적정 구간</dt><dd>{eok(e['lo'])} ~ {eok(e['hi'])}</dd><dt>최대 매수가</dt><dd>{eok(e['maxb'])}</dd>"
                 if s['ask']: rows += f"<dt>매물 호가</dt><dd>{eok(s['ask'][0])} ~ {eok(s['ask'][1])} ({s['ask'][2]}건)</dd>"
                 rows += f"<dt>역대 최고가</dt><dd>{eok(e['max'])} ({esc(e['maxD'])})</dd><dt>최근 1년 거래</dt><dd>{e['n1']}건 · 신뢰도 {esc(e['conf'])}</dd>"
@@ -105,7 +105,7 @@ def build():
     groups = {}
     for c in L: groups.setdefault((gu(c), dong(c)), []).append(c)
     gb = ''.join(f"<h2>{esc(g)} {esc(dn)}</h2><ul class=\"l\">" + ''.join(f"<li><a href=\"/apt/{x['id']}/\">{esc(x['name'])}<small>{' · '.join(str(s['py'])+'평' for s in x['sizes'][:5])}</small></a></li>" for x in cs) + '</ul>' for (g, dn), cs in sorted(groups.items()))
-    (out / 'index.html').write_text(page('분당·수지·기흥 아파트 적정 매수가 단지 목록 | 부리핑', f'분당구와 용인 수지·기흥 {len(L)}개 아파트 단지의 적정 매수가, 실거래가, 매물 호가를 단지별로 확인하세요. {asof} 기준.', '/apt/', f"<h1>단지별 적정 매수가</h1><p class=\"meta\">{len(L)}개 단지 · {asof} 기준</p>{gb}"), encoding='utf-8')
+    (out / 'index.html').write_text(page('분당·수지·기흥 아파트 적정 매수가 단지 목록 | 부리핑', f'분당구와 용인 수지·기흥 {len(L)}개 아파트 단지의 적정 매수가, 실거래가를 단지별로 확인하세요. {asof} 기준.', '/apt/', f"<h1>단지별 적정 매수가</h1><p class=\"meta\">{len(L)}개 단지 · {asof} 기준</p>{gb}"), encoding='utf-8')
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f"  <url><loc>{SITE}{u}</loc><lastmod>{iso}</lastmod><changefreq>weekly</changefreq></url>\n" for u in urls) + '</urlset>\n'
     (ROOT / 'sitemap.xml').write_text(sm, encoding='utf-8')
     print(f'{len(L)}개 단지 페이지 생성, sitemap {len(urls)}개 URL')
