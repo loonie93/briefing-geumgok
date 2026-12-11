@@ -588,7 +588,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797006471';
+const VER='1797006941';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,12);
@@ -1646,7 +1646,8 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    <div class="zl">${cl.map((c,i)=>`<span class="${i===cur?'on':''}"><i class="z${c}"></i><b>${nm[i]}</b><small class="num">${rg[i]}</small></span>`).join('')}</div></div>`})();
   const r0=lastT(e),bri=(()=>{const d=lo!=null&&r0?lo/r0.p-1:null,t=[];
    if(d!=null)t.push(`${L[0].own?'소유자 등록 매물':'넣은 가격'} <b>${eok(lo)}</b>는 최근 실거래가 ${eok(r0.p)}(${r0.d.slice(2).replace(/-/g,'.')}, ${r0.f}층)${Math.abs(d)<.0005?'와 같아요.':`보다 <b class="${d>0?'red':'grn'}">${pct(d)}</b> ${d>0?'높아요':'낮아요'}.`}`);else if(r0)t.push(`최근 실거래가는 ${eok(r0.p)}(${r0.d.slice(2).replace(/-/g,'.')}, ${r0.f}층)예요.`);
-   t.push(`최근 1년 실거래 ${e.n}건으로 본 적정 매수 검토 범위는 <b>${eok(e.lo)}~${eok(e.hi)}</b>, 적정 매수가격는 <b>${eok(e.rec)}</b>예요.`);
+   t.push(`최근 1년 실거래 ${e.n}건으로 본 적정 매수 검토 범위는 <b>${eok(e.lo)}~${eok(e.hi)}</b>, 적정 매수가격은 <b>${eok(e.rec)}</b>예요.`);
+   if(e.gx&&e.gx.raw!=null)t.push(`${esc(ixShort(e.gx.nm))} 아파트값은 최근 4주 <b>${pct(e.gx.raw,2)}</b> 움직였어요(한국부동산원 주간 지수).`);
    if(j0)t.push(j0.c==='g'||j0.c==='b'?`이 가격은 적정 기준가 이하라 <b>${j0.v}</b> 구간이에요.`:j0.c==='y'?`이 가격은 적정 상단 안쪽이라 <b>${eok(e.neg)}</b>부터 협상해 볼 만해요.`:`이 가격은 적정 구간을 넘어 <b>${j0.v}</b> 구간이에요. ${eok(e.maxb)} 아래로 내려오는지 지켜보세요.`);
    return `<div class="bri"><div class="zh">부리핑 가격 브리핑</div><p>${t.join(' ')}</p><div class="brf"><span>분석 신뢰도</span><b>${e.conf} · 1년 거래 ${e.n}건</b></div></div>`})();
   const ex=x=>e.parts.find(p=>p[0]===x)?Math.round(W3[x]/e.sw*100)+'%':'제외';
@@ -1694,7 +1695,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
   body+=`</div><div class="dsec" data-sec="trend"><h3>참고자료 · 장기 추이</h3><div class="yrs" role="group" aria-label="기간">${[1,2,3,4,5].map(n=>`<button data-yrs="${n}" aria-pressed="${st.yrs===n}">${n}년</button>`).join('')}</div>
    <div class="fig" style="height:280px"><svg id="lt" role="img" aria-label="주별 매물 구간, 적정 매수 구간, 실거래 추이"></svg></div>
    <div class="legend"><span><i style="background:var(--band)"></i>적정 매수 구간</span><span><i style="background:var(--ink);border-radius:50%"></i>실거래</span><span><i style="background:var(--amb)"></i>연평균 실거래가</span></div>
-   <p class="note">연평균은 국토교통부 실거래 집계(디아파트) 기준이며 2026년은 12월 3일까지입니다. 과거 적정 구간은 그 시점까지의 실거래로 다시 계산한 값입니다.</p>${ADM?wkH:''}`;
+   <p class="note">연평균은 국토교통부 실거래 집계(디아파트) 기준이며 2026년은 12월 3일까지입니다. 과거 적정 구간은 그 시점까지의 실거래로 다시 계산한 값입니다.</p>${IDX&&e.gx&&e.gx.nm&&IDX.s[e.gx.nm]?(()=>{const nm=e.gx.nm,sd=nm.split(' ')[0],p=st.ixp||52;return `<h3 style="margin-top:22px">${esc(ixShort(nm))} 주간 아파트 매매가격지수</h3><div class="yrs" style="margin-top:8px" id="ixdp">${[[13,'3개월'],[52,'1년'],[104,'2년']].map(([v,t])=>`<button data-ixpd="${v}" aria-pressed="${p===v}">${t}</button>`).join('')}</div><div class="fig" style="height:210px"><svg id="ixd" role="img" aria-label="${esc(ixShort(nm))} 주간 아파트 매매가격지수 추이"></svg></div><div class="legend"><span><i style="background:${IXC[0]}"></i>${esc(ixShort(nm))}</span>${sd!==nm&&IDX.s[sd]?`<span><i style="background:${IXC[1]}"></i>${sd} 전체</span>`:''}</div><p class="note">${e.gx.raw!=null?`최근 4주 <b class="${e.gx.raw>0?'red':e.gx.raw<0?'grn':''}">${pct(e.gx.raw,2)}</b> (${e.gx.w.slice(5).replace('-','/')} 기준) · 이 변동률이 적정 기준가 ③에 반영돼요${Math.abs(e.gx.raw)>GCAP?` (한도 ${pct(e.gx.g,0)}까지)`:''}. `:''}선은 기간 시작 주를 100으로 맞춘 지수예요. 자료: 한국부동산원 주간아파트가격동향.</p>`})():''}${ADM?wkH:''}`;
   body+=`</div><div class="dsec" data-sec="trade"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">실거래</h3><div class="yrs" role="group" aria-label="실거래 기간">${[1,2,3].map(n=>`<button data-tyr="${n}" aria-pressed="${(st.tyr||1)===n}">${n}년</button>`).join('')}</div></div>
    <div id="trbox">${tradeHTML(e)}</div>
    <div class="fig" style="height:240px;margin-top:10px"><svg id="trc" role="img" aria-label="기간별 실거래 그래프"></svg></div>
@@ -1737,7 +1738,7 @@ function mticks(x0,x1,every=1){const a=[];let d=new Date(x0);d=new Date(d.getFul
 const none=(s,t)=>{s.innerHTML=`<text x="${s.clientWidth/2}" y="${s.clientHeight/2}" text-anchor="middle" class="ax" style="font-size:13px">${t}</text>`};
 const dotT=(x,y,r,fill,t)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="var(--ink)" stroke-width="1.2"><title>${t}</title></circle>`;
 function drawDetail(){if(!st.det)return;const c=byId(st.det.id),k=st.det.k,e=c&&eg(c.id,k);if(!e)return;const L=listings(c.id,k);
- drawBand(e,L);drawFH(c,k);drawC1(e);drawC2(e,k);drawC3(e,k);drawC4(e);drawLT(e);drawTR(e)}
+ drawBand(e,L);drawFH(c,k);drawC1(e);drawC2(e,k);drawC3(e,k);drawC4(e);drawLT(e);drawTR(e);drawIxD(e)}
 
 /* 메인: 판정 구간 자(ruler) — 적극 검토 / 협상 후 검토 / 관망 / 매수 포기 */
 function tw(t,fs){let w=0;for(const ch of String(t))w+=ch.charCodeAt(0)>255?fs*1.02:fs*.62;return w}
@@ -1839,7 +1840,9 @@ function ixHTML(){if(!IDX)return '';const L=ixList(),p=st.ixp||52,N=IDX.w.length
   <div class="fig" style="height:230px"><svg id="ixc" role="img" aria-label="지역별 주간 아파트 매매가격지수 추이"></svg></div>
   <div class="ixl">${L.map((x,i)=>{const v=IDX.s[x.n],g=v[i1]!=null&&v[i4]!=null?v[i1]/v[i4]-1:null;return `<span class="ixc"><i style="background:${IXC[i%IXC.length]}"></i>${esc(ixShort(x.n))}<b class="num ${g>0?'red':g<0?'grn':''}">${pct(g,2)}</b>${x.why==='u'?`<button data-ixrm="${esc(x.n)}" aria-label="${esc(ixShort(x.n))} 빼기">✕</button>`:x.why==='f'?'<em>관심</em>':''}</span>`}).join('')}<button class="ixadd" data-ixadd>+ 지역 추가</button></div>
   <p class="hnote">선은 기간 시작 주를 100으로 맞춘 지수, 숫자는 최근 4주 누적 변동률이에요. 내 지역과 관심 단지가 있는 지역은 자동으로 함께 보여요. 자료: 한국부동산원 주간아파트가격동향.</p></section>`}
-function drawIx(){const s=$('ixc');if(!s||!IDX)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const L=ixList(),N=IDX.w.length,p=Math.min(st.ixp||52,N-1),i0=N-1-p;
+function drawIx(){drawIxS($('ixc'),ixList())}
+function drawIxD(e){const s=$('ixd');if(!s||!IDX||!e.gx||!e.gx.nm)return;const sd=e.gx.nm.split(' ')[0];drawIxS(s,[{n:e.gx.nm},...(sd!==e.gx.nm&&IDX.s[sd]?[{n:sd}]:[])])}
+function drawIxS(s,L){if(!s||!IDX)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const N=IDX.w.length,p=Math.min(st.ixp||52,N-1),i0=N-1-p;
  const ser=L.map((x,i)=>{const v=IDX.s[x.n];let b=null;const pts=[];for(let q=i0;q<N;q++){if(v[q]==null)continue;if(b==null)b=v[q];pts.push([q,v[q]/b*100])}return{c:IXC[i%IXC.length],pts}}).filter(x=>x.pts.length>1);
  if(!ser.length){s.innerHTML='';return}
  const ys=ser.flatMap(x=>x.pts.map(q=>q[1]));let y0=Math.min(...ys,100),y1=Math.max(...ys,100);const pad=Math.max((y1-y0)*.12,.2);y0-=pad;y1+=pad;
@@ -2684,6 +2687,7 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-uareset]')&&st.det){const key=lkey(st.det.id,st.det.k);if(ADM){admAsk(key,null);return}if(st.ua)delete st.ua[key];uaApply(key);return}
  if(ev.target.closest('[data-al]')){alSheet('set');return}
  if(ev.target.closest('[data-albox]')){alSheet('inbox');return}
+ {const t=ev.target.closest('[data-ixpd]');if(t){st.ixp=+t.dataset.ixpd;save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));drawDetail();return}}
  {const t=ev.target.closest('[data-ixp],[data-ixadd],[data-ixt],[data-ixrm]');if(t){
   if(t.dataset.ixp){st.ixp=+t.dataset.ixp;save();renderMain();return}
   if(t.hasAttribute('data-ixadd')){const bx=$('ownsheet').querySelector('.fsb');bx.innerHTML='';ixSheet('');return}
