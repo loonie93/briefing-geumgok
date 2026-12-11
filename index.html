@@ -587,7 +587,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796973418';
+const VER='1796973519';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1866,8 +1866,8 @@ function hmDraw(){if(!HM)return;const my=++HMT;loadIdx().then(()=>{const X=RGX;i
    const cand=[];L.filter(Boolean).forEach(R=>R.list.forEach(c=>{if(!c.g||c.g[0]<s0||c.g[0]>n0||c.g[1]<w0||c.g[1]>e0)return;let bk=null;Object.keys(c.t).forEach(k=>{const e=eg(c.id,k);if(!e)return;const d=Math.abs(PYk(c.id+'|'+k)-33);if(!bk||d<bk.d)bk={k,e,d}});if(bk)cand.push({c,k:bk.k,e:bk.e,n:Object.values(c.t).reduce((x,t)=>x+t.length,0)})}));
    cand.sort((x,y)=>y.n-x.n);HMO.forEach(o=>o.setMap(null));HMO=[];
    /* 거래 많은 단지부터, 서로 겹치지 않는 자리만 */
-   const pr=HM.getProjection(),W=HMEL.clientWidth,H=HMEL.clientHeight,used=[];
-   for(const x of cand){if(HMO.length>=9)break;const ll=new kakao.maps.LatLng(x.c.g[0],x.c.g[1]),pt=pr.containerPointFromCoords(ll);
+   const W=HMEL.clientWidth,H=HMEL.clientHeight,used=[];
+   for(const x of cand){if(HMO.length>=9)break;const ll=new kakao.maps.LatLng(x.c.g[0],x.c.g[1]),pt={x:(x.c.g[1]-w0)/(e0-w0)*W,y:(n0-x.c.g[0])/(n0-s0)*H};
     if(pt.x<50||pt.x>W-50||pt.y<74||pt.y>H-8)continue;if(used.some(u=>Math.abs(u.x-pt.x)<112&&Math.abs(u.y-pt.y)<78))continue;used.push(pt);
     const el=document.createElement('button');el.type='button';el.className='kmk';el.setAttribute('aria-label',`${x.c.name} ${PL(x.c.id,x.k)} 최근 실거래 ${eok(lastT(x.e).p)} 적정 ${eok(x.e.mid)}`);
     el.innerHTML=`<span class="h" style="background:#2563eb"><em>${esc(short(x.c.name))}</em><small>${Math.round(PYk(x.c.id+'|'+x.k))}평</small></span><span class="b"><span><i>최근</i><b>${eok(lastT(x.e).p).replace('억','')}<u>억</u></b></span><span style="color:#1d4ed8"><i>적정</i><b>${eok(x.e.mid).replace('억','')}<u>억</u></b></span></span><span class="t" style="--tc:#fff"></span>`;
