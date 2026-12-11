@@ -588,7 +588,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797003403';
+const VER='1797003832';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1832,13 +1832,13 @@ function drawLT(e){const s=$('lt');if(!s)return;const N=st.yrs||1,x0=T0-N*365.25
 const IXC=['#2563eb','#ea580c','#7c3aed','#0d9488','#db2777','#ca8a04','#475569','#16a34a','#dc2626','#0891b2'],IXD=['서울 서초구','서울 강남구','서울 송파구'];
 const ixShort=n=>n.replace(/^(서울|경기) /,'');
 function ixList(){if(!IDX)return[];const out=[],add=(n,why)=>{if(n&&IDX.s[n]&&!out.some(x=>x.n===n))out.push({n,why})};
- IXD.forEach(n=>add(n,'d'));(st.fav||[]).map(id=>byId(id)).filter(Boolean).forEach(c=>add(IDX.m[lawdOf(c)],'f'));(st.ixr||[]).forEach(n=>add(n,'u'));return out}
+ IXD.forEach(n=>add(n,'d'));(st.myr||[]).forEach(k=>add(IDX.m[k],'f'));(st.fav||[]).map(id=>byId(id)).filter(Boolean).forEach(c=>add(IDX.m[lawdOf(c)],'f'));(st.ixr||[]).forEach(n=>add(n,'u'));return out}
 function ixHTML(){if(!IDX)return '';const L=ixList(),p=st.ixp||52,N=IDX.w.length,i1=N-1,i4=Math.max(0,N-5),d=IDX.w[i1];
  return `<section class="msec" aria-label="주간 아파트 매매가격지수"><div class="hsh"><h2>주간 아파트 매매가격지수</h2><span style="font-size:13px;color:var(--mute)">${+d.slice(5,7)}/${+d.slice(8)} 기준</span></div>
   <div class="yrs" style="margin-top:8px">${[[13,'3개월'],[52,'1년'],[104,'2년']].map(([v,t])=>`<button data-ixp="${v}" aria-pressed="${p===v}">${t}</button>`).join('')}</div>
   <div class="fig" style="height:230px"><svg id="ixc" role="img" aria-label="지역별 주간 아파트 매매가격지수 추이"></svg></div>
   <div class="ixl">${L.map((x,i)=>{const v=IDX.s[x.n],g=v[i1]!=null&&v[i4]!=null?v[i1]/v[i4]-1:null;return `<span class="ixc"><i style="background:${IXC[i%IXC.length]}"></i>${esc(ixShort(x.n))}<b class="num ${g>0?'red':g<0?'grn':''}">${pct(g,2)}</b>${x.why==='u'?`<button data-ixrm="${esc(x.n)}" aria-label="${esc(ixShort(x.n))} 빼기">✕</button>`:x.why==='f'?'<em>관심</em>':''}</span>`}).join('')}<button class="ixadd" data-ixadd>+ 지역 추가</button></div>
-  <p class="hnote">선은 기간 시작 주를 100으로 맞춘 지수, 숫자는 최근 4주 누적 변동률이에요. 관심 단지가 있는 지역은 자동으로 함께 보여요. 자료: 한국부동산원 주간아파트가격동향.</p></section>`}
+  <p class="hnote">선은 기간 시작 주를 100으로 맞춘 지수, 숫자는 최근 4주 누적 변동률이에요. 내 지역과 관심 단지가 있는 지역은 자동으로 함께 보여요. 자료: 한국부동산원 주간아파트가격동향.</p></section>`}
 function drawIx(){const s=$('ixc');if(!s||!IDX)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const L=ixList(),N=IDX.w.length,p=Math.min(st.ixp||52,N-1),i0=N-1-p;
  const ser=L.map((x,i)=>{const v=IDX.s[x.n];let b=null;const pts=[];for(let q=i0;q<N;q++){if(v[q]==null)continue;if(b==null)b=v[q];pts.push([q,v[q]/b*100])}return{c:IXC[i%IXC.length],pts}}).filter(x=>x.pts.length>1);
  if(!ser.length){s.innerHTML='';return}
@@ -1867,18 +1867,20 @@ function initHM(){const slot=$('hmslot');if(!slot)return;
   HM=new kakao.maps.Map(HMEL,{center:HMC,level:5,draggable:false,scrollwheel:false,disableDoubleClickZoom:true,keyboardShortcuts:false});HM.setZoomable(false);
   hmDraw();
   /* 위치 권한을 이미 허용한 사람에게만 바로 현 위치를 보여 준다. 처음 온 사람에게는 권한 창을 띄우지 않는다 */
-  if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted')hmLocate(false)}).catch(()=>{});
+  if(st.hrk)loadRg(HRK).then(()=>hmCenterOn(HRK),()=>{});
+  else if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted')hmLocate(false)}).catch(()=>{});
  }catch(e){HMEL.innerHTML='<div class="hmapx">지도를 불러오지 못했어요.</div>'}})}
 function hmLocate(manual){if(!navigator.geolocation){if(manual)toast('이 기기에서는 위치를 쓸 수 없어요');return}if(!HM){if(manual)toast('지도를 불러오는 중이에요');return}
  navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,ln=p.coords.longitude;
   if(!inSG(la,ln)){if(manual)toast('서울·경기 밖이라 분당구를 보여 드려요');return}
-  HMC=new kakao.maps.LatLng(la,ln);HM.setCenter(HMC);
+  HMC=new kakao.maps.LatLng(la,ln);HM.setCenter(HMC);HFIX=false;HMO.forEach(o=>o.setMap(null));HMO=[];
+  if(hmLocate.then){const cb=hmLocate.then;hmLocate.then=null;loadIdx().then(()=>{const hit=RGX.regions.filter(r=>r.bb&&la>=r.bb[0]&&la<=r.bb[2]&&ln>=r.bb[1]&&ln<=r.bb[3]).sort((p,q)=>(p.bb[2]-p.bb[0])*(p.bb[3]-p.bb[1])-(q.bb[2]-q.bb[0])*(q.bb[3]-q.bb[1]))[0];cb(hit?hit.k:null)})}
   if(!HMDOT){const d=document.createElement('span');d.className='hmme';HMDOT=new kakao.maps.CustomOverlay({content:d,position:HMC,zIndex:9});HMDOT.setMap(HM)}else HMDOT.setPosition(HMC);
   hmDraw()},()=>{if(manual)toast('위치를 가져오지 못했어요. 브라우저의 위치 권한을 확인해 주세요')},{enableHighAccuracy:false,timeout:8000,maximumAge:300000})}
 function hmDraw(){if(!HM)return;const my=++HMT;loadIdx().then(()=>{const X=RGX;if(my!==HMT||!X)return;const b=HM.getBounds(),sw=b.getSouthWest(),ne=b.getNorthEast(),s0=sw.getLat(),w0=sw.getLng(),n0=ne.getLat(),e0=ne.getLng();
   const rs=X.regions.filter(r=>r.bb&&!(r.bb[2]<s0||r.bb[0]>n0||r.bb[3]<w0||r.bb[1]>e0)).slice(0,3);
   {const cl=(s0+n0)/2,cg=(w0+e0)/2,hit=X.regions.filter(r=>r.bb&&cl>=r.bb[0]&&cl<=r.bb[2]&&cg>=r.bb[1]&&cg<=r.bb[3]).sort((p,q)=>(p.bb[2]-p.bb[0])*(p.bb[3]-p.bb[1])-(q.bb[2]-q.bb[0])*(q.bb[3]-q.bb[1]))[0];
-   if(hit&&hit.k!==HRK){HRK=hit.k;st.brg='';st.bf='';setTimeout(()=>{if(st.view==='main')renderMain()},0)}}
+   if(!HFIX&&hit&&hit.k!==HRK){HRK=hit.k;st.brg='';st.bf='';setTimeout(()=>{if(st.view==='main')renderMain()},0)}}
   return Promise.all(rs.map(r=>loadRg(r.k).catch(()=>null))).then(L=>{if(my!==HMT||!HM)return;
    const cand=[];L.filter(Boolean).forEach(R=>R.list.forEach(c=>{if(!c.g||c.g[0]<s0||c.g[0]>n0||c.g[1]<w0||c.g[1]>e0)return;let bk=null;Object.keys(c.t).forEach(k=>{const e=eg(c.id,k);if(!e)return;const d=Math.abs(PYk(c.id+'|'+k)-33);if(!bk||d<bk.d)bk={k,e,d}});if(bk)cand.push({c,k:bk.k,e:bk.e,n:Object.values(c.t).reduce((x,t)=>x+t.length,0)})}));
    cand.sort((x,y)=>y.n-x.n);HMO.forEach(o=>o.setMap(null));HMO=[];
@@ -1901,7 +1903,24 @@ function budSheet(){const hasB=st.cashSet,r=capacity(st.cash,st.first),bx=$('own
   <p class="note" style="margin-top:10px">자기자본과 주택담보대출만으로 계산해요. 취득세·중개보수는 따로 준비하세요. 예산은 단지 탭의 '내 예산 안'과 대출 계산에 쓰여요.</p>${hasB?'<button class="mall" data-hclear style="margin-top:8px;background:var(--panel);color:var(--ink)">예산 지우기</button>':''}`;
  $('ownsheet').hidden=false;bx.scrollTop=0;setTimeout(()=>$('hcash')?.focus(),80)}
 /* ---------- 홈 브리핑: 지도에 보이는 시·구 전체 단지 기준 ---------- */
-let HRK='41135';const HDC={};
+let HRK=(st.hrk&&/^\d{5}$/.test(st.hrk))?st.hrk:'41135',HFIX=!!st.hrk;const HDC={};
+/* 내 지역: 최대 3곳 저장(st.myr), 보고 있는 곳은 st.hrk. 고르면 지도·브리핑·지수 그래프가 그 지역으로 시작한다 */
+const MYMAX=3,rgNm=k=>{const r=RGX&&RGX.regions.find(x=>x.k===k);return r?r.name:(REG[k]?REG[k].short:'')};
+function hmCenterOn(k){if(!HM||!REG[k])return;const g=REG[k].list.map(c=>c.g).filter(Boolean);if(!g.length)return;const md=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];
+ HMC=new kakao.maps.LatLng(md(g.map(x=>x[0])),md(g.map(x=>x[1])));HM.setCenter(HMC);HMO.forEach(o=>o.setMap(null));HMO=[];hmDraw()}
+function setHomeRg(k,o){o=o||{};st.myr=st.myr||[];if(o.save!==false&&!st.myr.includes(k)){if(st.myr.length>=MYMAX){toast(`내 지역은 ${MYMAX}곳까지 저장돼요. 하나를 빼고 추가해 주세요`);return false}st.myr.push(k)}
+ HRK=k;HFIX=true;if(st.myr.includes(k))st.hrk=k;st.bf='';save();renderMain();if(!o.keepMap)loadRg(k).then(()=>{if(HRK===k)hmCenterOn(k)},()=>{});return true}
+function myrSheet(sd){if(!RGX){loadIdx().then(()=>myrSheet(sd));return}st.myr=st.myr||[];const cur=RGX.regions.find(x=>x.k===HRK);sd=sd||(cur?cur.sido:'경기');const sds=[...new Set(RGX.regions.map(r=>r.sido))];
+ const bx=$('ownsheet').querySelector('.fsb');
+ bx.innerHTML=`<div class="fsh"><b>내 지역</b><button class="x" data-ownc aria-label="닫기">×</button></div>
+  <p class="note" style="margin:0 2px 10px">고른 지역으로 홈의 지도·브리핑·지수 그래프가 시작해요. ${MYMAX}곳까지 저장할 수 있어요.</p>
+  ${st.myr.length?`<div class="fsl">저장한 지역</div><div class="chips">${st.myr.map(k=>`<span class="ixc" style="padding-right:4px"><button data-myrgo="${k}" style="font-weight:700;color:var(--ink);font-size:14px;padding:0 4px;min-height:32px">${esc(rgNm(k))}${k===HRK?' ✓':''}</button><button data-myrrm="${k}" aria-label="${esc(rgNm(k))} 빼기">✕</button></span>`).join('')}</div>`:''}
+  <button class="mall" data-myrloc style="margin:12px 0 4px;background:var(--panel);color:var(--ink)">현 위치로 설정</button>
+  <div class="fsl">시·도</div><div class="chips">${sds.map(x=>`<button class="chip${x===sd?' on':''}" data-myrsd="${x}" aria-pressed="${x===sd}">${x}</button>`).join('')}</div>
+  <div class="fsl">시·군·구</div><div class="chips">${RGX.regions.filter(r=>r.sido===sd).map(r=>`<button class="chip${st.myr.includes(r.k)?' on':''}" data-myrpick="${r.k}" aria-pressed="${st.myr.includes(r.k)}">${esc(r.name)}</button>`).join('')}</div>
+  <p class="note" style="margin-top:12px">지금은 서울 25개 구와 경기 31개 시·군(42개 지역)을 볼 수 있어요.</p>`;
+ $('ownsheet').hidden=false}
+
 function homeData(k){if(HDC[k])return HDC[k];const R=REG[k];if(!R)return null;const md=a=>{a=a.slice().sort((x,y)=>x-y);const n=a.length;return n?n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2:null};
  let last='';R.list.forEach(c=>Object.values(c.t).forEach(a=>a.forEach(t=>{if(t[0]>last)last=t[0]})));
  const t1=tOf(last),t0=t1-13*DAY,o={from:new Date(t0),to:new Date(t1),nw:[],hi:[],dn:[],t1};
@@ -1943,7 +1962,8 @@ function renderMain(){
  el.innerHTML=`<div class="hh"><h1>부동산 거래의 기준, 부리핑</h1><p>${(d=>`${+d.slice(5,7)}월 ${+d.slice(8,10)}일 갱신`)((RGX&&RGX.asof)||LAST_W)} · ${RGX&&RGX.regions.length?`서울·경기 ${RGX.regions.reduce((x,r)=>x+(r.n||0),0).toLocaleString()}개 단지 · 실거래 ${Math.round(RGX.regions.reduce((x,r)=>x+(r.nt||0),0)/1e4)}만 건`:`${D.length}개 단지 · ${nPy}개 평형`}</p></div>
  <section class="hmsec" aria-label="내 주변 지도"><div class="hmw"><div id="hmslot"></div><button class="hmloc" data-hmloc aria-label="내 위치로 이동"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>내 위치로</button><button class="hmbig" data-gomap>크게 보기 ›</button></div><p class="hnote" id="hmnote">카드는 단지별 적정 기준가예요(33평에 가까운 평형). 누르면 단지 화면으로, 지도를 움직이려면 '크게 보기'를 누르세요.</p></section>
  <section class="msec" aria-label="지역별 브리핑" style="margin-top:20px">
-  <div class="hsum"><b>${rg?HR.short+' '+rg:lab('')}</b> ${HR?sumT:'실거래를 불러오고 있어요…'}</div>
+  <div class="brc" role="group" aria-label="내 지역">${[...new Set([...(st.myr||[]),HRK])].map(k=>`<button data-myrgo="${k}" aria-pressed="${k===HRK}">${esc(rgNm(k)||'…')}</button>`).join('')}<button data-myr style="border-style:dashed">${(st.myr||[]).length?'+ 지역':'지역 바꾸기 ▾'}</button></div>
+  <div class="hsum"><b>${HR?HR.short+' 전체':'불러오는 중'}</b> ${HR?sumT:'실거래를 불러오고 있어요…'}</div>
   <div class="htl" style="grid-template-columns:repeat(3,minmax(0,1fr))">${tile('nw','신규 실거래',B.nw.length,'','data-bf="nw"')}${tile('hi','신고가',B.hi.length,'red','data-bf="hi"')}${tile('dn','하락 거래',B.dn.length,'grn','data-bf="dn"')}</div>
   ${BL?(BL.length?`<div class="nl">${bsh.map(brow).join('')}</div>${BL.length>5?`<button class="mall" data-bfall style="margin-top:0">${st.bfAll?'접기':`${BL.length}건 모두 보기`}</button>`:''}`:'<div class="empty" style="padding:14px">이 기간에 해당하는 거래가 없어요</div>'):''}
   <div class="hnote">${HR?HR.short+' 전체 단지 · ':''}${f(b.from)}~${f(b.to)} 계약분 · 누르면 목록이 펼쳐져요</div></section>
@@ -2593,6 +2613,13 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTime
 
 document.addEventListener('click',ev=>{
  const xb=ev.target.closest('[data-exp]');if(xb){const id=xb.dataset.exp;st.exp=st.exp||[];st.exp=st.exp.includes(id)?st.exp.filter(x=>x!==id):[...st.exp,id];renderHome();renderSaved();return}
+ {const t=ev.target.closest('[data-myr],[data-myrgo],[data-myrrm],[data-myrsd],[data-myrpick],[data-myrloc]');if(t){const d=t.dataset,open=!$('ownsheet').hidden&&!!$('ownsheet').querySelector('[data-myrloc]');
+  if(t.hasAttribute('data-myr')){myrSheet();return}
+  if(d.myrsd){myrSheet(d.myrsd);return}
+  if(d.myrgo){setHomeRg(d.myrgo,{save:(st.myr||[]).includes(d.myrgo)});if(open)myrSheet();return}
+  if(d.myrrm){st.myr=(st.myr||[]).filter(k=>k!==d.myrrm);if(st.hrk===d.myrrm)st.hrk=st.myr[0]||'';if(HRK===d.myrrm&&st.myr[0])setHomeRg(st.myr[0]);else{save();renderMain()}myrSheet();return}
+  if(d.myrpick){if((st.myr||[]).includes(d.myrpick)){setHomeRg(d.myrpick)}else if(setHomeRg(d.myrpick))toast(`${rgNm(d.myrpick)}을(를) 내 지역으로 저장했어요`);myrSheet(t.closest('.fsb').querySelector('[data-myrsd][aria-pressed=true]')?.dataset.myrsd);return}
+  if(t.hasAttribute('data-myrloc')){hmLocate.then=k=>{if(!k){toast('서울·경기 안에서만 설정할 수 있어요');return}if(setHomeRg(k,{keepMap:true})){toast(`${rgNm(k)}을(를) 내 지역으로 저장했어요`);if(!$('ownsheet').hidden)myrSheet()}};hmLocate(true);return}}}
  if(ev.target.closest('[data-hmloc]')){hmLocate(true);return}
  if(ev.target.closest('[data-gomap]')){go('#map');return}
  if(ev.target.closest('[data-hbud]')){budSheet();return}
