@@ -18,7 +18,7 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 API = 'https://www.reb.or.kr/r-one/openapi/SttsApiTblData.do'
 STATBL = 'T244183132827305'  # (주) 매매가격지수 · 주간아파트가격동향
-TOPS = ('전국', '수도권', '서울', '경기')
+TOPS = ('전국', '수도권', '서울', '경기', '인천')
 
 
 def call(key, **q):
@@ -62,7 +62,7 @@ def region_name(full):
         return None
     if len(p) == 1:
         return p[0]
-    if p[0] not in ('서울', '경기'):
+    if p[0] not in ('서울', '경기', '인천'):
         return None
     leaf = p[-1]
     if not leaf.endswith(('구', '시', '군')):
