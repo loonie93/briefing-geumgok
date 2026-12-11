@@ -471,6 +471,23 @@ def update_curated(key, n, today, fixture, cache):
     print('index.html 갱신 완료, 기준일', today)
 
 
+def index_bb():
+    """좌표를 붙인 뒤 목록(index.json)에 지역별 좌표 범위를 다시 적는다. (목록은 좌표를 붙이기 전에 쓰이므로)"""
+    p = os.path.join(RT, 'index.json')
+    if not os.path.exists(p):
+        return
+    d = json.load(open(p, encoding='utf-8'))
+    for ent in d['regions']:
+        path = os.path.join(RT, ent['k'] + '.json')
+        if not os.path.exists(path):
+            continue
+        gs = [c['g'] for c in json.load(open(path, encoding='utf-8'))['c'] if c.get('g')]
+        if gs:
+            ent['bb'] = [round(min(x[0] for x in gs), 4), round(min(x[1] for x in gs), 4),
+                         round(max(x[0] for x in gs), 4), round(max(x[1] for x in gs), 4)]
+    json.dump(d, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
+
 def main():
     args = sys.argv[1:]
     fixture = None
@@ -489,6 +506,7 @@ def main():
     cache = {}
     done, bad = update_regions(key, n, today, fixture, rebuild, cache)
     update_geo('' if fixture else os.environ.get('KAKAO_REST_KEY', '').strip())
+    index_bb()
     if STOP.is_set():
         print('::warning::API 호출이 중단되어(한도 초과 등) 일부 지역만 갱신했습니다. 다음 실행에서 이어서 받습니다.')
         STOP.clear()
