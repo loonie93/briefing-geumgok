@@ -186,6 +186,7 @@ body.det .bnav{display:none}
 .rbt>i{position:absolute;top:0;bottom:0}.rbt>i:first-child{border-radius:99px 0 0 99px}.rbt>i:nth-last-of-type(1){border-radius:0 99px 99px 0}
 .szb{display:flex;flex-direction:column;align-items:center;line-height:1.2;min-width:72px}.szb b{font-size:15px}.szb small{font-size:11px;color:var(--mute);white-space:nowrap}
 .bdn{margin-top:10px;font-size:13px;opacity:.85}.bdn summary{cursor:pointer;font-weight:700}.bdn p{margin:6px 0 0;line-height:1.55}
+.hmsec{margin:0 0 6px}.hmw{position:relative;height:min(46vh,340px);min-height:240px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}#hmslot,#hmap2{position:absolute;inset:0}#hmap2 *{pointer-events:none}#hmap2 .kmk,#hmap2 .kmk *{pointer-events:auto}.hmloc,.hmbig{position:absolute;z-index:5;border:0;border-radius:99px;font-weight:700;font-size:13.5px;min-height:38px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.22)}.hmloc{left:10px;top:10px;background:#fff;color:#111}.hmbig{right:10px;bottom:10px;background:#111;color:#fff}.hmme{display:block;width:16px;height:16px;border-radius:50%;background:#ef4444;border:3px solid #fff;box-shadow:0 0 0 6px rgba(239,68,68,.22)}
 .hmapw{position:relative;display:block;height:200px;border-radius:16px;overflow:hidden;border:1px solid var(--line);cursor:pointer;margin-top:8px;background:var(--panel)}
 #hmap{position:absolute;inset:0}#hmap *{pointer-events:none}
 .hmapc{position:absolute;right:10px;bottom:10px;z-index:5;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:7px 12px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
@@ -586,7 +587,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796972888';
+const VER='1796973292';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1840,6 +1841,47 @@ function ixSheet(q){if(!IDX)return;q=(q||'').trim();const on=new Set(ixList().ma
  if(had){bx.querySelector('#ixb').innerHTML=body;return}
  bx.innerHTML=`<div class="fsh"><b>지수 볼 지역 추가</b><button class="x" data-ownc aria-label="닫기">×</button></div><input id="ixq" type="search" placeholder="지역 이름 (예: 마포, 분당)" autocomplete="off" style="width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;background:var(--bg);color:var(--ink)"><p class="note" style="margin:8px 2px">누르면 홈 그래프에 추가되고, 다시 누르면 빠져요. 기본 지역(서초·강남·송파)과 관심 단지 지역은 항상 보여요.</p><div id="ixb">${body}</div>`;
  el.hidden=false;bx.scrollTop=0;bx.querySelector('#ixq').addEventListener('input',e=>ixSheet(e.target.value))}
+/* ---------- 홈: 내 주변 지도 (미리보기. 움직이지 않고, 카드만 누를 수 있다) ---------- */
+let HM=null,HMEL=null,HMC=null,HMO=[],HMDOT=null,HMT=0;
+const inSG=(la,ln)=>la>36.88&&la<38.3&&ln>126.35&&ln<127.87;
+function initHM(){const slot=$('hmslot');if(!slot)return;
+ if(HMEL){slot.appendChild(HMEL);if(HM){HM.relayout();if(HMC)HM.setCenter(HMC)}return}
+ HMEL=document.createElement('div');HMEL.id='hmap2';HMEL.innerHTML='<div class="hmapx">지도를 불러오고 있어요…</div>';slot.appendChild(HMEL);
+ const fail=setTimeout(()=>{if(!HM&&HMEL)HMEL.innerHTML='<div class="hmapx">지도를 불러오지 못했어요. 지도 탭에서 다시 시도해 주세요.</div>'},9000);
+ loadK(()=>{try{clearTimeout(fail);HMEL.innerHTML='';HMC=new kakao.maps.LatLng(37.3660,127.1085);
+  HM=new kakao.maps.Map(HMEL,{center:HMC,level:5,draggable:false,scrollwheel:false,disableDoubleClickZoom:true,keyboardShortcuts:false});HM.setZoomable(false);
+  hmDraw();
+  /* 위치 권한을 이미 허용한 사람에게만 바로 현 위치를 보여 준다. 처음 온 사람에게는 권한 창을 띄우지 않는다 */
+  if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted')hmLocate(false)}).catch(()=>{});
+ }catch(e){HMEL.innerHTML='<div class="hmapx">지도를 불러오지 못했어요.</div>'}})}
+function hmLocate(manual){if(!navigator.geolocation){if(manual)toast('이 기기에서는 위치를 쓸 수 없어요');return}if(!HM){if(manual)toast('지도를 불러오는 중이에요');return}
+ navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,ln=p.coords.longitude;
+  if(!inSG(la,ln)){if(manual)toast('서울·경기 밖이라 분당구를 보여 드려요');return}
+  HMC=new kakao.maps.LatLng(la,ln);HM.setCenter(HMC);
+  if(!HMDOT){const d=document.createElement('span');d.className='hmme';HMDOT=new kakao.maps.CustomOverlay({content:d,position:HMC,zIndex:9});HMDOT.setMap(HM)}else HMDOT.setPosition(HMC);
+  hmDraw()},()=>{if(manual)toast('위치를 가져오지 못했어요. 브라우저의 위치 권한을 확인해 주세요')},{enableHighAccuracy:false,timeout:8000,maximumAge:300000})}
+function hmDraw(){if(!HM)return;const my=++HMT;loadIdx().then(X=>{if(my!==HMT||!X)return;const b=HM.getBounds(),sw=b.getSouthWest(),ne=b.getNorthEast(),s0=sw.getLat(),w0=sw.getLng(),n0=ne.getLat(),e0=ne.getLng();
+  const rs=X.regions.filter(r=>r.bb&&!(r.bb[2]<s0||r.bb[0]>n0||r.bb[3]<w0||r.bb[1]>e0)).slice(0,3);
+  return Promise.all(rs.map(r=>loadRg(r.k).catch(()=>null))).then(L=>{if(my!==HMT||!HM)return;
+   const cand=[];L.filter(Boolean).forEach(R=>R.list.forEach(c=>{if(!c.g||c.g[0]<s0||c.g[0]>n0||c.g[1]<w0||c.g[1]>e0)return;let bk=null;Object.keys(c.t).forEach(k=>{const e=eg(c.id,k);if(!e)return;const d=Math.abs(PYk(c.id+'|'+k)-33);if(!bk||d<bk.d)bk={k,e,d}});if(bk)cand.push({c,k:bk.k,e:bk.e,n:Object.values(c.t).reduce((x,t)=>x+t.length,0)})}));
+   cand.sort((x,y)=>y.n-x.n);HMO.forEach(o=>o.setMap(null));HMO=[];
+   /* 거래 많은 단지부터, 서로 겹치지 않는 자리만 */
+   const pr=HM.getProjection(),W=HMEL.clientWidth,H=HMEL.clientHeight,used=[];
+   for(const x of cand){if(HMO.length>=9)break;const ll=new kakao.maps.LatLng(x.c.g[0],x.c.g[1]),pt=pr.containerPointFromCoords(ll);
+    if(pt.x<50||pt.x>W-50||pt.y<74||pt.y>H-8)continue;if(used.some(u=>Math.abs(u.x-pt.x)<112&&Math.abs(u.y-pt.y)<78))continue;used.push(pt);
+    const el=document.createElement('button');el.type='button';el.className='kmk';el.setAttribute('aria-label',`${x.c.name} ${PL(x.c.id,x.k)} 최근 실거래 ${eok(lastT(x.e).p)} 적정 ${eok(x.e.mid)}`);
+    el.innerHTML=`<span class="h" style="background:#2563eb"><em>${esc(short(x.c.name))}</em><small>${Math.round(PYk(x.c.id+'|'+x.k))}평</small></span><span class="b"><span><i>최근</i><b>${eok(lastT(x.e).p).replace('억','')}<u>억</u></b></span><span style="color:#1d4ed8"><i>적정</i><b>${eok(x.e.mid).replace('억','')}<u>억</u></b></span></span><span class="t" style="--tc:#fff"></span>`;
+    el.onclick=()=>go('#d-'+x.c.id+'-'+x.k);
+    const o=new kakao.maps.CustomOverlay({position:ll,content:el,yAnchor:1,clickable:true,zIndex:3});o.setMap(HM);HMO.push(o)}
+   const nt=$('hmnote');if(nt&&!HMO.length)nt.textContent='이 주변에는 최근 3년 실거래가 있는 아파트가 없어요. 크게 보기에서 다른 곳을 찾아보세요.'})}).catch(()=>{})}
+/* 내 예산 입력 창 (상단 예산 버튼) */
+function budSheet(){const hasB=st.cashSet,r=capacity(st.cash,st.first),bx=$('ownsheet').querySelector('.fsb');
+ bx.innerHTML=`<div class="fsh"><b>내 예산</b><button class="x" data-ownc aria-label="닫기">×</button></div>
+  <section class="hb" style="margin:0" aria-label="내 예산 입력"><div class="hb-r"><label class="hb-in"><span>내 돈</span><input id="hcash" type="number" inputmode="decimal" min="0" step="0.1" placeholder="예: 8" value="${hasB?st.cash:''}" aria-label="자기자본 (억 원)"><span>억</span></label><button class="hb-go" data-hgo>예산 적용</button></div>
+  <div class="hb-c" role="group" aria-label="빠른 입력">${[3,5,8,10,15].map(v=>`<button data-hc="${v}" aria-pressed="${hasB&&st.cash===v}">${v}억</button>`).join('')}<label><input id="hfirst" type="checkbox"${st.first?' checked':''}>생애최초</label></div>
+  <div class="hb-p" id="hpv">${hasB?`대출 포함 <b class="num">${eok(r.p)}</b>까지 살 수 있어요`:'금액을 넣으면 살 수 있는 집값을 바로 계산해요'}</div></section>
+  <p class="note" style="margin-top:10px">자기자본과 주택담보대출만으로 계산해요. 취득세·중개보수는 따로 준비하세요. 예산은 단지 탭의 '내 예산 안'과 대출 계산에 쓰여요.</p>${hasB?'<button class="mall" data-hclear style="margin-top:8px;background:var(--panel);color:var(--ink)">예산 지우기</button>':''}`;
+ $('ownsheet').hidden=false;bx.scrollTop=0;setTimeout(()=>$('hcash')?.focus(),80)}
 function renderMain(){
  const el=$('v-main');if(!el)return;
  const r=capacity(st.cash,st.first),cap=r.p,hasB=st.cashSet,rg=st.brg||'';
@@ -1864,11 +1906,7 @@ function renderMain(){
  const ico={loan:'<path d="M4 7h16v12H4z"/><path d="M4 11h16M8 15h3"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',ask:'<path d="M4 5h16v11H8l-4 4z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'};
  const sc=(attr,i,t)=>`<button ${attr}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[i]}</svg><span>${t}</span></button>`;
  el.innerHTML=`<div class="hh"><h1>부동산 거래의 기준, 부리핑</h1><p>${+LAST_W.slice(5,7)}월 ${+LAST_W.slice(8)}일 기준 · ${RGX&&RGX.regions.length?`서울·경기 ${RGX.regions.reduce((x,r)=>x+(r.n||0),0).toLocaleString()}개 단지 · 실거래 ${Math.round(RGX.regions.reduce((x,r)=>x+(r.nt||0),0)/1e4)}만 건`:`${D.length}개 단지 · ${nPy}개 평형`}</p></div>
- ${(!hasB||st.budEdit)?`<section class="hb" aria-label="내 예산 입력"><div class="hb-r"><label class="hb-in"><span>내 돈</span><input id="hcash" type="number" inputmode="decimal" min="0" step="0.1" placeholder="예: 8" value="${hasB?st.cash:''}" aria-label="자기자본 (억 원)"><span>억</span></label><button class="hb-go" data-hgo>예산 적용</button></div>
-  <div class="hb-c" role="group" aria-label="빠른 입력">${[3,5,8,10,15].map(v=>`<button data-hc="${v}" aria-pressed="${hasB&&st.cash===v}">${v}억</button>`).join('')}<label><input id="hfirst" type="checkbox"${st.first?' checked':''}>생애최초</label></div>
-  <div class="hb-p" id="hpv">${hasB?`대출 포함 <b class="num">${eok(cap)}</b>까지 살 수 있어요`:'금액을 넣으면 살 수 있는 집값을 바로 계산해요'}</div></section>`
- :`<section class="hb set" aria-label="내 예산"><div class="hb-s"><div><span>내 예산으로 살 수 있는 집값</span><b class="num">${eok(cap)}까지</b></div><button data-hedit>바꾸기</button></div>
-  <details class="bdn"><summary>내 돈 ${eok(st.cash)} + 대출 ${eok(r.loan)} · ${st.first?'생애최초 LTV 70%':'LTV 40%'}</summary><p>살 수 있는 집값은 자기자본과 주택담보대출만으로 계산해요. 취득세·중개보수 약 ${eok(r.tax+r.fee)}은 따로 준비하세요.</p><p>분당구는 규제지역이라 무주택자 LTV 40%, 생애최초 70%이고, 집값 구간별 대출 한도(15억 이하 6억, 25억 이하 4억, 초과 2억)를 반영했어요. 소득에 따른 DSR 한도는 빠져 있으니 단지 상세의 KB·대출 탭에서 계산해 보세요.</p></details></section>`}
+ <section class="hmsec" aria-label="내 주변 지도"><div class="hmw"><div id="hmslot"></div><button class="hmloc" data-hmloc aria-label="내 위치로 이동"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>내 위치로</button><button class="hmbig" data-gomap>크게 보기 ›</button></div><p class="hnote" id="hmnote">카드의 '최근'은 가장 최근 실거래가, '적정'은 적정 기준가예요. 지도를 움직이려면 '크게 보기'를 누르세요.</p></section>
  <section class="msec" aria-label="지역별 브리핑" style="margin-top:20px"><div class="brc" role="group" aria-label="지역">${['','성남','용인',...rgs].map(x=>`<button data-brg="${x}" aria-pressed="${rg===x}">${lab(x)}</button>`).join('')}</div>
   <div class="hsum"><b>${lab(rg)}</b> ${sumT}</div>
   <div class="htl" style="grid-template-columns:repeat(3,minmax(0,1fr))">${tile('nw','신규 실거래',B.nw.length,'','data-bf="nw"')}${tile('hi','신고가',B.hi.length,'red','data-bf="hi"')}${tile('dn','하락 거래',B.dn.length,'grn','data-bf="dn"')}</div>
@@ -1881,7 +1919,7 @@ function renderMain(){
  ${B.hi.length?car('최근 신고가',`${f(b.from)}~${f(b.to)} 계약분`,B.hi.slice(0,10).map(x=>hc(x,'<span class="vp r">신고가</span>',eok(x.p),`<b class="red">▲ ${eok(x.up)}</b> · ${x.f}층`,x.d.slice(5).replace('-','/')+' 계약')).join(''),''):''}
  ${ixHTML()}
  <p class="hnote" style="text-align:center;margin-top:14px">실거래는 국토부 신고 기준이라 최근 계약은 늦게 잡힐 수 있어요. 신고가는 역대 최고가를 넘은 거래, 하락 거래는 직전 3건 중앙값보다 3% 넘게 낮은 거래(1~3층 제외)예요.</p>`;
- requestAnimationFrame(()=>{drawIx();const bc=el.querySelector('.brc'),on=bc&&bc.querySelector('[aria-pressed=true]');if(on)bc.scrollLeft=Math.max(0,on.offsetLeft-bc.offsetLeft-bc.clientWidth/2+on.offsetWidth/2)});
+ requestAnimationFrame(()=>{initHM();drawIx();const bc=el.querySelector('.brc'),on=bc&&bc.querySelector('[aria-pressed=true]');if(on)bc.scrollLeft=Math.max(0,on.offsetLeft-bc.offsetLeft-bc.clientWidth/2+on.offsetWidth/2)});
 }
 
 /* ---------- 서버(Supabase): 소유자 등록 매물 · 관리자 호가 수정 ---------- */
@@ -2515,10 +2553,12 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTime
 
 document.addEventListener('click',ev=>{
  const xb=ev.target.closest('[data-exp]');if(xb){const id=xb.dataset.exp;st.exp=st.exp||[];st.exp=st.exp.includes(id)?st.exp.filter(x=>x!==id):[...st.exp,id];renderHome();renderSaved();return}
+ if(ev.target.closest('[data-hmloc]')){hmLocate(true);return}
  if(ev.target.closest('[data-gomap]')){go('#map');return}
- if(ev.target.closest('[data-hbud]')){st.budEdit=true;if(st.view!=='main'||document.body.classList.contains('det'))go('#main');else renderMain();window.scrollTo(0,0);setTimeout(()=>$('hcash')?.focus(),80);return}
+ if(ev.target.closest('[data-hbud]')){budSheet();return}
+ if(ev.target.closest('[data-hclear]')){st.cashSet=false;st.budgetOnly=false;save();$('ownsheet').hidden=true;renderAll();return}
  const hc=ev.target.closest('[data-hc]');if(hc){const i=$('hcash');if(i){i.value=hc.dataset.hc;i.dispatchEvent(new Event('input',{bubbles:true}))}return}
- if(ev.target.closest('[data-hgo]')){const v=parseFloat(($('hcash')||{}).value);if(!(v>0)){toast('자기자본을 억 원 단위로 넣어 주세요');$('hcash')?.focus();return}st.cash=v;st.cashSet=true;st.budEdit=false;save();renderAll();window.scrollTo(0,0);return}
+ if(ev.target.closest('[data-hgo]')){const v=parseFloat(($('hcash')||{}).value);if(!(v>0)){toast('자기자본을 억 원 단위로 넣어 주세요');$('hcash')?.focus();return}st.cash=v;st.cashSet=true;st.budEdit=false;save();$('ownsheet').hidden=true;renderAll();toast(`예산 ${eok(CAP())}까지로 설정했어요`);return}
  if(ev.target.closest('[data-hskip]')){st.cashSet=false;st.budEdit=false;st.skipB=true;renderMain();document.querySelector('#v-main .msec')?.scrollIntoView({behavior:'smooth'});return}
  if(ev.target.closest('[data-hedit]')){st.budEdit=true;renderMain();setTimeout(()=>$('hcash')?.focus(),50);return}
  const f=ev.target.closest('[data-fav]');if(f){ev.stopPropagation();const id=f.dataset.fav;st.fav=st.fav.includes(id)?st.fav.filter(x=>x!==id):[...st.fav,id];toast(st.fav.includes(id)?'관심 단지에 담았습니다':'관심 단지에서 뺐습니다');renderAll();return}
