@@ -186,7 +186,7 @@ body.det .bnav{display:none}
 .rbt>i{position:absolute;top:0;bottom:0}.rbt>i:first-child{border-radius:99px 0 0 99px}.rbt>i:nth-last-of-type(1){border-radius:0 99px 99px 0}
 .szb{display:flex;flex-direction:column;align-items:center;line-height:1.2;min-width:72px}.szb b{font-size:15px}.szb small{font-size:11px;color:var(--mute);white-space:nowrap}
 .bdn{margin-top:10px;font-size:13px;opacity:.85}.bdn summary{cursor:pointer;font-weight:700}.bdn p{margin:6px 0 0;line-height:1.55}
-.hmsec{margin:0 0 6px}.hmw{position:relative;height:min(46vh,340px);min-height:240px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}#hmslot,#hmap2{position:absolute;inset:0}#hmap2 *{pointer-events:none}#hmap2 .kmk,#hmap2 .kmk *{pointer-events:auto}.hmloc,.hmbig{position:absolute;z-index:5;border:0;border-radius:99px;font-weight:700;font-size:13.5px;min-height:38px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.22)}.hmloc{left:10px;top:10px;background:#fff;color:#111}.hmbig{right:10px;bottom:10px;background:#111;color:#fff}.hmme{display:block;width:16px;height:16px;border-radius:50%;background:#ef4444;border:3px solid #fff;box-shadow:0 0 0 6px rgba(239,68,68,.22)}
+.hmsec{margin:0 0 6px}.kmk.sm{min-width:0}.kmk.sm .h{font-size:11px;padding:2px 7px}.kmk.sm .h em{max-width:84px}.kmk.sm .b{padding:2px 8px 3px}.kmk.sm .b b{font-size:14px}.kmk.sm .b i{font-size:10px}.hmw{position:relative;height:min(46vh,340px);min-height:240px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}#hmslot,#hmap2{position:absolute;inset:0}#hmap2 *{pointer-events:none}#hmap2 .kmk,#hmap2 .kmk *{pointer-events:auto}.hmloc,.hmbig{position:absolute;z-index:5;border:0;border-radius:99px;font-weight:700;font-size:13.5px;min-height:38px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.22)}.hmloc{left:10px;top:10px;background:#fff;color:#111}.hmbig{right:10px;bottom:10px;background:#111;color:#fff}.hmme{display:block;width:16px;height:16px;border-radius:50%;background:#ef4444;border:3px solid #fff;box-shadow:0 0 0 6px rgba(239,68,68,.22)}
 .hmapw{position:relative;display:block;height:200px;border-radius:16px;overflow:hidden;border:1px solid var(--line);cursor:pointer;margin-top:8px;background:var(--panel)}
 #hmap{position:absolute;inset:0}#hmap *{pointer-events:none}
 .hmapc{position:absolute;right:10px;bottom:10px;z-index:5;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:7px 12px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
@@ -587,7 +587,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796973617';
+const VER='1796973723';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1867,10 +1867,10 @@ function hmDraw(){if(!HM)return;const my=++HMT;loadIdx().then(()=>{const X=RGX;i
    cand.sort((x,y)=>y.n-x.n);HMO.forEach(o=>o.setMap(null));HMO=[];
    /* 거래 많은 단지부터, 서로 겹치지 않는 자리만 */
    const W=HMEL.clientWidth,H=HMEL.clientHeight,used=[];if(!W||!H)return;/* 화면을 다시 그리는 중이면 붙은 뒤에 다시 */
-   for(const x of cand){if(HMO.length>=9)break;const ll=new kakao.maps.LatLng(x.c.g[0],x.c.g[1]),pt={x:(x.c.g[1]-w0)/(e0-w0)*W,y:(n0-x.c.g[0])/(n0-s0)*H};
-    if(pt.x<50||pt.x>W-50||pt.y<74||pt.y>H-8)continue;if(used.some(u=>Math.abs(u.x-pt.x)<112&&Math.abs(u.y-pt.y)<78))continue;used.push(pt);
-    const el=document.createElement('button');el.type='button';el.className='kmk';el.setAttribute('aria-label',`${x.c.name} ${PL(x.c.id,x.k)} 최근 실거래 ${eok(lastT(x.e).p)} 적정 ${eok(x.e.mid)}`);
-    el.innerHTML=`<span class="h" style="background:#2563eb"><em>${esc(short(x.c.name))}</em><small>${Math.round(PYk(x.c.id+'|'+x.k))}평</small></span><span class="b"><span><i>최근</i><b>${eok(lastT(x.e).p).replace('억','')}<u>억</u></b></span><span style="color:#1d4ed8"><i>적정</i><b>${eok(x.e.mid).replace('억','')}<u>억</u></b></span></span><span class="t" style="--tc:#fff"></span>`;
+   for(const x of cand){if(HMO.length>=12)break;const ll=new kakao.maps.LatLng(x.c.g[0],x.c.g[1]),pt={x:(x.c.g[1]-w0)/(e0-w0)*W,y:(n0-x.c.g[0])/(n0-s0)*H};
+    if(pt.x<52||pt.x>W-52||pt.y<58||pt.y>H-6)continue;if(pt.x<170&&pt.y<112)continue;if(pt.x>W-150&&pt.y>H-56)continue;/* 버튼 자리는 비운다 */if(used.some(u=>Math.abs(u.x-pt.x)<104&&Math.abs(u.y-pt.y)<58))continue;used.push(pt);
+    const el=document.createElement('button');el.type='button';el.className='kmk sm';el.setAttribute('aria-label',`${x.c.name} ${PL(x.c.id,x.k)} 적정 기준가 ${eok(x.e.mid)}`);
+    el.innerHTML=`<span class="h" style="background:#2563eb"><em>${esc(short(x.c.name))}</em><small>${Math.round(PYk(x.c.id+'|'+x.k))}평</small></span><span class="b"><span style="color:#1d4ed8"><i>적정</i><b>${eok(x.e.mid).replace('억','')}<u>억</u></b></span></span><span class="t" style="--tc:#fff"></span>`;
     el.onclick=()=>go('#d-'+x.c.id+'-'+x.k);
     const o=new kakao.maps.CustomOverlay({position:ll,content:el,yAnchor:1,clickable:true,zIndex:3});o.setMap(HM);HMO.push(o)}
    window.__hm={cand:cand.length,shown:HMO.length,regs:rs.map(r=>r.k)};
@@ -1907,7 +1907,7 @@ function renderMain(){
  const ico={loan:'<path d="M4 7h16v12H4z"/><path d="M4 11h16M8 15h3"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',ask:'<path d="M4 5h16v11H8l-4 4z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'};
  const sc=(attr,i,t)=>`<button ${attr}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[i]}</svg><span>${t}</span></button>`;
  el.innerHTML=`<div class="hh"><h1>부동산 거래의 기준, 부리핑</h1><p>${+LAST_W.slice(5,7)}월 ${+LAST_W.slice(8)}일 기준 · ${RGX&&RGX.regions.length?`서울·경기 ${RGX.regions.reduce((x,r)=>x+(r.n||0),0).toLocaleString()}개 단지 · 실거래 ${Math.round(RGX.regions.reduce((x,r)=>x+(r.nt||0),0)/1e4)}만 건`:`${D.length}개 단지 · ${nPy}개 평형`}</p></div>
- <section class="hmsec" aria-label="내 주변 지도"><div class="hmw"><div id="hmslot"></div><button class="hmloc" data-hmloc aria-label="내 위치로 이동"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>내 위치로</button><button class="hmbig" data-gomap>크게 보기 ›</button></div><p class="hnote" id="hmnote">카드의 '최근'은 가장 최근 실거래가, '적정'은 적정 기준가예요. 지도를 움직이려면 '크게 보기'를 누르세요.</p></section>
+ <section class="hmsec" aria-label="내 주변 지도"><div class="hmw"><div id="hmslot"></div><button class="hmloc" data-hmloc aria-label="내 위치로 이동"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>내 위치로</button><button class="hmbig" data-gomap>크게 보기 ›</button></div><p class="hnote" id="hmnote">카드는 단지별 적정 기준가예요(33평에 가까운 평형). 누르면 단지 화면으로, 지도를 움직이려면 '크게 보기'를 누르세요.</p></section>
  <section class="msec" aria-label="지역별 브리핑" style="margin-top:20px"><div class="brc" role="group" aria-label="지역">${['','성남','용인',...rgs].map(x=>`<button data-brg="${x}" aria-pressed="${rg===x}">${lab(x)}</button>`).join('')}</div>
   <div class="hsum"><b>${lab(rg)}</b> ${sumT}</div>
   <div class="htl" style="grid-template-columns:repeat(3,minmax(0,1fr))">${tile('nw','신규 실거래',B.nw.length,'','data-bf="nw"')}${tile('hi','신고가',B.hi.length,'red','data-bf="hi"')}${tile('dn','하락 거래',B.dn.length,'grn','data-bf="dn"')}</div>
