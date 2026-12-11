@@ -586,7 +586,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796972373';
+const VER='1796972794';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1846,7 +1846,7 @@ function renderMain(){
  const inRg=c=>!rg||rg===cityOf(c)||rg===rgOf(c),lab=x=>x===''?'전체':x==='성남'?'분당':x==='용인'?'용인 수지·기흥':x.endsWith('동')?x:x+'동';
  /* 매물 호가는 화면에 쓰지 않는다. 추천은 실거래로 계산한 적정 기준가와 거래량 기준 */
  const all=[];D.filter(inRg).forEach(c=>Object.keys(c.t).forEach(k=>{const e=eg(c.id,k);if(e&&e.conf!=='낮음')all.push({c,k,e,a:e.mid})}));
- const picks=(hasB?all.filter(x=>x.e.mid<=cap).sort((x,y)=>y.e.mid-x.e.mid):all.filter(x=>x.e.s3n>0).sort((x,y)=>y.e.s3n-x.e.s3n||y.e.n-x.e.n)).filter((x,i,a)=>a.findIndex(y=>y.c===x.c)===i).slice(0,10);
+ const picks=all.filter(x=>x.e.s3n>0).sort((x,y)=>y.e.s3n-x.e.s3n||y.e.n-x.e.n).filter((x,i,a)=>a.findIndex(y=>y.c===x.c)===i).slice(0,10);
  const nPy=D.reduce((s,c)=>s+Object.keys(c.t).length,0);
  const b=brief(),S=regStat(rg),inBr=x=>!rg||rg===x.city||rg===x.rg,B={nw:b.nw.filter(inBr),hi:b.hi.filter(inBr),dn:b.dn.filter(inBr)},f=d=>`${d.getMonth()+1}/${d.getDate()}`;
  const rgs=RGS.filter(x=>D.some(c=>rgOf(c)===x));
@@ -1855,7 +1855,7 @@ function renderMain(){
  const row=(x,right)=>`<button data-open="${x.c.id}" data-k="${x.k}"><span><b style="font-size:16px">${esc(x.c.name)}</b><small>${PL(x.c.id,x.k)}</small></span><span class="pr">${right}</span></button>`;
  /* 가로 카드 */
  const hc=(x,top,big,sub,foot)=>`<button class="hcard" data-open="${x.c.id}" data-k="${x.k}"><span class="hc-t">${top}</span><b class="hc-n">${esc(short(x.c.name))}</b><small class="hc-s">${Math.round(PYk(x.c.id+'|'+x.k))}평 · ${lab(rgOf(x.c))}</small><span class="hc-b num">${big}</span><span class="hc-u">${sub}</span>${foot?`<span class="hc-f">${foot}</span>`:''}</button>`;
- const pickC=x=>hc(x,`<span class="vp b">${hasB?'예산 안':'거래 활발'}</span>`,eok(x.e.mid),`적정 기준가 · 최근 실거래 ${eok(lastT(x.e).p)}`,hasB?`예산 ${eok(cap-x.e.mid)} 여유`:`최근 3개월 ${x.e.s3n}건 거래`);
+ const pickC=x=>hc(x,`<span class="vp b">거래 활발</span>`,eok(x.e.mid),`적정 기준가 · 최근 실거래 ${eok(lastT(x.e).p)}`,`최근 3개월 ${x.e.s3n}건 거래`);
  const car=(title,sub,cards,more)=>`<section class="msec hsec"><div class="hsh"><h2>${title}</h2>${more||''}</div>${sub?`<div class="s">${sub}</div>`:''}<div class="hcar">${cards}</div></section>`;
  const tile=(k,t,n,cls,attr)=>`<button ${attr} class="${st.bf===k?'on':''}"><span>${t}</span><b class="num ${cls}">${n}</b></button>`;
  const brow=x=>`<button data-open="${x.c.id}" data-k="${x.k}"><span><b style="font-size:16px">${esc(x.c.name)}</b><small>${PL(x.c.id,x.k)} · ${x.d.slice(5).replace('-','/')} · ${x.f}층</small></span><span class="pr"><b class="num">${eok(x.p)}</b>${st.bf==='hi'?`<span style="color:var(--hot)">▲ ${eok(x.up)} 신고가</span>`:st.bf==='dn'?`<span style="color:var(--mintk)">▼ ${eok(-x.dn)}</span>`:x.up?'<span style="color:var(--hot)">신고가</span>':''}</span></button>`;
@@ -1876,7 +1876,7 @@ function renderMain(){
   <div class="hnote">실거래 건수는 ${f(b.from)}~${f(b.to)} 계약분 · 누르면 목록이 펼쳐져요</div></section>
  <div class="hsc">${sc('data-hloan','loan','대출·자금 계산')}${sc('data-albox','bell','매물 알림')}${sc('data-ask','ask','상담(중개)의뢰')}${sc('data-v="info"','info','이용 안내')}</div>
  ${favs.length?car('관심 단지','',favs.slice(0,10).map(x=>hc(x,'<span class="vp b">관심</span>',eok(x.e.mid),`적정 기준가 · 최근 실거래 ${eok(lastT(x.e).p)}`,`1년 ${x.e.n}건 거래`)).join(''),'<button class="hmore" data-v="saved">전체 ›</button>'):''}
- ${car(hasB?'내 예산으로 볼 만한 평형':'요즘 거래가 활발한 평형',hasB?'적정 기준가가 예산 안에 드는 평형이에요':'최근 3개월 실거래가 많은 평형이에요',picks.length?picks.map(pickC).join(''):`<div class="es" style="flex:1"><span><b>${hasB?'예산 안에 드는 평형이 없어요':'최근 거래가 없어요'}</b><span>${rg?'다른 지역을 골라 보세요':'예산을 바꿔 보세요'}</span></span></div>`,'<button class="hmore" data-v="home">전체 ›</button>')}
+ ${car('요즘 거래가 활발한 평형','최근 3개월 실거래가 많은 평형이에요',picks.length?picks.map(pickC).join(''):`<div class="es" style="flex:1"><span><b>최근 거래가 없어요</b><span>다른 지역을 골라 보세요</span></span></div>`,'<button class="hmore" data-v="home">전체 ›</button>')}
  
  ${under.length?car('상대적 저평가 후보','같은 동네 비슷한 평형보다 2~3년 새 덜 오른 곳',under.map(x=>hc(x,'<span class="vp b">덜 오름</span>',pct(x.d),`이 평형 ${pct(x.g)}`,`주변 ${x.n}곳 ${pct(x.pg)}`)).join(''),''):''}
  ${B.hi.length?car('최근 신고가',`${f(b.from)}~${f(b.to)} 계약분`,B.hi.slice(0,10).map(x=>hc(x,'<span class="vp r">신고가</span>',eok(x.p),`<b class="red">▲ ${eok(x.up)}</b> · ${x.f}층`,x.d.slice(5).replace('-','/')+' 계약')).join(''),''):''}
