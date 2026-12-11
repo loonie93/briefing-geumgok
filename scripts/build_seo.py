@@ -56,7 +56,7 @@ def page(title, desc, path, body, ld=None):
 <style>{CSS}</style>{'<script type="application/ld+json">'+json.dumps(ld,ensure_ascii=False).replace('</','<\\/')+'</script>' if ld else ''}
 </head><body><div class="w"><header><a href="/">부리핑</a><a class="b" href="/">앱 열기</a></header>
 {body}
-<p class="note">부리핑의 적정 매수가는 국토교통부 실거래가와 매물 호가를 바탕으로 한 참고용 추정치이며, 투자 권유나 감정평가가 아닙니다. 실제 거래 전에는 현장과 등기, 대출 조건을 직접 확인하세요.</p></div></body></html>"""
+<p class="note">부리핑의 적정 매수가는 국토교통부 실거래가를 바탕으로 한 참고용 추정치이며, 투자 권유나 감정평가가 아닙니다. 실제 거래 전에는 현장과 등기, 대출 조건을 직접 확인하세요.</p></div></body></html>"""
 
 def build():
     d = load(); L = d['list']; y, m, dd = d['today']; asof = f'{y}년 {m}월 {dd}일'; iso = f'{y:04d}-{m:02d}-{dd:02d}'
@@ -68,14 +68,14 @@ def build():
         sz = [s for s in c['sizes'] if s['e']]
         main = max(sz, key=lambda s: s['e']['n1']) if sz else None
         info = ' · '.join(x for x in [f"{gu(c)} {dong(c)}", f"{c['yr']}년 준공" if c.get('yr') else '', f"{c['hh']:,}세대" if c.get('hh') else ''] if x)
-        title = f"{c['name']} 적정 매수가·실거래가·호가 | 부리핑"
+        title = f"{c['name']} 적정 매수가·실거래가 | 부리핑"
         if main:
             e = main['e']
             desc = f"{c['name']} {main['py']}평 적정 매수가 {eok(e['base'])}(구간 {eok(e['lo'])}~{eok(e['hi'])}), 추천 매수가 {eok(e['rec'])}" + (f", 최저 호가 {eok(main['ask'][0])}" if main['ask'] else '') + f". {asof} 기준 실거래가와 매물 호가 비교."
             lead = f"{asof} 기준 {c['name']} {main['py']}평(전용 {main['ar']}㎡)의 적정 기준가는 <b>{eok(e['base'])}</b>, 적정 구간은 {eok(e['lo'])}~{eok(e['hi'])}입니다." + (f" 현재 가장 싼 매물 호가는 {eok(main['ask'][0])}로, 부리핑 판정은 <b>{esc(main['v'])}</b>입니다." if main['ask'] and main['v'] else '')
         else:
-            desc = f"{c['name']} 실거래가와 매물 호가. {info}. {asof} 기준."
-            lead = f"{c['name']}은 최근 실거래가 적어 적정 매수가를 계산하지 못했습니다. 실거래와 매물 호가는 앱에서 확인할 수 있습니다."
+            desc = f"{c['name']} 실거래가. {info}. {asof} 기준."
+            lead = f"{c['name']}은 최근 실거래가 적어 적정 매수가를 계산하지 못했습니다. 실거래는 앱에서 확인할 수 있습니다."
         cards = ''
         for s in c['sizes']:
             e = s['e']; app = f"/#d-{c['id']}-{s['k']}"
@@ -94,8 +94,8 @@ def build():
         nh = ('<h2>' + esc(dong(c)) + ' 다른 단지</h2><ul class="l">' + ''.join(f"<li><a href=\"/apt/{x['id']}/\">{esc(x['name'])}<small>{x['yr'] or ''}{'년' if x['yr'] else ''}{' · '+format(x['hh'],',')+'세대' if x.get('hh') else ''}</small></a></li>" for x in near) + '</ul>') if near else ''
         body = f"""<p class="bc"><a href="/">부리핑</a> › <a href="/apt/">단지 목록</a> › {esc(dong(c))}</p>
 <h1>{esc(c['name'])} 적정 매수가</h1><p class="meta">{esc(info)}</p><p class="meta">{esc(c['road'])} · {asof} 기준</p><p class="lead">{lead}</p>
-<h2>평형별 적정 매수가와 호가</h2>{cards}{trh}
-<h2>적정 매수가란</h2><p>국토교통부 실거래와 이번 주 매물 호가를 바탕으로 부리핑이 매주 산출하는 값입니다. 추천 매수가는 적정 구간의 하단입니다.</p>{nh}"""
+<h2>평형별 적정 매수가</h2>{cards}{trh}
+<h2>적정 매수가란</h2><p>국토교통부 실거래(최근 1년 시점 보정 중앙값 70% + 최근 3개월 평균 30%)로 부리핑이 매주 산출하는 값입니다. 추천 매수가는 적정 기준가입니다.</p>{nh}"""
         ld = {'@context': 'https://schema.org', '@graph': [
             {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': '부리핑', 'item': SITE + '/'}, {'@type': 'ListItem', 'position': 2, 'name': '단지 목록', 'item': SITE + '/apt/'}, {'@type': 'ListItem', 'position': 3, 'name': c['name'], 'item': f"{SITE}/apt/{c['id']}/"}]},
             {'@type': 'ApartmentComplex', 'name': c['name'], 'url': f"{SITE}/apt/{c['id']}/", 'address': {'@type': 'PostalAddress', 'addressCountry': 'KR', 'addressRegion': '경기도', 'addressLocality': gu(c), 'streetAddress': c['road']}, **({'numberOfAccommodationUnits': c['hh']} if c.get('hh') else {})}]}
