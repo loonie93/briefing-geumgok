@@ -258,7 +258,7 @@ def hub_one(k, c, bjd, ha, need_h, probe=False):
             if str(r.get('exposPubuseGbCd')) == '1' or r.get('exposPubuseGbCdNm') == '전유':
                 if '아파트' in nm or '공동주택' in nm or '주택' in nm or not nm.strip():
                     u['e'] += a
-            elif not (ETC.search(nm) or str(r.get('flrGbCdNm') or '') == '지하'):
+            elif not ETC.search(nm):  # 주거공용(계단실·복도·승강기홀 등). 지하에 있는 것도 포함
                 u['p'] += a
         got = by_type(units, want)
         if seen >= (total or 0) or all(len(got.get(w, [])) >= 3 for w in want):
@@ -266,6 +266,10 @@ def hub_one(k, c, bjd, ha, need_h, probe=False):
         page += 1
     got = by_type(units, want)
     res = {'s': {f'{w:g}': round(statistics.median(v), 2) for w, v in got.items() if v}}
+    if res['s']:  # 읽은 범위에 없던 타입은 같은 단지의 공급/전용 비율로 채운다
+        rt = statistics.median(v / float(w) for w, v in res['s'].items())
+        for w in want:
+            res['s'].setdefault(f'{w:g}', round(w * rt, 2))
     if not res['s']:
         res = {'x': 1}
     if need_h:
@@ -304,7 +308,7 @@ def by_type(units, want):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--kapt', type=int, default=4500)
-    ap.add_argument('--hub', type=int, default=6000)
+    ap.add_argument('--hub', type=int, default=9000)
     ap.add_argument('--only', default='')
     ap.add_argument('--probe', action='store_true')
     a = ap.parse_args()
