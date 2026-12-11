@@ -587,7 +587,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796974050';
+const VER='1796974172';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1925,7 +1925,7 @@ function renderMain(){
  const sumT=S.n?`최근 3개월 실거래 <b>${S.n}건</b>, 평당가 <b>${man(S.ppy)}원</b>${S.chg==null?'':` <b class="${S.chg>0?'red':'grn'}">(${pct(S.chg)})</b>`}`:'최근 3개월 실거래가 없어요';
  const ico={loan:'<path d="M4 7h16v12H4z"/><path d="M4 11h16M8 15h3"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',ask:'<path d="M4 5h16v11H8l-4 4z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'};
  const sc=(attr,i,t)=>`<button ${attr}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[i]}</svg><span>${t}</span></button>`;
- el.innerHTML=`<div class="hh"><h1>부동산 거래의 기준, 부리핑</h1><p>${+LAST_W.slice(5,7)}월 ${+LAST_W.slice(8)}일 기준 · ${RGX&&RGX.regions.length?`서울·경기 ${RGX.regions.reduce((x,r)=>x+(r.n||0),0).toLocaleString()}개 단지 · 실거래 ${Math.round(RGX.regions.reduce((x,r)=>x+(r.nt||0),0)/1e4)}만 건`:`${D.length}개 단지 · ${nPy}개 평형`}</p></div>
+ el.innerHTML=`<div class="hh"><h1>부동산 거래의 기준, 부리핑</h1><p>${(d=>`${+d.slice(5,7)}월 ${+d.slice(8,10)}일 갱신`)((RGX&&RGX.asof)||LAST_W)} · ${RGX&&RGX.regions.length?`서울·경기 ${RGX.regions.reduce((x,r)=>x+(r.n||0),0).toLocaleString()}개 단지 · 실거래 ${Math.round(RGX.regions.reduce((x,r)=>x+(r.nt||0),0)/1e4)}만 건`:`${D.length}개 단지 · ${nPy}개 평형`}</p></div>
  <section class="hmsec" aria-label="내 주변 지도"><div class="hmw"><div id="hmslot"></div><button class="hmloc" data-hmloc aria-label="내 위치로 이동"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>내 위치로</button><button class="hmbig" data-gomap>크게 보기 ›</button></div><p class="hnote" id="hmnote">카드는 단지별 적정 기준가예요(33평에 가까운 평형). 누르면 단지 화면으로, 지도를 움직이려면 '크게 보기'를 누르세요.</p></section>
  <section class="msec" aria-label="지역별 브리핑" style="margin-top:20px"><div class="brc" role="group" aria-label="지역">${['',...rgs].map(x=>`<button data-brg="${x}" aria-pressed="${rg===x}">${lab(x)}</button>`).join('')}</div>
   <div class="hsum"><b>${rg?HR.short+' '+rg:lab('')}</b> ${HR?sumT:'실거래를 불러오고 있어요…'}</div>
