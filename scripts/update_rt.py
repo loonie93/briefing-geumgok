@@ -386,8 +386,13 @@ def update_regions(key, n, today, fixture, rebuild, cache):
         path = os.path.join(RT, rk + '.json')
         if os.path.exists(path):
             j = json.load(open(path, encoding='utf-8'))
-            idx.append({'k': rk, 'sido': sido, 'name': name, 'n': len(j['c']),
-                        'nt': sum(len(ts) for c in j['c'] for ts in c['t'].values()), 'asof': j['asof']})
+            ent = {'k': rk, 'sido': sido, 'name': name, 'n': len(j['c']),
+                   'nt': sum(len(ts) for c in j['c'] for ts in c['t'].values()), 'asof': j['asof']}
+            gs = [c['g'] for c in j['c'] if c.get('g')]
+            if gs:   # 지도에서 화면에 들어온 지역을 찾는 데 쓰는 좌표 범위
+                ent['bb'] = [round(min(x[0] for x in gs), 4), round(min(x[1] for x in gs), 4),
+                             round(max(x[0] for x in gs), 4), round(max(x[1] for x in gs), 4)]
+            idx.append(ent)
     json.dump({'asof': str(today), 'regions': idx}, open(os.path.join(RT, 'index.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
     write_names()
