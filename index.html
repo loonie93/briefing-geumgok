@@ -586,7 +586,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796971665';
+const VER='1796971902';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1418,7 +1418,7 @@ const YI=['죽전','보정','마북','동천'];const cityOf=c=>YI.includes(rgOf(
 const FSZ=[['10','10평대 이하',0,19.99],['20','20평대',20,29.99],['30','30평대',30,39.99],['40','40평대',40,49.99],['50','50평대 이상',50,999]];
 const FPR=[['5','5억 이하',0,5],['10','5~10억',5,10],['15','10~15억',10,15],['20','15~20억',15,20],['30','20~30억',20,30],['99','30억 초과',30,999]];
 const FVD=[['g','적극 매수 검토'],['b','매수 추천'],['y','협상 후 매수']];
-const FF=()=>{const f=st.F=st.F||{};f.ct=f.ct||'all';f.rn=f.rn||'';f.sd=f.sd||'';['dg','sz','pr','vd'].forEach(x=>{if(!Array.isArray(f[x]))f[x]=[]});f.vd=[];if(st.vf)st.vf='';return f};
+const FF=()=>{const f=st.F=st.F||{};f.ct=f.ct||'all';f.rn=f.rn||'';f.sd=f.sd||'';['dg','sz','pr','vd'].forEach(x=>{if(!Array.isArray(f[x]))f[x]=[]});f.vd=[];if(st.vf)st.vf='';if(!f.rn&&(f.ct!=='all'||f.dg.length)){f.ct='all';f.dg=[]}return f};
 const inR=c=>{const f=FF();if(c.L)return c.L===f.rn&&(!f.dg.length||f.dg.includes(c.dg));if(f.rn)return true;return(f.ct==='all'||cityOf(c)===f.ct)&&(!f.dg.length||f.dg.includes(rgOf(c)))};
 function passK(id,k){const f=FF();if(!f.sz.length&&!f.pr.length&&!f.vd.length)return true;
  if(f.sz.length){const a=PYk(id+'|'+k);if(!FSZ.some(z=>f.sz.includes(z[0])&&a>=z[2]&&a<=z[3]))return false}
@@ -1436,11 +1436,10 @@ function renderFbar(){const f=FF();const lab=(arr,src,all)=>!arr.length?all:arr.
 function fsheetHTML(sec){const f=FF();const chip=(grp,v,t,on,n)=>`<button class="chip" data-fs="${grp}|${v}" aria-pressed="${!!on}">${t}${n!=null?` <small style="opacity:.6">${n}</small>`:''}</button>`;let h='',ti='';
  if(sec==='rg'){ti='지역';const cnt={};D.forEach(c=>{const r=rgOf(c);cnt[r]=(cnt[r]||0)+1});const nc=x=>D.filter(c=>cityOf(c)===x).length;
   const rgx=RGX?RGX.regions:[],cur=rgx.find(x=>x.k===f.rn),sd=cur?cur.sido:f.sd;
-  if(rgx.length)h=`<div class="fsl">범위</div><div class="chips">${chip('sd','','추천 단지 (분당·수지·기흥)',!sd,D.length)}${['서울','경기'].filter(x=>rgx.some(y=>y.sido===x)).map(x=>chip('sd',x,x+' 전체 단지',sd===x)).join('')}</div>`;
+  if(rgx.length)h=`<div class="fsl">범위</div><div class="chips">${['서울','경기'].filter(x=>rgx.some(y=>y.sido===x)).map(x=>chip('sd',x,x,sd===x)).join('')}</div>`;
   if(sd){const k=RK(),dc={};if(k)REG[k].list.forEach(c=>{dc[c.dg]=(dc[c.dg]||0)+1});
    h+=`<div class="fsl">${sd==='서울'?'구':'시·구'} <small>하나를 고르세요</small></div><div class="chips">${rgx.filter(x=>x.sido===sd).map(x=>chip('rn',x.k,x.name,f.rn===x.k,x.n)).join('')}</div>`+(k?`<div class="fsl">동 <small>여러 개 선택 가능</small></div><div class="chips">${Object.keys(dc).sort((x,y)=>x.localeCompare(y,'ko')).map(r=>chip('dg',r,r,f.dg.includes(r),dc[r])).join('')}</div>`:RLOAD()?'<p class="note">실거래를 불러오고 있어요…</p>':'')+`<p class="note">서울·경기 전체 단지는 국토교통부 실거래(최근 3년)만으로 적정가를 계산해요. </p>`}
-  else h+=`<div class="fsl">시</div><div class="chips">${chip('ct','all','전체',f.ct==='all',D.length)}${chip('ct','성남','성남시 분당구',f.ct==='성남',nc('성남'))}${chip('ct','용인','용인시 수지·기흥구',f.ct==='용인',nc('용인'))}</div>
-  <div class="fsl">동 <small>여러 개 선택 가능</small></div><div class="chips">${RGS.filter(r=>cnt[r]&&(f.ct==='all'||(f.ct==='용인')===YI.includes(r))).map(r=>chip('dg',r,r==='분당동'?r:r+'동',f.dg.includes(r),cnt[r])).join('')}</div>`}
+  else h+='<p class="note">서울이나 경기를 고르면 구와 동을 선택할 수 있어요.</p>'}
  if(sec==='sz'){ti='평형 (공급면적 기준)';h=`<div class="chips">${FSZ.map(z=>chip('sz',z[0],z[1],f.sz.includes(z[0]))).join('')}</div>`}
  if(sec==='pr'){ti='매수금액';h=`<div class="chips">${FPR.map(z=>chip('pr',z[0],z[1],f.pr.includes(z[0]))).join('')}</div><p class="note">평형별 적정 기준가 기준이에요.</p>`}
  if(sec==='vd'){ti='판정';h=`<div class="chips">${FVD.map(z=>chip('vd',z[0],z[1],f.vd.includes(z[0]))).join('')}</div><p class="note">평형별 최저 호가의 판정 기준이에요.</p>`}
