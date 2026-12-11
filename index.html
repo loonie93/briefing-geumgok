@@ -193,7 +193,7 @@ body.det .bnav{display:none}
 .hmk{display:inline-flex;align-items:baseline;gap:3px;background:#2563eb;color:#fff;font:800 12px Pretendard,sans-serif;padding:4px 7px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.25)}.hmk small{font-size:10px;font-weight:600;opacity:.85}
 .hmd{display:block;width:10px;height:10px;border-radius:50%;background:#2563eb;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .hmapx{display:flex;align-items:center;justify-content:center;height:100%;color:var(--mute);font-size:14px}
-.pg3 b em{font-style:normal;font-size:.62em;font-weight:700;color:var(--mute)}
+.pg3 small{white-space:nowrap;letter-spacing:-.03em}.pg3 b em{font-style:normal;font-size:.62em;font-weight:700;color:var(--mute)}
 .pg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 4px}.pg3>div{border:1px solid var(--line);border-radius:12px;padding:9px 8px;display:flex;flex-direction:column;gap:2px;text-align:center}.pg3 small{font-size:12px;color:var(--mute);font-weight:700}.pg3 b{font-size:19px}.pg3 span{font-size:11px;color:var(--mute);line-height:1.3}.pg3 .on{border:2px solid var(--mintk);background:var(--mint)}.pg3 .on b{color:var(--mintk)}
 .urg{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:var(--hotbg);color:var(--ink);font-size:13.5px;line-height:1.5}.urg>b:first-child{display:inline-block;background:var(--hot);color:#fff;border-radius:6px;padding:1px 7px;margin-right:6px;font-size:12px}
 .conf{display:inline-block;margin-left:6px;font-size:12.5px}.conf summary{display:inline;cursor:pointer;list-style:none;padding:2px 8px;border-radius:99px;font-weight:700}.conf summary::-webkit-details-marker{display:none}.conf.h summary{background:var(--mint);color:var(--mintk)}.conf.m summary{background:var(--ambbg);color:var(--amb)}.conf.l summary{background:var(--hotbg);color:var(--hot)}.conf p{margin:6px 0 0;font-size:12.5px;color:var(--mute);font-weight:500}
@@ -588,7 +588,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797002407';
+const VER='1797002573';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1632,7 +1632,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
   const verdict=L.length?`<div class="vline">`+vsel.map(([l,t])=>{const j=judge(e,l,lo);return `<span><span class="vp ${j.c}">${j.v}</span> ${t} <b class="num red">${eok(l.p)}</b></span>`}).join('<span style="color:var(--line)">|</span>')+`</div>${L.length>3?`<p class="note" style="margin:4px 0 0">매물 ${L.length}개 중 최저가, 중위값에 가장 가까운 가격, 최고가만 판정했어요.</p>`:''}`:'';
   const j0=L.length?judge(e,L[0],lo):null;
   const rowsS=[[`매도·매수 등록 <button class="albtn${AL()[key]?' on':''}" data-al aria-label="소유자 등록 매물 알림 설정"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${AL()[key]?'알림 켜짐':'알림'}</button>`,askLine,askSub],['적정 기준가',`<b class="num grn">${eok(e.base)}</b>`,`적정 구간 ${eok(e.lo)} ~ ${eok(e.hi)} (±${(e.err*100).toFixed(1)}%, ${e.tier})`],[c.L?'3년 내 최고가':'역대 최고가',`<b class="num">${eok(e.max)}</b>`,`${e.maxD.slice(2).replace(/-/g,'.')}`]];
-  const guide=`<div class="pg3"><div><small>적극 매수가격</small><b class="num">${eok(e.lo)} <em>이하</em></b><span>적정 구간 하단</span></div><div class="on"><small>적정 매수가격</small><b class="num">${eok(e.rec)}</b><span>적정 기준가</span></div><div><small>최대 매수가격</small><b class="num">${eok(e.maxb)} <em>이하</em></b><span>넘으면 비추천</span></div></div>`;
+  const guide=`<div class="pg3"><div><small>적극 매수가격</small><b class="num">${eok(e.lo)} <em>이하</em></b></div><div class="on"><small><span aria-hidden="true" style="font-size:inherit;color:var(--mintk)">★</span> 적정 매수가격</small><b class="num">${eok(e.rec)}</b></div><div><small>최대 매수가격</small><b class="num">${eok(e.maxb)} <em>이하</em></b></div></div>`;
   const urg=j0&&j0.urg?`<div class="urg"><b>급매 후보</b> ${L[0].own?'소유자 등록 매물':'넣은 가격'} ${eok(lo)}가 ${L[0].fl==='low'?'저층 보정한 ':''}적정 하단 ${eok(j0.lo)}보다 <b>${eok(j0.gap)}</b> (${(j0.gap/j0.lo*100).toFixed(1)}%) 낮아요. 적정 하단보다 2% 이상 낮은 매물을 급매 후보로 표시해요.</div>`:'';
   const conf=`<details class="conf ${({높음:'h',보통:'m',낮음:'l'})[e.conf]}"><summary>표본 신뢰도 <b>${e.conf}</b></summary><p>${e.confWhy.join(' · ')}</p></details>`;
   const zone=(()=>{const sp=Math.max(e.maxb-e.lo,.3),x0=Math.min(e.lo,lo??1e9)-sp*.45,x1=Math.max(e.maxb,lo??0)+sp*.45,P=v=>((v-x0)/(x1-x0)*100),bs=[x0,e.lo,e.base,e.maxb,x1],cl=['g','b','y','r'],nm=['적극 매수 검토','매수 추천','협상 후 매수','매수 비추천'],rg=[`${eok(e.lo)} 이하`,`~ ${eok(e.base)} (적정 매수가격)`,`~ ${eok(e.maxb)} (최대 매수가격)`,`${eok(e.maxb)} 초과`],cur=lo==null?-1:lo<=e.lo?0:lo<=e.base?1:lo<=e.maxb?2:3;
