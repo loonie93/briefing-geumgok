@@ -269,7 +269,7 @@ body.det .bnav{display:none}
   </nav>
   <div class="gr">
   <button class="bchip" id="bchip" data-hbud aria-label="내 예산">예산 입력</button>
-  <button class="albell" id="albell" data-albox aria-label="매물 알림" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i></i></button>
+  <button class="albell" id="albell" data-albox aria-label="매물 알림"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i></i></button>
   <button class="gbtn" id="admbtn" data-adm hidden aria-label="관리자">관리</button>
   <button class="gbtn" id="usrbtn" data-usr>로그인</button>
   </div>
@@ -588,7 +588,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797005995';
+const VER='1797006471';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,12);
@@ -1537,7 +1537,7 @@ function alMatches(){const out=[];Object.entries(AL()).forEach(([key,cfg])=>{con
    if(why.length)out.push({key,c,k,l,why,sig:alSig(key,l),isNew:!(st.alSeen||[]).includes(alSig(key,l))})})});
  return out.sort((a,b)=>(b.isNew-a.isNew)||a.l.p-b.l.p)}
 const alLine=m=>`${m.c.name} ${Math.round(PYk(m.key))}평${m.l.dong?' '+m.l.dong:''}${m.l.floor?' '+m.l.floor+'층':''}${m.l.dir?' '+m.l.dir:''} ${eok(m.l.p)}`;
-function alBadge(){const b=$('albell');if(!b)return;const n=alMatches().filter(m=>m.isNew).length;b.querySelector('i').textContent=n||'';b.classList.toggle('on',n>0);b.hidden=!Object.keys(AL()).length}
+function alBadge(){const b=$('albell');if(!b)return;const n=alMatches().filter(m=>m.isNew).length;b.querySelector('i').textContent=n||'';b.classList.toggle('on',n>0);b.hidden=false}
 /* 알림 조건을 서버에 맞춰 둔다: 매주 매물이 갱신되면 앱을 열지 않아도 서버가 푸시를 보낸다 */
 let alSyncT=0;
 function alSync(){clearTimeout(alSyncT);alSyncT=setTimeout(async()=>{try{if(!pushOK()||Notification.permission!=='granted')return;if(!Object.keys(AL()).length&&!st.alSrv)return;
@@ -1967,7 +1967,7 @@ function renderMain(){
   <div class="htl" style="grid-template-columns:repeat(3,minmax(0,1fr))">${tile('nw','신규 실거래',B.nw.length,'','data-bf="nw"')}${tile('hi','신고가',B.hi.length,'red','data-bf="hi"')}${tile('dn','하락 거래',B.dn.length,'grn','data-bf="dn"')}</div>
   ${BL?(BL.length?`<div class="nl">${bsh.map(brow).join('')}</div>${BL.length>5?`<button class="mall" data-bfall style="margin-top:0">${st.bfAll?'접기':`${BL.length}건 모두 보기`}</button>`:''}`:'<div class="empty" style="padding:14px">이 기간에 해당하는 거래가 없어요</div>'):''}
   <div class="hnote">${HR?HR.short+' 전체 단지 · ':''}${f(b.from)}~${f(b.to)} 계약분 · 누르면 목록이 펼쳐져요</div></section>
- <div class="hsc">${sc('data-hloan','loan','대출·자금 계산')}${sc('data-albox','bell','매물 알림')}${sc('data-ask','ask','상담(중개)의뢰')}${sc('data-v="info"','info','이용 안내')}</div>
+ <div class="hsc" style="grid-template-columns:repeat(3,minmax(0,1fr))">${sc('data-hloan','loan','대출·자금 계산')}${sc('data-ask','ask','상담(중개)의뢰')}${sc('data-v="info"','info','이용 안내')}</div>
  ${favs.length?car('관심 단지','',favs.slice(0,10).map(x=>hc(x,'<span class="vp b">관심</span>',eok(x.e.mid),`적정 기준가 · 최근 실거래 ${eok(lastT(x.e).p)}`,`1년 ${x.e.n}건 거래`)).join(''),'<button class="hmore" data-v="saved">전체 ›</button>'):''}
  
  ${under.length?car('상대적 저평가 후보',`${HR.short}${rg?' '+rg:''} · 같은 동네 비슷한 평형보다 2~3년 새 덜 오른 곳`,under.map(x=>hc(x,'<span class="vp b">덜 오름</span>',pct(x.d),`이 평형 ${pct(x.g)}`,`주변 ${x.n}곳 ${pct(x.pg)}`)).join(''),''):''}
