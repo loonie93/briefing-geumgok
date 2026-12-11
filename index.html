@@ -108,7 +108,7 @@ button{cursor:pointer}
 <style>
 .far .kpin{padding:0!important;width:22px;height:22px;justify-content:center;border-width:3px!important}.far .kpin span{display:none}.far .kpin i{width:10px!important;height:10px!important}
 .kmk{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:78px;padding:0;border:0;background:none;font-family:Pretendard,system-ui,sans-serif;cursor:pointer;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
-.kmk .h{display:flex;align-items:center;justify-content:center;gap:4px;color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px 8px 0 0;white-space:nowrap}.kmk .h small{font-size:10px;font-weight:600;opacity:.85}
+.kmk .h{display:flex;align-items:center;justify-content:center;gap:4px;color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px 8px 0 0;white-space:nowrap}.kmk .h small{font-size:11px;font-weight:600;opacity:.9;flex:none}.kmk .h em{font-style:normal;max-width:120px;overflow:hidden;text-overflow:ellipsis}
 .kmk .b{display:flex;flex-direction:column;gap:1px;background:#fff;color:#111;padding:5px 9px 6px;border-radius:0 0 8px 8px}
 .kmk .b>span{display:flex;align-items:baseline;gap:5px;white-space:nowrap}.kmk .b i{font-style:normal;font-size:11px;font-weight:600;opacity:.7}.kmk .b b{font-size:16px;font-weight:800;letter-spacing:-.02em}.kmk .b u{text-decoration:none;font-size:12px;font-weight:700;margin-left:1px}
 .kmk .nm{color:#fff;font-size:12px;font-weight:800;padding:4px 8px 1px;border-radius:8px 8px 0 0;text-align:center;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}.kmk .nm+.h{border-radius:0;font-size:11px;padding-top:1px}.far .kmk .nm{display:none}
@@ -586,7 +586,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796967700';
+const VER='1796968203';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -2447,13 +2447,13 @@ function initKakao(){
    for(const c of (rk?REG[rk].list:autoList())){if(rk&&!inR(c))continue;const pk=pickR(c);if(!pk)continue;if(!c.g){miss++;continue}
     const ll=new kakao.maps.LatLng(c.g[0],c.g[1]);if(rk)pts.push(ll);else na++;
     const el=document.createElement('button');el.type='button';el.className='kmk';el.setAttribute('aria-label',`${c.name} ${PL(c.id,pk.k)} 최근 실거래 ${eok(lastT(pk.e).p)} 적정 ${eok(pk.e.mid)}`);
-    el.innerHTML=`<span class="h" style="background:#374151">${Math.round(PYk(c.id+'|'+pk.k))}평<small>${esc(c.name.length>9?c.name.slice(0,9)+'…':c.name)}</small></span><span class="b"><span><i>최근</i><b>${eok(lastT(pk.e).p).replace('억','')}<u>억</u></b></span><span style="color:#1d4ed8"><i>적정</i><b>${eok(pk.e.mid).replace('억','')}<u>억</u></b></span></span><span class="c" style="background:#374151">${eok(pk.e.mid)}</span><span class="t" style="--tc:#374151"></span>`;
+    el.innerHTML=`<span class="h" style="background:#2563eb"><em>${esc(short(c.name))}</em><small>${Math.round(PYk(c.id+'|'+pk.k))}평</small></span><span class="b"><span><i>최근</i><b>${eok(lastT(pk.e).p).replace('억','')}<u>억</u></b></span><span style="color:#1d4ed8"><i>적정</i><b>${eok(pk.e.mid).replace('억','')}<u>억</u></b></span></span><span class="c" style="background:#2563eb">${eok(pk.e.mid)}</span><span class="t" style="--tc:#2563eb"></span>`;
     el.onclick=()=>{if(KM.getLevel()>=6){KM.setLevel(4,{anchor:ll,animate:true});return}go('#d-'+c.id+'-'+pk.k)};
     ovs.push(new kakao.maps.CustomOverlay({position:ll,content:el,yAnchor:1,clickable:true,zIndex:2}))}
    if(!rn)for(const c of D){const ll=POS[c.id];if(!ll||!inR(c))continue;
    const pk=pickR(c);if(!pk)continue;pts.push(ll);const VB='#2563eb',VC='#1d4ed8';
    const el=document.createElement('button');el.type='button';el.className='kmk';el.setAttribute('aria-label',`${c.name} ${PL(c.id,pk.k)} 최근 실거래 ${eok(lastT(pk.e).p)} 적정 ${eok(pk.e.mid)}`);
-   el.innerHTML=`<span class="nm" style="background:${VB}">${esc(c.name)}</span><span class="h" style="background:${VB}">${Math.round(PYk(c.id+'|'+pk.k))}평<small>${esc(short(c.name))}</small></span><span class="b"><span><i>최근</i><b>${eok(lastT(pk.e).p).replace('억','')}<u>억</u></b></span><span style="color:${VC}"><i>적정</i><b>${eok(pk.e.mid).replace('억','')}<u>억</u></b></span></span><span class="c" style="background:${VB}">${eok(pk.e.mid)}</span><span class="t" style="--tc:${VB}"></span>`;
+   el.innerHTML=`<span class="h" style="background:#2563eb"><em>${esc(short(c.name))}</em><small>${Math.round(PYk(c.id+'|'+pk.k))}평</small></span><span class="b"><span><i>최근</i><b>${eok(lastT(pk.e).p).replace('억','')}<u>억</u></b></span><span style="color:#1d4ed8"><i>적정</i><b>${eok(pk.e.mid).replace('억','')}<u>억</u></b></span></span><span class="c" style="background:#2563eb">${eok(pk.e.mid)}</span><span class="t" style="--tc:#2563eb"></span>`;
    el.onclick=()=>{if(KM.getLevel()>=6){KM.setLevel(4,{anchor:ll,animate:true});return}go('#d-'+c.id+'-'+pk.k)};
    ovs.push(new kakao.maps.CustomOverlay({position:ll,content:el,yAnchor:1,clickable:true,zIndex:4}))}
    cl.addMarkers(ovs);const nt=$('mapcnt');if(nt)nt.textContent=rn?(!rk?'지역 실거래를 불러오고 있어요…':ovs.length?`${REG[rk].name} 단지 ${ovs.length}개 · 실거래 기반 적정가`+(miss?` (위치를 찾지 못한 ${miss}개는 단지 탭에서 보세요)`:''):miss?'이 지역은 단지 위치 정보를 준비 중이에요. 단지 탭 목록에서 확인하세요.':'필터에 맞는 단지가 없어요'):fCount()?(ovs.length?`필터에 맞는 단지 ${ovs.length}개`:'필터에 맞는 단지가 없어요'):na?`카드는 최근 실거래가와 실거래로 계산한 적정 기준가예요`:KM.getLevel()>7?'지도를 확대하면 주변 단지의 실거래 기반 적정가가 보여요':'';
