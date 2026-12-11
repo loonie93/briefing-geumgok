@@ -42,6 +42,7 @@ class Stop(Exception):
 class Api:
     def __init__(self, key, limit, name):
         self.key, self.limit, self.name, self.n, self.lock, self.dead = key, limit, name, 0, threading.Lock(), None
+        self.empty, self.gap, self.t = [], 0.12, 0.0
 
     def get(self, path, **q):
         if self.dead:
@@ -51,6 +52,10 @@ class Api:
                 self.dead = f'{self.name}: 이번 실행 한도 {self.limit}번을 다 썼습니다'
                 raise Stop(self.dead)
             self.n += 1
+            w = self.t + self.gap - time.time()  # 호출 사이를 조금 띄운다 (너무 빠르면 빈 응답이 온다)
+            if w > 0:
+                time.sleep(w)
+            self.t = time.time()
         url = BASE + path + '?serviceKey=' + urllib.parse.quote(self.key, safe='%') + '&' + urllib.parse.urlencode(q)
         txt, last = None, None
         for i in range(3):
@@ -69,7 +74,10 @@ class Api:
                 time.sleep(2 + i * 3)
         if txt is None:
             raise RuntimeError(f'{path} 호출 실패: {last}')
-        return parse(txt, self, last)
+        res = parse(txt, self, last)
+        if not res[0] and len(self.empty) < 4:
+            self.empty.append(f'{path} {q} → {(last or "")} {txt[:400]!r}')
+        return res
 
 
 def parse(txt, api, http=None):
@@ -141,7 +149,12 @@ def kapt_region(k, la, ba):
     if not c.get('_list'):
         rows, page = [], 1
         while True:
-            it, total = la.get('AptListService4/getSigunguAptList4', sigunguCode=k, pageNo=page, numOfRows=1000)
+            it, total = [], 0
+            for i in range(3):
+                it, total = la.get('AptListService4/getSigunguAptList4', sigunguCode=k, pageNo=page, numOfRows=1000)
+                if it:
+                    break
+                time.sleep(2 + 3 * i)
             rows += it
             if not it or len(rows) >= total:
                 break
@@ -150,13 +163,21 @@ def kapt_region(k, la, ba):
             code = r.get('kaptCode')
             if code:
                 c.setdefault(code, {}).update({'n': r.get('kaptName', ''), 'b': str(r.get('bjdCode', '')), 'd': r.get('as3') or r.get('as4') or ''})
-        c['_list'] = time.strftime('%Y-%m-%d')
+        if rows:
+            c['_list'] = time.strftime('%Y-%m-%d')
         save(p, c)
     todo = [code for code, v in c.items() if code != '_list' and 'h' not in v]
 
     def one(code):
-        it, _ = ba.get('AptBasisInfoServiceV5/getAphusBassInfoV5', kaptCode=code)
-        v = it[0] if it else {}
+        v = {}
+        for i in range(3):
+            it, _ = ba.get('AptBasisInfoServiceV5/getAphusBassInfoV5', kaptCode=code)
+            v = it[0] if it else {}
+            if v.get('kaptAddr') or v.get('doroJuso') or v.get('kaptdaCnt'):
+                break
+            time.sleep(1 + 2 * i)
+        else:
+            return code, None
         try:
             h = int(float(v.get('kaptdaCnt') or 0))
         except (TypeError, ValueError):
@@ -164,11 +185,12 @@ def kapt_region(k, la, ba):
         return code, {'h': h, 'a': v.get('kaptAddr') or '', 'r': v.get('doroJuso') or ''}
 
     stop = None
-    with cf.ThreadPoolExecutor(4) as ex:
+    with cf.ThreadPoolExecutor(2) as ex:
         for f in [ex.submit(one, code) for code in todo]:
             try:
                 code, v = f.result()
-                c[code].update(v)
+                if v:
+                    c[code].update(v)
             except Stop as e:
                 stop = e
             except Exception as e:
@@ -292,7 +314,10 @@ def main():
         return 0
     idx = load(RT / 'index.json', {'regions': []})
     ks = [r['k'] for r in idx['regions'] if not a.only or r['k'] in a.only.split(',')]
-    la, ba, ha = Api(key, 200, '단지 목록'), Api(key, a.kapt, '단지 기본정보'), Api(key, a.hub, '건축물대장')
+    if a.probe:
+        ks = ks[:1] if a.only else ['41135']
+        a.kapt = min(a.kapt, 40)
+    la, ba, ha = Api(key, 400, '단지 목록'), Api(key, a.kapt, '단지 기본정보'), Api(key, a.hub, '건축물대장')
     regs = {k: load(RT / f'{k}.json', None) for k in ks}
     regs = {k: v for k, v in regs.items() if v}
     info = {k: load(OUT / f'{k}.json', {'c': {}}) for k in regs}
@@ -359,6 +384,13 @@ def main():
     ns = sum(1 for k in info for v in info[k]['c'].values() if v.get('s'))
     nh = sum(1 for k in info for v in info[k]['c'].values() if v.get('h'))
     nx = sum(1 for k in info for v in info[k]['c'].values() if v.get('x') and not v.get('s'))
+    for api in (la, ba, ha):
+        for e in api.empty:
+            print(f'  [빈 응답] {api.name}: {e}')
+    if a.probe:
+        for k in regs:
+            kc = load(OUT / '_kapt' / f'{k}.json', {})
+            print('  [probe] K-apt 예시:', json.dumps([v for c, v in kc.items() if c != '_list'][:4], ensure_ascii=False))
     print(f'전체 {tot}곳 · 세대수 {nh}곳 · 공급면적 {ns}곳 · 대장에서 못 찾음 {nx}곳 · 남은 곳 {max(0, len(jobs) - done)}곳 (건축물대장 호출 {ha.n}번)')
     return 0
 
