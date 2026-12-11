@@ -586,7 +586,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796971149';
+const VER='1796971455';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1881,11 +1881,9 @@ function renderMain(){
  
  ${under.length?car('상대적 저평가 후보','같은 동네 비슷한 평형보다 2~3년 새 덜 오른 곳',under.map(x=>hc(x,'<span class="vp b">덜 오름</span>',pct(x.d),`이 평형 ${pct(x.g)}`,`주변 ${x.n}곳 ${pct(x.pg)}`)).join(''),''):''}
  ${B.hi.length?car('최근 신고가',`${f(b.from)}~${f(b.to)} 계약분`,B.hi.slice(0,10).map(x=>hc(x,'<span class="vp r">신고가</span>',eok(x.p),`<b class="red">▲ ${eok(x.up)}</b> · ${x.f}층`,x.d.slice(5).replace('-','/')+' 계약')).join(''),''):''}
- ${(()=>{window.__mini=picks;return `<section class="msec" aria-label="지도로 보기"><div class="hsh"><h2>지도로 보기</h2><span style="font-size:13px;color:var(--mute)">${hasB?'예산 안 ':'거래 활발한 '}${window.__mini.length}곳 · 적정 기준가</span></div><div class="hmapw" data-gomap role="button" tabindex="0" aria-label="지도 탭에서 크게 보기"><div id="hmap"></div><span class="hmapc">지도에서 크게 보기 ›</span></div></section>`})()}
  ${ixHTML()}
- <button class="mall" data-v="home">전체 단지·평형 보기</button>${RGX&&RGX.regions.length?'<button class="mall" data-rgo style="margin-top:8px">서울·경기 다른 지역 단지 보기</button>':''}
  <p class="hnote" style="text-align:center;margin-top:14px">실거래는 국토부 신고 기준이라 최근 계약은 늦게 잡힐 수 있어요. 신고가는 역대 최고가를 넘은 거래, 하락 거래는 직전 3건 중앙값보다 3% 넘게 낮은 거래(1~3층 제외)예요.</p>`;
- requestAnimationFrame(()=>{drawIx();initMini();const bc=el.querySelector('.brc'),on=bc&&bc.querySelector('[aria-pressed=true]');if(on)bc.scrollLeft=Math.max(0,on.offsetLeft-bc.offsetLeft-bc.clientWidth/2+on.offsetWidth/2)});
+ requestAnimationFrame(()=>{drawIx();const bc=el.querySelector('.brc'),on=bc&&bc.querySelector('[aria-pressed=true]');if(on)bc.scrollLeft=Math.max(0,on.offsetLeft-bc.offsetLeft-bc.clientWidth/2+on.offsetWidth/2)});
 }
 
 /* ---------- 서버(Supabase): 소유자 등록 매물 · 관리자 호가 수정 ---------- */
