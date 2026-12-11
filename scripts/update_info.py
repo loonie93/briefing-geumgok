@@ -39,6 +39,9 @@ class Stop(Exception):
     """활용신청 전이거나 하루 한도를 넘음: 이 자료는 오늘 더 받지 않는다."""
 
 
+DEADLINE = [0.0]  # 이 시각을 넘으면 그만 받고 저장한다 (작업 제한 시간 안에 커밋까지 끝내려고)
+
+
 class Api:
     def __init__(self, key, limit, name):
         self.key, self.limit, self.name, self.n, self.lock, self.dead = key, limit, name, 0, threading.Lock(), None
@@ -47,6 +50,8 @@ class Api:
     def get(self, path, **q):
         if self.dead:
             raise Stop(self.dead)
+        if DEADLINE[0] and time.time() > DEADLINE[0]:
+            raise Stop('이번 실행 시간을 다 썼습니다. 다음 실행에서 이어 받습니다')
         with self.lock:
             if self.n >= self.limit:
                 self.dead = f'{self.name}: 이번 실행 한도 {self.limit}번을 다 썼습니다'
@@ -170,12 +175,12 @@ def kapt_region(k, la, ba):
 
     def one(code):
         v = {}
-        for i in range(3):
+        for i in range(2):
             it, _ = ba.get('AptBasisInfoServiceV5/getAphusBassInfoV5', kaptCode=code)
             v = it[0] if it else {}
             if v.get('kaptAddr') or v.get('doroJuso') or v.get('kaptdaCnt'):
                 break
-            time.sleep(1 + 2 * i)
+            time.sleep(1)
         else:
             return code, None
         try:
@@ -311,7 +316,9 @@ def main():
     ap.add_argument('--hub', type=int, default=9000)
     ap.add_argument('--only', default='')
     ap.add_argument('--probe', action='store_true')
+    ap.add_argument('--minutes', type=float, default=80)
     a = ap.parse_args()
+    DEADLINE[0] = time.time() + a.minutes * 60
     key = os.environ.get('MOLIT_KEY', '').strip()
     if not key:
         print('MOLIT_KEY 가 없어 건너뜁니다.')
@@ -328,6 +335,8 @@ def main():
     dongs = {}
     # A·B
     kstop = None
+    hub_deadline = DEADLINE[0]
+    DEADLINE[0] = time.time() + a.minutes * 60 * 0.4
     for k, reg in regs.items():
         try:
             kc = kapt_region(k, la, ba) if not kstop else load(OUT / '_kapt' / f'{k}.json', {})
@@ -339,6 +348,7 @@ def main():
         for cid, h in hh.items():
             info[k]['c'].setdefault(cid, {})['h'] = h
         save(OUT / f'{k}.json', info[k])
+    DEADLINE[0] = hub_deadline
     nh = sum(1 for k in info for v in info[k]['c'].values() if v.get('h'))
     print(f'K-apt 세대수: {nh}곳 연결 (기본정보 호출 {ba.n}번)')
     # C: 거래 많은 단지부터
@@ -378,7 +388,7 @@ def main():
                 with lock:
                     info[k]['c'].setdefault(c['i'], {}).update(res)
                     done += 1
-                if done % 300 == 0:
+                if done % 100 == 0:
                     for k2 in info:
                         save(OUT / f'{k2}.json', info[k2])
     finally:
