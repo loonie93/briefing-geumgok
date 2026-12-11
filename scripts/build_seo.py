@@ -21,7 +21,7 @@ def load():
         pg.goto((ROOT / 'index.html').as_uri(), wait_until='domcontentloaded')
         pg.wait_for_function('typeof window.__seo==="function"', timeout=30000)
         d = pg.evaluate('window.__seo()')
-        # 매물 호가 알림용 공개 자료: 평형별 추천 매수가와 이번 주 매물 가격 (서버가 알림 조건과 대조)
+        # 매물 호가 알림용 공개 자료: 평형별 적정 매수가격와 이번 주 매물 가격 (서버가 알림 조건과 대조)
         mk = pg.evaluate('window.__market ? window.__market() : null')
         if mk: (ROOT / 'market.json').write_text(json.dumps(mk, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
         b.close(); return d
@@ -71,7 +71,7 @@ def build():
         title = f"{c['name']} 적정 매수가·실거래가 | 부리핑"
         if main:
             e = main['e']
-            desc = f"{c['name']} {main['py']}평 적정 매수가 {eok(e['base'])}(구간 {eok(e['lo'])}~{eok(e['hi'])}), 추천 매수가 {eok(e['rec'])}" + (f", 최저 호가 {eok(main['ask'][0])}" if main['ask'] else '') + f". {asof} 기준 실거래가 확인."
+            desc = f"{c['name']} {main['py']}평 적정 매수가 {eok(e['base'])}(구간 {eok(e['lo'])}~{eok(e['hi'])}), 적정 매수가격 {eok(e['rec'])}" + (f", 최저 호가 {eok(main['ask'][0])}" if main['ask'] else '') + f". {asof} 기준 실거래가 확인."
             lead = f"{asof} 기준 {c['name']} {main['py']}평(전용 {main['ar']}㎡)의 적정 기준가는 <b>{eok(e['base'])}</b>, 적정 구간은 {eok(e['lo'])}~{eok(e['hi'])}입니다." + (f" 현재 가장 싼 매물 호가는 {eok(main['ask'][0])}로, 부리핑 판정은 <b>{esc(main['v'])}</b>입니다." if main['ask'] and main['v'] else '')
         else:
             desc = f"{c['name']} 실거래가. {info}. {asof} 기준."
@@ -81,8 +81,8 @@ def build():
             e = s['e']; app = f"/#d-{c['id']}-{s['k']}"
             head = f"<h3><span>{s['py']}평 <small>전용 {esc(s['ar'])}㎡</small></span>{f'''<span class=\"vp\">{esc(s['v'])}</span>''' if s['v'] else ''}</h3>"
             if e:
-                grid = f"<div class=\"g\"><div class=\"m\"><span>적정 기준가</span><b>{eok(e['base'])}</b></div><div class=\"m\"><span>추천 매수가</span><b>{eok(e['rec'])}</b></div><div><span>적정 구간</span><b>{eok(e['lo'])}~{eok(e['hi'])}</b></div></div>"
-                rows = f"<dt>적정 구간</dt><dd>{eok(e['lo'])} ~ {eok(e['hi'])}</dd><dt>최대 매수가</dt><dd>{eok(e['maxb'])}</dd>"
+                grid = f"<div class=\"g\"><div class=\"m\"><span>적정 기준가</span><b>{eok(e['base'])}</b></div><div class=\"m\"><span>적정 매수가격</span><b>{eok(e['rec'])}</b></div><div><span>적정 구간</span><b>{eok(e['lo'])}~{eok(e['hi'])}</b></div></div>"
+                rows = f"<dt>적정 구간</dt><dd>{eok(e['lo'])} ~ {eok(e['hi'])}</dd><dt>최대 매수가격</dt><dd>{eok(e['maxb'])}</dd>"
                 if s['ask']: rows += f"<dt>매물 호가</dt><dd>{eok(s['ask'][0])} ~ {eok(s['ask'][1])} ({s['ask'][2]}건)</dd>"
                 rows += f"<dt>역대 최고가</dt><dd>{eok(e['max'])} ({esc(e['maxD'])})</dd><dt>최근 1년 거래</dt><dd>{e['n1']}건 · 신뢰도 {esc(e['conf'])}</dd>"
             else:
@@ -95,7 +95,7 @@ def build():
         body = f"""<p class="bc"><a href="/">부리핑</a> › <a href="/apt/">단지 목록</a> › {esc(dong(c))}</p>
 <h1>{esc(c['name'])} 적정 매수가</h1><p class="meta">{esc(info)}</p><p class="meta">{esc(c['road'])} · {asof} 기준</p><p class="lead">{lead}</p>
 <h2>평형별 적정 매수가</h2>{cards}{trh}
-<h2>적정 매수가란</h2><p>국토교통부 실거래(최근 1년 시점 보정 중앙값 40% + 최근 3개월 평균 30%)와 한국부동산원 주간 아파트 매매가격지수 변동률(30%)로 부리핑이 매주 산출하는 값입니다. 추천 매수가는 적정 기준가입니다.</p>{nh}"""
+<h2>적정 매수가란</h2><p>국토교통부 실거래(최근 1년 시점 보정 중앙값 40% + 최근 3개월 평균 30%)와 한국부동산원 주간 아파트 매매가격지수 변동률(30%)로 부리핑이 매주 산출하는 값입니다. 적정 매수가격는 적정 기준가입니다.</p>{nh}"""
         ld = {'@context': 'https://schema.org', '@graph': [
             {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': '부리핑', 'item': SITE + '/'}, {'@type': 'ListItem', 'position': 2, 'name': '단지 목록', 'item': SITE + '/apt/'}, {'@type': 'ListItem', 'position': 3, 'name': c['name'], 'item': f"{SITE}/apt/{c['id']}/"}]},
             {'@type': 'ApartmentComplex', 'name': c['name'], 'url': f"{SITE}/apt/{c['id']}/", 'address': {'@type': 'PostalAddress', 'addressCountry': 'KR', 'addressRegion': '경기도', 'addressLocality': gu(c), 'streetAddress': c['road']}, **({'numberOfAccommodationUnits': c['hh']} if c.get('hh') else {})}]}
