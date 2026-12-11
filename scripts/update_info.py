@@ -1,0 +1,367 @@
+#!/usr/bin/env python3
+"""서울·경기 실거래 단지에 세대수와 평형별 공급면적을 채운다.
+
+자료 (공공데이터포털, 실거래와 같은 인증키 · 각각 활용신청 필요)
+  A. 국토교통부_공동주택 단지 목록제공 서비스      AptListService4/getSigunguAptList4      → 단지코드·법정동코드
+  B. 국토교통부_공동주택 기본 정보제공 서비스      AptBasisInfoServiceV5/getAphusBassInfoV5 → 세대수·주소
+  C. 국토교통부_건축HUB_건축물대장정보 서비스      BldRgstHubService/getBrExposPubuseAreaInfo → 호별 전유·공용 면적
+                                                   BldRgstHubService/getBrRecapTitleInfo·getBrTitleInfo → 세대수(보완)
+
+  MOLIT_KEY=... python3 scripts/update_info.py [--kapt 4500] [--hub 6000] [--only 41135] [--probe]
+
+하루 호출 한도가 있어 여러 날에 걸쳐 이어 받는다. 받은 것은 data/info 에 쌓이고 다시 받지 않는다.
+  data/info/_kapt/<시군구>.json   K-apt 단지 원자료 캐시 {단지코드: {n,b,d,h,a,r}}
+  data/info/<시군구>.json         화면이 읽는 결과 {"c": {단지id: {"h": 세대수, "s": {전용: 공급㎡}, "x": 시도 표시}}}
+"""
+import argparse
+import concurrent.futures as cf
+import json
+import os
+import pathlib
+import re
+import statistics
+import sys
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+RT = ROOT / 'data/rt'
+OUT = ROOT / 'data/info'
+BASE = 'https://apis.data.go.kr/1613000/'
+ETC = re.compile(r'주차|기계|전기|관리|경비|노인|경로|주민|보육|어린이|유치원|복리|근린|펌프|저수|물탱크|발전|변전|통신|방재|MDF|창고|대피|공동시설|운동|독서|도서|커뮤니티|휘트니스|피트니스|체육|사무|상가|판매|부속')
+
+
+class Stop(Exception):
+    """활용신청 전이거나 하루 한도를 넘음: 이 자료는 오늘 더 받지 않는다."""
+
+
+class Api:
+    def __init__(self, key, limit, name):
+        self.key, self.limit, self.name, self.n, self.lock, self.dead = key, limit, name, 0, threading.Lock(), None
+
+    def get(self, path, **q):
+        if self.dead:
+            raise Stop(self.dead)
+        with self.lock:
+            if self.n >= self.limit:
+                self.dead = f'{self.name}: 이번 실행 한도 {self.limit}번을 다 썼습니다'
+                raise Stop(self.dead)
+            self.n += 1
+        url = BASE + path + '?serviceKey=' + urllib.parse.quote(self.key, safe='%') + '&' + urllib.parse.urlencode(q)
+        txt, last = None, None
+        for i in range(3):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'buriping-info'}), timeout=40) as r:
+                    txt = r.read().decode('utf-8', 'replace')
+                break
+            except urllib.error.HTTPError as e:
+                txt = e.read().decode('utf-8', 'replace')
+                last = f'HTTP {e.code}'
+                if e.code in (401, 403, 429) or 'SERVICE' in txt or 'LIMITED' in txt:
+                    break
+                time.sleep(2 + i * 3)
+            except Exception as e:  # 시간 초과 등
+                last = str(e)
+                time.sleep(2 + i * 3)
+        if txt is None:
+            raise RuntimeError(f'{path} 호출 실패: {last}')
+        return parse(txt, self, last)
+
+
+def parse(txt, api, http=None):
+    """(items, totalCount). JSON·XML 둘 다 받는다. 인증·한도 오류면 Stop."""
+    t = txt.lstrip()
+    code = msg = None
+    items, total = [], 0
+    if t.startswith('{'):
+        j = json.loads(t)
+        r = j.get('response', j)
+        h = r.get('header', {})
+        code, msg = str(h.get('resultCode', '')), str(h.get('resultMsg', ''))
+        b = r.get('body') or {}
+        it = b.get('items', b.get('item'))
+        if isinstance(it, dict) and 'item' in it:
+            it = it['item']
+        if isinstance(it, dict):
+            it = [it]
+        items = it if isinstance(it, list) else []
+        total = int(b.get('totalCount') or len(items) or 0)
+    elif t.startswith('<'):
+        try:
+            x = ET.fromstring(t)
+        except ET.ParseError:
+            raise RuntimeError('응답을 읽지 못했습니다: ' + t[:200])
+        f = lambda *n: next((e.text for k in n for e in x.iter(k) if e.text), '')
+        code, msg = f('resultCode', 'returnReasonCode'), f('resultMsg', 'returnAuthMsg', 'errMsg')
+        items = [{c.tag: (c.text or '') for c in e} for e in x.iter('item')]
+        total = int(f('totalCount') or len(items) or 0)
+    else:
+        code, msg = 'ERR', t[:200]
+    bad = (msg or '') + ' ' + (http or '') + ' ' + t[:300]
+    if re.search(r'SERVICE_KEY_IS_NOT_REGISTERED|SERVICE_ACCESS_DENIED|PERMISSION_DENIED|LIMITED_NUMBER|DEADLINE_HAS_EXPIRED|UNREGISTERED|Unauthorized|Forbidden|HTTP 40[13]|HTTP 429', bad):
+        api.dead = f'{api.name}: 활용신청이 안 됐거나 하루 한도를 넘었습니다 ({(msg or http or t[:80]).strip()})'
+        raise Stop(api.dead)
+    if code and code not in ('00', '000', '0', '200', 'INFO-000', '03', 'INFO-200'):
+        raise RuntimeError(f'오류 {code}: {msg}')
+    return items, total
+
+
+def norm(s):
+    return re.sub(r'[\s()\-·.,]|아파트|단지', '', s or '')
+
+
+def jibun(j):
+    """'77' → ('0','0077','0000'), '산12-3' → ('1','0012','0003')"""
+    m = re.match(r'^\s*(산)?\s*(\d+)(?:-(\d+))?', j or '')
+    if not m:
+        return None
+    return ('1' if m.group(1) else '0', m.group(2).zfill(4), (m.group(3) or '0').zfill(4))
+
+
+def load(p, d):
+    try:
+        return json.loads(p.read_text(encoding='utf-8'))
+    except Exception:
+        return d
+
+
+def save(p, o):
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(o, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+
+
+# ---------- A·B. K-apt: 세대수 ----------
+def kapt_region(k, la, ba):
+    p = OUT / '_kapt' / f'{k}.json'
+    c = load(p, {})
+    if not c.get('_list'):
+        rows, page = [], 1
+        while True:
+            it, total = la.get('AptListService4/getSigunguAptList4', sigunguCode=k, pageNo=page, numOfRows=1000)
+            rows += it
+            if not it or len(rows) >= total:
+                break
+            page += 1
+        for r in rows:
+            code = r.get('kaptCode')
+            if code:
+                c.setdefault(code, {}).update({'n': r.get('kaptName', ''), 'b': str(r.get('bjdCode', '')), 'd': r.get('as3') or r.get('as4') or ''})
+        c['_list'] = time.strftime('%Y-%m-%d')
+        save(p, c)
+    todo = [code for code, v in c.items() if code != '_list' and 'h' not in v]
+
+    def one(code):
+        it, _ = ba.get('AptBasisInfoServiceV5/getAphusBassInfoV5', kaptCode=code)
+        v = it[0] if it else {}
+        try:
+            h = int(float(v.get('kaptdaCnt') or 0))
+        except (TypeError, ValueError):
+            h = 0
+        return code, {'h': h, 'a': v.get('kaptAddr') or '', 'r': v.get('doroJuso') or ''}
+
+    stop = None
+    with cf.ThreadPoolExecutor(4) as ex:
+        for f in [ex.submit(one, code) for code in todo]:
+            try:
+                code, v = f.result()
+                c[code].update(v)
+            except Stop as e:
+                stop = e
+            except Exception as e:
+                print(f'  K-apt {k}: {e}')
+    save(p, c)
+    if stop:
+        raise stop
+    return c
+
+
+def kapt_match(reg, kc):
+    """실거래 단지 ↔ K-apt 단지. 도로명 주소 → 동+지번 → 동+이름 순."""
+    by_road, by_jb, by_nm, dong = {}, {}, {}, {}
+    for code, v in kc.items():
+        if code == '_list' or not v.get('h'):
+            if code != '_list' and v.get('d') and v.get('b'):
+                dong.setdefault(v['d'], v['b'])
+            continue
+        if v.get('d') and v.get('b'):
+            dong.setdefault(v['d'], v['b'])
+        m = re.search(r'([가-힣0-9]+(?:로|길)(?:\s?\d+번?길)?)\s*(\d+(?:-\d+)?)\s*$', v.get('r', '').strip())
+        if m:
+            by_road.setdefault(re.sub(r'\s', '', m.group(1)) + ' ' + m.group(2), []).append(v)
+        m = re.search(r'([가-힣0-9]+(?:동|리|가))\s+(산?\s?\d+(?:-\d+)?)', v.get('a', ''))
+        if m:
+            by_jb.setdefault(m.group(1) + ' ' + m.group(2).replace(' ', ''), []).append(v)
+        by_nm.setdefault((v.get('d', ''), norm(v.get('n'))), []).append(v)
+    out = {}
+    for c in reg['c']:
+        d = c['u'].split(' ')[-1]
+        v = None
+        m = re.match(r'^(.*\S)\s+(\d+(?:-\d+)?)$', c.get('r') or '')
+        if m:
+            v = by_road.get(re.sub(r'\s', '', m.group(1)) + ' ' + m.group(2))
+        v = v or by_jb.get(d + ' ' + (c.get('j') or '').replace(' ', '')) or by_nm.get((d, norm(c['n'])))
+        if v:
+            out[c['i']] = v[0]['h']
+    return out, dong
+
+
+# ---------- C. 건축물대장: 평형별 공급면적 · 세대수 보완 ----------
+def hub_one(k, c, bjd, ha, need_h, probe=False):
+    jb = jibun(c.get('j'))
+    if not jb:
+        return {'x': 1}
+    if not bjd:
+        return {}  # 법정동코드를 아직 모름: 다음 실행에서 다시
+    q = dict(sigunguCd=k, bjdongCd=bjd[-5:], platGbCd=jb[0], bun=jb[1], ji=jb[2], _type='json')
+    want = sorted(float(a) for a in c['t'])
+    units, page, total, seen = {}, 1, None, 0
+    while page <= 12:
+        it, total = ha.get('BldRgstHubService/getBrExposPubuseAreaInfo', numOfRows=100, pageNo=page, **q)
+        if probe and page == 1:
+            print('  [probe] 전유공용면적 첫 줄들:', json.dumps(it[:6], ensure_ascii=False)[:1500], '총', total)
+        if not it:
+            break
+        seen += len(it)
+        for r in it:
+            try:
+                a = float(r.get('area') or 0)
+            except (TypeError, ValueError):
+                continue
+            u = units.setdefault((str(r.get('dongNm') or r.get('bldNm') or ''), str(r.get('hoNm') or '')), {'e': 0.0, 'p': 0.0})
+            nm = f"{r.get('mainPurpsCdNm') or ''} {r.get('etcPurps') or ''}"
+            if str(r.get('exposPubuseGbCd')) == '1' or r.get('exposPubuseGbCdNm') == '전유':
+                if '아파트' in nm or '공동주택' in nm or '주택' in nm or not nm.strip():
+                    u['e'] += a
+            elif not (ETC.search(nm) or str(r.get('flrGbCdNm') or '') == '지하'):
+                u['p'] += a
+        got = by_type(units, want)
+        if seen >= (total or 0) or all(len(got.get(w, [])) >= 3 for w in want):
+            break
+        page += 1
+    got = by_type(units, want)
+    res = {'s': {f'{w:g}': round(statistics.median(v), 2) for w, v in got.items() if v}}
+    if not res['s']:
+        res = {'x': 1}
+    if need_h:
+        try:
+            it, _ = ha.get('BldRgstHubService/getBrRecapTitleInfo', numOfRows=10, pageNo=1, **q)
+            h = sum(int(float(r.get('hhldCnt') or 0)) for r in it)
+            if not h:
+                it, _ = ha.get('BldRgstHubService/getBrTitleInfo', numOfRows=100, pageNo=1, **q)
+                h = sum(int(float(r.get('hhldCnt') or 0)) for r in it if '아파트' in f"{r.get('mainPurpsCdNm') or ''}{r.get('etcPurps') or ''}" or len(it) == 1)
+            if probe:
+                print('  [probe] 표제부 세대수', h)
+            if h:
+                res['h'] = h
+        except Stop:
+            raise
+        except Exception as e:
+            print(f"  세대수 {c['n']}: {e}")
+    return res
+
+
+def by_type(units, want):
+    """전용면적별 공급면적 후보. 공급/전용이 1.1~1.7 인 호만 쓴다."""
+    got = {}
+    for u in units.values():
+        if u['e'] <= 0 or u['p'] <= 0:
+            continue
+        ratio = (u['e'] + u['p']) / u['e']
+        if not 1.1 <= ratio <= 1.7:
+            continue
+        w = min(want, key=lambda x: abs(x - u['e'])) if want else None
+        if w is not None and abs(w - u['e']) <= 0.06:
+            got.setdefault(w, []).append(u['e'] + u['p'])
+    return got
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--kapt', type=int, default=4500)
+    ap.add_argument('--hub', type=int, default=6000)
+    ap.add_argument('--only', default='')
+    ap.add_argument('--probe', action='store_true')
+    a = ap.parse_args()
+    key = os.environ.get('MOLIT_KEY', '').strip()
+    if not key:
+        print('MOLIT_KEY 가 없어 건너뜁니다.')
+        return 0
+    idx = load(RT / 'index.json', {'regions': []})
+    ks = [r['k'] for r in idx['regions'] if not a.only or r['k'] in a.only.split(',')]
+    la, ba, ha = Api(key, 200, '단지 목록'), Api(key, a.kapt, '단지 기본정보'), Api(key, a.hub, '건축물대장')
+    regs = {k: load(RT / f'{k}.json', None) for k in ks}
+    regs = {k: v for k, v in regs.items() if v}
+    info = {k: load(OUT / f'{k}.json', {'c': {}}) for k in regs}
+    dongs = {}
+    # A·B
+    kstop = None
+    for k, reg in regs.items():
+        try:
+            kc = kapt_region(k, la, ba) if not kstop else load(OUT / '_kapt' / f'{k}.json', {})
+        except Stop as e:
+            kstop = e
+            print(e)
+            kc = load(OUT / '_kapt' / f'{k}.json', {})
+        hh, dongs[k] = kapt_match(reg, kc)
+        for cid, h in hh.items():
+            info[k]['c'].setdefault(cid, {})['h'] = h
+        save(OUT / f'{k}.json', info[k])
+    nh = sum(1 for k in info for v in info[k]['c'].values() if v.get('h'))
+    print(f'K-apt 세대수: {nh}곳 연결 (기본정보 호출 {ba.n}번)')
+    # C: 거래 많은 단지부터
+    jobs = []
+    for k, reg in regs.items():
+        for c in reg['c']:
+            v = info[k]['c'].get(c['i'], {})
+            if 's' in v or v.get('x'):
+                continue
+            jobs.append((sum(len(t) for t in c['t'].values()), k, c))
+    jobs.sort(key=lambda x: -x[0])
+    if a.probe:
+        jobs = jobs[:3]
+    done = 0
+    lock = threading.Lock()
+
+    def work(job):
+        _, k, c = job
+        bjd = dongs[k].get(c['u'].split(' ')[-1])
+        need_h = not info[k]['c'].get(c['i'], {}).get('h')
+        return k, c, hub_one(k, c, bjd, ha, need_h, a.probe)
+
+    try:
+        with cf.ThreadPoolExecutor(1 if a.probe else 4) as ex:
+            futs = [ex.submit(work, j) for j in jobs]
+            for i, f in enumerate(futs):
+                try:
+                    k, c, res = f.result()
+                except Stop as e:
+                    print(e)
+                    for g in futs[i:]:
+                        g.cancel()
+                    break
+                except Exception as e:
+                    print(f'  건축물대장: {e}')
+                    continue
+                with lock:
+                    info[k]['c'].setdefault(c['i'], {}).update(res)
+                    done += 1
+                if done % 300 == 0:
+                    for k2 in info:
+                        save(OUT / f'{k2}.json', info[k2])
+    finally:
+        for k in info:
+            save(OUT / f'{k}.json', info[k])
+    tot = sum(len(r['c']) for r in regs.values())
+    ns = sum(1 for k in info for v in info[k]['c'].values() if v.get('s'))
+    nh = sum(1 for k in info for v in info[k]['c'].values() if v.get('h'))
+    nx = sum(1 for k in info for v in info[k]['c'].values() if v.get('x') and not v.get('s'))
+    print(f'전체 {tot}곳 · 세대수 {nh}곳 · 공급면적 {ns}곳 · 대장에서 못 찾음 {nx}곳 · 남은 곳 {max(0, len(jobs) - done)}곳 (건축물대장 호출 {ha.n}번)')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1,0 +1,41 @@
+name: 세대수·공급면적 채우기
+on:
+  schedule:
+    - cron: '30 17 * * *'   # 매일 02:30 KST. 하루 호출 한도 때문에 여러 날에 걸쳐 이어 받는다
+  workflow_dispatch:
+    inputs:
+      only:
+        description: '특정 시군구 코드만 (예: 41135). 비우면 전체'
+        default: ''
+      probe:
+        description: '시험: 3개 단지만 받고 원자료를 로그에 출력 (true/false)'
+        default: 'false'
+permissions:
+  contents: write
+concurrency:
+  group: update-info
+  cancel-in-progress: false
+jobs:
+  info:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: K-apt·건축물대장에서 세대수와 공급면적 받기
+        env:
+          MOLIT_KEY: ${{ secrets.MOLIT_KEY }}
+        run: python3 scripts/update_info.py ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }} ${{ github.event.inputs.probe == 'true' && '--probe' || '' }}
+      - name: 커밋·푸시
+        if: ${{ !cancelled() }}
+        run: |
+          [ -d data/info ] || { echo "받은 자료 없음"; exit 0; }
+          git add data/info
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "세대수·공급면적 자동 채우기 (K-apt·건축물대장)"
+          git pull --rebase -X theirs origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
