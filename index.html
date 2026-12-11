@@ -586,7 +586,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796972794';
+const VER='1796972888';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1876,7 +1876,6 @@ function renderMain(){
   <div class="hnote">실거래 건수는 ${f(b.from)}~${f(b.to)} 계약분 · 누르면 목록이 펼쳐져요</div></section>
  <div class="hsc">${sc('data-hloan','loan','대출·자금 계산')}${sc('data-albox','bell','매물 알림')}${sc('data-ask','ask','상담(중개)의뢰')}${sc('data-v="info"','info','이용 안내')}</div>
  ${favs.length?car('관심 단지','',favs.slice(0,10).map(x=>hc(x,'<span class="vp b">관심</span>',eok(x.e.mid),`적정 기준가 · 최근 실거래 ${eok(lastT(x.e).p)}`,`1년 ${x.e.n}건 거래`)).join(''),'<button class="hmore" data-v="saved">전체 ›</button>'):''}
- ${car('요즘 거래가 활발한 평형','최근 3개월 실거래가 많은 평형이에요',picks.length?picks.map(pickC).join(''):`<div class="es" style="flex:1"><span><b>최근 거래가 없어요</b><span>다른 지역을 골라 보세요</span></span></div>`,'<button class="hmore" data-v="home">전체 ›</button>')}
  
  ${under.length?car('상대적 저평가 후보','같은 동네 비슷한 평형보다 2~3년 새 덜 오른 곳',under.map(x=>hc(x,'<span class="vp b">덜 오름</span>',pct(x.d),`이 평형 ${pct(x.g)}`,`주변 ${x.n}곳 ${pct(x.pg)}`)).join(''),''):''}
  ${B.hi.length?car('최근 신고가',`${f(b.from)}~${f(b.to)} 계약분`,B.hi.slice(0,10).map(x=>hc(x,'<span class="vp r">신고가</span>',eok(x.p),`<b class="red">▲ ${eok(x.up)}</b> · ${x.f}층`,x.d.slice(5).replace('-','/')+' 계약')).join(''),''):''}
