@@ -587,7 +587,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1796973292';
+const VER='1796973418';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,7);
@@ -1860,7 +1860,7 @@ function hmLocate(manual){if(!navigator.geolocation){if(manual)toast('이 기기
   HMC=new kakao.maps.LatLng(la,ln);HM.setCenter(HMC);
   if(!HMDOT){const d=document.createElement('span');d.className='hmme';HMDOT=new kakao.maps.CustomOverlay({content:d,position:HMC,zIndex:9});HMDOT.setMap(HM)}else HMDOT.setPosition(HMC);
   hmDraw()},()=>{if(manual)toast('위치를 가져오지 못했어요. 브라우저의 위치 권한을 확인해 주세요')},{enableHighAccuracy:false,timeout:8000,maximumAge:300000})}
-function hmDraw(){if(!HM)return;const my=++HMT;loadIdx().then(X=>{if(my!==HMT||!X)return;const b=HM.getBounds(),sw=b.getSouthWest(),ne=b.getNorthEast(),s0=sw.getLat(),w0=sw.getLng(),n0=ne.getLat(),e0=ne.getLng();
+function hmDraw(){if(!HM)return;const my=++HMT;loadIdx().then(()=>{const X=RGX;if(my!==HMT||!X)return;const b=HM.getBounds(),sw=b.getSouthWest(),ne=b.getNorthEast(),s0=sw.getLat(),w0=sw.getLng(),n0=ne.getLat(),e0=ne.getLng();
   const rs=X.regions.filter(r=>r.bb&&!(r.bb[2]<s0||r.bb[0]>n0||r.bb[3]<w0||r.bb[1]>e0)).slice(0,3);
   return Promise.all(rs.map(r=>loadRg(r.k).catch(()=>null))).then(L=>{if(my!==HMT||!HM)return;
    const cand=[];L.filter(Boolean).forEach(R=>R.list.forEach(c=>{if(!c.g||c.g[0]<s0||c.g[0]>n0||c.g[1]<w0||c.g[1]>e0)return;let bk=null;Object.keys(c.t).forEach(k=>{const e=eg(c.id,k);if(!e)return;const d=Math.abs(PYk(c.id+'|'+k)-33);if(!bk||d<bk.d)bk={k,e,d}});if(bk)cand.push({c,k:bk.k,e:bk.e,n:Object.values(c.t).reduce((x,t)=>x+t.length,0)})}));
@@ -1873,7 +1873,8 @@ function hmDraw(){if(!HM)return;const my=++HMT;loadIdx().then(X=>{if(my!==HMT||!
     el.innerHTML=`<span class="h" style="background:#2563eb"><em>${esc(short(x.c.name))}</em><small>${Math.round(PYk(x.c.id+'|'+x.k))}평</small></span><span class="b"><span><i>최근</i><b>${eok(lastT(x.e).p).replace('억','')}<u>억</u></b></span><span style="color:#1d4ed8"><i>적정</i><b>${eok(x.e.mid).replace('억','')}<u>억</u></b></span></span><span class="t" style="--tc:#fff"></span>`;
     el.onclick=()=>go('#d-'+x.c.id+'-'+x.k);
     const o=new kakao.maps.CustomOverlay({position:ll,content:el,yAnchor:1,clickable:true,zIndex:3});o.setMap(HM);HMO.push(o)}
-   const nt=$('hmnote');if(nt&&!HMO.length)nt.textContent='이 주변에는 최근 3년 실거래가 있는 아파트가 없어요. 크게 보기에서 다른 곳을 찾아보세요.'})}).catch(()=>{})}
+   window.__hm={cand:cand.length,shown:HMO.length,regs:rs.map(r=>r.k)};
+   const nt=$('hmnote');if(nt&&!HMO.length)nt.textContent='이 주변에는 최근 3년 실거래가 있는 아파트가 없어요. 크게 보기에서 다른 곳을 찾아보세요.'})}).catch(e=>{window.__hm={err:String(e)}})}
 /* 내 예산 입력 창 (상단 예산 버튼) */
 function budSheet(){const hasB=st.cashSet,r=capacity(st.cash,st.first),bx=$('ownsheet').querySelector('.fsb');
  bx.innerHTML=`<div class="fsh"><b>내 예산</b><button class="x" data-ownc aria-label="닫기">×</button></div>
