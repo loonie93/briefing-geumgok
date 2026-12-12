@@ -200,7 +200,7 @@ body.det .bnav{display:none}
 .mmb{position:absolute;right:10px;bottom:62px;z-index:20;border:0;border-radius:99px;background:#111;color:#fff;font-weight:700;font-size:13.5px;min-height:40px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
 .mmp{position:absolute;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.18);padding:14px 16px 16px}.mmp[hidden]{display:none}
 .mmh{display:flex;justify-content:space-between;align-items:center}.mmh b{font-size:17px}.mmh button{border:0;background:none;font-size:20px;color:var(--mute);min-width:40px;min-height:40px;cursor:pointer}
-.mms{margin:10px 4px 0}.mms input{width:100%;height:36px;margin:0;accent-color:var(--ink)}.mmt{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:2px}.mmt span{flex:1;text-align:center}.mmt span:first-child{text-align:left}.mmt span:last-child{text-align:right}.mmt .on{color:var(--ink);font-weight:700}
+.mms{margin:6px 8px 0}.mmv{text-align:center;font-size:20px;font-weight:800;margin-bottom:2px;font-variant-numeric:tabular-nums}.mms input{width:100%;height:40px;margin:0;accent-color:var(--ink)}.mmt2{position:relative;height:18px;font-size:12px;color:var(--mute)}.mmt2 span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.mmt2 span:first-child{transform:none}.mmt2 span:last-child{transform:translateX(-100%)}.mmt{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:2px}.mmt span{flex:1;text-align:center}.mmt span:first-child{text-align:left}.mmt span:last-child{text-align:right}.mmt .on{color:var(--ink);font-weight:700}
 .mmn{font-size:12.5px;color:var(--mute);margin:8px 0 0}
 .mmc{display:flex;gap:6px;margin-top:12px}.mmc button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;min-height:42px;font-weight:700;font-size:14px;cursor:pointer}.mmc button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .kme{position:absolute;right:10px;bottom:12px;z-index:20;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#111;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer}
@@ -604,7 +604,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797090896';
+const VER='1797091237';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,12);
@@ -2543,22 +2543,24 @@ let KM=null;
 function pickK(c){const R={g:0,b:1,y:2,n:3,r:4};let b=null;Object.keys(c.t).filter(k=>passK(c.id,k)).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(!e||!L.length)return;const j=judge(e,L[0],L[0].p),x={k,e,j,a:L[0].p,d:Math.abs(+k-84)};if(!b||R[j.c]<R[b.j.c]||(R[j.c]===R[b.j.c]&&x.d<b.d))b=x});return b}
 function bestJ(c){let best=null;const rank={g:0,b:1,y:2,n:3,r:4};Object.keys(c.t).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(!e||!L.length)return;const j=judge(e,L[0],L[0].p);if(!best||rank[j.c]<rank[best.c])best=j});return best}
 /* 지도 카드에 보여 줄 정보: p 최근 매매시세(최근 실거래·적정), c 시세 변동률(몇 달 전 대비), y 평단가(최근 실거래 ÷ 공급 평) */
-const MCH=[[24,'2년 전'],[18,'1년 반 전'],[12,'1년 전'],[6,'6개월 전'],[3,'3개월 전']];
-const mmode=()=>['p','c','y'].includes(st.mm)?st.mm:'p',mchi=()=>st.mmc>=0&&st.mmc<MCH.length?st.mmc:2;
+const MMAX=24;/* 변동률 비교 시점 막대의 가장 먼 달. 실거래를 5년치로 넓히면 60으로 */
+const mmode=()=>['p','c','y'].includes(st.mm)?st.mm:'p',mmon=()=>st.mmm>=1&&st.mmm<=MMAX?Math.round(st.mmm):12,mAgo=m=>m%12===0?`${m/12}년 전`:m>12?`${Math.floor(m/12)}년 ${m%12}개월 전`:`${m}개월 전`,mBase=m=>{const d=new Date(+TODAY);d.setMonth(d.getMonth()-m);return `${String(d.getFullYear()).slice(2)}년 ${d.getMonth()+1}월`};
 function chgOf(e,m){const md=a=>{a=a.slice().sort((x,y)=>x-y);const n=a.length;return n?n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2:null};
  /* 그 시점 앞뒤(최대 3개월) 실거래 중앙값 → 최근 실거래 중앙값. 층 보정가 기준, 특수거래 제외 */
  const ok=e.raw.filter(r=>!r.out),ctr=m*30.44,hw=Math.min(91,ctr/2),then=ok.filter(r=>Math.abs(r.age-ctr)<=hw).map(r=>r.adj),now=ok.filter(r=>r.age<=Math.min(183,ctr-hw)).map(r=>r.adj);
  return now.length&&then.length?md(now)/md(then)-1:null}
 function mapCard(c,pk){const e=pk.e,mo=mmode(),py=PYk(c.id+'|'+pk.k),hd=`<span class="h" style="background:#2563eb"><em>${esc(short(c.name))}</em><small>${Math.round(py)}평</small></span>`,tl='<span class="t" style="--tc:#2563eb"></span>',lt=lastT(e);
- if(mo==='c'){const g=chgOf(e,MCH[mchi()][0]),tx=g==null?'-':pct(g,1),col=g==null?'#6b7280':g>0?'#dc2626':g<0?'#2563eb':'#111';
-  return{aria:`${c.name} ${PL(c.id,pk.k)} ${MCH[mchi()][1]} 대비 ${g==null?'비교할 거래 없음':tx}`,html:`${hd}<span class="b"><span style="color:${col}"><b>${tx}</b></span></span><span class="c" style="background:${g==null?'#6b7280':g>=0?'#dc2626':'#2563eb'}">${tx}</span>${tl}`}}
+ if(mo==='c'){const g=chgOf(e,mmon()),tx=g==null?'-':pct(g,1),col=g==null?'#6b7280':g>0?'#dc2626':g<0?'#2563eb':'#111';
+  return{aria:`${c.name} ${PL(c.id,pk.k)} ${mAgo(mmon())} 대비 ${g==null?'비교할 거래 없음':tx}`,html:`${hd}<span class="b"><span style="color:${col}"><b>${tx}</b></span></span><span class="c" style="background:${g==null?'#6b7280':g>=0?'#dc2626':'#2563eb'}">${tx}</span>${tl}`}}
  if(mo==='y'){const v=lt.p/py*1e4;return{aria:`${c.name} ${PL(c.id,pk.k)} 최근 실거래 평당 ${man(v)}원`,html:`${hd}<span class="b"><span><i>평당</i><b>${Math.round(v).toLocaleString()}<u>만</u></b></span></span><span class="c" style="background:#2563eb">${man(v)}</span>${tl}`}}
  return{aria:`${c.name} ${PL(c.id,pk.k)} 최근 실거래 ${eok(lt.p)} 적정 ${eok(e.mid)}`,html:`${hd}<span class="b"><span><i>최근</i><b>${eok(lt.p).replace('억','')}<u>억</u></b></span><span style="color:#1d4ed8"><i>적정</i><b>${eok(e.mid).replace('억','')}<u>억</u></b></span></span><span class="c" style="background:#2563eb">${eok(e.mid)}</span>${tl}`}}
-function mmPanel(){const p=$('mmp');if(!p)return;const mo=mmode(),i=mchi(),d=new Date(+TODAY);d.setMonth(d.getMonth()-MCH[i][0]);
- p.innerHTML=`<div class="mmh"><b>${mo==='c'?`시세 변동률 (${String(d.getFullYear()).slice(2)}년 ${d.getMonth()+1}월 대비)`:mo==='y'?'평단가 (최근 실거래 기준)':'최근 매매시세'}</b><button data-mmx aria-label="닫기">✕</button></div>
-  ${mo==='c'?`<div class="mms"><input type="range" min="0" max="${MCH.length-1}" step="1" value="${i}" data-mmc aria-label="비교 시점"><div class="mmt">${MCH.map((x,j)=>`<span${j===i?' class="on"':''}>${x[1]}</span>`).join('')}</div></div><p class="mmn">최근 6개월 실거래 중앙값을 그 시점 앞뒤 3개월 실거래와 비교해요. 거래가 없으면 '-'로 나와요.</p>`:mo==='y'?'<p class="mmn">가장 최근 실거래가를 공급면적(평)으로 나눈 값이에요.</p>':'<p class="mmn">가장 최근 실거래가와 적정 기준가예요.</p>'}
+function mmPanel(){const p=$('mmp');if(!p)return;const mo=mmode(),m=mmon(),tk=[...new Set([MMAX,...[48,36,24,12,6].filter(x=>x<MMAX),1])];
+ p.innerHTML=`<div class="mmh"><b id="mmt">${mo==='c'?`시세 변동률 (${mBase(m)} 대비)`:mo==='y'?'평단가 (최근 실거래 기준)':'최근 매매시세'}</b><button data-mmx aria-label="닫기">✕</button></div>
+  ${mo==='c'?`<div class="mms"><div class="mmv" id="mmv">${mAgo(m)}</div><input type="range" min="0" max="${MMAX-1}" step="1" value="${MMAX-m}" data-mmc aria-label="비교 시점 (1개월 단위)"><div class="mmt2">${tk.map(x=>`<span style="left:${((MMAX-x)/(MMAX-1)*100).toFixed(2)}%">${x===1?'1개월':mAgo(x).replace(' 전','')}</span>`).join('')}</div></div><p class="mmn">막대를 움직여 1개월 단위로 비교 시점을 고르세요. 최근 실거래 중앙값을 그 시점 앞뒤 실거래와 비교하고, 거래가 없으면 '-'로 나와요.</p>`:mo==='y'?'<p class="mmn">가장 최근 실거래가를 공급면적(평)으로 나눈 값이에요.</p>':'<p class="mmn">가장 최근 실거래가와 적정 기준가예요.</p>'}
   <div class="mmc" role="group" aria-label="지도에 보여 줄 정보">${[['p','최근 매매시세'],['c','변동률'],['y','평단가']].map(([k,t])=>`<button data-mm="${k}" aria-pressed="${mo===k}">${t}</button>`).join('')}</div>`}
-document.addEventListener('input',ev=>{const t=ev.target;if(!t.matches||!t.matches('[data-mmc]'))return;st.mmc=+t.value;save();mmPanel();const n=$('mmp').querySelector('[data-mmc]');if(n)n.focus();if(window.kmDraw)window.kmDraw()});
+/* 끄는 동안에는 글자만 바꾸고, 손을 떼면 지도 카드를 다시 그린다 */
+document.addEventListener('input',ev=>{const t=ev.target;if(!t.matches||!t.matches('[data-mmc]'))return;const m=MMAX-(+t.value);st.mmm=m;$('mmv').textContent=mAgo(m);$('mmt').textContent=`시세 변동률 (${mBase(m)} 대비)`});
+document.addEventListener('change',ev=>{const t=ev.target;if(!t.matches||!t.matches('[data-mmc]'))return;st.mmm=MMAX-(+t.value);save();if(window.kmDraw)window.kmDraw()});
 function pickR(c){let b=null;Object.keys(c.t).filter(k=>passK(c.id,k)).forEach(k=>{const e=eg(c.id,k);if(!e)return;const d=Math.abs(+k-84);if(!b||d<b.d)b={k,e,d}});return b}
 let KMINI=null;
 function loadK(cb){if(window.kakao&&kakao.maps&&kakao.maps.Map)return cb();if(window.kakao&&kakao.maps&&kakao.maps.load)return kakao.maps.load(cb);(window.__kq=window.__kq||[]).push(cb);if(window.__kl)return;window.__kl=1;const sc=document.createElement('script');sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+encodeURIComponent(KAKAO_KEY)+'&autoload=false&libraries=services,clusterer';sc.onload=()=>kakao.maps.load(()=>{(window.__kq||[]).splice(0).forEach(f=>f())});sc.onerror=()=>{const h=$('hmap');if(h)h.innerHTML='<div class="hmapx">지도를 불러오지 못했어요</div>'};document.head.appendChild(sc)}
