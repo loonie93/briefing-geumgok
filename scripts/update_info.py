@@ -39,6 +39,7 @@ class Stop(Exception):
     """활용신청 전이거나 하루 한도를 넘음: 이 자료는 오늘 더 받지 않는다."""
 
 
+PROBE = [False]
 DEADLINE = [0.0]  # 이 시각을 넘으면 그만 받고 저장한다 (작업 제한 시간 안에 커밋까지 끝내려고)
 
 
@@ -171,7 +172,7 @@ def kapt_region(k, la, ba):
         if rows:
             c['_list'] = time.strftime('%Y-%m-%d')
         save(p, c)
-    todo = [code for code, v in c.items() if code != '_list' and 'h' not in v]
+    todo = [code for code, v in c.items() if code != '_list' and v.get('v') != 2]  # v2: 단지 정보 항목 포함
 
     def one(code):
         v = {}
@@ -187,7 +188,27 @@ def kapt_region(k, la, ba):
             h = int(float(v.get('kaptdaCnt') or 0))
         except (TypeError, ValueError):
             h = 0
-        return code, {'h': h, 'a': v.get('kaptAddr') or '', 'r': v.get('doroJuso') or ''}
+        o = {'h': h, 'a': v.get('kaptAddr') or '', 'r': v.get('doroJuso') or '', 'v': 2}
+        # 단지 정보: 사용승인일·현관구조·난방·관리사무소 전화·건설사
+        for key, src in (('u', 'kaptUsedate'), ('hall', 'codeHallNm'), ('heat', 'codeHeatNm'), ('tel', 'kaptTel'), ('bc', 'kaptBcompany')):
+            t = str(v.get(src) or '').strip()
+            if t and t not in ('-', '0', 'null', 'None'):
+                o[key] = t
+        try:  # 주차 대수(지상 + 지하): 상세정보
+            it, _ = ba.get('AptBasisInfoServiceV5/getAphusDtlInfoV5', kaptCode=code)
+            d = it[0] if it else {}
+            if PROBE[0] and len(PROBE) < 3:
+                PROBE.append(1)
+                print('  [probe] K-apt 기본정보:', json.dumps(v, ensure_ascii=False)[:900])
+                print('  [probe] K-apt 상세정보:', json.dumps(d, ensure_ascii=False)[:900])
+            pk = sum(int(float(d.get(x) or 0)) for x in ('kaptdPcnt', 'kaptdPcntu'))
+            if pk:
+                o['pk'] = pk
+        except Stop:
+            raise
+        except Exception as e:
+            print(f'  K-apt 상세 {code}: {e}')
+        return code, o
 
     stop = None
     with cf.ThreadPoolExecutor(2) as ex:
@@ -232,21 +253,21 @@ def kapt_match(reg, kc):
             v = by_road.get(re.sub(r'\s', '', m.group(1)) + ' ' + m.group(2))
         v = v or by_jb.get(d + ' ' + (c.get('j') or '').replace(' ', '')) or by_nm.get((d, norm(c['n'])))
         if v:
-            out[c['i']] = v[0]['h']
+            out[c['i']] = v[0]
     return out, dong
 
 
 # ---------- C. 건축물대장: 평형별 공급면적 · 세대수 보완 ----------
-def hub_one(k, c, bjd, ha, need_h, probe=False):
+def hub_one(k, c, bjd, ha, need_h, probe=False, area=True):
     jb = jibun(c.get('j'))
     if not jb:
-        return {'x': 1}
+        return {'x': 1, 'rc': 1}
     if not bjd:
         return {}  # 법정동코드를 아직 모름: 다음 실행에서 다시
     q = dict(sigunguCd=k, bjdongCd=bjd[-5:], platGbCd=jb[0], bun=jb[1], ji=jb[2], _type='json')
     want = sorted(float(a) for a in c['t'])
     units, page, total, seen = {}, 1, None, 0
-    while page <= 12:
+    while area and page <= 12:
         it, total = ha.get('BldRgstHubService/getBrExposPubuseAreaInfo', numOfRows=100, pageNo=page, **q)
         if probe and page == 1:
             print('  [probe] 전유공용면적 첫 줄들:', json.dumps(it[:6], ensure_ascii=False)[:1500], '총', total)
@@ -269,29 +290,48 @@ def hub_one(k, c, bjd, ha, need_h, probe=False):
         if seen >= (total or 0) or all(len(got.get(w, [])) >= 3 for w in want):
             break
         page += 1
-    got = by_type(units, want)
-    res = {'s': {f'{w:g}': round(statistics.median(v), 2) for w, v in got.items() if v}}
-    if res['s']:  # 읽은 범위에 없던 타입은 같은 단지의 공급/전용 비율로 채운다
-        rt = statistics.median(v / float(w) for w, v in res['s'].items())
-        for w in want:
-            res['s'].setdefault(f'{w:g}', round(w * rt, 2))
-    if not res['s']:
-        res = {'x': 1}
-    if need_h:
-        try:
-            it, _ = ha.get('BldRgstHubService/getBrRecapTitleInfo', numOfRows=10, pageNo=1, **q)
-            h = sum(int(float(r.get('hhldCnt') or 0)) for r in it)
-            if not h:
-                it, _ = ha.get('BldRgstHubService/getBrTitleInfo', numOfRows=100, pageNo=1, **q)
-                h = sum(int(float(r.get('hhldCnt') or 0)) for r in it if '아파트' in f"{r.get('mainPurpsCdNm') or ''}{r.get('etcPurps') or ''}" or len(it) == 1)
-            if probe:
-                print('  [probe] 표제부 세대수', h)
-            if h:
+    res = {}
+    if area:
+        got = by_type(units, want)
+        res = {'s': {f'{w:g}': round(statistics.median(v), 2) for w, v in got.items() if v}}
+        if res['s']:  # 읽은 범위에 없던 타입은 같은 단지의 공급/전용 비율로 채운다
+            rt = statistics.median(v / float(w) for w, v in res['s'].items())
+            for w in want:
+                res['s'].setdefault(f'{w:g}', round(w * rt, 2))
+        if not res['s']:
+            res = {'x': 1}
+    try:
+        num = lambda r, x: float(r.get(x) or 0)
+        it, _ = ha.get('BldRgstHubService/getBrRecapTitleInfo', numOfRows=10, pageNo=1, **q)
+        if not it:  # 한 동짜리는 총괄표제부가 없다
+            it, _ = ha.get('BldRgstHubService/getBrTitleInfo', numOfRows=100, pageNo=1, **q)
+            it = [r for r in it if '아파트' in f"{r.get('mainPurpsCdNm') or ''}{r.get('etcPurps') or ''}" or len(it) == 1]
+        if probe:
+            print('  [probe] 표제부:', json.dumps(it[:1], ensure_ascii=False)[:1200])
+        res['rc'] = 1
+        if it:
+            h = sum(int(num(r, 'hhldCnt')) for r in it)
+            if h and need_h:
                 res['h'] = h
-        except Stop:
-            raise
-        except Exception as e:
-            print(f"  세대수 {c['n']}: {e}")
+            r0 = max(it, key=lambda r: num(r, 'totArea'))
+            f = {}
+            if num(r0, 'vlRat') > 0:
+                f['vl'] = round(num(r0, 'vlRat'), 1)
+            if num(r0, 'bcRat') > 0:
+                f['bcr'] = round(num(r0, 'bcRat'), 1)
+            ua = str(r0.get('useAprDay') or '').strip()
+            if len(ua) == 8 and ua.isdigit():
+                f['ua'] = ua
+            pk = sum(int(num(r, x)) for r in it for x in ('indrMechUtcnt', 'oudrMechUtcnt', 'indrAutoUtcnt', 'oudrAutoUtcnt'))
+            pk = pk or int(num(r0, 'totPkngCnt'))
+            if pk:
+                f['pkb'] = pk
+            if f:
+                res['f'] = f
+    except Stop:
+        raise
+    except Exception as e:
+        print(f"  표제부 {c['n']}: {e}")
     return res
 
 
@@ -319,6 +359,7 @@ def main():
     ap.add_argument('--minutes', type=float, default=80)
     a = ap.parse_args()
     DEADLINE[0] = time.time() + a.minutes * 60
+    PROBE[0] = a.probe
     key = os.environ.get('MOLIT_KEY', '').strip()
     if not key:
         print('MOLIT_KEY 가 없어 건너뜁니다.')
@@ -345,8 +386,12 @@ def main():
             print(e)
             kc = load(OUT / '_kapt' / f'{k}.json', {})
         hh, dongs[k] = kapt_match(reg, kc)
-        for cid, h in hh.items():
-            info[k]['c'].setdefault(cid, {})['h'] = h
+        for cid, v in hh.items():
+            e = info[k]['c'].setdefault(cid, {})
+            e['h'] = v['h']
+            ki = {x: v[x] for x in ('u', 'hall', 'heat', 'tel', 'bc', 'pk') if v.get(x)}
+            if ki:
+                e.setdefault('i', {}).update(ki)
         save(OUT / f'{k}.json', info[k])
     DEADLINE[0] = hub_deadline
     nh = sum(1 for k in info for v in info[k]['c'].values() if v.get('h'))
@@ -356,7 +401,7 @@ def main():
     for k, reg in regs.items():
         for c in reg['c']:
             v = info[k]['c'].get(c['i'], {})
-            if 's' in v or v.get('x'):
+            if ('s' in v or v.get('x')) and v.get('rc'):
                 continue
             jobs.append((sum(len(t) for t in c['t'].values()), k, c))
     jobs.sort(key=lambda x: -x[0])
@@ -368,8 +413,8 @@ def main():
     def work(job):
         _, k, c = job
         bjd = dongs[k].get(c['u'].split(' ')[-1])
-        need_h = not info[k]['c'].get(c['i'], {}).get('h')
-        return k, c, hub_one(k, c, bjd, ha, need_h, a.probe)
+        v = info[k]['c'].get(c['i'], {})
+        return k, c, hub_one(k, c, bjd, ha, not v.get('h'), a.probe, area=not ('s' in v or v.get('x')))
 
     try:
         with cf.ThreadPoolExecutor(1 if a.probe else 4) as ex:
