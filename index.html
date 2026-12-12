@@ -596,7 +596,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797086940';
+const VER='1797087611';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,12);
@@ -2420,7 +2420,7 @@ function renderCmp(){
  let sum='';const okI=its.map((x,i)=>i).filter(i=>gapP[i]!=null);
  if(okI.length>=2){const bi=okI.reduce((a,b)=>gapP[b]<gapP[a]?b:a);sum=`<p class="csum"><b>${'ABC'[bi]} ${nm(its[bi])}</b>이 적정가 대비 가장 싸게 나와 있어요 (최저 호가가 적정가보다 ${gap[bi]>0?eok(gap[bi])+' 비쌈':eok(-gap[bi])+' 쌈'}).</p>`}
  const cy=st.cyr||3,cm=st.cmode||'p';
- $('v-cmp').innerHTML=`<div class="chead"><h3 style="margin:4px 0 0">평형 비교 <small style="color:var(--mute);font-weight:600">${N}/3</small></h3>${full?'':'<button class="cadd" data-cadd>+ 평형 추가</button>'}</div>${sum}
+ $('v-cmp').innerHTML=`<div class="chead"><h3 style="margin:4px 0 0">평형 비교 <small style="color:var(--mute);font-weight:600">${N}/3</small></h3>${full?'':'<button class="cadd" data-cadd>+ 단지 추가</button>'}</div>${sum}
   <div class="cits n${N}">${cards}</div>
   ${its.some(x=>x.e)?`<div class="csech"><h3>실거래 추이 겹쳐 보기</h3><div class="yrs">${[1,2,3].map(n=>`<button data-cyr="${n}" aria-pressed="${n===cy}">${n}년</button>`).join('')}</div></div>
   <div class="yrs" style="margin-top:6px"><button data-cmode="p" aria-pressed="${cm==='p'}">매매가</button><button data-cmode="y" aria-pressed="${cm==='y'}">평당가</button></div>
@@ -2432,7 +2432,7 @@ function renderCmp(){
   <p class="note">색칠된 칸이 그 줄에서 더 유리한 값이에요. <b>차이만</b>을 누르면 값이 같은 줄을 숨겨요.</p>
   ${its.some(x=>x.e)?`<div class="csech"><h3>가격 위치 한눈에</h3></div><div class="fig" style="height:${its.length*78+34}px;margin-top:8px"><svg id="cmpc" role="img" aria-label="선택한 평형의 적정 매수가, 역대 최고가 비교"></svg></div>
   <div class="legend"><span><i style="background:var(--band)"></i>적정 매수가</span><span><i style="background:var(--ink);width:3px"></i>역대 최고가</span></div>`:''}
-  ${full?'<p class="note">3개까지 비교할 수 있어요. 바꾸려면 ✕로 하나를 빼세요.</p>':`<h3 style="font-size:16px;margin-top:18px">+ 비교할 평형 추가</h3>${picker}`}`;
+  ${full?'<p class="note">3개까지 비교할 수 있어요. 바꾸려면 ✕로 하나를 빼세요.</p>':`<h3 style="font-size:16px;margin-top:18px">+ 비교할 단지 추가</h3>${picker}`}`;
  requestAnimationFrame(()=>{drawCmp(its);drawCmpT(its)});
 }
 function drawCmpT(its){const s=$('cmpt');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
