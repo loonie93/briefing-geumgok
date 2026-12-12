@@ -596,7 +596,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797086677';
+const VER='1797086940';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,12);
@@ -1462,8 +1462,7 @@ function fsheetHTML(sec){const f=FF();const chip=(grp,v,t,on,n)=>`<button class=
   h=`<div class="prv" id="prv">${!prOn(f)?'전체 금액':prLab(f)}</div>
    <div class="prs" id="prs" style="--a:${pc(f.p0)}%;--b:${pc(f.p1)}%"><div class="prt"></div><input type="range" min="0" max="${PMAX}" step="0.5" value="${f.p0}" data-pr="0" aria-label="최저 매수금액 (억)"><input type="range" min="0" max="${PMAX}" step="0.5" value="${f.p1}" data-pr="1" aria-label="최고 매수금액 (억)"></div>
    <div class="prx"><span>0</span><span>10억</span><span>20억</span><span>30억</span><span>${PMAX}억+</span></div>
-   <div class="chips" style="margin-top:14px">${[[0,5],[5,10],[10,15],[15,20],[20,30],[30,PMAX]].map(([a,b])=>`<button class="chip${f.p0===a&&f.p1===b?' on':''}" data-prq="${a}|${b}">${a?b>=PMAX?a+'억 이상':a+'~'+b+'억':b+'억 이하'}</button>`).join('')}${prOn(f)?'<button class="chip" data-prq="0|'+PMAX+'">전체</button>':''}</div>
-   <p class="note">양쪽 손잡이를 움직여 구간을 정하세요. 평형별 적정 기준가 기준이에요.</p>`}
+   <p class="note" style="margin-top:14px">양쪽 손잡이를 움직여 구간을 정하세요. 평형별 적정 기준가 기준이에요.</p>`}
  if(sec==='vd'){ti='판정';h=`<div class="chips">${FVD.map(z=>chip('vd',z[0],z[1],f.vd.includes(z[0]))).join('')}</div><p class="note">평형별 최저 호가의 판정 기준이에요.</p>`}
  const n=RLOAD()?0:LIST().filter(c=>inR(c)&&Object.keys(c.t).some(k=>passK(c.id,k))).length;
  return `<div class="fsh"><b>${ti}</b><button class="x" data-fc aria-label="닫기">×</button></div>${h}<div class="fsf"><button class="btn" data-fr style="flex:0 0 auto">초기화</button><button class="btn cta" data-fc style="flex:1">단지 ${n}개 보기</button></div>`}
