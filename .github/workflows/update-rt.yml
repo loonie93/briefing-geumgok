@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       idxonly:
-        description: '주간 매매가격지수만 받기 (true/false)'
+        description: '주간 매매가격지수·대출 금리만 받기 (true/false)'
         default: 'false'
       months:
         description: '다시 받을 개월 수'
@@ -38,6 +38,11 @@ jobs:
         env:
           REB_KEY: ${{ secrets.REB_KEY }}
         run: python3 scripts/update_idx.py
+      - name: 금융감독원 주택담보대출 공시 금리 받기
+        continue-on-error: true
+        env:
+          FSS_KEY: ${{ secrets.FSS_KEY }}
+        run: python3 scripts/update_loan.py
       - name: 단지별 페이지·사이트맵 다시 만들기
         if: ${{ github.event.inputs.idxonly != 'true' }}
         continue-on-error: true
@@ -50,6 +55,7 @@ jobs:
         run: |
           git add index.html version.txt data/rt apt sitemap.xml market.json
           [ -d data/idx ] && git add data/idx
+          [ -d data/loan ] && git add data/loan
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
