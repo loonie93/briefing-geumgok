@@ -205,7 +205,7 @@ body.det .bnav{display:none}
 .mmh{display:flex;justify-content:space-between;align-items:center}.mmh b{font-size:17px}.mmh button{border:0;background:none;font-size:20px;color:var(--mute);min-width:40px;min-height:40px;cursor:pointer}
 .mms{margin:6px 8px 0}.mmv{text-align:center;font-size:20px;font-weight:800;margin-bottom:2px;font-variant-numeric:tabular-nums}.mms input{width:100%;height:40px;margin:0;accent-color:var(--ink)}.mmt2{position:relative;height:18px;font-size:12px;color:var(--mute)}.mmt2 span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.mmt2 span:first-child{transform:none}.mmt2 span:last-child{transform:translateX(-100%)}.mmt{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:2px}.mmt span{flex:1;text-align:center}.mmt span:first-child{text-align:left}.mmt span:last-child{text-align:right}.mmt .on{color:var(--ink);font-weight:700}
 .mmn{font-size:12.5px;color:var(--mute);margin:8px 0 0}
-.mmc{display:flex;gap:6px;margin-top:12px}.mmc button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;min-height:42px;font-weight:700;font-size:14px;cursor:pointer}.mmc button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mmc{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}.mmc button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;min-height:42px;font-weight:700;font-size:14px;cursor:pointer}.mmc button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .kme{position:absolute;right:10px;bottom:12px;z-index:20;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#111;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer}
 .kmed{display:block;width:16px;height:16px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 6px rgba(37,99,235,.25)}
 .fbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.fbar::-webkit-scrollbar{display:none}
@@ -300,7 +300,7 @@ body.det .bnav{display:none}
  </section>
  <section class="view" id="v-map">
   <div class="fbar" data-fbar role="group" aria-label="필터" style="margin-bottom:8px"></div>
-  <div id="mapwrap" style="position:relative;height:min(70vh,560px);border-radius:16px;overflow:hidden;background:var(--mint)"><svg id="msvg" style="position:absolute;inset:0;width:100%;height:100%"></svg><div id="lmap" style="position:absolute;inset:0;display:none"></div><button class="mmb" data-mmopen aria-label="지도에 보여 줄 정보 바꾸기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>노출정보</button><div class="mmp" id="mmp" hidden></div></div>
+  <div id="mapwrap" style="position:relative;height:min(70vh,560px);border-radius:16px;overflow:hidden;background:var(--mint)"><svg id="msvg" style="position:absolute;inset:0;width:100%;height:100%"></svg><div id="lmap" style="position:absolute;inset:0;display:none"></div><button class="mmb" data-mmopen aria-label="지도에 보여 줄 정보 바꾸기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="mmbt">노출정보</span></button><div class="mmp" id="mmp" hidden></div></div>
   <p id="mapcnt" style="font-size:14px;font-weight:700;margin:8px 0 0"></p><p id="mapnote" style="font-size:13px;color:var(--mute)">단지가 면한 도로별로 묶은 개략도입니다. 정확한 위치는 단지 화면의 '네이버 지도'를 누르세요.</p>
  </section>
  <section class="view" id="v-cmp"></section>
@@ -608,7 +608,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797137827';
+const VER='1797138281';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,12);
@@ -2569,7 +2569,7 @@ function pickK(c){const R={g:0,b:1,y:2,n:3,r:4};let b=null;Object.keys(c.t).filt
 function bestJ(c){let best=null;const rank={g:0,b:1,y:2,n:3,r:4};Object.keys(c.t).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(!e||!L.length)return;const j=judge(e,L[0],L[0].p);if(!best||rank[j.c]<rank[best.c])best=j});return best}
 /* 지도 카드에 보여 줄 정보: p 최근 매매시세(최근 실거래·적정), c 시세 변동률(몇 달 전 대비), y 평단가(최근 실거래 ÷ 공급 평) */
 const MMAX=24;/* 변동률 비교 시점 막대의 가장 먼 달. 실거래를 5년치로 넓히면 60으로 */
-const mmode=()=>['p','c','y'].includes(st.mm)?st.mm:'p',mmon=()=>st.mmm>=1&&st.mmm<=MMAX?Math.round(st.mmm):12,mAgo=m=>m%12===0?`${m/12}년 전`:m>12?`${Math.floor(m/12)}년 ${m%12}개월 전`:`${m}개월 전`,mBase=m=>{const d=new Date(+TODAY);d.setMonth(d.getMonth()-m);return `${String(d.getFullYear()).slice(2)}년 ${d.getMonth()+1}월`};
+const mmode=()=>['p','c','y','n'].includes(st.mm)?st.mm:'p',mmon=()=>st.mmm>=1&&st.mmm<=MMAX?Math.round(st.mmm):12,mAgo=m=>m%12===0?`${m/12}년 전`:m>12?`${Math.floor(m/12)}년 ${m%12}개월 전`:`${m}개월 전`,mBase=m=>{const d=new Date(+TODAY);d.setMonth(d.getMonth()-m);return `${String(d.getFullYear()).slice(2)}년 ${d.getMonth()+1}월`};
 function chgOf(e,m){const md=a=>{a=a.slice().sort((x,y)=>x-y);const n=a.length;return n?n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2:null};
  /* 그 시점 앞뒤(최대 3개월) 실거래 중앙값 → 최근 실거래 중앙값. 층 보정가 기준, 특수거래 제외 */
  const ok=e.raw.filter(r=>!r.out),ctr=m*30.44,hw=Math.min(91,ctr/2),then=ok.filter(r=>Math.abs(r.age-ctr)<=hw).map(r=>r.adj),now=ok.filter(r=>r.age<=Math.min(183,ctr-hw)).map(r=>r.adj);
@@ -2580,10 +2580,11 @@ function mapCard(c,pk){const e=pk.e,mo=mmode(),py=PYk(c.id+'|'+pk.k),hd=`<span c
   return{aria:`${c.name} ${PL(c.id,pk.k)} ${mAgo(mmon())} 대비 ${g==null?'비교할 거래 없음':tx}`,html:`${hd}<span class="b"><span style="color:${col}"><b>${tx}</b></span></span><span class="c" style="background:${g==null?'#6b7280':g>=0?'#dc2626':'#2563eb'}">${tx}</span>${tl}`}}
  if(mo==='y'){const v=lt.p/py*1e4;return{aria:`${c.name} ${PL(c.id,pk.k)} 최근 실거래 평당 ${man(v)}원`,html:`${hd}<span class="b"><span><i>평당</i><b>${Math.round(v).toLocaleString()}<u>만</u></b></span></span><span class="c" style="background:#2563eb">${man(v)}</span>${tl}`}}
  return{aria:`${c.name} ${PL(c.id,pk.k)} 최근 실거래 ${eok(lt.p)} 적정 ${eok(e.mid)}`,html:`${hd}<span class="b"><span><i>최근</i><b>${eok(lt.p).replace('억','')}<u>억</u></b></span><span style="color:#1d4ed8"><i>적정</i><b>${eok(e.mid).replace('억','')}<u>억</u></b></span></span><span class="c" style="background:#2563eb">${eok(e.mid)}</span>${tl}`}}
-function mmPanel(){const p=$('mmp');if(!p)return;const mo=mmode(),m=mmon(),tk=[...new Set([MMAX,...[48,36,24,12,6].filter(x=>x<MMAX),1])];
- p.innerHTML=`<div class="mmh"><b id="mmt">${mo==='c'?`시세 변동률 (${mBase(m)} 대비)`:mo==='y'?'평단가 (최근 실거래 기준)':'최근 매매시세'}</b><button data-mmx aria-label="닫기">✕</button></div>
+const mmBtn=()=>{const b=$('mmbt');if(b)b.textContent=mmode()==='n'?'지도만 · 카드 켜기':'노출정보'};
+function mmPanel(){mmBtn();const p=$('mmp');if(!p)return;const mo=mmode(),m=mmon(),tk=[...new Set([MMAX,...[48,36,24,12,6].filter(x=>x<MMAX),1])];
+ p.innerHTML=`<div class="mmh"><b id="mmt">${mo==='c'?`시세 변동률 (${mBase(m)} 대비)`:mo==='y'?'평단가 (최근 실거래 기준)':mo==='n'?'지도만 보기 (단지 카드 숨김)':'최근 매매시세'}</b><button data-mmx aria-label="닫기">✕</button></div>
   ${mo==='c'?`<div class="mms"><div class="mmv" id="mmv">${mAgo(m)}</div><input type="range" min="0" max="${MMAX-1}" step="1" value="${MMAX-m}" data-mmc aria-label="비교 시점 (1개월 단위)"><div class="mmt2">${tk.map(x=>`<span style="left:${((MMAX-x)/(MMAX-1)*100).toFixed(2)}%">${x===1?'1개월':mAgo(x).replace(' 전','')}</span>`).join('')}</div></div><p class="mmn">막대를 움직여 1개월 단위로 비교 시점을 고르세요. 최근 실거래 중앙값을 그 시점 앞뒤 실거래와 비교하고, 거래가 없으면 '-'로 나와요.</p>`:mo==='y'?'<p class="mmn">가장 최근 실거래가를 공급면적(평)으로 나눈 값이에요.</p>':'<p class="mmn">가장 최근 실거래가와 적정 기준가예요.</p>'}
-  <div class="mmc" role="group" aria-label="지도에 보여 줄 정보">${[['p','최근 매매시세'],['c','변동률'],['y','평단가']].map(([k,t])=>`<button data-mm="${k}" aria-pressed="${mo===k}">${t}</button>`).join('')}</div>`}
+  <div class="mmc" role="group" aria-label="지도에 보여 줄 정보">${[['p','최근 매매시세'],['c','변동률'],['y','평단가'],['n','지도만 보기']].map(([k,t])=>`<button data-mm="${k}" aria-pressed="${mo===k}">${t}</button>`).join('')}</div>`}
 /* 끄는 동안에는 글자만 바꾸고, 손을 떼면 지도 카드를 다시 그린다 */
 document.addEventListener('input',ev=>{const t=ev.target;if(!t.matches||!t.matches('[data-mmc]'))return;const m=MMAX-(+t.value);st.mmm=m;$('mmv').textContent=mAgo(m);$('mmt').textContent=`시세 변동률 (${mBase(m)} 대비)`});
 document.addEventListener('change',ev=>{const t=ev.target;if(!t.matches||!t.matches('[data-mmc]'))return;st.mmm=MMAX-(+t.value);save();if(window.kmDraw)window.kmDraw()});
@@ -2632,7 +2633,7 @@ function initKakao(){
     const hit=ix.regions.filter(r=>r.bb&&r.bb[0]<ne.getLat()&&r.bb[2]>sw.getLat()&&r.bb[1]<ne.getLng()&&r.bb[3]>sw.getLng()).sort((x,y)=>Math.hypot((x.bb[0]+x.bb[2])/2-c.getLat(),(x.bb[1]+x.bb[3])/2-c.getLng())-Math.hypot((y.bb[0]+y.bb[2])/2-c.getLat(),(y.bb[1]+y.bb[3])/2-c.getLng())).slice(0,4);
     let need=false;hit.forEach(r=>{if(!VR.has(r.k)){VR.add(r.k);need=true}});
     Promise.all(hit.map(r=>loadRg(r.k).catch(()=>null))).then(()=>window.kmDraw())}).catch(()=>{})},350)};
-  window.kmDraw=(fit)=>{cl.clear();const ovs=[],pts=[],rn=MF(),rk=rn?RK():'';let miss=0,na=0;
+  window.kmDraw=(fit)=>{cl.clear();mmBtn();if(mmode()==='n'){const nt=$('mapcnt');if(nt)nt.textContent='지도만 보는 중이에요. 단지 카드는 오른쪽 아래 버튼에서 다시 켤 수 있어요';return}const ovs=[],pts=[],rn=MF(),rk=rn?RK():'';let miss=0,na=0;
    /* 서울·경기 지역: 미리 구해 둔 좌표(g)로 실거래 기반 적정가를 표시 */
    for(const c of (rk?REG[rk].list:autoList())){if(rk&&!inR(c))continue;const pk=pickR(c);if(!pk)continue;if(!c.g){miss++;continue}
     const ll=new kakao.maps.LatLng(c.g[0],c.g[1]);if(rk)pts.push(ll);else na++;
