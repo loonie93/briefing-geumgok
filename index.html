@@ -232,6 +232,7 @@ body.det .bnav{display:none}
 .lrr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}.lrr>span:first-child{min-width:0}.lrr em{font-style:normal;color:var(--mute);font-size:12px;display:block}.lrr .num{white-space:nowrap}.lrr b{font-weight:800}.lru{font-size:12px;font-weight:700;color:var(--mintk);border:1px solid var(--band);background:var(--bg);border-radius:99px;padding:5px 9px;margin-left:8px;cursor:pointer;white-space:nowrap}
 .lrm{display:block;width:100%;margin-top:10px;text-align:center;font-weight:700;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px;cursor:pointer}
 .lrb{width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;display:grid;grid-template-columns:18px 78px 1fr auto;align-items:center;gap:6px;padding:9px 0;font-size:13.5px}.lrb .rk{font-size:12px;color:var(--mute);font-weight:700}.lrb .bar{position:relative;height:9px;background:var(--panel);border-radius:99px}.lrb .bar i{position:absolute;top:0;bottom:0;border-radius:99px;background:#2563eb;min-width:5px}.lrb .rv{text-align:right;white-space:nowrap}.lrb .rv b{font-weight:800}.lrb .rv small{display:block;font-size:11.5px;color:var(--mute)}
+.swcn{margin:0 0 8px;font-size:13.5px;font-weight:800;line-height:1.45}#swcw:has(#swcbox .big.red) .swcn{color:var(--hot)}
 .dsrq{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.dsrq button{font-size:13px;font-weight:700;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .dsrt td small{display:block;font-size:11.5px;color:var(--mute);font-weight:400}.dsrt tr.bd td{background:var(--mint)}.dsrt em{font-style:normal;font-size:11px;font-weight:800;color:var(--mintk)}
 .rbf{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;background:var(--mintk);border-radius:2px}
@@ -618,7 +619,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797176265';
+const VER='1797176455';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,14);
@@ -1672,10 +1673,10 @@ function swcResult(key){const w={sell:0,debt:0,tax:0,...(st.swc||{})},e=eg(...ke
  <p class="note" style="margin-top:8px">양도소득세는 보유·거주 기간과 취득가에 따라 크게 달라 직접 넣도록 했어요. 취득세는 살던 집을 먼저 팔아 1주택이 되는 경우 기준이에요. 중개보수는 상한 요율로 계산했고(부가세 별도), 이사·수리비는 빠져 있어요. 정확한 세액은 세무사에게 확인하세요.</p></div>`}
 function swcHTML(key){const w={sell:'',debt:'',tax:'',...(st.swc||{})},e=eg(...key.split('|')),kb=kbOf(key),def=e?e.rec:kb.mid||10,price=(st.dsrP&&st.dsrP[key])||def;
  const inp=(f,t,v,ph)=>`<label>${t}<input data-swc="${f}" inputmode="decimal" value="${v===0?'':v}" placeholder="${ph||''}"></label>`;
- return `<h3 style="margin-top:22px">갈아타기 계산기</h3><p class="lrh" style="margin-bottom:6px">지금 집을 팔고 이 집을 살 때 필요한 대출과 가능 여부를 계산해요.</p>
- <p style="margin:0 0 8px;font-size:13.5px;font-weight:800;color:#dc2626;line-height:1.45">갈아타기 계산기가 쓰는 소득·금리·만기·금리 유형은 아래 DSR 계산기에 넣은 값을 그대로 써요.</p>
+ return `<div id="swcw"><h3 style="margin-top:22px">갈아타기 계산기</h3><p class="lrh" style="margin-bottom:6px">지금 집을 팔고 이 집을 살 때 필요한 대출과 가능 여부를 계산해요.</p>
+ <p class="swcn grn">갈아타기 계산기가 쓰는 소득·금리·만기·금리 유형은 아래 DSR 계산기에 넣은 값을 그대로 써요.</p>
  <div class="dsrg">${inp('sell','매도(예상) 금액 (억)',w.sell,'예: 12')}${inp('debt','기존 집 대출 잔액 (억)',w.debt,'없으면 0')}${inp('tax','양도소득세 (만원)',w.tax,'비과세면 0')}${inp('price','매수(예정) 금액 (억)',Math.round(price*100)/100)}</div>
- <div id="swcbox">${swcResult(key)}</div>`}
+ <div id="swcbox">${swcResult(key)}</div></div>`}
 function dsrHTML(key){const d={...DSR0,...(st.dsr||{})},e=eg(...key.split('|')),kb=kbOf(key),def=e?e.rec:kb.mid||10,price=(st.dsrP&&st.dsrP[key])||def;
  const inp=(f,t,v,ph)=>`<label>${t}<input data-dsr="${f}" inputmode="decimal" value="${v}" placeholder="${ph||''}"></label>`;
  return `<h3 style="margin-top:22px">DSR·자금 계획 계산기</h3>
