@@ -618,7 +618,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797170816';
+const VER='1797174682';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,12);
@@ -1647,6 +1647,34 @@ function lrHTML(){if(!LOAN)return'';const t=st.lrt==='f'?'f':'v',bk=LOAN.list.fi
  ${st.lro?L.map((c,i)=>`<button type="button" class="lrb" data-lruse="${c[t][0]}" data-lrt="${t}" aria-label="${esc(c.n)} ${tn(t)} ${r2(c[t][0])}~${r2(c[t][1])}%, 이 금리로 계산"><span class="rk">${i+1}</span><span>${esc(c.n)}</span><div class="bar"><i style="left:${px(c[t][0])}%;width:${(px(c[t][1])-px(c[t][0])).toFixed(1)}%"></i></div><span class="rv num"><b>${r2(c[t][0])}</b> ~ ${r2(c[t][1])}${c[t][2]?`<small>전월 평균 ${r2(c[t][2])}</small>`:''}</span></button>`).join(''):L.slice(0,3).map(c=>`<div class="lrr"><span>${esc(c.n)}<em>${tn(t)}</em></span><span class="num"><b>${r2(c[t][0])}</b> ~ ${r2(c[t][1])}${use(c)}</span></div>`).join('')}
  <button class="lrm" data-lro aria-expanded="${!!st.lro}">${st.lro?'접기':`은행 ${L.length}곳 전체 보기`}</button>
  <p class="note" style="margin-top:8px">굵은 숫자는 은행이 공시한 최저 금리, 옆은 최고 금리예요(은행별로 최저 금리가 가장 낮은 상품 기준).${st.lro?' 은행을 누르면 그 최저 금리가 아래 계산기에 들어가요. 막대는 최저~최고 범위, 전월 평균은 지난달 실제로 나간 대출의 평균 금리예요.':''} 금융사가 한 달에 한 번쯤 공시하는 값이라 오늘 창구 금리와 다를 수 있고, 실제 금리는 소득·신용·우대 조건에 따라 달라져요. 출처: 금융감독원 금융상품한눈에</p>`}
+/* 갈아타기 계산기: 지금 집을 판 돈으로 이 집을 살 때 필요한 대출과 DSR 가능 여부 */
+function swcResult(key){const w={sell:0,debt:0,tax:0,...(st.swc||{})},e=eg(...key.split('|')),kb=kbOf(key),def=e?e.rec:kb.mid||10,price=(st.dsrP&&st.dsrP[key])||def;
+ if(!(w.sell>0))return `<div class="loan"><span style="color:var(--mute)">지금 집의 매도(예상) 금액을 넣으면 필요한 대출과 가능 여부를 계산해요.</span></div>`;
+ const sfr=feeR(w.sell),sfee=w.sell*sfr,net=w.sell-w.debt-w.tax/1e4-sfee,c=costOf(key,price),need=price+c.tot,want=Math.max(need-net,0),r=dsrCalc(key,price),d=r.d,ok=want<=r.loan+1e-9,short=want-r.loan,
+  mon=pmt(want,d.rate/100,r.yrs)*1e4,myDsr=d.inc?(d.debt+pmt(want,r.sr,r.yrs)*12*1e4)/d.inc:0,BN={ltv:`LTV ${Math.round(r.ltv*100)}%`,cap:'주택가격 구간',dsr:`DSR ${Math.round(r.lim*100)}%`};
+ const row=(t,v,sub,cls)=>`<tr class="${cls||''}"><td>${t}${sub?`<small>${sub}</small>`:''}</td><td class="num">${v}</td></tr>`;
+ const head=net<0?`<div class="big num red">매도해도 ${eok(-net)} 모자라요</div><div style="font-size:13px;color:var(--mute)">대출·양도세·중개보수가 매도 금액보다 커요</div>`
+  :want<=0?`<div class="big num grn">대출 없이 가능 · ${eok(net-need)} 남아요</div><div style="font-size:13px;color:var(--mute)">순자기자본 ${eok(net)} − 총 필요 자금 ${eok(need)}</div>`
+  :ok?`<div class="big num grn">대출 ${eok(want)} · 가능해요</div><div style="font-size:13px;color:var(--mute)">대출 한도 ${eok(r.loan)} (${BN[r.bind]} 적용) 안이에요</div>`
+  :`<div class="big num red">${eok(short)} 부족해요</div><div style="font-size:13px;color:var(--mute)">필요한 대출 ${eok(want)} − 대출 한도 ${eok(r.loan)} (${BN[r.bind]} 적용)</div>`;
+ return `<div class="loan fund"><div style="font-size:14px;color:var(--mute)">갈아타기 결과</div>${head}
+ <table class="tr dsrt" style="margin-top:6px">
+ ${row('매도(예상) 금액',eok(w.sell))}${row('기존 대출 상환',`−${eok(w.debt)}`)}${row('양도소득세',`−${man(w.tax)}원`,w.tax?'':'1세대 1주택 비과세면 0원')}${row('매도 중개보수',`−${man(sfee*1e4)}원`,`상한 요율 ${(sfr*100).toFixed(1)}% · 부가세 별도, 협의 가능`)}
+ ${row('<b>① 매도 후 순자기자본</b>',`<b>${eok(net)}</b>`,'','bd')}
+ ${row('② 매수(예정) 금액',eok(price))}
+ ${row('취득세 등',man((c.acq+c.edu+c.agr-(c.cut||0))*1e4)+'원',`취득세율 ${(c.tr*100).toFixed(2)}% + 지방교육세${c.big?' + 농어촌특별세':''} · 1주택 기준`)}
+ ${row('매수 중개보수 · 등기',man((c.fee+c.etc)*1e4)+'원',`상한 요율 ${(c.fr*100).toFixed(1)}% + 등기·법무사 등`)}
+ ${row('<b>총 필요 자금</b>',`<b>${eok(need)}</b>`,'','bd')}
+ ${row('<b>③ 대출 예정 금액</b>',`<b>${eok(want)}</b>`,'총 필요 자금 − 순자기자본','bd')}
+ ${want>0?row('대출 한도 (DSR 계산기 기준)',eok(r.loan),`LTV ${eok(r.byLtv)} · 구간 ${eok(r.byCap)} · DSR ${eok(r.byDsr)} 중 가장 작은 값`):''}
+ ${want>0?row('내 DSR (대출 예정 금액 기준)',`${(myDsr*100).toFixed(1)}%`,`한도 ${Math.round(r.lim*100)}% · 심사 금리 ${(r.sr*100).toFixed(2)}%`,myDsr>r.lim?'':'' ):''}
+ ${want>0?row('월 상환액 · 원리금균등',man(mon)+'원',`금리 ${d.rate}%, ${r.yrs}년`):''}</table>
+ <p class="note" style="margin-top:8px">소득·금리·만기·금리 유형은 위 DSR 계산기에 넣은 값을 그대로 써요. 양도소득세는 보유·거주 기간과 취득가에 따라 크게 달라 직접 넣도록 했어요. 취득세는 살던 집을 먼저 팔아 1주택이 되는 경우 기준이에요. 중개보수는 상한 요율로 계산했고(부가세 별도), 이사·수리비는 빠져 있어요. 정확한 세액은 세무사에게 확인하세요.</p></div>`}
+function swcHTML(key){const w={sell:'',debt:'',tax:'',...(st.swc||{})},e=eg(...key.split('|')),kb=kbOf(key),def=e?e.rec:kb.mid||10,price=(st.dsrP&&st.dsrP[key])||def;
+ const inp=(f,t,v,ph)=>`<label>${t}<input data-swc="${f}" inputmode="decimal" value="${v===0?'':v}" placeholder="${ph||''}"></label>`;
+ return `<h3 style="margin-top:22px">갈아타기 계산기</h3><p class="lrh" style="margin-bottom:8px">지금 집을 팔고 이 집을 살 때 필요한 대출과 가능 여부를 계산해요.</p>
+ <div class="dsrg">${inp('sell','매도(예상) 금액 (억)',w.sell,'예: 12')}${inp('debt','기존 집 대출 잔액 (억)',w.debt,'없으면 0')}${inp('tax','양도소득세 (만원)',w.tax,'비과세면 0')}${inp('price','매수(예정) 금액 (억)',Math.round(price*100)/100)}</div>
+ <div id="swcbox">${swcResult(key)}</div>`}
 function dsrHTML(key){const d={...DSR0,...(st.dsr||{})},e=eg(...key.split('|')),kb=kbOf(key),def=e?e.rec:kb.mid||10,price=(st.dsrP&&st.dsrP[key])||def;
  const inp=(f,t,v,ph)=>`<label>${t}<input data-dsr="${f}" inputmode="decimal" value="${v}" placeholder="${ph||''}"></label>`;
  return `<h3 style="margin-top:22px">DSR·자금 계획 계산기</h3>
@@ -1763,7 +1791,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    <div class="opt"><label><input type="checkbox" id="reg" ${st.reg?'checked':''}> 규제지역${c.L?(isReg(c.L)?' (이 지역 해당)':' (이 지역은 해당 없음)'):' (분당구 해당)'}</label><label><input type="checkbox" id="kfirst" ${st.first?'checked':''}> 생애최초</label></div>
    <div id="loanbox">${loanHTML(key)}</div>
    <div id="lrbox">${lrHTML()}</div>
-   ${dsrHTML(key)}`;
+   ${dsrHTML(key)}${swcHTML(key)}`;
   body+=`</div><div class="dsec" data-sec="trend"><h3>적정 시세와 실거래</h3><div class="yrs" role="group" aria-label="기간" id="pbp">${[1,2].map(n=>`<button data-pby="${n}" aria-pressed="${(st.pby||1)===n}">${n}년</button>`).join('')}</div>
    <div class="fig" style="height:300px"><svg id="pb" role="img" aria-label="월별 적정 구간과 실거래가, 거래량 그래프"></svg></div>
    <div class="legend"><span><i style="background:#ef4444;height:3px"></i>적정 상단</span><span><i style="background:#3b82f6;height:3px"></i>적정 하단</span><span><i style="background:#7c3aed;border-radius:50%"></i>실거래가</span><span><i style="background:var(--line)"></i>월 거래량</span></div>
@@ -2888,9 +2916,9 @@ document.addEventListener('click',ev=>{
  const alrm=ev.target.closest('[data-alrm]');if(alrm){const key=lkey(st.det.id,st.det.k),cfg=AL()[key];cfg.rg.splice(+alrm.dataset.alrm,1);if(!cfg.rec&&!cfg.rg.length)delete AL()[key];save();alSync();alSheet('set');alBadge();return}
  const aldel=ev.target.closest('[data-aldel]');if(aldel){delete AL()[aldel.dataset.aldel];save();alSheet('inbox');alBadge();alSync();return}
  {const lb=ev.target.closest('#lrbox [data-lruse],#lrbox [data-lrt],#lrbox [data-lro]');if(lb){
-  if(lb.hasAttribute('data-lruse')){const v=+lb.dataset.lruse;st.dsr={...DSR0,...(st.dsr||{})};st.dsr.rate=v;if(lb.dataset.lrt==='v')st.dsr.type='v';else if(st.dsr.type==='v')st.dsr.type='m';save();const i=document.querySelector('[data-dsr="rate"]'),ty=document.querySelector('[data-dsr="type"]');if(i)i.value=v;if(ty)ty.value=st.dsr.type;if(st.det)$('dsrbox').innerHTML=dsrResult(lkey(st.det.id,st.det.k));if(i)i.scrollIntoView({block:'center',behavior:'smooth'});toast(`금리 ${v.toFixed(2)}%를 계산기에 넣었어요`);return}
+  if(lb.hasAttribute('data-lruse')){const v=+lb.dataset.lruse;st.dsr={...DSR0,...(st.dsr||{})};st.dsr.rate=v;if(lb.dataset.lrt==='v')st.dsr.type='v';else if(st.dsr.type==='v')st.dsr.type='m';save();const i=document.querySelector('[data-dsr="rate"]'),ty=document.querySelector('[data-dsr="type"]');if(i)i.value=v;if(ty)ty.value=st.dsr.type;if(st.det){$('dsrbox').innerHTML=dsrResult(lkey(st.det.id,st.det.k));if($('swcbox'))$('swcbox').innerHTML=swcResult(lkey(st.det.id,st.det.k))}if(i)i.scrollIntoView({block:'center',behavior:'smooth'});toast(`금리 ${v.toFixed(2)}%를 계산기에 넣었어요`);return}
   if(lb.hasAttribute('data-lro'))st.lro=!st.lro;else st.lrt=lb.dataset.lrt;save();$('lrbox').innerHTML=lrHTML();return}}
- const dp=ev.target.closest('[data-dsrp]');if(dp&&st.det){const key=lkey(st.det.id,st.det.k);(st.dsrP=st.dsrP||{})[key]=+dp.dataset.dsrp;const i=document.querySelector('[data-dsr="price"]');if(i)i.value=Math.round(+dp.dataset.dsrp*100)/100;$('dsrbox').innerHTML=dsrResult(key);return}
+ const dp=ev.target.closest('[data-dsrp]');if(dp&&st.det){const key=lkey(st.det.id,st.det.k);(st.dsrP=st.dsrP||{})[key]=+dp.dataset.dsrp;const i=document.querySelector('[data-dsr="price"]');if(i)i.value=Math.round(+dp.dataset.dsrp*100)/100;$('dsrbox').innerHTML=dsrResult(key);{const j=document.querySelector('[data-swc="price"]');if(j)j.value=i?i.value:'';if($('swcbox'))$('swcbox').innerHTML=swcResult(key)}return}
  const fo=ev.target.closest('[data-fo]');if(fo){openF(fo.dataset.fo);return}
  {const q=ev.target.closest('[data-prq]');if(q){const [a,b]=q.dataset.prq.split('|').map(Number),f=FF();f.p0=a;f.p1=b;applyF();return}}
  if(ev.target.closest('[data-fr]')){st.F={ct:'all',dg:[],sz:[],pr:[],vd:[]};st.vf=null;applyF();return}
@@ -2946,7 +2974,9 @@ document.addEventListener('input',ev=>{
 $('sort').addEventListener('change',e=>{st.sort=e.target.value;renderAll()});
 document.addEventListener('keydown',ev=>{const g=ev.target.closest&&ev.target.closest('g[data-open]');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();go('#d-'+g.dataset.open)}});
 document.addEventListener('change',ev=>{if(ev.target.matches&&ev.target.matches('[data-alrec]')&&st.det){const key=lkey(st.det.id,st.det.k),cfg=AL()[key]=AL()[key]||{};cfg.rec=ev.target.checked;if(!cfg.rec&&!(cfg.rg||[]).length)delete AL()[key];save();alSync();alBadge();alNotify();if(ev.target.checked)toast('적정 매수가격 이하 매물 알림을 켰어요')}});
-const dsrIn=ev=>{const t=ev.target;if(!t.dataset||!t.dataset.dsr||!st.det)return;const key=lkey(st.det.id,st.det.k),f=t.dataset.dsr;if(f==='price'){const v=parseFloat(t.value);if(v>0)(st.dsrP=st.dsrP||{})[key]=v}else if(f==='cash'){const v=parseFloat(t.value);if(v>0){st.cash=v;st.cashSet=true}else st.cashSet=false}else if(f==='etc'){const v=parseFloat(t.value);st.etc=v>=0?v:150}else{st.dsr={...DSR0,...(st.dsr||{})};if(f==='type'||f==='sec')st.dsr[f]=t.value;else{const v=parseFloat(t.value);if(!(v>=0))return;st.dsr[f]=v}}save();$('dsrbox').innerHTML=dsrResult(key)};
+const dsrIn=ev=>{const t=ev.target;if(!t.dataset||!t.dataset.dsr||!st.det)return;const key=lkey(st.det.id,st.det.k),f=t.dataset.dsr;if(f==='price'){const v=parseFloat(t.value);if(v>0)(st.dsrP=st.dsrP||{})[key]=v}else if(f==='cash'){const v=parseFloat(t.value);if(v>0){st.cash=v;st.cashSet=true}else st.cashSet=false}else if(f==='etc'){const v=parseFloat(t.value);st.etc=v>=0?v:150}else{st.dsr={...DSR0,...(st.dsr||{})};if(f==='type'||f==='sec')st.dsr[f]=t.value;else{const v=parseFloat(t.value);if(!(v>=0))return;st.dsr[f]=v}}save();$('dsrbox').innerHTML=dsrResult(key);if($('swcbox')){$('swcbox').innerHTML=swcResult(key);if(f==='price'){const i=document.querySelector('[data-swc="price"]');if(i&&i!==t)i.value=t.value}}};
+const swcIn=ev=>{const t=ev.target;if(!t.dataset||!t.dataset.swc||!st.det)return;const key=lkey(st.det.id,st.det.k),f=t.dataset.swc,v=parseFloat(t.value);if(f==='price'){if(!(v>0))return;(st.dsrP=st.dsrP||{})[key]=v;const i=document.querySelector('[data-dsr="price"]');if(i)i.value=t.value;$('dsrbox').innerHTML=dsrResult(key)}else{st.swc={...(st.swc||{}),[f]:v>=0?v:0}}save();$('swcbox').innerHTML=swcResult(key)};
+document.addEventListener('input',swcIn);
 document.addEventListener('input',dsrIn);document.addEventListener('change',dsrIn);
 document.addEventListener('input',ev=>{if(ev.target.id==='cq'){st.cq=ev.target.value;const l=$('cpl');if(l)l.innerHTML=cmpPicks(st.cq)}});
 document.addEventListener('change',ev=>{if(ev.target.id==='cash')renderBudget();const cs=ev.target.dataset&&ev.target.dataset.cs;if(cs!=null){const x=st.cmp[+cs];if(ev.target.dataset.ct==='id'){x.id=ev.target.value;x.k=Object.keys(byId(x.id).t)[0]}else x.k=ev.target.value;save();renderCmp()}});
