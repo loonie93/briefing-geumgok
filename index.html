@@ -403,6 +403,7 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .prs input::-moz-range-thumb{pointer-events:auto;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:0 1px 5px rgba(0,0,0,.28);cursor:grab}
 .prs input:focus-visible::-webkit-slider-thumb{outline:3px solid #2563eb;outline-offset:2px}
 .prx{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:2px 6px 0}
+.pbr{margin:8px 0 0}.pbr>div{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:15.5px}.pbr dt{color:var(--mute)}.pbr dd{margin:0;font-weight:800}
 .cinfo{margin-top:22px;border-top:8px solid var(--panel);padding-top:14px}.cinfo summary{font-size:18px;font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px}.cinfo summary::-webkit-details-marker{display:none}.cinfo summary::after{content:'';width:9px;height:9px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg);margin-right:6px;transition:transform .15s}.cinfo[open] summary::after{transform:rotate(-135deg);margin-top:6px}
 .cinfo dl{margin:4px 0 0}.cinfo dl>div{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15.5px}.cinfo dt{color:var(--mute);flex:none}.cinfo dd{margin:0;text-align:right;font-weight:600}.cinfo .mute{color:var(--mute);font-weight:500}
 .yrs{display:flex;gap:6px;margin:0 0 6px}
@@ -607,7 +608,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797091575';
+const VER='1797137827';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,12);
@@ -1741,10 +1742,12 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    <div class="opt"><label><input type="checkbox" id="reg" ${st.reg?'checked':''}> 규제지역${c.L?(isReg(c.L)?' (이 지역 해당)':' (이 지역은 해당 없음)'):' (분당구 해당)'}</label><label><input type="checkbox" id="kfirst" ${st.first?'checked':''}> 생애최초</label></div>
    <div id="loanbox">${loanHTML(key)}</div>
    ${dsrHTML(key)}`;
-  body+=`</div><div class="dsec" data-sec="trend"><h3>참고자료 · 장기 추이</h3><div class="yrs" role="group" aria-label="기간">${[1,2,3,4,5].map(n=>`<button data-yrs="${n}" aria-pressed="${st.yrs===n}">${n}년</button>`).join('')}</div>
-   <div class="fig" style="height:280px"><svg id="lt" role="img" aria-label="주별 매물 구간, 적정 매수 구간, 실거래 추이"></svg></div>
-   <div class="legend"><span><i style="background:var(--band)"></i>적정 매수 구간</span><span><i style="background:var(--ink);border-radius:50%"></i>실거래</span><span><i style="background:var(--amb)"></i>연평균 실거래가</span></div>
-   <p class="note">연평균은 국토교통부 실거래 집계(디아파트) 기준이며 2026년은 12월 3일까지입니다. 과거 적정 구간은 그 시점까지의 실거래로 다시 계산한 값입니다.</p>${IDX&&e.gx&&e.gx.nm&&IDX.s[e.gx.nm]?(()=>{const nm=e.gx.nm,sd=nm.split(' ')[0],p=st.ixp||52;return `<h3 style="margin-top:22px">${esc(ixShort(nm))} 주간 아파트 매매가격지수</h3><div class="yrs" style="margin-top:8px" id="ixdp">${[[13,'3개월'],[52,'1년'],[104,'2년']].map(([v,t])=>`<button data-ixpd="${v}" aria-pressed="${p===v}">${t}</button>`).join('')}</div><div class="fig" style="height:210px"><svg id="ixd" role="img" aria-label="${esc(ixShort(nm))} 주간 아파트 매매가격지수 추이"></svg></div><div class="legend"><span><i style="background:${IXC[0]}"></i>${esc(ixShort(nm))}</span>${sd!==nm&&IDX.s[sd]?`<span><i style="background:${IXC[1]}"></i>${sd} 전체</span>`:''}</div><p class="note">${e.gx.raw!=null?`최근 4주 <b class="${e.gx.raw>0?'red':e.gx.raw<0?'grn':''}">${pct(e.gx.raw,2)}</b> (${e.gx.w.slice(5).replace('-','/')} 기준) · 이 변동률이 적정 기준가 ③에 반영돼요${Math.abs(e.gx.raw)>GCAP?` (한도 ${pct(e.gx.g,0)}까지)`:''}. `:''}선은 기간 시작 주를 100으로 맞춘 지수예요. 자료: 한국부동산원 주간아파트가격동향.</p>`})():''}${ADM?wkH:''}`;
+  body+=`</div><div class="dsec" data-sec="trend"><h3>적정 시세와 실거래</h3><div class="yrs" role="group" aria-label="기간" id="pbp">${[1,2].map(n=>`<button data-pby="${n}" aria-pressed="${(st.pby||1)===n}">${n}년</button>`).join('')}</div>
+   <div class="fig" style="height:300px"><svg id="pb" role="img" aria-label="월별 적정 구간과 실거래가, 거래량 그래프"></svg></div>
+   <div class="legend"><span><i style="background:#ef4444;height:3px"></i>적정 상단</span><span><i style="background:#3b82f6;height:3px"></i>적정 하단</span><span><i style="background:#7c3aed;border-radius:50%"></i>실거래가</span><span><i style="background:var(--line)"></i>월 거래량</span></div>
+   <dl class="pbr"><div><dt>적정 매수가격</dt><dd class="num">${eok(e.base)}</dd></div><div><dt>적정 구간</dt><dd class="num">${eok(e.lo)} ~ ${eok(e.hi)}</dd></div><div><dt>최근 1년 실거래</dt><dd class="num">${e.n}건</dd></div></dl>
+   <p class="note">띠는 그 달까지의 실거래로 다시 계산한 부리핑 적정 구간이에요. 한국부동산원·KB 시세가 아니라 부리핑 자체 계산값입니다.</p>
+   ${IDX&&e.gx&&e.gx.nm&&IDX.s[e.gx.nm]?(()=>{const nm=e.gx.nm,sd=nm.split(' ')[0],p=st.ixp||52;return `<h3 style="margin-top:22px">${esc(ixShort(nm))} 주간 아파트 매매가격지수</h3><div class="yrs" style="margin-top:8px" id="ixdp">${[[13,'3개월'],[52,'1년'],[104,'2년']].map(([v,t])=>`<button data-ixpd="${v}" aria-pressed="${p===v}">${t}</button>`).join('')}</div><div class="fig" style="height:210px"><svg id="ixd" role="img" aria-label="${esc(ixShort(nm))} 주간 아파트 매매가격지수 추이"></svg></div><div class="legend"><span><i style="background:${IXC[0]}"></i>${esc(ixShort(nm))}</span>${sd!==nm&&IDX.s[sd]?`<span><i style="background:${IXC[1]}"></i>${sd} 전체</span>`:''}</div><p class="note">${e.gx.raw!=null?`최근 4주 <b class="${e.gx.raw>0?'red':e.gx.raw<0?'grn':''}">${pct(e.gx.raw,2)}</b> (${e.gx.w.slice(5).replace('-','/')} 기준) · 이 변동률이 적정 기준가 ③에 반영돼요${Math.abs(e.gx.raw)>GCAP?` (한도 ${pct(e.gx.g,0)}까지)`:''}. `:''}선은 기간 시작 주를 100으로 맞춘 지수예요. 자료: 한국부동산원 주간아파트가격동향.</p>`})():''}${ADM?wkH:''}`;
   body+=`</div><div class="dsec" data-sec="trade"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">실거래</h3><div class="yrs" role="group" aria-label="실거래 기간">${[1,2,3].map(n=>`<button data-tyr="${n}" aria-pressed="${(st.tyr||1)===n}">${n}년</button>`).join('')}</div></div>
    <div id="trbox">${tradeHTML(e)}</div>
    <div class="fig" style="height:240px;margin-top:10px"><svg id="trc" role="img" aria-label="기간별 실거래 그래프"></svg></div>
@@ -1787,7 +1790,7 @@ function mticks(x0,x1,every=1){const a=[];let d=new Date(x0);d=new Date(d.getFul
 const none=(s,t)=>{s.innerHTML=`<text x="${s.clientWidth/2}" y="${s.clientHeight/2}" text-anchor="middle" class="ax" style="font-size:13px">${t}</text>`};
 const dotT=(x,y,r,fill,t)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="var(--ink)" stroke-width="1.2"><title>${t}</title></circle>`;
 function drawDetail(){if(!st.det)return;const c=byId(st.det.id),k=st.det.k,e=c&&eg(c.id,k);if(!e)return;const L=listings(c.id,k);
- drawBand(e,L);drawFH(c,k);drawC1(e);drawC2(e,k);drawC3(e,k);drawC4(e);drawLT(e);drawTR(e);drawIxD(e)}
+ drawBand(e,L);drawFH(c,k);drawC1(e);drawC2(e,k);drawC3(e,k);drawC4(e);drawLT(e);drawTR(e);drawIxD(e);drawPB(e)}
 
 /* 메인: 판정 구간 자(ruler) — 적극 검토 / 협상 후 검토 / 관망 / 매수 포기 */
 function tw(t,fs){let w=0;for(const ch of String(t))w+=ch.charCodeAt(0)>255?fs*1.02:fs*.62;return w}
@@ -1857,6 +1860,25 @@ function drawTR(e){const s=$('trc');if(!s)return;const N=st.tyr||1,x0=T0-N*365.2
  t.forEach(r=>h+=dotT(F.X(tOf(r.d)),F.Y(r.p),t.length>60?3:4.5,r.f<=3||r.out?'var(--bg)':'var(--ink)',`${r.d} ${r.f}층 ${eok(r.p)}`));
  if(t.length){const m=t.reduce((a,b)=>b.p>a.p?b:a);h+=`<text x="${F.X(tOf(m.d))}" y="${F.Y(m.p)-10}" text-anchor="middle" style="font-size:12px;font-weight:800;fill:var(--ink)">최고 ${eok(m.p)}</text>`}
  s.innerHTML=h}
+/* 적정 시세와 실거래: 월별 적정 구간(상단·하단 선과 띠) + 실거래 점 + 월 거래량 막대 */
+function drawPB(e){const s=$('pb');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const N=st.pby||1,x1=T0+12*DAY,x0=T0-N*365.25*DAY,[id0,k0]=e.key.split('|'),c0=byId(id0);
+ const bs=[];for(let t=x0;t<T0-15*DAY;t+=30.44*DAY){const x=c0&&engine(c0,k0,t);if(x)bs.push([t,x.lo,x.hi])}bs.push([T0,e.lo,e.hi]);
+ const tr=e.raw.filter(r=>tOf(r.d)>=x0&&!r.out);
+ const vals=[...bs.flatMap(b=>[b[1],b[2]]),...tr.map(r=>r.p)];if(!vals.length)return none(s,`최근 ${N}년 자료가 없습니다`);
+ let y0=Math.min(...vals),y1=Math.max(...vals);const pd=(y1-y0)*.12||.3;y0-=pd;y1+=pd;
+ const L=46,R=10,T=10,VB=46,B=22,ph=H-T-B-VB-8,X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>T+(1-(v-y0)/(y1-y0))*ph;let h='';
+ const ys=niceStep(y1-y0,4);for(let v=Math.ceil(y0/ys)*ys;v<=y1+1e-9;v+=ys)h+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end" class="ax">${fE(v)}</text>`;
+ /* 월 거래량 */
+ const mv={};tr.forEach(r=>{const d=new Date(tOf(r.d)),k=d.getFullYear()*12+d.getMonth();mv[k]=(mv[k]||0)+1});const vm=Math.max(1,...Object.values(mv)),vy=H-B,mw=Math.max(3,(W-L-R)/(N*12+1)*.72);
+ Object.keys(mv).forEach(k=>{const t=new Date(Math.floor(k/12),k%12,15).getTime(),bh=mv[k]/vm*(VB-12);h+=`<rect x="${X(t)-mw/2}" y="${vy-bh}" width="${mw}" height="${bh}" fill="var(--line)" rx="2"><title>${Math.floor(k/12)}년 ${k%12+1}월 ${mv[k]}건</title></rect>`});
+ h+=`<text x="${L-5}" y="${vy-4}" text-anchor="end" class="ax">거래량</text><line x1="${L}" x2="${W-R}" y1="${vy}" y2="${vy}" stroke="var(--mute)" stroke-width=".8"/>`;
+ mticks(x0,x1,N===1?3:6).forEach(([v,l])=>{h+=`<text x="${X(v)}" y="${H-6}" text-anchor="middle" class="ax">${l}</text>`});
+ /* 적정 구간 띠와 상단·하단 선 */
+ if(bs.length>1){h+=`<path d="M${bs.map(b=>X(b[0]).toFixed(1)+' '+Y(b[2]).toFixed(1)).join(' L')} L${[...bs].reverse().map(b=>X(b[0]).toFixed(1)+' '+Y(b[1]).toFixed(1)).join(' L')}Z" fill="#3b82f6" opacity=".12"/>`;
+  h+=`<polyline points="${bs.map(b=>X(b[0]).toFixed(1)+','+Y(b[2]).toFixed(1)).join(' ')}" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linejoin="round"/><polyline points="${bs.map(b=>X(b[0]).toFixed(1)+','+Y(b[1]).toFixed(1)).join(' ')}" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linejoin="round"/>`}
+ tr.forEach(r=>{h+=`<circle cx="${X(tOf(r.d)).toFixed(1)}" cy="${Y(r.p).toFixed(1)}" r="${tr.length>60?3:4}" fill="#7c3aed" opacity=".7"><title>${r.d} ${r.f}층 ${eok(r.p)}</title></circle>`});
+ const lb=bs[bs.length-1];h+=`<circle cx="${X(lb[0])}" cy="${Y(lb[2])}" r="4.5" fill="var(--bg)" stroke="#ef4444" stroke-width="2.5"/><circle cx="${X(lb[0])}" cy="${Y(lb[1])}" r="4.5" fill="var(--bg)" stroke="#3b82f6" stroke-width="2.5"/>`;
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h}
 function drawLT(e){const s=$('lt');if(!s)return;const N=st.yrs||1,x0=T0-N*365.25*DAY,x1=T0+10*DAY,h0=HIST[e.key];
  const ya=h0?h0.y.map((v,i)=>v==null?null:[i===6?new Date(2026,5,15).getTime():new Date(2020+i,6,1).getTime(),v,2020+i]).filter(p=>p&&p[0]>=x0):[];
  const tr=e.raw.filter(r=>tOf(r.d)>=x0);
@@ -2760,6 +2782,7 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-uareset]')&&st.det){const key=lkey(st.det.id,st.det.k);if(ADM){admAsk(key,null);return}if(st.ua)delete st.ua[key];uaApply(key);return}
  if(ev.target.closest('[data-al]')){alSheet('set');return}
  if(ev.target.closest('[data-albox]')){alSheet('inbox');return}
+ {const t=ev.target.closest('[data-pby]');if(t){st.pby=+t.dataset.pby;save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));drawDetail();return}}
  {const t=ev.target.closest('[data-ixpd]');if(t){st.ixp=+t.dataset.ixpd;save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));drawDetail();return}}
  {const t=ev.target.closest('[data-ixp],[data-ixadd],[data-ixt],[data-ixrm]');if(t){
   if(t.dataset.ixp){st.ixp=+t.dataset.ixp;save();renderMain();return}
