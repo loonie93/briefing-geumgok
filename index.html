@@ -430,6 +430,8 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .byb{display:block;margin-top:6px;font-size:13px;font-weight:700;color:#0f766e;letter-spacing:0}.ownreg.buy{background:#0f9d6e}
 .akb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;max-width:300px}.akb>.nvb{grid-column:1/-1;text-decoration:none;color:var(--ink)}.akb .ownreg,.akb .albtn{margin:0;min-height:34px;padding:0 12px;font-size:13px;font-weight:700;border-radius:99px;display:inline-flex;align-items:center;justify-content:center}
 .ownreg{margin-left:8px;padding:4px 10px;border-radius:99px;border:0;background:#3b7cf6;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;vertical-align:middle;min-height:28px}
+.ahf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.ahf button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;min-height:34px;padding:0 12px;font-weight:700;font-size:13px;cursor:pointer}.ahf button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ahr{border-bottom:1px solid var(--line);padding:11px 0;font-size:14.5px}.ahr>div{margin-bottom:5px}.ahr .vp{font-size:12px;padding:3px 8px;border-radius:99px}.ahr small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.aht{font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px;margin-left:6px}.aht.sell{background:#e8efff;color:#1d4ed8}.aht.buy{background:#e3f5ee;color:#0f766e}
 .urgb{display:inline-block;background:#dc2626;color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:1px}
 .ownb{display:block;margin-top:6px;padding:6px 10px;border-radius:10px;border:0;background:var(--mint);color:var(--mintk);font-size:13px;font-weight:800;cursor:pointer;text-align:left}
 .osh{display:flex;justify-content:space-between;align-items:center;font-size:18px}.osh button{border:0;background:none;font-size:18px;color:var(--mute);min-width:40px;min-height:40px;cursor:pointer}
@@ -616,7 +618,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797170232';
+const VER='1797170816';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,12);
@@ -2374,6 +2376,7 @@ async function admOpen(){if(!ADM){sheetBox(`<div class="osh"><b>관리자 로그
  <div class="adb" style="margin-top:6px">${CALCH&&byId(CALCH.key.split('|')[0])?`<button class="btn ghost" data-admcalc>${esc(byId(CALCH.key.split('|')[0]).name)} ${Math.round(PYk(CALCH.key))}평 산출 근거</button>`:''}${CALCH&&byId(CALCH.key.split('|')[0])?`<button class="btn ghost" data-admwk>${esc(byId(CALCH.key.split('|')[0]).name)} 주별 매물 호가</button>`:''}<button class="btn ghost" data-adminfo>이렇게 계산합니다</button></div>
  ${CALCH?'':'<p class="osn">단지 화면을 연 뒤 들어오면 그 평형의 산출 근거·계산 근거를 볼 수 있어요.</p>'}
  ${admPushOn()?'<p class="osn">새 신청이 오면 이 기기로 알림을 보내요. <button data-admpush="1" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">시험 알림 다시 보내기</button> · <button data-admpush="0" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">끄기</button></p>':pushOK()?'<button class="btn" data-admpush="1" style="width:100%;margin-top:10px">승인 알림 받기</button>':`<p class="osn">${pushWhy()}.</p>`}
+ <button class="btn ghost" data-admhist="1" style="width:100%;margin-top:10px">처리 내역 보기 (승인·반려·내림)</button>
  ${pairs.length?`<h4>가격이 맞는 매수·매도 ${pairs.length}건</h4>${pairs.map(pcard).join('')}`:''}
  <h4>상담(중개)의뢰 ${cq.length}건</h4>${cq.length?cq.map(ccard).join(''):'<p class="osn">새 상담(중개)의뢰가 없어요.</p>'}
  ${cd.length?`<details style="margin-top:10px"><summary class="osn" style="cursor:pointer">처리한 문의 ${cd.length}건 (1년 뒤 자동 삭제)</summary>${cd.map(ccard).join('')}</details>`:''}
@@ -2382,13 +2385,35 @@ async function admOpen(){if(!ADM){sheetBox(`<div class="osh"><b>관리자 로그
  <h4>게시 중 ${live.length}건</h4>${live.length?live.map(r=>`<div class="adc">${head(r)}<p class="osn">${esc(r.dong)}동 ${pv(r).ho||''}호 · ${esc(pv(r).owner_name||'')} · ${dOf(r.expires_at)}까지</p><div class="adb"><button class="btn ghost" data-admwd="${r.id}">내리기</button></div></div>`).join(''):'<p class="osn">게시 중인 매물이 없어요.</p>'}
  <h4>매수 대기 ${bl.length}건</h4>${bl.length?bl.map(r=>`<div class="adc">${bhead(r)}<p class="osn">${bwant(r)} · ${esc(r.move_in)} · ${esc(bpv(r).name||'')} ${telA(bpv(r).phone)} · ${dOf(r.expires_at)}까지</p><div class="adb"><button class="btn ghost" data-admbwd="${r.id}">내리기</button></div></div>`).join(''):'<p class="osn">대기 중인 매수 등록이 없어요.</p>'}`);
  bx.querySelectorAll('img[data-deed]').forEach(async im=>{try{const r=await fetch(`${SB}/storage/v1/object/authenticated/deeds/${im.dataset.deed}`,{headers:sbHd(true)});if(!r.ok)throw 0;im.src=URL.createObjectURL(await r.blob())}catch(e){im.alt='등기권리증 사진을 불러오지 못했어요'}})}
+/* 처리 내역: 승인·반려·내림·만료된 매도/매수 등록을 한 화면에서 본다. 끝난 건은 30일 뒤 서버에서 지워진다 */
+const ADMWD='관리자가 내림',AH={t:'all',s:'all',d:null};
+async function admHist(reload){if(!ADM)return admOpen();
+ if(reload||!AH.d){sheetBox(`<div class="osh"><b>처리 내역</b><button data-ownc aria-label="닫기">✕</button></div><p class="osn">불러오는 중이에요…</p>`);
+  try{await admFresh();const[ls,bs]=await Promise.all([sbGet('listings?select=*,listing_private(*)&status=neq.pending&order=created_at.desc&limit=500',true),sbGet('buyers?select=*,buyer_private(*)&status=neq.pending&order=created_at.desc&limit=500',true).catch(()=>[])]);
+   const one=x=>Array.isArray(x)?x[0]||{}:x||{},now=Date.now(),st=r=>r.status==='approved'?(Date.parse(r.expires_at)>now?'approved':'expired'):r.status;
+   AH.d=[...ls.map(r=>({t:'sell',r,p:one(r.listing_private),nm:one(r.listing_private).owner_name})),...bs.map(r=>({t:'buy',r,p:one(r.buyer_private),nm:one(r.buyer_private).name}))].map(x=>({...x,s:st(x.r),at:x.r.closed_at||x.r.approved_at||x.r.created_at})).sort((a,b)=>a.at<b.at?1:-1);
+   rgNeed(AH.d.map(x=>x.r.complex_id),()=>{if(!$('ownsheet').hidden&&$('ownsheet').querySelector('.ahr,.ahf'))admHist()})}
+  catch(e){sheetBox(`<div class="osh"><b>처리 내역</b><button data-ownc aria-label="닫기">✕</button></div><p class="osn">${esc(e.message)}</p><button class="btn" data-admhist="1" style="width:100%;margin-top:12px">다시 불러오기</button>`);return}}
+ const SL={approved:['승인 · 게시 중','g'],rejected:['반려','r'],withdrawn:['내림','y'],expired:['기간 만료','n']},D=AH.d,byT=D.filter(x=>AH.t==='all'||x.t===AH.t),L=byT.filter(x=>AH.s==='all'||x.s===AH.s),cnt=k=>byT.filter(x=>k==='all'||x.s===k).length;
+ const chip=(g,k,t,n)=>`<button type="button" data-ahf="${g}|${k}" aria-pressed="${AH[g]===k}">${t}${n!=null?` ${n}`:''}</button>`;
+ const row=x=>{const r=x.r,c=byId(r.complex_id),nm=c?esc(c.name)+' '+(c.t[r.size_key]?PL(r.complex_id,r.size_key):esc(r.size_key)):esc(r.complex_id)+' '+esc(r.size_key),[sl,sc]=SL[x.s]||[x.s,'n'],adm=x.s==='withdrawn'&&r.reject_reason===ADMWD;
+  const when=x.s==='approved'?`승인 ${dOf(r.approved_at)} · ${dOf(r.expires_at)}까지`:x.s==='expired'?`승인 ${dOf(r.approved_at)} · 만료 ${dOf(r.expires_at)}`:x.s==='rejected'?`반려 ${dOf(r.closed_at)}`:`${r.approved_at?`승인 ${dOf(r.approved_at)} · `:''}내림 ${dOf(r.closed_at)}`;
+  return `<div class="ahr"><div><span class="vp ${sc}">${sl}${x.s==='withdrawn'?(adm?' · 관리자':' · 신청자'):''}</span><span class="aht ${x.t}">${x.t==='sell'?'매도':'매수'}</span>${x.t==='sell'&&r.urgent?'<span class="urgb" style="margin:0 0 0 6px">급매</span>':''}</div>
+   <b>${nm}</b> <b class="num">${eok(+r.price)}</b><small>${x.t==='sell'?`${esc(r.dong||'')}동 ${x.p.ho||''}호`:[r.dong,r.ho].filter(Boolean).map(esc).join(' · ')||'동·호수 무관'} · ${esc(x.nm||'')} ${x.p.phone?`<a href="tel:${esc(x.p.phone)}">${esc(x.p.phone)}</a>`:''}</small>
+   <small>신청 ${dOf(r.created_at)} · ${when}</small>${x.s==='rejected'&&r.reject_reason?`<small>사유: ${esc(r.reject_reason)}</small>`:''}${x.p.swap&&x.p.swap.mode?`<small>갈아타기: ${swTxt(x.p.swap,x.t).replace(/<br>/g,' · ')}</small>`:''}</div>`};
+ sheetBox(`<div class="osh"><b>처리 내역</b><button data-ownc aria-label="닫기">✕</button></div>
+ <p class="osn" style="margin:0 0 8px"><button data-adm style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">‹ 관리자 화면으로</button> · <button data-admhist="1" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">새로 고침</button></p>
+ <div class="ahf">${chip('t','all','전체')}${chip('t','sell','매도')}${chip('t','buy','매수')}</div>
+ <div class="ahf">${chip('s','all','전체',cnt('all'))}${chip('s','approved','승인',cnt('approved'))}${chip('s','rejected','반려',cnt('rejected'))}${chip('s','withdrawn','내림',cnt('withdrawn'))}${chip('s','expired','만료',cnt('expired'))}</div>
+ ${L.length?L.map(row).join(''):'<p class="osn">해당하는 내역이 없어요.</p>'}
+ <p class="osn" style="margin-top:12px">최근에 처리한 순서예요. 반려·내림·만료된 건은 개인정보 보유 기간에 따라 끝난 날부터 30일 뒤 자동으로 지워져 여기에서도 사라져요. ‘내림 · 관리자’ 구분은 오늘부터 내린 건에만 붙고, 그전에 관리자가 내린 건은 ‘내림 · 신청자’로 보여요.</p>`)}
 async function admDecide(id,ok,reason){const r=ADL.find(x=>x.id===id);if(!r)return;const p=Array.isArray(r.listing_private)?r.listing_private[0]||{}:r.listing_private||{};
  try{await admFresh();await sbRpc('admin_decide',{p_id:id,p_ok:ok,p_reason:reason||null},true);let del=true;if(p.deed_path){try{await admReq('DELETE','/storage/v1/object/deeds/'+p.deed_path)}catch(e){del=false}}
   toast((ok?'승인했어요':'반려했어요')+(del?'':' · 등기권리증 사진은 지우지 못했어요'));await sbLoad();admOpen()}catch(e){toast(e.message)}}
 async function admCon(id,del){try{if(del)await admReq('DELETE','/rest/v1/consults?id=eq.'+id);else await admReq('PATCH','/rest/v1/consults?id=eq.'+id,{done_at:new Date().toISOString()},'return=minimal');toast(del?'삭제했어요':'처리 완료로 옮겼어요');admOpen()}catch(e){toast(e.message)}}
 async function admDecideB(id,ok,reason){try{await admFresh();await sbRpc('admin_decide_buyer',{p_id:id,p_ok:ok,p_reason:reason||null},true);toast(ok?'승인했어요':'반려했어요');await sbLoad();admOpen()}catch(e){toast(e.message)}}
-async function admBWd(id){try{await admReq('PATCH','/rest/v1/buyers?id=eq.'+id,{status:'withdrawn'},'return=minimal');toast('매수 등록을 내렸어요');await sbLoad();admOpen()}catch(e){toast(e.message)}}
-async function admWd(id){try{await admReq('PATCH','/rest/v1/listings?id=eq.'+id,{status:'withdrawn'},'return=minimal');toast('매물을 내렸어요');await sbLoad();admOpen()}catch(e){toast(e.message)}}
+async function admBWd(id){try{await admReq('PATCH','/rest/v1/buyers?id=eq.'+id,{status:'withdrawn',reject_reason:ADMWD},'return=minimal');toast('매수 등록을 내렸어요');await sbLoad();admOpen()}catch(e){toast(e.message)}}
+async function admWd(id){try{await admReq('PATCH','/rest/v1/listings?id=eq.'+id,{status:'withdrawn',reject_reason:ADMWD},'return=minimal');toast('매물을 내렸어요');await sbLoad();admOpen()}catch(e){toast(e.message)}}
 /* ---------- 부대비용 ---------- */
 function costOf(key,price){const big=parseFloat(AR[key]||key.split('|')[1])>85,tr=price<=6?.01:price<=9?(price*2/3-3)/100:.03,acq=price*tr,edu=acq*.1,agr=big?price*.002:0,cut=st.first&&price<=12?Math.min(acq,.02):0,fr=feeR(price),fee=price*fr,etc=(st.etc??150)/1e4;
  return{big,tr,acq,edu,agr,cut,fr,fee,etc,tot:acq+edu+agr-cut+fee+etc}}
@@ -2816,6 +2841,8 @@ document.addEventListener('click',ev=>{
   if((x=g('data-usrmode'))!=null){usrSheet(x);return}
   if(g('data-usrkakao')!=null){usrAct('kakao');return}if(g('data-usrlogin')!=null){usrAct('login',T.closest('button'));return}if(g('data-usrjoin')!=null){usrAct('join',T.closest('button'));return}if(g('data-usrfind')!=null){usrAct('find',T.closest('button'));return}if(g('data-usrnewpw')!=null){usrAct('newpw',T.closest('button'));return}
   if(g('data-usrout')!=null){usrAct('out');return}if(g('data-usrdel')!=null){usrSheet('del');return}if(g('data-usrdelgo')!=null){usrAct('delgo',T.closest('button'));return}
+  if(g('data-admhist')!=null){admHist(true);return}
+  if((x=g('data-ahf'))!=null){const[k,v]=x.split('|');AH[k]=v;admHist();return}
   if(g('data-adm')!=null){admOpen();return}
   if(g('data-admlogin')!=null){const b=T.closest('[data-admlogin]'),em=$('ad-e').value.trim(),pw=$('ad-p').value;if(!em||!pw){toast('이메일과 비밀번호를 넣어 주세요');return}b.disabled=true;admLogin(em,pw).then(()=>{toast('관리자로 로그인했어요');renderAll();admOpen()},er=>{toast(er.message);b.disabled=false});return}
   if(g('data-adminfo')!=null){sheetBox(`<div class="osh"><b>이렇게 계산합니다</b><button data-ownc aria-label="닫기">✕</button></div><button class="btn ghost" data-adm style="margin:4px 0 8px">‹ 관리자 화면</button>${calcInfoHTML()}`);return}
