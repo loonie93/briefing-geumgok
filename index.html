@@ -618,7 +618,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797175138';
+const VER='1797175905';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,14);
@@ -1666,10 +1666,10 @@ function swcResult(key){const w={sell:0,debt:0,tax:0,...(st.swc||{})},e=eg(...ke
  ${row('매수 중개보수 · 등기',man((c.fee+c.etc)*1e4)+'원',`상한 요율 ${(c.fr*100).toFixed(1)}% + 등기·법무사 등`)}
  ${row('<b>총 필요 자금</b>',`<b>${eok(need)}</b>`,'','bd')}
  ${row('<b>③ 대출 예정 금액</b>',`<b>${eok(want)}</b>`,'총 필요 자금 − 순자기자본','bd')}
- ${want>0?row('대출 한도 (DSR 계산기 기준)',eok(r.loan),`LTV ${eok(r.byLtv)} · 구간 ${eok(r.byCap)} · DSR ${eok(r.byDsr)} 중 가장 작은 값`):''}
+ ${want>0?row('대출 한도 (아래 DSR 계산기 기준)',eok(r.loan),`LTV ${eok(r.byLtv)} · 구간 ${eok(r.byCap)} · DSR ${eok(r.byDsr)} 중 가장 작은 값`):''}
  ${want>0?row('내 DSR (대출 예정 금액 기준)',`${(myDsr*100).toFixed(1)}%`,`한도 ${Math.round(r.lim*100)}% · 심사 금리 ${(r.sr*100).toFixed(2)}%`,myDsr>r.lim?'':'' ):''}
  ${want>0?row('월 상환액 · 원리금균등',man(mon)+'원',`금리 ${d.rate}%, ${r.yrs}년`):''}</table>
- <p class="note" style="margin-top:8px">소득·금리·만기·금리 유형은 위 DSR 계산기에 넣은 값을 그대로 써요. 양도소득세는 보유·거주 기간과 취득가에 따라 크게 달라 직접 넣도록 했어요. 취득세는 살던 집을 먼저 팔아 1주택이 되는 경우 기준이에요. 중개보수는 상한 요율로 계산했고(부가세 별도), 이사·수리비는 빠져 있어요. 정확한 세액은 세무사에게 확인하세요.</p></div>`}
+ <p class="note" style="margin-top:8px">소득·금리·만기·금리 유형은 아래 DSR 계산기에 넣은 값을 그대로 써요. 양도소득세는 보유·거주 기간과 취득가에 따라 크게 달라 직접 넣도록 했어요. 취득세는 살던 집을 먼저 팔아 1주택이 되는 경우 기준이에요. 중개보수는 상한 요율로 계산했고(부가세 별도), 이사·수리비는 빠져 있어요. 정확한 세액은 세무사에게 확인하세요.</p></div>`}
 function swcHTML(key){const w={sell:'',debt:'',tax:'',...(st.swc||{})},e=eg(...key.split('|')),kb=kbOf(key),def=e?e.rec:kb.mid||10,price=(st.dsrP&&st.dsrP[key])||def;
  const inp=(f,t,v,ph)=>`<label>${t}<input data-swc="${f}" inputmode="decimal" value="${v===0?'':v}" placeholder="${ph||''}"></label>`;
  return `<h3 style="margin-top:22px">갈아타기 계산기</h3><p class="lrh" style="margin-bottom:8px">지금 집을 팔고 이 집을 살 때 필요한 대출과 가능 여부를 계산해요.</p>
@@ -1700,7 +1700,7 @@ function loanHTML(key){
 /* 단지 지도 좌표 (카카오 장소 검색으로 확인해 고정. 기기마다 검색 결과가 달라 엉뚱한 단지에 찍히는 일을 막는다) */
 const GEOFIX={"gm5":[37.354993,127.112488],"da10":[37.353325,127.115506],"jg9":[37.352863,127.113343],"dw8":[37.35127,127.11292],"sw7":[37.35244,127.110132],"gr":[37.352875,127.107306],"sg":[37.352093,127.107323],"yc":[37.35422,127.107295],"hr3":[37.355777,127.107234],"ds":[37.355339,127.105206],"ib":[37.357478,127.107065],"wu":[37.364838,127.112401],"lf":[37.362538,127.111104],"hj6":[37.362706,127.115877],"ng4":[37.367449,127.114471],"hs4":[37.368366,127.118234],"hs3":[37.366937,127.120625],"pv":[37.374727,127.106863],"ip":[37.371662,127.105143],"pt":[37.371851,127.118813],"kg":[37.348114,127.107823],"yj35":[37.373586,127.117343],"yj5":[37.375185,127.114546],"yj2":[37.375735,127.119785],"nt3":[37.367597,127.111285],"jw6":[37.362982,127.121925],"jd2":[37.36022,127.121995],"sbwb":[37.371946,127.127718],"sbsb":[37.370665,127.129202],"sbhd":[37.377824,127.129534],"sbhy":[37.3811,127.125345],"sbsh":[37.383515,127.128633],"imhs":[37.388599,127.125931],"pgb":[37.39318,127.114691],"bs1":[37.336438,127.105649],"bs2":[37.335563,127.105779],"bs3":[37.334703,127.107199],"bs4":[37.334482,127.104658],"dsg2":[37.32729,127.109754],"hfp":[37.331169,127.109919],"dwn":[37.328887,127.110811],"fh":[37.329831,127.114319],"djhs":[37.328045,127.112637],"srh":[37.327518,127.113341],"kmh2":[37.324257,127.116183],"kmh3":[37.322602,127.117539],"hlsy":[37.321859,127.114379],"jhip":[37.317917,127.113606],"dwrd":[37.318551,127.110105],"umi":[37.325,127.123545],"gmsv":[37.327791,127.131755],"gsxi":[37.330242,127.130848],"hdht":[37.331695,127.131022],"hd1":[37.331754,127.128345],"gykv":[37.333625,127.125997],"ndgm":[37.33316,127.132681],"hdvl":[37.332886,127.129349],"dbcv":[37.330303,127.12462],"sths":[37.334,127.122069],"gdsc":[37.322569,127.121366],"hlp2":[37.323303,127.119485],"hysj":[37.325102,127.11906],"ddtr":[37.324778,127.114402],"mj2":[37.33687,127.114587],"mj3":[37.339093,127.114852],"mj10":[37.338204,127.12094],"prg":[37.368968,127.106503],"swsb":[37.380016,127.132435],"pspk":[37.3844,127.140021],"arsk":[37.3953,127.121429],"imjh":[37.395997,127.126955],"bd1":[37.406414,127.114722],"bd3":[37.402634,127.114981],"bd7":[37.396272,127.114932],"mlhi":[37.406483,127.14448],"gdsin":[37.305783,127.126695],"gdgx3":[37.302453,127.118974],"blgs":[37.300952,127.110692],"epgs":[37.296227,127.111462],"yhty1":[37.293996,127.113326],"erum":[37.300163,127.119752],"sirb":[37.294355,127.110977],"stvg":[37.303821,127.109903],"dsbj2":[37.308698,127.109188],"mbsw":[37.309762,127.130424],"sscv":[37.301484,127.114714],"mbep2":[37.307366,127.129202],"hy5":[37.345607,127.117237],"kclsk":[37.346883,127.113361],"mj7":[37.342076,127.123217],"mj12":[37.335225,127.119373],"mj1dl":[37.335181,127.116764],"dcde":[37.341207,127.097174],"ssbd":[37.347416,127.123702],"dcxr":[37.341256,127.101468],"dchd2":[37.338519,127.095965],"dchd1":[37.339774,127.099059],"dccx":[37.3414,127.094024],"dsef":[37.333216,127.091647],"pr":[37.369359,127.12385]};
 let CALCH=null;   /* 지금 열린 평형의 산출 근거 HTML (관리자 화면용) */
-const SECS=[['sum','요약'],['calc','산출 근거'],['loan','KB·대출'],['trend','추이'],['trade','실거래']];
+const SECS=[['sum','요약'],['calc','산출 근거'],['loan','대출·갈아타기'],['trend','추이'],['trade','실거래']];
 /* 단지 정보 (K-apt 공동주택 정보·건축물대장). 자료가 있는 항목만 보여 준다 */
 function cinfoHTML(c){const i=c.inf||{},R=c.L&&REG[c.L],rows=[],tel=t=>{t=String(t).replace(/\D/g,'');const m=t.match(/^(02|0\d{2})(\d{3,4})(\d{4})$/);return m?`${m[1]}-${m[2]}-${m[3]}`:t};
  if(R&&c.jb)rows.push(['위치',`${esc(R.name)} ${esc(c.dg)} ${esc(c.jb)}`]);else if(c.road)rows.push(['위치',esc(c.road)]);
@@ -1790,8 +1790,9 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    <p class="note" style="margin-top:6px">${KB0[key]?`일반거래가 기본값 ${eok(KB0[key].mid)}은 KB시세 ${KB0[key].d} 기준(매매 평균가)이며 매주 갱신합니다. 다른 값을 넣으면 이 기기에만 저장됩니다.`:`이 평형은 KB시세가 없어 <a href="${kbUrl(c)||'https://kbland.kr'}" target="_blank" rel="noopener" style="color:var(--ink)">KB부동산${c.g?' 지도(이 단지 위치)':''}</a>에서 확인한 값을 넣어야 합니다. 이 기기에만 저장됩니다.`}</p>
    <div class="opt"><label><input type="checkbox" id="reg" ${st.reg?'checked':''}> 규제지역${c.L?(isReg(c.L)?' (이 지역 해당)':' (이 지역은 해당 없음)'):' (분당구 해당)'}</label><label><input type="checkbox" id="kfirst" ${st.first?'checked':''}> 생애최초</label></div>
    <div id="loanbox">${loanHTML(key)}</div>
+   ${swcHTML(key)}
    <div id="lrbox">${lrHTML()}</div>
-   ${dsrHTML(key)}${swcHTML(key)}`;
+   ${dsrHTML(key)}`;
   body+=`</div><div class="dsec" data-sec="trend"><h3>적정 시세와 실거래</h3><div class="yrs" role="group" aria-label="기간" id="pbp">${[1,2].map(n=>`<button data-pby="${n}" aria-pressed="${(st.pby||1)===n}">${n}년</button>`).join('')}</div>
    <div class="fig" style="height:300px"><svg id="pb" role="img" aria-label="월별 적정 구간과 실거래가, 거래량 그래프"></svg></div>
    <div class="legend"><span><i style="background:#ef4444;height:3px"></i>적정 상단</span><span><i style="background:#3b82f6;height:3px"></i>적정 하단</span><span><i style="background:#7c3aed;border-radius:50%"></i>실거래가</span><span><i style="background:var(--line)"></i>월 거래량</span></div>
