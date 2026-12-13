@@ -611,7 +611,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797138985';
+const VER='1797139299';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,12);
@@ -2632,15 +2632,19 @@ function initKakao(){
   const autoList=()=>{if(MF()||mCount()||KM.getLevel()>7)return[];const b=KM.getBounds(),sw=b.getSouthWest(),ne=b.getNorthEast(),dy=(ne.getLat()-sw.getLat())*.3,dx=(ne.getLng()-sw.getLng())*.3,out=[];
    VR.forEach(k=>{if(REG[k])REG[k].list.forEach(c=>{if(c.g&&c.g[0]>sw.getLat()-dy&&c.g[0]<ne.getLat()+dy&&c.g[1]>sw.getLng()-dx&&c.g[1]<ne.getLng()+dx&&!CURP.some(q=>Math.abs(q[0]-c.g[0])<.0009&&Math.abs(q[1]-c.g[1])<.0011))out.push(c)})});return out};
   /* 지역을 골라 둔 채 지도를 다른 곳으로 옮겨 카드가 하나도 안 보일 때 알려 준다 */
-  let LPT=[];const outChk=()=>{const o=$('mapout'),rk=MF()?RK():'';if(!o)return;if(!rk||!LPT.length||mmode()==='n'||st.view!=='map'){o.hidden=true;return}
-   const b=KM.getBounds();if(LPT.some(q=>b.contain(q))){o.hidden=true;return}
-   o.innerHTML=`${esc(REG[rk].short||REG[rk].name)}만 보는 중이에요<br><u>이 주변 단지 보기</u>`;o.hidden=false};
+  let LPT=[];const outChk=()=>{const o=$('mapout'),rk=MF()?RK():'';if(!o)return;if(!rk||mmode()==='n'||st.view!=='map'){o.hidden=true;return}
+   /* 지도 가운데가 고른 지역 밖이면 항상 알려 주고, 누르면 지금 보는 지역으로 필터를 바꾼다 */
+   loadIdx().then(ix=>{if((MF()?RK():'')!==rk)return;const b=KM.getBounds(),c=KM.getCenter(),y=c.getLat(),x=c.getLng(),inb=r=>r.bb&&r.bb[0]<=y&&r.bb[2]>=y&&r.bb[1]<=x&&r.bb[3]>=x,me=ix.regions.find(r=>r.k===rk);
+    if(me&&inb(me)&&(!LPT.length||LPT.some(q=>b.contain(q)))){o.hidden=true;return}
+    const dist=r=>Math.hypot((r.bb[0]+r.bb[2])/2-y,((r.bb[1]+r.bb[3])/2-x)*.8),near=ix.regions.filter(r=>r.k!==rk&&inb(r)).sort((p,q)=>dist(p)-dist(q))[0];
+    if(!near){if(LPT.some(q=>b.contain(q))){o.hidden=true;return}o.dataset.k='';o.innerHTML=`${esc(REG[rk].short||REG[rk].name)}만 보는 중이에요<br><u>지역 제한 풀기</u>`;o.hidden=false;return}
+    o.dataset.k=near.k;o.dataset.sd=near.sido||'';o.innerHTML=`${esc(REG[rk].short||REG[rk].name)}만 보는 중이에요<br><u>${esc(near.name)} 단지 보기</u>`;o.hidden=false}).catch(()=>{o.hidden=true})};
   let vrT=0;const viewRg=()=>{clearTimeout(vrT);vrT=setTimeout(()=>{if(MF()||mCount()||KM.getLevel()>7||st.view!=='map'){return}
    loadIdx().then(ix=>{const b=KM.getBounds(),sw=b.getSouthWest(),ne=b.getNorthEast(),c=KM.getCenter();
     const hit=ix.regions.filter(r=>r.bb&&r.bb[0]<ne.getLat()&&r.bb[2]>sw.getLat()&&r.bb[1]<ne.getLng()&&r.bb[3]>sw.getLng()).sort((x,y)=>Math.hypot((x.bb[0]+x.bb[2])/2-c.getLat(),(x.bb[1]+x.bb[3])/2-c.getLng())-Math.hypot((y.bb[0]+y.bb[2])/2-c.getLat(),(y.bb[1]+y.bb[3])/2-c.getLng())).slice(0,4);
     let need=false;hit.forEach(r=>{if(!VR.has(r.k)){VR.add(r.k);need=true}});
     Promise.all(hit.map(r=>loadRg(r.k).catch(()=>null))).then(()=>window.kmDraw())}).catch(()=>{})},350)};
-  window.kmDraw=(fit)=>{cl.clear();mmBtn();LPT=[];$('maprx').hidden=!MF();if(mmode()==='n'){const nt=$('mapcnt');if(nt)nt.textContent='지도만 보는 중이에요. 단지 카드는 오른쪽 아래 버튼에서 다시 켤 수 있어요';outChk();return}const ovs=[],pts=[],rn=MF(),rk=rn?RK():'';let miss=0,na=0;
+  window.kmDraw=(fit)=>{if(window.kmNoFit){if(FF().rn===window.kmNoFit){fit=false;if(REG[window.kmNoFit])window.kmNoFit=''}else window.kmNoFit=''}cl.clear();mmBtn();LPT=[];$('maprx').hidden=!MF();if(mmode()==='n'){const nt=$('mapcnt');if(nt)nt.textContent='지도만 보는 중이에요. 단지 카드는 오른쪽 아래 버튼에서 다시 켤 수 있어요';outChk();return}const ovs=[],pts=[],rn=MF(),rk=rn?RK():'';let miss=0,na=0;
    /* 서울·경기 지역: 미리 구해 둔 좌표(g)로 실거래 기반 적정가를 표시 */
    for(const c of (rk?REG[rk].list:autoList())){if(rk&&!inR(c))continue;const pk=pickR(c);if(!pk)continue;if(!c.g){miss++;continue}
     const ll=new kakao.maps.LatLng(c.g[0],c.g[1]);if(rk)pts.push(ll);else na++;
@@ -2722,6 +2726,7 @@ document.addEventListener('click',ev=>{
   if(d.myrrm){st.myr=(st.myr||[]).filter(k=>k!==d.myrrm);if(st.hrk===d.myrrm)st.hrk=st.myr[0]||'';if(HRK===d.myrrm&&st.myr[0])setHomeRg(st.myr[0]);else{save();renderMain()}myrSheet();return}
   if(d.myrpick){if((st.myr||[]).includes(d.myrpick)){setHomeRg(d.myrpick)}else if(setHomeRg(d.myrpick))toast(`${rgNm(d.myrpick)}을(를) 내 지역으로 저장했어요`);myrSheet(t.closest('.fsb').querySelector('[data-myrsd][aria-pressed=true]')?.dataset.myrsd);return}
   if(t.hasAttribute('data-myrloc')){hmLocate.then=k=>{if(!k){toast('수도권 안에서만 설정할 수 있어요');return}if(setHomeRg(k,{keepMap:true})){toast(`${rgNm(k)}을(를) 내 지역으로 저장했어요`);if(!$('ownsheet').hidden)myrSheet()}};hmLocate(true);return}}}
+ {const o=ev.target.closest('#mapout');if(o&&o.dataset.k){const k=o.dataset.k;o.hidden=true;window.kmNoFit=k;if(o.dataset.sd)FF().sd=o.dataset.sd;setRg(k);return}}
  if(ev.target.closest('[data-maprx]')){const f=FF();f.rnD=true;f.dg=[];save();renderFbar();if(window.kmDraw)window.kmDraw();if(window.kmView)window.kmView();return}
  {const t=ev.target.closest('[data-mmopen],[data-mmx],[data-mm]');if(t){const p=$('mmp');
   if(t.hasAttribute('data-mmopen')){p.hidden=!p.hidden;if(!p.hidden)mmPanel();return}
