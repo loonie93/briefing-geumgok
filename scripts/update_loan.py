@@ -36,6 +36,14 @@ def call(key, grp, page):
     raise RuntimeError(f'금융상품한눈에 호출 실패: {last}')
 
 
+NICK = {'중소기업은행': '기업은행', '한국스탠다드차타드은행': 'SC제일은행', '한국산업은행': '산업은행', '한국씨티은행': '씨티은행'}
+
+
+def nick(n):
+    n = (n or '').replace('주식회사', '').replace('(주)', '').strip()
+    return NICK.get(n, n)
+
+
 def num(x):
     try:
         v = float(x)
@@ -49,7 +57,7 @@ def main():
     if not key:
         print('FSS_KEY 없음: 건너뜀')
         return 0
-    out, seen_types = [], collections.Counter()
+    out, seen_types, months = [], collections.Counter(), []
     for grp, tag in GROUPS:
         base, opts, page = {}, [], 1
         while True:
@@ -71,6 +79,7 @@ def main():
             page += 1
         co = {}
         for o in opts:
+            months.append(str(o.get('dcls_month') or ''))
             seen_types[(o.get('mrtg_type_nm'), o.get('rpay_type_nm'), o.get('lend_rate_type_nm'))] += 1
             if o.get('mrtg_type_nm') != '아파트' or '분할' not in str(o.get('rpay_type_nm')):
                 continue
@@ -79,8 +88,8 @@ def main():
                 continue
             b = base.get((o.get('fin_co_no'), o.get('fin_prdt_cd'))) or {}
             t = 'f' if '고정' in str(o.get('lend_rate_type_nm')) else 'v'
-            c = co.setdefault(o.get('fin_co_no'), {'n': (b.get('kor_co_nm') or '').strip(), 'g': tag, 'v': None, 'f': None, 'd': ''})
-            c['n'] = c['n'] or (b.get('kor_co_nm') or '').strip()
+            c = co.setdefault(o.get('fin_co_no'), {'n': nick(b.get('kor_co_nm')), 'g': tag, 'v': None, 'f': None, 'd': ''})
+            c['n'] = c['n'] or nick(b.get('kor_co_nm'))
             c['d'] = max(c['d'], str(b.get('fin_co_subm_day') or '')[:8])
             if c[t] is None or lo < c[t][0]:
                 c[t] = [lo, hi if hi and hi >= lo else lo, av, (b.get('fin_prdt_nm') or '').strip()]
@@ -96,7 +105,7 @@ def main():
     out.sort(key=lambda c: (c['g'] != 'bank', min(x[0] for x in (c['v'], c['f']) if x)))
     p = ROOT / 'data' / 'loan' / 'mortgage.json'
     p.parent.mkdir(parents=True, exist_ok=True)
-    body = {'src': '금융감독원 금융상품한눈에', 'list': out}
+    body = {'src': '금융감독원 금융상품한눈에', 'm': max(months) if months else '', 'list': out}
     old = None
     if p.exists():
         try:
@@ -104,7 +113,7 @@ def main():
         except ValueError:
             old = None
     # 금리가 그대로면 갱신일만 바꾸고, 바뀌었으면 바뀐 날을 따로 적는다
-    today = (dt.datetime.utcnow() + dt.timedelta(hours=9)).strftime('%Y-%m-%d')
+    today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)).strftime('%Y-%m-%d')
     body['asof'] = today
     body['chg'] = today if not old or old.get('list') != out else old.get('chg', old.get('asof', today))
     p.write_text(json.dumps(body, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

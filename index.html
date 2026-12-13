@@ -228,6 +228,10 @@ body.det .bnav{display:none}
 .alr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:14px}.alr .x{border:0;background:none;color:var(--mute);text-decoration:underline;font-size:13px;cursor:pointer;min-height:36px}
 .all{display:flex;flex-direction:column;gap:6px}.ali{display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer}.ali>span:first-child{font-size:15px}.ali em{font-style:normal;font-size:11px;font-weight:800;background:var(--hot);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px}.ali .d{grid-column:1;font-size:13px;color:var(--mute)}.ali .p{grid-column:2;grid-row:1/3;text-align:right;display:flex;flex-direction:column;justify-content:center}.ali .p b{font-size:17px}.ali .p small{font-size:11px;color:var(--mute)}
 .dsrg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dsrg label{font-size:12.5px;color:var(--mute);display:flex;flex-direction:column;gap:4px}.dsrg input,.dsrg select{width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+.lrh{font-size:13px;color:var(--mute);margin:2px 0 10px}.lrs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.lrs button{text-align:left;border:1.5px solid transparent;background:var(--panel);color:var(--ink);border-radius:14px;padding:11px 12px;cursor:pointer;font:inherit}.lrs button[aria-pressed=true]{border-color:var(--ink)}.lrs i{font-style:normal;font-size:12.5px;color:var(--mute);display:block}.lrs b{font-size:22px;font-weight:800;display:block;margin:2px 0;color:var(--mintk)}.lrs small{font-size:12.5px}
+.lrr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}.lrr>span:first-child{min-width:0}.lrr em{font-style:normal;color:var(--mute);font-size:12px;display:block}.lrr .num{white-space:nowrap}.lrr b{font-weight:800}.lru{font-size:12px;font-weight:700;color:var(--mintk);border:1px solid var(--band);background:var(--bg);border-radius:99px;padding:5px 9px;margin-left:8px;cursor:pointer;white-space:nowrap}
+.lrm{display:block;width:100%;margin-top:10px;text-align:center;font-weight:700;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px;cursor:pointer}
+.lrb{width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;display:grid;grid-template-columns:18px 78px 1fr auto;align-items:center;gap:6px;padding:9px 0;font-size:13.5px}.lrb .rk{font-size:12px;color:var(--mute);font-weight:700}.lrb .bar{position:relative;height:9px;background:var(--panel);border-radius:99px}.lrb .bar i{position:absolute;top:0;bottom:0;border-radius:99px;background:#2563eb;min-width:5px}.lrb .rv{text-align:right;white-space:nowrap}.lrb .rv b{font-weight:800}.lrb .rv small{display:block;font-size:11.5px;color:var(--mute)}
 .dsrq{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.dsrq button{font-size:13px;font-weight:700;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .dsrt td small{display:block;font-size:11.5px;color:var(--mute);font-weight:400}.dsrt tr.bd td{background:var(--mint)}.dsrt em{font-style:normal;font-size:11px;font-weight:800;color:var(--mintk)}
 .rbf{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;background:var(--mintk);border-radius:2px}
@@ -611,7 +615,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797139299';
+const VER='1797167301';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,12);
@@ -1629,6 +1633,17 @@ function dsrResult(key){const e=eg(...key.split('|')),kb=kbOf(key),def=e?e.rec:k
  <tr><td>월 상환액 · 원리금균등<small>실제 금리 ${r.d.rate}%, ${r.yrs}년 · 매달 같은 금액</small></td><td class="num">${man(r.month)}원</td></tr>
  <tr><td>월 상환액 · 원금균등<small>첫 달이 가장 많고 매달 줄어요</small></td><td class="num">첫 달 ${man(r.m2a)}원<br>마지막 달 ${man(r.m2z)}원</td></tr>
  </table><p class="note" style="margin-top:8px">원금균등의 DSR은 전체 기간의 연평균 원리금으로 계산했어요. 같은 소득이면 원금균등이 DSR 한도가 더 크지만 초기 상환액이 많아요.${Math.abs(r.loan2-r.loan)>.005?` 아래 자금 계획은 원리금균등(${eok(r.loan)}) 기준이에요.`:''}</p></div>${fundHTML(key,price,r.loan)}`}
+/* 금융감독원 금융상품한눈에 공시 금리 (data/loan/mortgage.json · 아파트·분할상환, 은행별 최저 상품) */
+let LOAN=null,LOANP=null;
+function loadLoan(){return LOANP=LOANP||fetch('data/loan/mortgage.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.list)&&j.list.length){LOAN=j;const b=$('lrbox');if(b)b.innerHTML=lrHTML()}return LOAN}).catch(()=>null)}
+function lrHTML(){if(!LOAN)return'';const t=st.lrt==='f'?'f':'v',bk=LOAN.list.filter(c=>c.g==='bank'),of=k=>bk.filter(c=>c[k]).sort((a,b)=>a[k][0]-b[k][0]),L=of(t),bv=of('v')[0],bf=of('f')[0],tn=k=>k==='f'?'고정금리':'변동금리',r2=v=>v.toFixed(2);
+ if(!L.length)return'';const m=LOAN.m&&LOAN.m.length>=6?`${LOAN.m.slice(0,4)}년 ${+LOAN.m.slice(4,6)}월 공시`:'',use=c=>`<button class="lru" data-lruse="${c[t][0]}" data-lrt="${t}" aria-label="${esc(c.n)} ${tn(t)} 최저 ${r2(c[t][0])}%로 계산">이 금리로 계산</button>`;
+ const lo=Math.floor(Math.min(...L.map(c=>c[t][0]))*2)/2,hi=Math.ceil(Math.max(...L.map(c=>c[t][1]))*2)/2,px=v=>((v-lo)/(hi-lo)*100).toFixed(1);
+ return `<h3 style="margin-top:22px">은행 주택담보대출 금리</h3><p class="lrh">${m?m+' · ':''}아파트 · 분할상환 · 단위 %</p>
+ <div class="lrs" role="group" aria-label="금리 유형">${[['v',bv],['f',bf]].map(([k,c])=>c?`<button data-lrt="${k}" aria-pressed="${t===k}"><i>${tn(k)} 최저</i><b class="num">${r2(c[k][0])}%</b><small>${esc(c.n)}</small></button>`:'').join('')}</div>
+ ${st.lro?L.map((c,i)=>`<button type="button" class="lrb" data-lruse="${c[t][0]}" data-lrt="${t}" aria-label="${esc(c.n)} ${tn(t)} ${r2(c[t][0])}~${r2(c[t][1])}%, 이 금리로 계산"><span class="rk">${i+1}</span><span>${esc(c.n)}</span><div class="bar"><i style="left:${px(c[t][0])}%;width:${(px(c[t][1])-px(c[t][0])).toFixed(1)}%"></i></div><span class="rv num"><b>${r2(c[t][0])}</b> ~ ${r2(c[t][1])}${c[t][2]?`<small>전월 평균 ${r2(c[t][2])}</small>`:''}</span></button>`).join(''):L.slice(0,3).map(c=>`<div class="lrr"><span>${esc(c.n)}<em>${tn(t)}</em></span><span class="num"><b>${r2(c[t][0])}</b> ~ ${r2(c[t][1])}${use(c)}</span></div>`).join('')}
+ <button class="lrm" data-lro aria-expanded="${!!st.lro}">${st.lro?'접기':`은행 ${L.length}곳 전체 보기`}</button>
+ <p class="note" style="margin-top:8px">굵은 숫자는 은행이 공시한 최저 금리, 옆은 최고 금리예요(은행별로 최저 금리가 가장 낮은 상품 기준).${st.lro?' 은행을 누르면 그 최저 금리가 아래 계산기에 들어가요. 막대는 최저~최고 범위, 전월 평균은 지난달 실제로 나간 대출의 평균 금리예요.':''} 금융사가 한 달에 한 번쯤 공시하는 값이라 오늘 창구 금리와 다를 수 있고, 실제 금리는 소득·신용·우대 조건에 따라 달라져요. 출처: 금융감독원 금융상품한눈에</p>`}
 function dsrHTML(key){const d={...DSR0,...(st.dsr||{})},e=eg(...key.split('|')),kb=kbOf(key),def=e?e.rec:kb.mid||10,price=(st.dsrP&&st.dsrP[key])||def;
  const inp=(f,t,v,ph)=>`<label>${t}<input data-dsr="${f}" inputmode="decimal" value="${v}" placeholder="${ph||''}"></label>`;
  return `<h3 style="margin-top:22px">DSR·자금 계획 계산기</h3>
@@ -1744,6 +1759,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    <p class="note" style="margin-top:6px">${KB0[key]?`일반거래가 기본값 ${eok(KB0[key].mid)}은 KB시세 ${KB0[key].d} 기준(매매 평균가)이며 매주 갱신합니다. 다른 값을 넣으면 이 기기에만 저장됩니다.`:`이 평형은 KB시세가 없어 <a href="${kbUrl(c)||'https://kbland.kr'}" target="_blank" rel="noopener" style="color:var(--ink)">KB부동산${c.g?' 지도(이 단지 위치)':''}</a>에서 확인한 값을 넣어야 합니다. 이 기기에만 저장됩니다.`}</p>
    <div class="opt"><label><input type="checkbox" id="reg" ${st.reg?'checked':''}> 규제지역${c.L?(isReg(c.L)?' (이 지역 해당)':' (이 지역은 해당 없음)'):' (분당구 해당)'}</label><label><input type="checkbox" id="kfirst" ${st.first?'checked':''}> 생애최초</label></div>
    <div id="loanbox">${loanHTML(key)}</div>
+   <div id="lrbox">${lrHTML()}</div>
    ${dsrHTML(key)}`;
   body+=`</div><div class="dsec" data-sec="trend"><h3>적정 시세와 실거래</h3><div class="yrs" role="group" aria-label="기간" id="pbp">${[1,2].map(n=>`<button data-pby="${n}" aria-pressed="${(st.pby||1)===n}">${n}년</button>`).join('')}</div>
    <div class="fig" style="height:300px"><svg id="pb" role="img" aria-label="월별 적정 구간과 실거래가, 거래량 그래프"></svg></div>
@@ -2712,6 +2728,7 @@ function route(){
 }
 function updChip(){const b=$('bchip');if(b)b.innerHTML=st.cashSet?`예산 <b class="num">${eok(CAP())}</b>`:'예산 입력'}
 function uaApply(key){uaEdit=null;const[id,k]=key.split('|'),c=byId(id);if(c&&c.t[k])E[key]=engine(c,k);renderAll()}
+loadLoan();
 function loadWk(){fetch('data/idx/weekly.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.w||!j.s||!j.m)return;j.T=j.w.map(tOf);IDX=j;
  Object.keys(E).forEach(key=>{const[id,k]=key.split('|'),c=byId(id);if(c&&c.t[k])E[key]=engine(c,k)});renderAll()}).catch(()=>{})}
 function renderAll(){updChip();renderMain();renderHome();renderCmp();renderSaved();renderBudget();renderInfo();renderDetail();if(st.view==='map')requestAnimationFrame(renderMap);save()}
@@ -2809,6 +2826,9 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-aladd]')){const a=parseFloat($('al-lo').value)||0,b=parseFloat($('al-hi').value);if(!(b>0)||b<a){toast('최대 금액을 최소보다 크게 넣어 주세요');return}const key=lkey(st.det.id,st.det.k),cfg=AL()[key]=AL()[key]||{};(cfg.rg=cfg.rg||[]).push([a,b]);save();alSync();alSheet('set');alBadge();alNotify();toast('알림 구간을 등록했어요');return}
  const alrm=ev.target.closest('[data-alrm]');if(alrm){const key=lkey(st.det.id,st.det.k),cfg=AL()[key];cfg.rg.splice(+alrm.dataset.alrm,1);if(!cfg.rec&&!cfg.rg.length)delete AL()[key];save();alSync();alSheet('set');alBadge();return}
  const aldel=ev.target.closest('[data-aldel]');if(aldel){delete AL()[aldel.dataset.aldel];save();alSheet('inbox');alBadge();alSync();return}
+ {const lb=ev.target.closest('#lrbox [data-lruse],#lrbox [data-lrt],#lrbox [data-lro]');if(lb){
+  if(lb.hasAttribute('data-lruse')){const v=+lb.dataset.lruse;st.dsr={...DSR0,...(st.dsr||{})};st.dsr.rate=v;if(lb.dataset.lrt==='v')st.dsr.type='v';else if(st.dsr.type==='v')st.dsr.type='m';save();const i=document.querySelector('[data-dsr="rate"]'),ty=document.querySelector('[data-dsr="type"]');if(i)i.value=v;if(ty)ty.value=st.dsr.type;if(st.det)$('dsrbox').innerHTML=dsrResult(lkey(st.det.id,st.det.k));if(i)i.scrollIntoView({block:'center',behavior:'smooth'});toast(`금리 ${v.toFixed(2)}%를 계산기에 넣었어요`);return}
+  if(lb.hasAttribute('data-lro'))st.lro=!st.lro;else st.lrt=lb.dataset.lrt;save();$('lrbox').innerHTML=lrHTML();return}}
  const dp=ev.target.closest('[data-dsrp]');if(dp&&st.det){const key=lkey(st.det.id,st.det.k);(st.dsrP=st.dsrP||{})[key]=+dp.dataset.dsrp;const i=document.querySelector('[data-dsr="price"]');if(i)i.value=Math.round(+dp.dataset.dsrp*100)/100;$('dsrbox').innerHTML=dsrResult(key);return}
  const fo=ev.target.closest('[data-fo]');if(fo){openF(fo.dataset.fo);return}
  {const q=ev.target.closest('[data-prq]');if(q){const [a,b]=q.dataset.prq.split('|').map(Number),f=FF();f.p0=a;f.p1=b;applyF();return}}
