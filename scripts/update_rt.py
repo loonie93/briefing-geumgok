@@ -154,7 +154,7 @@ def fetch(lawd, ym, key, fixture=None):
         if STOP.is_set():
             raise Quota('중단됨')
         u = f'{URL}?serviceKey={k}&LAWD_CD={lawd}&DEAL_YMD={ym}&pageNo={page}&numOfRows=1000'
-        for attempt in range(4):
+        for attempt in range(6):
             try:
                 with urllib.request.urlopen(u, timeout=40) as r:
                     txt = r.read().decode('utf-8')
@@ -163,9 +163,9 @@ def fetch(lawd, ym, key, fixture=None):
             except Quota:
                 raise
             except Exception:
-                if attempt == 3:
+                if attempt == 5:
                     raise
-                time.sleep(3 * (attempt + 1))
+                time.sleep(4 * (attempt + 1))
         out.append(txt)
         m = re.search(r'<totalCount>(\d+)</totalCount>', txt)
         if not m or page * 1000 >= int(m.group(1)):
@@ -303,19 +303,20 @@ def write_names():
     return sum(len(g['c']) for g in out)
 
 
-def update_regions(key, n, today, fixture, rebuild, cache):
+def update_regions(key, n, today, fixture, rebuild, cache, only=None):
     """지역 파일 갱신. cache[(코드, 년월)] 에 받은 거래를 남겨 추천 단지 갱신에서 다시 씁니다."""
     os.makedirs(RT, exist_ok=True)
     cut_ym = months(HIST, today)[-1]
     cut = f'{cut_ym[:4]}-{cut_ym[4:]}-01'
+    regs = [r for r in REGIONS if not only or r[0] in only]   # --only 로 일부 지역만 다시 받을 수 있다
     jobs, plan = [], {}
-    for rk, sido, name, codes in REGIONS:
+    for rk, sido, name, codes in regs:
         path = os.path.join(RT, rk + '.json')
         full = rebuild or not os.path.exists(path)
         yms = months(HIST if full else n, today)
         plan[rk] = (path, full, yms)
         jobs += [(rk, c, ym) for c in codes for ym in yms]
-    print(f'지역 {len(REGIONS)}곳, 호출 {len(jobs)}건 이상 예정')
+    print(f'지역 {len(regs)}곳, 호출 {len(jobs)}건 이상 예정')
 
     got, bad, skipped, per = {}, {}, {}, Counter()
     holes = set()
@@ -352,7 +353,7 @@ def update_regions(key, n, today, fixture, rebuild, cache):
         if not any(got.get(rk, {}).get(ym, [])):
             bad.setdefault(rk, f'{ym} 조회 오류')
     done, total = [], 0
-    for rk, sido, name, codes in REGIONS:
+    for rk, sido, name, codes in regs:
         path, full, yms = plan[rk]
         if rk in bad:
             continue
@@ -380,7 +381,7 @@ def update_regions(key, n, today, fixture, rebuild, cache):
         total += len(new)
         print(f'  {sido} {name}({rk}): {"전체 " + str(len(yms)) + "개월" if full else "최근 " + str(len(yms)) + "개월"} '
               f'{len(new)}건 받음 → 단지 {len(cs)}개, 거래 {len(rows)}건')
-    for rk, sido, name, codes in REGIONS:
+    for rk, sido, name, codes in regs:
         if len(codes) > 1 and rk not in bad:
             print(f'  {name} 코드별 받은 건수: ' + ', '.join(f'{c}={per[c]}' for c in codes if per[c]) +
                   (f' / 오류로 건너뛴 코드 {len([c for c in codes if c in skipped])}개' if any(c in skipped for c in codes) else ''))
@@ -510,6 +511,9 @@ def main():
     if '--fixture' in args:
         i = args.index('--fixture'); fixture = args[i + 1]; del args[i:i + 2]
     rebuild = '--rebuild' in args
+    only = None
+    if '--only' in args:
+        i = args.index('--only'); only = {x.strip() for x in args[i + 1].split(',') if x.strip()}; del args[i:i + 2]
     args = [x for x in args if x != '--rebuild']
     n = int(args[0]) if args else 3
     key = os.environ.get('MOLIT_KEY', '').strip()
@@ -520,12 +524,15 @@ def main():
         today = datetime.date.fromisoformat(os.environ['RT_TODAY'])
 
     cache = {}
-    done, bad = update_regions(key, n, today, fixture, rebuild, cache)
+    done, bad = update_regions(key, n, today, fixture, rebuild, cache, only)
     update_geo('' if fixture else os.environ.get('KAKAO_REST_KEY', '').strip())
     index_bb()
     if STOP.is_set():
         print('::warning::API 호출이 중단되어(한도 초과 등) 일부 지역만 갱신했습니다. 다음 실행에서 이어서 받습니다.')
         STOP.clear()
+    if only:
+        print('일부 지역만 다시 받았으므로 추천 단지 갱신은 건너뜁니다.')
+        return
     try:
         update_curated(key, n, today, fixture, cache)
     except Quota as e:

@@ -13,6 +13,9 @@ on:
       rebuild:
         description: '수도권 지역 파일을 60개월 전부 다시 받기 (true/false)'
         default: 'false'
+      only:
+        description: '이 지역 코드만 다시 받기 (쉼표로 구분, 비우면 전체)'
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -32,7 +35,7 @@ jobs:
         env:
           MOLIT_KEY: ${{ secrets.MOLIT_KEY }}
           KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
-        run: python3 scripts/update_rt.py ${{ github.event.inputs.months || '6' }} ${{ github.event.inputs.rebuild == 'true' && '--rebuild' || '' }}
+        run: python3 scripts/update_rt.py ${{ github.event.inputs.months || '6' }} ${{ github.event.inputs.rebuild == 'true' && '--rebuild' || '' }} ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }}
       - name: 한국부동산원 주간 매매가격지수 받기
         continue-on-error: true
         env:
