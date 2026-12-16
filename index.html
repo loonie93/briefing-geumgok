@@ -625,7 +625,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797433580';
+const VER='1797434340';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,14);
@@ -1911,7 +1911,7 @@ function bandAt(raw,t){const a=raw.filter(r=>{const g=(t-tOf(r.d))/DAY;return g>
 function tradeSet(e){const N=st.tyr||1;return e.raw.filter(r=>r.age<=N*365)}
 function tradeHTML(e){const N=st.tyr||1,t=tradeSet(e);if(!t.length)return `<p class="note" style="margin-top:10px">최근 ${N}년 거래 기록이 없어요.</p>`;const ps=t.map(r=>r.p);
  return `<div class="stats" style="margin-top:10px"><div><small>${N}년 거래</small><b class="num">${t.length}건</b></div><div><small>평균</small><b class="num">${eok(mean(ps))}</b></div><div><small>최저</small><b class="num">${eok(Math.min(...ps))}</b></div><div><small>최고</small><b class="num">${eok(Math.max(...ps))}</b></div></div>`}
-function tradeList(e){const all=tradeSet(e);if(!all.length)return'';const t=st.tall?all:all.slice(0,30);return `<table class="tr" style="margin-top:8px">${t.map(r=>`<tr class="${r.out?'x':''}"><td class="num">${r.d.slice(2).replace(/-/g,'.')}</td><td class="num">${r.f}층</td><td class="num"><b>${eok(r.p)}</b>${r.p>=e.max-.001?' <i class="vp r" style="font-style:normal;font-size:11.5px;padding:2px 6px">최고가</i>':''}</td><td style="font-size:12px;color:var(--mute)">${r.out?'특수거래 (적정가 제외)':r.inW?'적정가 반영':'적정가 기간 밖'}${r.f<=3?' · 저층':''}</td></tr>`).join('')}</table>${all.length>30?`<button class="szm" data-tall style="width:100%">${st.tall?'최근 30건만 보기 ▴':`전체 ${all.length}건 보기 ▾`}</button>`:''}`}
+function tradeList(e){const all=tradeSet(e);if(!all.length)return'';const t=st.tall?all:all.slice(0,30);return `<table class="tr" style="margin-top:8px">${t.map(r=>`<tr class="${r.out?'x':''}"><td class="num">${r.d.slice(2).replace(/-/g,'.')}</td><td class="num">${r.f}층</td><td class="num"><b>${eok(r.p)}</b>${r.p>=e.max-.001?' <i class="vp r" style="font-style:normal;font-size:11.5px;padding:2px 6px">최고가</i>':''}</td><td style="font-size:12px;color:var(--mute)">${[r.out?'특수거래':'',r.f<=3?'저층':''].filter(Boolean).join(' · ')}</td></tr>`).join('')}</table>${all.length>30?`<button class="szm" data-tall style="width:100%">${st.tall?'최근 30건만 보기 ▴':`전체 ${all.length}건 보기 ▾`}</button>`:''}`}
 function drawTR(e){const s=$('trc');if(!s)return;const N=st.tyr||1,x0=T0-N*365.25*DAY,x1=T0+10*DAY,t=tradeSet(e),h0=HIST[e.key];
  const ya=h0?h0.y.map((v,i)=>v==null?null:[i===6?new Date(2026,5,15).getTime():new Date(2020+i,6,1).getTime(),v,2020+i]).filter(p=>p&&p[0]>=x0):[];
  if(!t.length&&!ya.length)return none(s,`최근 ${N}년 거래가 없습니다`);
