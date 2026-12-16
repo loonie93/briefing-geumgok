@@ -235,6 +235,8 @@ body.det .bnav{display:none}
 .lchips{display:flex;gap:6px;overflow-x:auto;margin:0 0 4px;padding-bottom:2px;scrollbar-width:none}.lchips::-webkit-scrollbar{display:none}.lchips button{flex:1 0 auto;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;min-height:38px;padding:0 10px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}@media(max-width:350px){.lchips{gap:4px}.lchips button{padding:0 6px;font-size:12.5px}}.lchips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .dsec[data-lsv="lim"] .lsx:not([data-ls="lim"]),.dsec[data-lsv="swc"] .lsx:not([data-ls="swc"]),.dsec[data-lsv="rate"] .lsx:not([data-ls="rate"]),.dsec[data-lsv="dsr"] .lsx:not([data-ls="dsr"]){display:none}.lsx>h3:first-child,.lsx>div>h3:first-child,.lsx>#lrbox>h3:first-child{margin-top:14px!important}
 .swcgo{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;font-size:12.5px;font-weight:700;padding:5px 10px;cursor:pointer;margin-left:6px;white-space:nowrap}
+.drc{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}.drh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.drh b{font-size:16px}.drh span{font-size:12.5px;color:var(--mute)}.drg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.drg button{border:0;background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 6px;font:inherit;cursor:pointer;text-align:center}.drg i{display:block;font-style:normal;font-size:12px;color:var(--mute)}.drg b{display:block;font-size:20px;font-weight:800;margin-top:2px}.drm{display:block;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px;font-weight:700;font-size:14px;cursor:pointer}
+.drr{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;padding:10px 4px;cursor:pointer}.drr .rk{font-weight:800;color:var(--mute);text-align:center}.drr .nm{min-width:0;font-weight:700;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.drr .nm small{display:block;font-weight:500;font-size:12px;color:var(--mute)}.drr>b{font-size:15px;white-space:nowrap}.drr.me{background:var(--band);border-radius:10px;border-bottom-color:transparent}.drr.me .rk{color:var(--mintk)}
 .swcn{margin:0 0 8px;font-size:13.5px;font-weight:800;line-height:1.45}#swcw:has(#swcbox .big.red) .swcn{color:var(--hot)}
 .dsrq{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.dsrq button{font-size:13px;font-weight:700;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .dsrt td small{display:block;font-size:11.5px;color:var(--mute);font-weight:400}.dsrt tr.bd td{background:var(--mint)}.dsrt em{font-style:normal;font-size:11px;font-weight:800;color:var(--mintk)}
@@ -625,7 +627,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797435458';
+const VER='1797436878';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,14);
@@ -1779,6 +1781,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    ${zone}${bri}
    <div class="fig" id="bandw"><svg id="band" role="img" aria-label="적정 구간, 실거래, 매수 포기 구간 금액 비교"></svg></div>
    <div class="cc" style="margin-top:14px"><div class="ct">적정 기준가 주간 추이<b class="num" id="fhv"></b></div><div class="fig" style="height:170px"><svg id="fh" role="img" aria-label="최근 12주 적정 기준가 변화"></svg></div><p>매주 토요일 기준으로, 그 시점까지의 실거래로 다시 계산한 값이에요.</p></div>
+   ${drHTML(c,k)}
    ${cinfoHTML(c)}
    <button class="btn cta" data-ask id="ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg>부리핑 상담(중개)의뢰</button></div>`;
   const wkChart=(()=>{if(!wk.length)return '';const ws=wk.slice(-12),W=340,H=170,L=42,R=10,T=18,B=26;const vs=ws.flatMap(x=>[x.lo,x.hi]).concat([e.lo,e.hi]);let y0=Math.min(...vs),y1=Math.max(...vs);const pd=Math.max((y1-y0)*.12,.1);y0-=pd;y1+=pd;
@@ -2030,6 +2033,30 @@ function drawVol(){const s=$('volc');if(!s||!VOL)return;const W=s.clientWidth,H=
  if(d)h+=`<path d="${d}" fill="none" stroke="var(--amb)" stroke-width="2.2" stroke-linejoin="round"/>`;
  const tk=p<=12?2:p<=36?6:12;for(let i=0;i<p;i++){const m=VOL.m[i0+i],mm=+m.slice(5);if((p<=12?(p-1-i)%tk===0:mm%tk===1))h+=`<text x="${(X(i)+bw/2).toFixed(1)}" y="${H-6}" text-anchor="middle" style="font-size:11.5px;fill:var(--mute)">${p<=12?mm+'월':m.slice(2,4)+'.'+mm}</text>`}
  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h}
+/* 실거래 평단가의 기준가: 최근 1년 안의 최근 실거래 3건(특수거래 제외) 가운데 값. 2건이면 평균, 1건이면 그 값 */
+function tp3(e){const rs=e.raw.filter(r=>!r.out&&r.age<=365).slice(0,3);if(!rs.length){const l=lastT(e);return l?{p:l.p,n:1,d:l.d}:null}const ps=rs.map(r=>r.p).sort((a,b)=>a-b);return{p:rs.length===3?ps[1]:ps.reduce((a,b)=>a+b,0)/rs.length,n:rs.length,d:rs[0].d}}
+/* 동 순위: 같은 법정동의 단지·평형을 적정가·평단가·최고 실거래가로 줄 세운다 (지역 파일 단지 기준) */
+const DRM=[['mid','적정가','적정 기준가'],['ppy','평단가','최근 실거래 3건의 가운데 값 ÷ 공급 평'],['max','최고 실거래가','기간 안 최고 실거래가']],DRB=[[0,'전체'],[10,'10평대'],[20,'20평대'],[30,'30평대'],[40,'40평 이상']],drB=py=>py>=40?40:py>=30?30:py>=20?20:10;
+let RTM=null;fetch('data/rt_map.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{RTM=j||{}}).catch(()=>{RTM={}});
+/* 순위를 낼 지역·동과, 그 목록에서 이 단지에 해당하는 항목. 추천 단지(지역 파일 밖)는 rt_map.json 의 (동|단지명)으로 지역 파일의 같은 단지를 찾는다 */
+function drCtx(c,k){if(c.L)return c.dg?{L:c.L,dg:c.dg,id:c.id,k:String(k),py:PYk(c.id+'|'+k)}:null;const L=lawdOf(c),g=RTM&&RTM[c.id];if(!g||!g.length)return null;
+ if(!REG[L]){if(!drCtx.w){drCtx.w=1;loadRg(L).then(()=>{drCtx.w=0;if(st.det&&st.det.id===c.id&&location.hash.startsWith('#d-'))renderDetail()},()=>{drCtx.w=0})}return null}
+ const dg=g[0].split('|')[0],nms=new Set(g.map(x=>x.split('|')[1])),tw=REG[L].list.filter(x=>x.dg===dg&&nms.has(x.name)),py=PYk(c.id+'|'+k);let best=null;
+ tw.forEach(x=>Object.keys(x.t).forEach(kk=>{if(!eg(x.id,kk))return;const d=Math.abs(+kk-(+k));if(d<=3&&(!best||d<best.d))best={id:x.id,k:kk,d}}));
+ return{L,dg,id:best?best.id:null,k:best?best.k:null,py}}
+function drRows(x0,bk){const L=REG[x0.L];if(!L)return[];const out=[];L.list.forEach(x=>{if(x.dg!==x0.dg)return;Object.keys(x.t).forEach(k=>{const e=eg(x.id,k);if(!e||!(e.mid>0))return;const py=PYk(x.id+'|'+k);if(bk&&drB(Math.round(py))!==bk)return;const t=tp3(e);out.push({id:x.id,k,name:x.name,py,mid:e.mid,ppy:t?t.p/py:0,td:t?t.d:'',tn:t?t.n:0,max:e.max,n:e.n})})});return out}
+const drRank=(rows,m,x0)=>{const s=rows.slice().sort((a,b)=>b[m]-a[m]),i=s.findIndex(r=>r.id===x0.id&&r.k===x0.k);return{s,i}};
+function drHTML(c,k){const x0=drCtx(c,k);if(!x0)return'';const bk=drB(Math.round(x0.py)),rows=drRows(x0,bk);if(rows.length<3)return'';const rk=DRM.map(([m,t])=>[m,t,drRank(rows,m,x0).i]);if(rk.every(r=>r[2]<0))return'';
+ return `<div class="drc"><div class="drh"><b>${esc(x0.dg)} 순위</b><span>${DRB.find(x=>x[0]===bk)[1]} ${rows.length}개 평형 중</span></div><div class="drg">${rk.map(([m,t,i])=>`<button type="button" data-dr="${m}"><i>${t}</i><b class="num">${i>=0?i+1+'위':'-'}</b></button>`).join('')}</div><button type="button" class="drm" data-dr="mid">${esc(x0.dg)} 순위 전체 보기 ›</button></div>`}
+function drSheet(m,bk){const c=byId(st.det.id),k=st.det.k,x0=c&&drCtx(c,k);if(!x0)return;if(m)st.drm=m;if(bk!=null)st.drb=bk;const M=DRM.find(x=>x[0]===st.drm)||DRM[0],B=st.drb==null?drB(Math.round(x0.py)):st.drb,rows=drRows(x0,B),{s,i}=drRank(rows,M[0],x0),all=drRows(x0,0);
+ const val=r=>M[0]==='ppy'?`${man(r.ppy*1e4)}원`:eok(r[M[0]]),sub=r=>M[0]==='ppy'?`${Math.round(r.py)}평 · 최근 ${r.tn}건, 마지막 거래 ${+r.td.slice(5,7)}월`:`${Math.round(r.py)}평 · 1년 ${r.n}건 거래`;
+ const bx=sheetBox(`<div class="osh"><b>${esc(x0.dg)} 순위</b><button data-ownc aria-label="닫기">✕</button></div>
+ <div class="oseg" style="margin:4px 0 8px">${DRM.map(x=>`<button type="button" data-dr="${x[0]}" aria-pressed="${x[0]===M[0]}">${x[1]}</button>`).join('')}</div>
+ <div class="ahf">${DRB.filter(b=>!b[0]||all.some(r=>drB(Math.round(r.py))===b[0])).map(b=>`<button type="button" data-drb="${b[0]}" aria-pressed="${b[0]===B}">${b[1]}</button>`).join('')}</div>
+ <p class="osn" style="margin:0 0 6px">${M[2]} 높은 순 · ${rows.length}개 평형${i>=0?` · 이 단지 <b>${i+1}위</b>`:''}</p>
+ ${s.map((r,j)=>`<button type="button" class="drr${r.id===x0.id&&r.k===x0.k?' me':''}" data-drgo="${r.id}|${r.k}"><span class="rk num">${j+1}</span><span class="nm">${esc(r.name)}<small>${sub(r)}</small></span><b class="num">${val(r)}</b></button>`).join('')||'<p class="osn">이 평형대에는 적정가가 나온 단지가 없어요.</p>'}
+ <p class="osn" style="margin-top:10px">${esc(x0.dg)}에서 최근 1년 실거래가 있어 적정 기준가가 계산된 평형만 넣었어요. 평단가는 최근 1년 안의 최근 실거래 3건 가운데 값(2건이면 평균, 1건이면 그 값, 특수거래 제외)을 공급 평으로 나눈 값이에요. 최고 실거래가는 자료 기간(최근 ${HYR()}년) 안의 최고가예요.</p>`);
+ const me=bx.querySelector('.drr.me');if(me&&i>6)me.scrollIntoView({block:'center'})}
 function drawIx(){drawIxS($('ixc'),ixList())}
 function drawIxD(e){const s=$('ixd');if(!s||!IDX||!e.gx||!e.gx.nm)return;const sd=e.gx.nm.split(' ')[0];drawIxS(s,[{n:e.gx.nm},...(sd!==e.gx.nm&&IDX.s[sd]?[{n:sd}]:[])])}
 function drawIxS(s,L){if(!s||!IDX)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const N=IDX.w.length,p=Math.min(st.ixp||52,N-1),i0=N-1-p;
@@ -2741,7 +2768,7 @@ function renderMap(){
 let KM=null;
 function pickK(c){const R={g:0,b:1,y:2,n:3,r:4};let b=null;Object.keys(c.t).filter(k=>passK(c.id,k)).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(!e||!L.length)return;const j=judge(e,L[0],L[0].p),x={k,e,j,a:L[0].p,d:Math.abs(+k-84)};if(!b||R[j.c]<R[b.j.c]||(R[j.c]===R[b.j.c]&&x.d<b.d))b=x});return b}
 function bestJ(c){let best=null;const rank={g:0,b:1,y:2,n:3,r:4};Object.keys(c.t).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(!e||!L.length)return;const j=judge(e,L[0],L[0].p);if(!best||rank[j.c]<rank[best.c])best=j});return best}
-/* 지도 카드에 보여 줄 정보: p 최근 매매시세(최근 실거래·적정), c 시세 변동률(몇 달 전 대비), y 평단가(최근 실거래 ÷ 공급 평) */
+/* 지도 카드에 보여 줄 정보: p 최근 매매시세(최근 실거래·적정), c 시세 변동률(몇 달 전 대비), y 평단가(최근 실거래 3건 가운데 값 ÷ 공급 평) */
 let MMAX=24;/* 변동률 비교 시점 막대의 가장 먼 달. 지역 파일이 5년치(index.json hist 60)면 60 */
 const HYR=()=>RGX&&RGX.hist>=60?5:3,YRS=()=>HYR()>=5?[1,2,3,5]:[1,2,3];
 const mmode=()=>['p','c','y','n'].includes(st.mm)?st.mm:'p',mmon=()=>st.mmm>=1&&st.mmm<=MMAX?Math.round(st.mmm):12,mAgo=m=>m%12===0?`${m/12}년 전`:m>12?`${Math.floor(m/12)}년 ${m%12}개월 전`:`${m}개월 전`,mBase=m=>{const d=new Date(+TODAY);d.setMonth(d.getMonth()-m);return `${String(d.getFullYear()).slice(2)}년 ${d.getMonth()+1}월`};
@@ -2753,12 +2780,12 @@ const mapNm=n=>short(n).replace(/마을/g,'').replace(/아파트$/,'').replace(/
 function mapCard(c,pk){const e=pk.e,mo=mmode(),py=PYk(c.id+'|'+pk.k),hd=`<span class="h" style="background:#2563eb"><em>${esc(mapNm(c.name))}</em><small>${Math.round(py)}평</small></span>`,tl='<span class="t" style="--tc:#2563eb"></span>',lt=lastT(e);
  if(mo==='c'){const g=chgOf(e,mmon()),tx=g==null?'-':pct(g,1),col=g==null?'#6b7280':g>0?'#dc2626':g<0?'#2563eb':'#111';
   return{aria:`${c.name} ${PL(c.id,pk.k)} ${mAgo(mmon())} 대비 ${g==null?'비교할 거래 없음':tx}`,html:`${hd}<span class="b"><span style="color:${col}"><b>${tx}</b></span></span><span class="c" style="background:${g==null?'#6b7280':g>=0?'#dc2626':'#2563eb'}">${tx}</span>${tl}`}}
- if(mo==='y'){const v=lt.p/py*1e4;return{aria:`${c.name} ${PL(c.id,pk.k)} 최근 실거래 평당 ${man(v)}원`,html:`${hd}<span class="b"><span><i>평당</i><b>${Math.round(v).toLocaleString()}<u>만</u></b></span></span><span class="c" style="background:#2563eb">${man(v)}</span>${tl}`}}
+ if(mo==='y'){const v=(tp3(e)||lt).p/py*1e4;return{aria:`${c.name} ${PL(c.id,pk.k)} 최근 실거래 3건 기준 평당 ${man(v)}원`,html:`${hd}<span class="b"><span><i>평당</i><b>${Math.round(v).toLocaleString()}<u>만</u></b></span></span><span class="c" style="background:#2563eb">${man(v)}</span>${tl}`}}
  return{aria:`${c.name} ${PL(c.id,pk.k)} 최근 실거래 ${eok(lt.p)} 적정 ${eok(e.mid)}`,html:`${hd}<span class="b"><span><i>최근</i><b>${eok(lt.p).replace('억','')}<u>억</u></b></span><span style="color:#1d4ed8"><i>적정</i><b>${eok(e.mid).replace('억','')}<u>억</u></b></span></span><span class="c" style="background:#2563eb">${eok(e.mid)}</span>${tl}`}}
 const mmBtn=()=>{const b=$('mmbt');if(b)b.textContent=mmode()==='n'?'지도만 · 카드 켜기':'노출정보'};
 function mmPanel(){mmBtn();const p=$('mmp');if(!p)return;const mo=mmode(),m=mmon(),tk=[...new Set([MMAX,...[48,36,24,12,6].filter(x=>x<MMAX),1])];
- p.innerHTML=`<div class="mmh"><b id="mmt">${mo==='c'?`시세 변동률 (${mBase(m)} 대비)`:mo==='y'?'평단가 (최근 실거래 기준)':mo==='n'?'지도만 보기 (단지 카드 숨김)':'최근 매매시세'}</b><button data-mmx aria-label="닫기">✕</button></div>
-  ${mo==='c'?`<div class="mms"><div class="mmv" id="mmv">${mAgo(m)}</div><input type="range" min="0" max="${MMAX-1}" step="1" value="${MMAX-m}" data-mmc aria-label="비교 시점 (1개월 단위)"><div class="mmt2">${tk.map(x=>`<span style="left:${((MMAX-x)/(MMAX-1)*100).toFixed(2)}%">${x===1?'1개월':mAgo(x).replace(' 전','')}</span>`).join('')}</div></div><p class="mmn">막대를 움직여 1개월 단위로 비교 시점을 고르세요. 최근 실거래 중앙값을 그 시점 앞뒤 실거래와 비교하고, 거래가 없으면 '-'로 나와요.</p>`:mo==='y'?'<p class="mmn">가장 최근 실거래가를 공급면적(평)으로 나눈 값이에요.</p>':mo==='n'?'<p class="mmn">단지 카드를 숨기고 지도만 보여 줘요. 다른 항목을 누르면 카드가 다시 나와요.</p>':'<p class="mmn">가장 최근 실거래가와 적정 기준가예요.</p>'}
+ p.innerHTML=`<div class="mmh"><b id="mmt">${mo==='c'?`시세 변동률 (${mBase(m)} 대비)`:mo==='y'?'평단가 (최근 실거래 3건 기준)':mo==='n'?'지도만 보기 (단지 카드 숨김)':'최근 매매시세'}</b><button data-mmx aria-label="닫기">✕</button></div>
+  ${mo==='c'?`<div class="mms"><div class="mmv" id="mmv">${mAgo(m)}</div><input type="range" min="0" max="${MMAX-1}" step="1" value="${MMAX-m}" data-mmc aria-label="비교 시점 (1개월 단위)"><div class="mmt2">${tk.map(x=>`<span style="left:${((MMAX-x)/(MMAX-1)*100).toFixed(2)}%">${x===1?'1개월':mAgo(x).replace(' 전','')}</span>`).join('')}</div></div><p class="mmn">막대를 움직여 1개월 단위로 비교 시점을 고르세요. 최근 실거래 중앙값을 그 시점 앞뒤 실거래와 비교하고, 거래가 없으면 '-'로 나와요.</p>`:mo==='y'?'<p class="mmn">최근 1년 안의 최근 실거래 3건 가운데 값을 공급면적(평)으로 나눈 값이에요. 거래가 2건이면 평균, 1건이면 그 값이에요.</p>':mo==='n'?'<p class="mmn">단지 카드를 숨기고 지도만 보여 줘요. 다른 항목을 누르면 카드가 다시 나와요.</p>':'<p class="mmn">가장 최근 실거래가와 적정 기준가예요.</p>'}
   <div class="mmc" role="group" aria-label="지도에 보여 줄 정보">${[['p','최근 매매시세'],['c','변동률'],['y','평단가'],['n','지도만 보기']].map(([k,t])=>`<button data-mm="${k}" aria-pressed="${mo===k}">${t}</button>`).join('')}</div>`}
 /* 끄는 동안에는 글자만 바꾸고, 손을 떼면 지도 카드를 다시 그린다 */
 document.addEventListener('input',ev=>{const t=ev.target;if(!t.matches||!t.matches('[data-mmc]'))return;const m=MMAX-(+t.value);st.mmm=m;$('mmv').textContent=mAgo(m);$('mmt').textContent=`시세 변동률 (${mBase(m)} 대비)`});
@@ -2994,6 +3021,7 @@ document.addEventListener('click',ev=>{
  const alrm=ev.target.closest('[data-alrm]');if(alrm){const key=lkey(st.det.id,st.det.k),cfg=AL()[key];cfg.rg.splice(+alrm.dataset.alrm,1);if(!cfg.rec&&!cfg.rg.length)delete AL()[key];save();alSync();alSheet('set');alBadge();return}
  const aldel=ev.target.closest('[data-aldel]');if(aldel){delete AL()[aldel.dataset.aldel];save();alSheet('inbox');alBadge();alSync();return}
  {const ls=ev.target.closest('[data-lsel]');if(ls){lsSel(ls.dataset.lsel);const d=document.querySelector('.dsec[data-sec="loan"] .lchips');if(d&&!ls.closest('.lchips'))d.scrollIntoView({block:'start',behavior:'smooth'});return}}
+ {const d=ev.target.closest('[data-dr],[data-drb],[data-drgo]');if(d&&st.det){if(d.dataset.drgo){const[i,kk]=d.dataset.drgo.split('|');$('ownsheet').hidden=true;go('#d-'+i+'-'+kk);return}if(d.dataset.drb!=null&&d.hasAttribute('data-drb'))drSheet(null,+d.dataset.drb);else{if(!d.closest('#ownsheet'))st.drb=null;drSheet(d.dataset.dr)}return}}
  {const lb=ev.target.closest('#lrbox [data-lruse],#lrbox [data-lrt],#lrbox [data-lro]');if(lb){
   if(lb.hasAttribute('data-lruse')){const v=+lb.dataset.lruse;st.dsr={...DSR0,...(st.dsr||{})};st.dsr.rate=v;if(lb.dataset.lrt==='v')st.dsr.type='v';else if(st.dsr.type==='v')st.dsr.type='m';save();const i=document.querySelector('[data-dsr="rate"]'),ty=document.querySelector('[data-dsr="type"]');lsSel('dsr');if(i)i.value=v;if(ty)ty.value=st.dsr.type;if(st.det){$('dsrbox').innerHTML=dsrResult(lkey(st.det.id,st.det.k));if($('swcbox'))$('swcbox').innerHTML=swcResult(lkey(st.det.id,st.det.k))}if(i)i.scrollIntoView({block:'center',behavior:'smooth'});toast(`금리 ${v.toFixed(2)}%를 계산기에 넣었어요`);return}
   if(lb.hasAttribute('data-lro'))st.lro=!st.lro;else st.lrt=lb.dataset.lrt;save();$('lrbox').innerHTML=lrHTML();return}}
