@@ -467,6 +467,9 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .htl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.htl button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;cursor:pointer}
 .htl span{font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap}.htl b{font-size:22px;font-weight:800}.htl b.red{color:var(--hot)}.htl b.grn{color:var(--mintk)}.htl b.blu{color:#3b7cf6}.htl button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .hnote{font-size:12px;color:var(--mute);margin:0}
+.supc{border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px}.supt{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-weight:800;font-size:16px}.supt small{display:block;font-size:12.5px;font-weight:500;color:var(--mute);margin-top:2px}.supv{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:8px 0 12px}.supv>b{font-size:34px;font-weight:800;letter-spacing:-.02em}.supv span{font-size:13px;color:var(--mute)}.supv span b{color:var(--ink)}
+.supg{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,#2563eb 0%,#bfd3fb 42%,#e5e7eb 50%,#f6c1b5 58%,#d9432c 100%)}.supg i{position:absolute;top:-5px;width:6px;height:20px;margin-left:-3px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}.supg em{position:absolute;left:50%;top:-2px;width:2px;height:14px;margin-left:-1px;background:var(--ink);opacity:.35}.supgl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin-top:7px}
+.supt2{width:100%;border-collapse:collapse;font-size:13.5px}.supt2 th{font-size:11.5px;font-weight:600;color:var(--mute);text-align:right;padding:4px 4px;border-bottom:1px solid var(--line)}.supt2 th:first-child,.supt2 td:first-child{text-align:left}.supt2 td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.supt2 td i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.supt2 .vp{font-size:11.5px;padding:2px 7px}
 .hsc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:18px}.hsc button{border:0;background:var(--panel);color:var(--ink);border-radius:16px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:72px;cursor:pointer}.hsc span{font-size:12px;font-weight:700;white-space:nowrap}
 .hsh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.hsec h2,.hsh h2{font-size:19px}.hmore{border:0;background:none;color:var(--mute);font-size:13.5px;font-weight:700;min-height:32px;cursor:pointer;white-space:nowrap}
 .hcar{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scroll-snap-type:x proximity;scrollbar-width:none}.hcar::-webkit-scrollbar{display:none}
@@ -622,7 +625,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797431041';
+const VER='1797432515';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,14);
@@ -1971,6 +1974,30 @@ function ixHTML(){if(!IDX)return '';const L=ixList(),p=st.ixp||52,N=IDX.w.length
   <div class="fig" style="height:230px"><svg id="ixc" role="img" aria-label="지역별 주간 아파트 매매가격지수 추이"></svg></div>
   <div class="ixl">${L.map((x,i)=>{const v=IDX.s[x.n],g=v[i1]!=null&&v[i4]!=null?v[i1]/v[i4]-1:null;return `<span class="ixc"><i style="background:${IXC[i%IXC.length]}"></i>${esc(ixShort(x.n))}<b class="num ${g>0?'red':g<0?'grn':''}">${pct(g,2)}</b>${x.why==='u'?`<button data-ixrm="${esc(x.n)}" aria-label="${esc(ixShort(x.n))} 빼기">✕</button>`:x.why==='f'?'<em>관심</em>':''}</span>`}).join('')}<button class="ixadd" data-ixadd>+ 지역 추가</button></div>
   <p class="hnote">선은 기간 시작 주를 100으로 맞춘 지수, 숫자는 최근 4주 누적 변동률이에요. 내 지역과 관심 단지가 있는 지역은 자동으로 함께 보여요. 자료: 한국부동산원 주간아파트가격동향.</p></section>`}
+/* 한국부동산원 주간 매매수급지수 (data/idx/supply.json). 100 초과면 사려는 쪽, 미만이면 팔려는 쪽이 많다. 권역 단위까지만 나온다 */
+let SDX=null;
+const supNm=k=>{const p=k.split('>');return p.length>1?p[0]+' '+p[p.length-1]:k},supJ=v=>v>=101?['매수 우위','r','red']:v<=99?['매도 우위','b','grn']:['균형','n',''];
+function supList(){if(!SDX)return[];const out=[],add=k=>{if(k&&SDX.s[k]&&!out.includes(k))out.push(k)},mine=SDX.m&&SDX.m[HRK];add(mine);if(mine)add(mine.split('>')[0]);['서울','경기','인천','수도권','전국'].forEach(add);return out}
+function supHTML(){if(!SDX)return'';const L=supList();if(!L.length)return'';const N=SDX.w.length,i1=N-1,d=SDX.w[i1],p=st.sdp||52,mine=SDX.m&&SDX.m[HRK]&&SDX.s[SDX.m[HRK]]?SDX.m[HRK]:L[0],v=SDX.s[mine],cur=v[i1],w1=v[i1-1],w4=v[Math.max(0,i1-4)],[jt,jc,jx]=supJ(cur),HR=REG[HRK];
+ const dl=(a,b)=>a==null||b==null?'-':`${a-b>0?'+':a-b<0?'−':''}${Math.abs(a-b).toFixed(1)}`,gx=Math.max(0,Math.min(100,(cur-60)/80*100));
+ return `<section class="msec" aria-label="매수·매도 우위"><div class="hsh"><h2>매수·매도 우위</h2><span style="font-size:13px;color:var(--mute)">${+d.slice(5,7)}/${+d.slice(8)} 조사</span></div>
+  <div class="supc"><div class="supt"><span>${esc(supNm(mine))}${HR&&mine.includes('>')?`<small>${esc(HR.short||HR.name)}이 속한 권역</small>`:''}</span><span class="vp ${jc}">${jt}</span></div>
+   <div class="supv"><b class="num ${jx}">${cur.toFixed(1)}</b><span>전주 대비 <b class="num">${dl(cur,w1)}</b> · 4주 전 대비 <b class="num">${dl(cur,w4)}</b></span></div>
+   <div class="supg" role="img" aria-label="매매수급지수 ${cur.toFixed(1)}, 기준 100"><i style="left:${gx.toFixed(1)}%"></i><em></em></div>
+   <div class="supgl"><span>← 팔려는 사람이 많음</span><span>100</span><span>사려는 사람이 많음 →</span></div></div>
+  <table class="supt2"><tr><th>지역</th><th>지수</th><th>전주 대비</th><th>4주 전 대비</th><th></th></tr>${L.map((k,i)=>{const a=SDX.s[k],c=a[i1],j=supJ(c);return `<tr><td><i style="background:${IXC[i%IXC.length]}"></i>${esc(supNm(k))}</td><td class="num"><b>${c.toFixed(1)}</b></td><td class="num">${dl(c,a[i1-1])}</td><td class="num">${dl(c,a[Math.max(0,i1-4)])}</td><td><span class="vp ${j[1]}">${j[0]}</span></td></tr>`}).join('')}</table>
+  <div class="yrs" style="margin-top:4px">${[[13,'3개월'],[52,'1년'],[104,'2년']].map(([q,t])=>`<button data-sdp="${q}" aria-pressed="${p===q}">${t}</button>`).join('')}</div>
+  <div class="fig" style="height:210px"><svg id="supc" role="img" aria-label="지역별 주간 매매수급지수 추이"></svg></div>
+  <p class="hnote">매매수급지수는 한국부동산원이 매주 중개업소를 조사해 0~200으로 내는 값이에요. 100보다 높으면 사려는 사람이, 낮으면 팔려는 사람이 더 많다는 뜻이고, 부리핑은 101 이상을 매수 우위, 99 이하를 매도 우위, 그 사이를 균형으로 표시해요. 시·군·구가 아니라 권역 단위로 발표돼요. 자료: 한국부동산원 주간아파트가격동향.</p></section>`}
+function drawSup(){const s=$('supc');if(!s||!SDX)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const L=supList(),N=SDX.w.length,p=Math.min(st.sdp||52,N-1),i0=N-1-p;
+ const ser=L.map((k,i)=>({c:IXC[i%IXC.length],pts:SDX.s[k].map((v,q)=>[q,v]).filter(x=>x[0]>=i0&&x[1]!=null)})).filter(x=>x.pts.length>1);if(!ser.length){s.innerHTML='';return}
+ const ys=ser.flatMap(x=>x.pts.map(q=>q[1]));let y0=Math.min(...ys,100),y1=Math.max(...ys,100);const pad=Math.max((y1-y0)*.1,1);y0-=pad;y1+=pad;
+ const Lm=36,R=10,T=8,Bm=22,X=q=>Lm+(q-i0)/(N-1-i0)*(W-Lm-R),Y=v=>T+(y1-v)/(y1-y0)*(H-T-Bm),step=[2,5,10,20].find(z=>(y1-y0)/z<=5)||50;let h='';
+ for(let v=Math.ceil(y0/step)*step;v<=y1;v+=step){if(Math.abs(v-100)<1e-6)continue;h+=`<line x1="${Lm}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${Lm-6}" y="${Y(v)+4}" text-anchor="end" style="font-size:11.5px;fill:var(--mute)">${v}</text>`}
+ h+=`<line x1="${Lm}" x2="${W-R}" y1="${Y(100)}" y2="${Y(100)}" stroke="var(--ink)" stroke-width="1.4"/><text x="${Lm-6}" y="${Y(100)+4}" text-anchor="end" style="font-size:11.5px;font-weight:800;fill:var(--ink)">100</text>`;
+ const tk=Math.max(1,Math.round((N-1-i0)/4));for(let q=i0;q<N;q+=tk){const d=SDX.w[q];h+=`<text x="${X(q)}" y="${H-6}" text-anchor="${q===i0?'start':X(q)>W-R-22?'end':'middle'}" style="font-size:11.5px;fill:var(--mute)">${p<=13?`${+d.slice(5,7)}/${+d.slice(8)}`:`${d.slice(2,4)}.${+d.slice(5,7)}`}</text>`}
+ ser.slice().reverse().forEach((x,ri)=>{const first=ri===ser.length-1;h+=`<path d="${x.pts.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('')}" fill="none" stroke="${x.c}" stroke-width="${first?2.8:1.6}" stroke-opacity="${first?1:.75}" stroke-linejoin="round" stroke-linecap="round"/>`;const e=x.pts[x.pts.length-1];h+=`<circle cx="${X(e[0])}" cy="${Y(e[1])}" r="${first?4:3}" fill="${x.c}" stroke="var(--bg)" stroke-width="1.5"/>`});
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h}
 function drawIx(){drawIxS($('ixc'),ixList())}
 function drawIxD(e){const s=$('ixd');if(!s||!IDX||!e.gx||!e.gx.nm)return;const sd=e.gx.nm.split(' ')[0];drawIxS(s,[{n:e.gx.nm},...(sd!==e.gx.nm&&IDX.s[sd]?[{n:sd}]:[])])}
 function drawIxS(s,L){if(!s||!IDX)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const N=IDX.w.length,p=Math.min(st.ixp||52,N-1),i0=N-1-p;
@@ -2107,8 +2134,9 @@ function renderMain(){
  ${under.length?car('상대적 저평가 후보',`${HR.short}${rg?' '+rg:''} · 같은 동네 비슷한 평형보다 2~3년 새 덜 오른 곳`,under.map(x=>hc(x,'<span class="vp b">덜 오름</span>',pct(x.d),`이 평형 ${pct(x.g)}`,`주변 ${x.n}곳 ${pct(x.pg)}`)).join(''),''):''}
  ${B.hi.length?car('최근 신고가',`${HR.short}${rg?' '+rg:''} · ${f(b.from)}~${f(b.to)} 계약분 · 최근 3년 내 최고가 경신`,B.hi.slice(0,10).map(x=>hc(x,'<span class="vp r">신고가</span>',eok(x.p),`<b class="red">▲ ${eok(x.up)}</b> · ${x.f}층`,x.d.slice(5).replace('-','/')+' 계약')).join(''),''):''}
  ${ixHTML()}
+ ${supHTML()}
  <p class="hnote" style="text-align:center;margin-top:14px">실거래는 국토부 신고 기준이라 최근 계약은 늦게 잡힐 수 있어요. 브리핑은 지도에 보이는 시·구의 전체 단지 기준이에요. 신고가는 최근 3년 안의 최고가를 넘은 거래, 하락 거래는 직전 3건 중앙값보다 3% 넘게 낮은 거래(1~3층 제외)예요.</p>`;
- requestAnimationFrame(()=>{initHM();drawIx();const bc=el.querySelector('.brc'),on=bc&&bc.querySelector('[aria-pressed=true]');if(on)bc.scrollLeft=Math.max(0,on.offsetLeft-bc.offsetLeft-bc.clientWidth/2+on.offsetWidth/2)});
+ requestAnimationFrame(()=>{initHM();drawIx();drawSup();const bc=el.querySelector('.brc'),on=bc&&bc.querySelector('[aria-pressed=true]');if(on)bc.scrollLeft=Math.max(0,on.offsetLeft-bc.offsetLeft-bc.clientWidth/2+on.offsetWidth/2)});
 }
 
 /* ---------- 서버(Supabase): 소유자 등록 매물 · 관리자 호가 수정 ---------- */
@@ -2823,6 +2851,7 @@ function route(){
 function updChip(){const b=$('bchip');if(b)b.innerHTML=st.cashSet?`예산 <b class="num">${eok(CAP())}</b>`:'예산 입력'}
 function uaApply(key){uaEdit=null;const[id,k]=key.split('|'),c=byId(id);if(c&&c.t[k])E[key]=engine(c,k);renderAll()}
 loadLoan();
+fetch('data/idx/supply.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.w||!j.s||!j.s['전국'])return;SDX=j;if(st.view==='main')renderMain()}).catch(()=>{});
 function loadWk(){fetch('data/idx/weekly.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.w||!j.s||!j.m)return;j.T=j.w.map(tOf);IDX=j;
  Object.keys(E).forEach(key=>{const[id,k]=key.split('|'),c=byId(id);if(c&&c.t[k])E[key]=engine(c,k)});renderAll()}).catch(()=>{})}
 function renderAll(){updChip();renderMain();renderHome();renderCmp();renderSaved();renderBudget();renderInfo();renderDetail();if(st.view==='map')requestAnimationFrame(renderMap);save()}
@@ -2917,6 +2946,7 @@ document.addEventListener('click',ev=>{
  {const t=ev.target.closest('[data-ixpd]');if(t){st.ixp=+t.dataset.ixpd;save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));drawDetail();return}}
  {const t=ev.target.closest('[data-ixp],[data-ixadd],[data-ixt],[data-ixrm]');if(t){
   if(t.dataset.ixp){st.ixp=+t.dataset.ixp;save();renderMain();return}
+  if(t.dataset.sdp){st.sdp=+t.dataset.sdp;save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===t)));drawSup();return}
   if(t.hasAttribute('data-ixadd')){const bx=$('ownsheet').querySelector('.fsb');bx.innerHTML='';ixSheet('');return}
   const n=t.dataset.ixt||t.dataset.ixrm;st.ixr=st.ixr||[];st.ixr=st.ixr.includes(n)?st.ixr.filter(x=>x!==n):[...st.ixr,n];save();renderMain();
   if(t.dataset.ixt){const q=$('ixq');ixSheet(q?q.value:'')}return}}
