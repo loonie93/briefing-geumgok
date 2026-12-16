@@ -9,9 +9,9 @@ on:
         default: 'false'
       months:
         description: '다시 받을 개월 수'
-        default: '3'
+        default: '6'
       rebuild:
-        description: '서울·경기 지역 파일을 36개월 전부 다시 받기 (true/false)'
+        description: '수도권 지역 파일을 60개월 전부 다시 받기 (true/false)'
         default: 'false'
 permissions:
   contents: write
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,7 +32,7 @@ jobs:
         env:
           MOLIT_KEY: ${{ secrets.MOLIT_KEY }}
           KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
-        run: python3 scripts/update_rt.py ${{ github.event.inputs.months || '3' }} ${{ github.event.inputs.rebuild == 'true' && '--rebuild' || '' }}
+        run: python3 scripts/update_rt.py ${{ github.event.inputs.months || '6' }} ${{ github.event.inputs.rebuild == 'true' && '--rebuild' || '' }}
       - name: 한국부동산원 주간 매매가격지수 받기
         continue-on-error: true
         env:

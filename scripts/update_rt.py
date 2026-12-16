@@ -22,7 +22,7 @@ HTML = os.path.join(ROOT, 'index.html')
 MAP = os.path.join(ROOT, 'data', 'rt_map.json')
 RT = os.path.join(ROOT, 'data', 'rt')
 LAWD = ['41135', '41465', '41463']          # 추천 단지: 성남 분당구, 용인 수지구, 용인 기흥구
-HIST = 36                                   # 지역 파일에 담는 기간(개월)
+HIST = 60                                   # 지역 파일에 담는 기간(개월)
 WORKERS = 4
 URL = 'https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev'
 KST = datetime.timezone(datetime.timedelta(hours=9))
@@ -208,6 +208,8 @@ def parse_full(txt):
             continue
         row['s'] = g('aptSeq')
         row['j'] = g('jibun')
+        # 동: 소유권 이전등기가 끝난 거래만 공개된다. '101동' → '101'
+        row['b'] = re.sub(r'\s*동$', '', (it.findtext('aptDong') or '').strip())[:8]
         rn = g('roadNm')
         try:
             b1, b2 = int(g('roadNmBonbun') or 0), int(g('roadNmBubun') or 0)
@@ -242,8 +244,9 @@ def load_region(path):
     rows = []
     for c in j['c']:
         for a, ts in c['t'].items():
-            for d, f, p in ts:
-                rows.append({'u': c['u'], 'n': c['n'], 'a': float(a), 'f': f, 'p': p, 's': c.get('s', ''),
+            for tt in ts:
+                d, f, p = tt[:3]
+                rows.append({'u': c['u'], 'n': c['n'], 'a': float(a), 'f': f, 'p': p, 'b': tt[3] if len(tt) > 3 else '', 's': c.get('s', ''),
                              'j': c.get('j', ''), 'r': c.get('r', ''), 'y': c.get('y'),
                              'd': f'20{d // 10000:02d}-{d // 100 % 100:02d}-{d % 100:02d}'})
     return rows
@@ -277,12 +280,12 @@ def build_region(rows):
         used.add(cid)
         t = {}
         for r in rs:
-            t.setdefault(r['a'], []).append((r['d'], r['f'], r['p']))
+            t.setdefault(r['a'], []).append((r['d'], r['f'], r['p'], r.get('b') or ''))
         c = {'i': cid, 's': seq, 'n': last['n'], 'u': last['u'], 'j': last['j'],
              'r': next((r['r'] for r in sorted(rs, key=lambda r: r['d'], reverse=True) if r['r']), ''),
              'y': next((r['y'] for r in sorted(rs, key=lambda r: r['d'], reverse=True) if r['y']), None),
-             't': {format(a, 'g'): [[int(d[2:4] + d[5:7] + d[8:10]), f, p]
-                                    for d, f, p in sorted(ts, reverse=True)] for a, ts in sorted(t.items())}}
+             't': {format(a, 'g'): [[int(d[2:4] + d[5:7] + d[8:10]), f, p] + ([b] if b else [])
+                                    for d, f, p, b in sorted(ts, reverse=True)] for a, ts in sorted(t.items())}}
         out.append(c)
     out.sort(key=lambda c: (c['u'], c['n'], c['i']))
     return out
@@ -398,11 +401,24 @@ def update_regions(key, n, today, fixture, rebuild, cache):
                 ent['bb'] = [round(min(x[0] for x in gs), 4), round(min(x[1] for x in gs), 4),
                              round(max(x[0] for x in gs), 4), round(max(x[1] for x in gs), 4)]
             idx.append(ent)
-    json.dump({'asof': str(today), 'regions': idx}, open(os.path.join(RT, 'index.json'), 'w', encoding='utf-8'),
+    json.dump({'asof': str(today), 'hist': min_hist(idx, today), 'regions': idx}, open(os.path.join(RT, 'index.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
     write_names()
     print(f'지역 파일 {len(done)}곳 갱신 (받은 거래 {total}건), 실패 {len(bad)}곳, 목록 {len(idx)}곳')
     return len(done), len(bad)
+
+
+def min_hist(idx, today):
+    """모든 지역 파일이 실제로 담고 있는 기간(개월) 중 가장 짧은 값. 화면의 '5년' 단추는 이 값이 60일 때만 나온다."""
+    out = HIST
+    for ent in idx:
+        j = json.load(open(os.path.join(RT, ent['k'] + '.json'), encoding='utf-8'))
+        try:
+            y, m = int(j['from'][:4]), int(j['from'][5:7])
+            out = min(out, (today.year - y) * 12 + today.month - m + 1)
+        except (KeyError, ValueError):
+            out = min(out, 36)
+    return out
 
 
 def update_curated(key, n, today, fixture, cache):
@@ -423,7 +439,7 @@ def update_curated(key, n, today, fixture, cache):
             if rows is None:
                 rows = [r for txt in fetch(lawd, ym, key, fixture) for r in parse_full(txt)]
             for r in rows:
-                t = (r['u'].split()[-1], r['n'], r['a'], r['d'], r['f'], round(r['p'], 3))
+                t = (r['u'].split()[-1], r['n'], r['a'], r['d'], r['f'], round(r['p'], 3), r.get('b') or '')
                 by.setdefault(t[0] + '|' + t[1], []).append(t); total += 1
     print(f'추천 단지: 받은 거래 {total}건 ({", ".join(yms)})')
     if not total:
@@ -447,7 +463,7 @@ def update_curated(key, n, today, fixture, cache):
                 best = min(ks, key=lambda x: (x[1] - r[2]) if r[2] < x[1] else (r[2] - x[2]) if r[2] > x[2] else 0)
                 dist = (best[1] - r[2]) if r[2] < best[1] else (r[2] - best[2]) if r[2] > best[2] else 0
                 if dist <= 2.0:
-                    new[best[0]].append([r[3], r[4], r[5]])
+                    new[best[0]].append([r[3], r[4], r[5]] + ([r[6]] if r[6] else []))
         if not got:
             continue                           # 이 단지는 이번에 받은 거래가 없음 → 기존 그대로
         hit += 1
