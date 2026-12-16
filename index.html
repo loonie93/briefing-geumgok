@@ -633,7 +633,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797440792';
+const VER='1797461094';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,17);
@@ -1345,7 +1345,7 @@ const askW=key=>null;/* 매물 가격 입력·판정은 없앴다. 판정은 소
 const askEditable=key=>true;
 function engine(c,k,asOf){
  asOf=asOf||T0;const key=c.id+'|'+k;
- const raw=(c.t[k]||[]).map(([d,f,p,b])=>({d,f,p,b:b||'',t:tOf(d),adj:f<=3?p/0.96:p})).filter(r=>r.t<=asOf).map(r=>({...r,age:Math.round((asOf-r.t)/DAY)})).sort((a,b)=>a.d<b.d?1:-1);
+ const raw=(c.t[k]||[]).map(([d,f,p,b,x])=>({d,f,p,b:b||'',dr:!!x,t:tOf(d),adj:f<=3?p/0.96:p})).filter(r=>r.t<=asOf).map(r=>({...r,age:Math.round((asOf-r.t)/DAY)})).sort((a,b)=>a.d<b.d?1:-1);
  if(!raw.length)return null;
  let win=365;if(!raw.some(r=>r.age<=365))win=730;
  const inW=raw.filter(r=>r.age<=win);if(!inW.length)return null;
@@ -1411,7 +1411,7 @@ function buildRg(j){const k=j.k,nm=j.sido+' '+j.name,INF=(j.inf&&j.inf.c)||{};
   /* 전용면적이 1㎡ 안팎으로 이어지는 타입은 한 평형으로 묶는다 */
   as.forEach(a=>{const g=cl[cl.length-1];if(g&&a-g[g.length-1]<=1&&a-g[0]<=2.5)g.push(a);else cl.push([a])});
   cl.forEach(g=>{let n=0,sum=0;g.forEach(a=>{const m=c.t[a].length;n+=m;sum+=a*m});let key=Math.round(sum/n);while(used[key])key++;used[key]=1;
-   t[key]=[].concat(...g.map(a=>c.t[a].map(([d,f,p,b])=>[dstr(d),f,p,b||'']))).sort((x,y)=>x[0]<y[0]?1:x[0]>y[0]?-1:y[1]-x[1]||y[2]-x[2]);
+   t[key]=[].concat(...g.map(a=>c.t[a].map(([d,f,p,b,x])=>[dstr(d),f,p,b||'',x?1:0]))).sort((x,y)=>x[0]<y[0]?1:x[0]>y[0]?-1:y[1]-x[1]||y[2]-x[2]);
    AR[id+'|'+key]=g.length>1?g[0].toFixed(2)+'~'+g[g.length-1].toFixed(2):String(g[0]);
    /* 건축물대장에서 받은 공급면적(전용 + 주거공용)이 있으면 그 평형으로 */
    if(inf.s){let sn=0,ss=0;g.forEach(a=>{const v=inf.s[String(a)],m=c.t[a].length;if(v>0){sn+=m;ss+=v*m}});if(sn)SUP[id+'|'+key]=ss/sn/3.3058}});
@@ -1825,7 +1825,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    <div class="fig" style="height:240px;margin-top:10px"><svg id="trc" role="img" aria-label="기간별 실거래 그래프"></svg></div>
    <div class="legend"><span><i style="background:var(--ink);border-radius:50%"></i>실거래</span><span><i style="background:var(--bg);border:2px solid var(--ink);border-radius:50%"></i>저층(1~3층)</span><span><i style="background:var(--amb)"></i>연평균</span><span><i style="background:var(--band)"></i>현재 적정 구간</span></div>
    <div id="trlist">${tradeList(e)}</div>
-   <p class="note">국토교통부 실거래가 공개시스템의 최근 ${HYR()}년 계약분(계약일 기준, 해제된 거래 제외)이에요. 신고 기한이 30일이라 최근 한 달 거래는 더 늘어날 수 있어요. 동은 소유권 이전등기가 끝난 거래만 공개돼서, 최근 거래는 층만 보여요. 연평균은 실거래 집계(디아파트) 기준이에요.</p></div>`;
+   <p class="note">국토교통부 실거래가 공개시스템의 최근 ${HYR()}년 계약분(계약일 기준, 해제된 거래 제외)이에요. 신고 기한이 30일이라 최근 한 달 거래는 더 늘어날 수 있어요. 동은 소유권 이전등기가 끝난 거래만 공개돼서, 최근 거래는 층만 보여요. 저층은 1~3층, 직거래는 중개사 없이 당사자끼리 신고한 거래예요. 연평균은 실거래 집계(디아파트) 기준이에요.</p></div>`;
  }
  el.innerHTML=`
  <div class="dh"><button class="back" id="back" aria-label="목록으로"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><span class="sp dt">${esc(short(c.name))}</span>
@@ -1920,7 +1920,7 @@ function bandAt(raw,t){const a=raw.filter(r=>{const g=(t-tOf(r.d))/DAY;return g>
 function tradeSet(e){const N=st.tyr||1;return e.raw.filter(r=>r.age<=N*365)}
 function tradeHTML(e){const N=st.tyr||1,t=tradeSet(e);if(!t.length)return `<p class="note" style="margin-top:10px">최근 ${N}년 거래 기록이 없어요.</p>`;const ps=t.map(r=>r.p);
  return `<div class="stats" style="margin-top:10px"><div><small>${N}년 거래</small><b class="num">${t.length}건</b></div><div><small>평균</small><b class="num">${eok(mean(ps))}</b></div><div><small>최저</small><b class="num">${eok(Math.min(...ps))}</b></div><div><small>최고</small><b class="num">${eok(Math.max(...ps))}</b></div></div>`}
-function tradeList(e){const all=tradeSet(e);if(!all.length)return'';const t=st.tall?all:all.slice(0,30);return `<table class="tr" style="margin-top:8px">${t.map(r=>`<tr class="${r.out?'x':''}"><td class="num">${r.d.slice(2).replace(/-/g,'.')}</td><td class="num">${r.b?`${esc(r.b)}동 `:''}${r.f}층</td><td class="num"><b>${eok(r.p)}</b>${r.p>=e.max-.001?' <i class="vp r" style="font-style:normal;font-size:11.5px;padding:2px 6px">최고가</i>':''}</td><td style="font-size:12px;color:var(--mute)">${[r.out?'특수거래':'',r.f<=3?'저층':''].filter(Boolean).join(' · ')}</td></tr>`).join('')}</table>${all.length>30?`<button class="szm" data-tall style="width:100%">${st.tall?'최근 30건만 보기 ▴':`전체 ${all.length}건 보기 ▾`}</button>`:''}`}
+function tradeList(e){const all=tradeSet(e);if(!all.length)return'';const t=st.tall?all:all.slice(0,30);return `<table class="tr" style="margin-top:8px">${t.map(r=>`<tr><td class="num">${r.d.slice(2).replace(/-/g,'.')}</td><td class="num">${r.b?`${esc(r.b)}동 `:''}${r.f}층</td><td class="num"><b>${eok(r.p)}</b>${r.p>=e.max-.001?' <i class="vp r" style="font-style:normal;font-size:11.5px;padding:2px 6px">최고가</i>':''}</td><td style="font-size:12px;color:var(--mute)">${[r.f<=3?'저층':'',r.dr?'직거래':''].filter(Boolean).join(' · ')}</td></tr>`).join('')}</table>${all.length>30?`<button class="szm" data-tall style="width:100%">${st.tall?'최근 30건만 보기 ▴':`전체 ${all.length}건 보기 ▾`}</button>`:''}`}
 function drawTR(e){const s=$('trc');if(!s)return;const N=st.tyr||1,x0=T0-N*365.25*DAY,x1=T0+10*DAY,t=tradeSet(e),h0=HIST[e.key];
  const ya=h0?h0.y.map((v,i)=>v==null?null:[i===6?new Date(2026,5,15).getTime():new Date(2020+i,6,1).getTime(),v,2020+i]).filter(p=>p&&p[0]>=x0):[];
  if(!t.length&&!ya.length)return none(s,`최근 ${N}년 거래가 없습니다`);

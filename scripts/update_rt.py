@@ -210,6 +210,8 @@ def parse_full(txt):
         row['j'] = g('jibun')
         # 동: 소유권 이전등기가 끝난 거래만 공개된다. '101동' → '101'
         row['b'] = re.sub(r'\s*동$', '', (it.findtext('aptDong') or '').strip())[:8]
+        # 거래 유형: 중개사 없이 당사자끼리 한 '직거래'만 표시해 둔다
+        row['x'] = 1 if '직' in (it.findtext('dealingGbn') or '') else 0
         rn = g('roadNm')
         try:
             b1, b2 = int(g('roadNmBonbun') or 0), int(g('roadNmBubun') or 0)
@@ -246,7 +248,7 @@ def load_region(path):
         for a, ts in c['t'].items():
             for tt in ts:
                 d, f, p = tt[:3]
-                rows.append({'u': c['u'], 'n': c['n'], 'a': float(a), 'f': f, 'p': p, 'b': tt[3] if len(tt) > 3 else '', 's': c.get('s', ''),
+                rows.append({'u': c['u'], 'n': c['n'], 'a': float(a), 'f': f, 'p': p, 'b': tt[3] if len(tt) > 3 else '', 'x': tt[4] if len(tt) > 4 else 0, 's': c.get('s', ''),
                              'j': c.get('j', ''), 'r': c.get('r', ''), 'y': c.get('y'),
                              'd': f'20{d // 10000:02d}-{d // 100 % 100:02d}-{d % 100:02d}'})
     return rows
@@ -280,12 +282,12 @@ def build_region(rows):
         used.add(cid)
         t = {}
         for r in rs:
-            t.setdefault(r['a'], []).append((r['d'], r['f'], r['p'], r.get('b') or ''))
+            t.setdefault(r['a'], []).append((r['d'], r['f'], r['p'], r.get('b') or '', 1 if r.get('x') else 0))
         c = {'i': cid, 's': seq, 'n': last['n'], 'u': last['u'], 'j': last['j'],
              'r': next((r['r'] for r in sorted(rs, key=lambda r: r['d'], reverse=True) if r['r']), ''),
              'y': next((r['y'] for r in sorted(rs, key=lambda r: r['d'], reverse=True) if r['y']), None),
-             't': {format(a, 'g'): [[int(d[2:4] + d[5:7] + d[8:10]), f, p] + ([b] if b else [])
-                                    for d, f, p, b in sorted(ts, reverse=True)] for a, ts in sorted(t.items())}}
+             't': {format(a, 'g'): [[int(d[2:4] + d[5:7] + d[8:10]), f, p] + ([b, 1] if x else [b] if b else [])
+                                    for d, f, p, b, x in sorted(ts, reverse=True)] for a, ts in sorted(t.items())}}
         out.append(c)
     out.sort(key=lambda c: (c['u'], c['n'], c['i']))
     return out
@@ -440,7 +442,7 @@ def update_curated(key, n, today, fixture, cache):
             if rows is None:
                 rows = [r for txt in fetch(lawd, ym, key, fixture) for r in parse_full(txt)]
             for r in rows:
-                t = (r['u'].split()[-1], r['n'], r['a'], r['d'], r['f'], round(r['p'], 3), r.get('b') or '')
+                t = (r['u'].split()[-1], r['n'], r['a'], r['d'], r['f'], round(r['p'], 3), r.get('b') or '', 1 if r.get('x') else 0)
                 by.setdefault(t[0] + '|' + t[1], []).append(t); total += 1
     print(f'추천 단지: 받은 거래 {total}건 ({", ".join(yms)})')
     if not total:
@@ -464,7 +466,7 @@ def update_curated(key, n, today, fixture, cache):
                 best = min(ks, key=lambda x: (x[1] - r[2]) if r[2] < x[1] else (r[2] - x[2]) if r[2] > x[2] else 0)
                 dist = (best[1] - r[2]) if r[2] < best[1] else (r[2] - best[2]) if r[2] > best[2] else 0
                 if dist <= 2.0:
-                    new[best[0]].append([r[3], r[4], r[5]] + ([r[6]] if r[6] else []))
+                    new[best[0]].append([r[3], r[4], r[5]] + ([r[6], 1] if r[7] else [r[6]] if r[6] else []))
         if not got:
             continue                           # 이 단지는 이번에 받은 거래가 없음 → 기존 그대로
         hit += 1
