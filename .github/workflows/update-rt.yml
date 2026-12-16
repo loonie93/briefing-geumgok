@@ -38,6 +38,9 @@ jobs:
         env:
           REB_KEY: ${{ secrets.REB_KEY }}
         run: python3 scripts/update_idx.py
+      - name: 월별 거래량 요약 만들기
+        continue-on-error: true
+        run: python3 scripts/build_vol.py
       - name: 한국부동산원 주간 매매수급지수 받기
         continue-on-error: true
         env:
