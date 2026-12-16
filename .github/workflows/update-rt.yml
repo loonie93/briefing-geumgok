@@ -38,6 +38,11 @@ jobs:
         env:
           REB_KEY: ${{ secrets.REB_KEY }}
         run: python3 scripts/update_idx.py
+      - name: 한국부동산원 주간 매매수급지수 받기
+        continue-on-error: true
+        env:
+          REB_KEY: ${{ secrets.REB_KEY }}
+        run: python3 scripts/update_supply.py
       - name: 금융감독원 주택담보대출 공시 금리 받기
         continue-on-error: true
         env:
