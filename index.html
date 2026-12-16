@@ -564,7 +564,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .fg .chk{flex-direction:row;align-items:flex-start;gap:8px;color:var(--ink);font-size:14px}
 .fg .chk input{width:20px;height:20px;min-height:0;flex:none;margin-top:2px;accent-color:var(--ink)}
-.spb{display:grid;gap:10px;border-left:3px solid var(--line);padding-left:12px}
+.spb{display:grid;gap:10px;border-left:3px solid var(--line);padding-left:12px}.spb[hidden]{display:none}
 .dlf{position:sticky;bottom:0;background:var(--bg);padding:10px 18px 16px;border-top:1px solid var(--line)}
 .dlf .btn{width:100%}
 #cfmsg{margin:0 18px;font-size:14px}
@@ -588,7 +588,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
   <p class="w" style="margin:0;font-size:14.5px;font-weight:700;line-height:1.5">부리핑의 공인중개사가 직접 상담하고 중개합니다.</p>
   <label>이름<input name="이름" required autocomplete="name"></label>
   <label>연락처<input name="연락처" required type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>
-  <fieldset class="w"><legend>상담 종류</legend><div class="rad"><label><input type="radio" name="상담 종류" value="매수 상담" checked>매수 상담</label><label><input type="radio" name="상담 종류" value="매도 상담">매도 상담</label><label><input type="radio" name="상담 종류" value="갈아타기 상담">갈아타기 상담</label></div></fieldset>
+  <fieldset class="w" id="cf-kind"><legend>상담 종류</legend><div class="rad"><label><input type="radio" name="상담 종류" value="매수 상담" checked>매수 상담</label><label><input type="radio" name="상담 종류" value="매도 상담">매도 상담</label><label><input type="radio" name="상담 종류" value="갈아타기 상담">갈아타기 상담</label></div></fieldset>
   <div class="fgc" id="cf-sell" hidden>
   <label>매도희망 단지<input name="매도희망 단지" id="cf-sapt"></label>
   <label>평형<input name="매도희망 평형" id="cf-spy" placeholder="예: 31평"></label>
@@ -633,7 +633,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797439426';
+const VER='1797440173';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,14);
@@ -2716,7 +2716,7 @@ function drawCmp(its){const s=$('cmpc');if(!s)return;const W=s.clientWidth,Hh=s.
 /* ---------- 상담문의 ---------- */
 /* 상담 종류에 따라 매도·매수 입력 칸을 보여 준다. 갈아타기는 둘 다 */
 function cfKind(v){$('cf-sell').hidden=v==='매수 상담';$('cf-buy').hidden=v==='매도 상담'}
-function openAsk(kind){const d=$('dlg');if(!d)return;if(kind){const r=[...document.querySelectorAll('#cf [name="상담 종류"]')].find(x=>x.value===kind);if(r){r.checked=true;cfKind(kind)}}const c=st.det&&byId(st.det.id);if(c){const py=Math.round(PYk(lkey(c.id,st.det.k)))+'평';[['cf-apt','cf-py'],['cf-sapt','cf-spy']].forEach(([a,b])=>{if(!$(a).value){$(a).value=c.name;$(b).value=py}})}$('cfmsg').textContent='';if(d.showModal)d.showModal();else d.setAttribute('open','')}
+function openAsk(kind){const d=$('dlg');if(!d)return;{const r=kind&&[...document.querySelectorAll('#cf [name="상담 종류"]')].find(x=>x.value===kind);if(r){r.checked=true;cfKind(kind)}/* 홈에서 종류를 골라 들어오면 종류 고르는 칸은 숨기고 그 항목만 보여 준다 */$('cf-kind').hidden=!!r;$('dlgt').textContent=r?`부리핑 ${kind} 의뢰`:'부리핑 상담(중개)의뢰'}const c=st.det&&byId(st.det.id);if(c){const py=Math.round(PYk(lkey(c.id,st.det.k)))+'평';[['cf-apt','cf-py'],['cf-sapt','cf-spy']].forEach(([a,b])=>{if(!$(a).value){$(a).value=c.name;$(b).value=py}})}$('cfmsg').textContent='';if(d.showModal)d.showModal();else d.setAttribute('open','')}
 async function sendAsk(f){
  const msg=$('cfmsg'),fd=new FormData(f),o={};fd.forEach((v,k)=>{if(String(v).trim())o[k]=v});
  if(!o['이름']||!o['연락처']){msg.innerHTML='<span class="red">이름과 연락처를 넣어 주세요.</span>';return}
