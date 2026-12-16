@@ -625,7 +625,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797432667';
+const VER='1797433580';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,14);
@@ -1977,11 +1977,17 @@ function ixHTML(){if(!IDX)return '';const L=ixList(),p=st.ixp||52,N=IDX.w.length
 /* 한국부동산원 주간 매매수급지수 (data/idx/supply.json). 100 초과면 사려는 쪽, 미만이면 팔려는 쪽이 많다. 권역 단위까지만 나온다 */
 let SDX=null;
 const supNm=k=>{const p=k.split('>');return p.length>1?p[0]+' '+p[p.length-1]:k},supJ=v=>v>=101?['매수 우위','r','red']:v<=99?['매도 우위','b','grn']:['균형','n',''];
-function supList(){if(!SDX)return[];const out=[],add=k=>{if(k&&SDX.s[k]&&!out.includes(k))out.push(k)},mine=SDX.m&&SDX.m[HRK];add(mine);if(mine)add(mine.split('>')[0]);['서울','경기','인천','수도권','전국'].forEach(add);return out}
-function supHTML(){if(!SDX)return'';const L=supList();if(!L.length)return'';const N=SDX.w.length,i1=N-1,d=SDX.w[i1],p=st.sdp||52,mine=SDX.m&&SDX.m[HRK]&&SDX.s[SDX.m[HRK]]?SDX.m[HRK]:L[0],v=SDX.s[mine],cur=v[i1],w1=v[i1-1],w4=v[Math.max(0,i1-4)],[jt,jc,jx]=supJ(cur),HR=REG[HRK];
+const supMine=()=>SDX&&SDX.m&&SDX.s[SDX.m[HRK]]?SDX.m[HRK]:'',supSel=()=>SDX&&st.sdr&&SDX.s[st.sdr]?st.sdr:supMine()||'수도권';
+/* 그 권역에 들어가는 시·구 이름 (내 지역이면 '○○구가 속한 권역') */
+function supIn(k,HR){if(!k.includes('>'))return k==='수도권'?'서울·경기·인천':k==='전국'?'전국 평균':k+' 전체';const ks=Object.keys(SDX.m).filter(c=>SDX.m[c]===k||SDX.m[c].startsWith(k+'>')),nm=c=>{const r=RGX&&RGX.regions.find(x=>x.k===c);if(!r)return'';const p=r.name.split(' ');return p.length>1||/시$/.test(p[0])?p[0].replace(/시$/,''):p[0]},L=[...new Set(ks.map(nm).filter(Boolean))],iga=w=>{const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'이':'가'};
+ return (HR&&(!st.sdr||st.sdr!==k)?`${HR.short||HR.name}${iga(HR.short||HR.name)} 속한 권역 · `:'')+(L.length?L.join('·'):'')}
+function supList(){if(!SDX)return[];const out=[],add=k=>{if(k&&SDX.s[k]&&!out.includes(k))out.push(k)},mine=supSel();add(mine);if(mine)add(mine.split('>')[0]);['서울','경기','인천','수도권','전국'].forEach(add);return out}
+function supHTML(){if(!SDX)return'';const L=supList();if(!L.length)return'';const N=SDX.w.length,i1=N-1,d=SDX.w[i1],p=st.sdp||52,mine=supSel(),my=supMine(),top=mine.split('>')[0],v=SDX.s[mine],cur=v[i1],w1=v[i1-1],w4=v[Math.max(0,i1-4)],[jt,jc,jx]=supJ(cur),HR=REG[HRK];
  const dl=(a,b)=>a==null||b==null?'-':`${a-b>0?'+':a-b<0?'−':''}${Math.abs(a-b).toFixed(1)}`,gx=Math.max(0,Math.min(100,(cur-60)/80*100));
  return `<section class="msec" aria-label="매수·매도 우위"><div class="hsh"><h2>매수·매도 우위</h2><span style="font-size:13px;color:var(--mute)">${+d.slice(5,7)}/${+d.slice(8)} 조사</span></div>
-  <div class="supc"><div class="supt"><span>${esc(supNm(mine))}${HR&&mine.includes('>')?`<small>${esc(HR.short||HR.name)}이 속한 권역</small>`:''}</span><span class="vp ${jc}">${jt}</span></div>
+  <div class="brc" role="group" aria-label="지역 고르기">${[my&&['','내 지역'],['서울','서울'],['경기','경기'],['인천','인천'],['수도권','수도권'],['전국','전국']].filter(Boolean).map(([k,t])=>`<button type="button" data-sdr="${k}" aria-pressed="${k?(!!st.sdr&&st.sdr===mine&&top===k):!st.sdr||st.sdr!==mine}">${t}</button>`).join('')}</div>
+  ${st.sdr&&st.sdr===mine&&(top==='서울'||top==='경기')?`<div class="brc" style="margin-top:0" role="group" aria-label="${top} 권역 고르기">${[top,...Object.keys(SDX.s).filter(k=>k.startsWith(top+'>')).sort((a,b)=>a.split('>').length-b.split('>').length||a.localeCompare(b,'ko'))].map(k=>`<button type="button" data-sdr="${esc(k)}" aria-pressed="${k===mine}">${k===top?'전체':esc(k.split('>').pop())}</button>`).join('')}</div>`:''}
+  <div class="supc"><div class="supt"><span>${esc(supNm(mine))}<small>${esc(supIn(mine,HR))}</small></span><span class="vp ${jc}">${jt}</span></div>
    <div class="supv"><b class="num ${jx}">${cur.toFixed(1)}</b><span>전주 대비 <b class="num">${dl(cur,w1)}</b> · 4주 전 대비 <b class="num">${dl(cur,w4)}</b></span></div>
    <div class="supg" role="img" aria-label="매매수급지수 ${cur.toFixed(1)}, 기준 100"><i style="left:${gx.toFixed(1)}%"></i><em></em></div>
    <div class="supgl"><span>← 팔려는 사람이 많음</span><span>100</span><span>사려는 사람이 많음 →</span></div></div>
@@ -2944,8 +2950,9 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-albox]')){alSheet('inbox');return}
  {const t=ev.target.closest('[data-pby]');if(t){st.pby=+t.dataset.pby;save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));drawDetail();return}}
  {const t=ev.target.closest('[data-ixpd]');if(t){st.ixp=+t.dataset.ixpd;save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));drawDetail();return}}
- {const t=ev.target.closest('[data-ixp],[data-sdp],[data-ixadd],[data-ixt],[data-ixrm]');if(t){
+ {const t=ev.target.closest('[data-ixp],[data-sdp],[data-sdr],[data-ixadd],[data-ixt],[data-ixrm]');if(t){
   if(t.dataset.ixp){st.ixp=+t.dataset.ixp;save();renderMain();return}
+  if(t.dataset.sdr!=null&&t.hasAttribute('data-sdr')){st.sdr=t.dataset.sdr;save();const y=scrollY;renderMain();scrollTo(0,y);return}
   if(t.dataset.sdp){st.sdp=+t.dataset.sdp;save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===t)));drawSup();return}
   if(t.hasAttribute('data-ixadd')){const bx=$('ownsheet').querySelector('.fsb');bx.innerHTML='';ixSheet('');return}
   const n=t.dataset.ixt||t.dataset.ixrm;st.ixr=st.ixr||[];st.ixr=st.ixr.includes(n)?st.ixr.filter(x=>x!==n):[...st.ixr,n];save();renderMain();
