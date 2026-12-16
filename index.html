@@ -633,7 +633,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797461094';
+const VER='1797461405';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,17);
@@ -1347,12 +1347,15 @@ function engine(c,k,asOf){
  asOf=asOf||T0;const key=c.id+'|'+k;
  const raw=(c.t[k]||[]).map(([d,f,p,b,x])=>({d,f,p,b:b||'',dr:!!x,t:tOf(d),adj:f<=3?p/0.96:p})).filter(r=>r.t<=asOf).map(r=>({...r,age:Math.round((asOf-r.t)/DAY)})).sort((a,b)=>a.d<b.d?1:-1);
  if(!raw.length)return null;
- let win=365;if(!raw.some(r=>r.age<=365))win=730;
+ /* 직거래(중개사 없이 당사자끼리 한 거래)는 가족 간 거래처럼 시세와 다른 경우가 많아 적정가 계산에서 뺀다. 직거래밖에 없으면 그대로 쓴다 */
+ const nd0=raw.filter(r=>!r.dr),src0=nd0.length?nd0:raw;
+ let win=365;if(!src0.some(r=>r.age<=365))win=730;
  const inW=raw.filter(r=>r.age<=win);if(!inW.length)return null;
+ const nd=inW.filter(r=>!r.dr),useDr=!nd.length;
  const G=c.L?MGS[c.L]:MG;raw.forEach(r=>{const f0=tfac(r.t,asOf,G);r.fx=f0>1?1+(f0-1)*TUP:f0;r.adjT=r.adj*r.fx});/* 매수 기준이라 보수적으로: 오른 만큼은 절반만, 내린 만큼은 전부 반영 */
- const m0=med(inW.map(r=>r.adjT));
- raw.forEach(r=>{r.inW=r.age<=win;r.out=r.adjT<m0*0.85||r.adjT>m0*1.2});
- if(!inW.some(r=>!r.out))raw.forEach(r=>{r.out=false});/* 거래가 두세 건뿐이고 서로 크게 달라 전부 특수거래로 걸리면, 제외하지 않고 그대로 쓴다 */
+ const m0=med((useDr?inW:nd).map(r=>r.adjT));
+ raw.forEach(r=>{r.inW=r.age<=win;r.out=(!useDr&&r.dr)||r.adjT<m0*0.85||r.adjT>m0*1.2});
+ if(!inW.some(r=>!r.out))raw.forEach(r=>{r.out=!useDr&&r.dr});/* 거래가 두세 건뿐이고 서로 크게 달라 전부 특수거래로 걸리면, 제외하지 않고 그대로 쓴다 */
  const used=inW.filter(r=>!r.out),n=used.length;
  /* ① 최근 1년 실거래: 거래별 시점 보정 후 중앙값 */
  const tb=med(used.map(r=>r.adj)),A=med(used.map(r=>r.adjT));
@@ -2749,7 +2752,7 @@ const calcInfoHTML=()=>`<h3 style="margin-top:4px">이렇게 계산합니다</h3
  <li>① 최근 1년 실거래(40%, 1년 안에 거래가 없으면 2년): 거래마다 그 거래일부터 오늘까지의 가격 변동계수를 곱해 오늘 시점으로 환산한 뒤 중앙값. 변동계수는 같은 평형의 연속 실거래로 구한 월별 변동률을 이어 만든 지수입니다. 매수 기준이라 보수적으로, 오른 만큼은 절반만 반영하고 내린 만큼은 전부 반영합니다.</li>
  <li>② 최근 3개월 실거래(30%): 2건 이상이면 평균, 1건은 그 가격, 0건이면 비중을 ①③에 재배분합니다.</li>
  <li>③ 주간 매매가격지수 반영가(30%): ①에 그 단지가 있는 시군구의 주간 아파트 매매가격지수 최근 4주 누적 변동률을 곱한 값. 변동률은 ±2%까지만 반영합니다. 자료: 한국부동산원 주간아파트가격동향.</li>
- <li>저층(1~3층) 거래는 4% 낮게 나오는 것으로 보고 중층 기준으로 환산. 보정 후 중앙값보다 15% 넘게 낮거나 20% 넘게 높은 거래는 특수거래로 보고 제외.</li>
+ <li>저층(1~3층) 거래는 4% 낮게 나오는 것으로 보고 중층 기준으로 환산. 보정 후 중앙값보다 15% 넘게 낮거나 20% 넘게 높은 거래는 특수거래로 보고 제외. 직거래(중개사 없이 당사자끼리 신고한 거래)도 제외하며, 직거래밖에 없는 평형은 그대로 씁니다.</li>
  <li>적정 매수구간: 기준가 ± 구간 폭. 1년 거래 15건 이상이고 가격 편차 2% 이하 ±1%, 6건 이상은 가격 편차 3% 이하 ±1.5%·초과 ±2%, 5건 이하 ±2%.</li>
  <li>적극 매수가격 = 적정 구간 하단, 적정 매수가격 = 적정 기준가, 최대 매수가격 = 적정 구간 상단.</li>
  <li>역대 최고가: 국토교통부 실거래 집계(디아파트)의 면적별 최고가.</li>
