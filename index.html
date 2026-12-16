@@ -627,7 +627,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797436878';
+const VER='1797437273';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,14);
@@ -2100,7 +2100,7 @@ function hmLocate(manual){if(!navigator.geolocation){if(manual)toast('이 기기
 function hmDraw(){if(!HM)return;const my=++HMT;loadIdx().then(()=>{const X=RGX;if(my!==HMT||!X)return;const b=HM.getBounds(),sw=b.getSouthWest(),ne=b.getNorthEast(),s0=sw.getLat(),w0=sw.getLng(),n0=ne.getLat(),e0=ne.getLng();
   const rs=X.regions.filter(r=>r.bb&&!(r.bb[2]<s0||r.bb[0]>n0||r.bb[3]<w0||r.bb[1]>e0)).slice(0,3);
   {const cl=(s0+n0)/2,cg=(w0+e0)/2,hit=X.regions.filter(r=>r.bb&&cl>=r.bb[0]&&cl<=r.bb[2]&&cg>=r.bb[1]&&cg<=r.bb[3]).sort((p,q)=>(p.bb[2]-p.bb[0])*(p.bb[3]-p.bb[1])-(q.bb[2]-q.bb[0])*(q.bb[3]-q.bb[1]))[0];
-   if(!HFIX&&hit&&hit.k!==HRK){HRK=hit.k;st.brg='';st.bf='';setTimeout(()=>{if(st.view==='main')renderMain()},0)}}
+   if(!HFIX&&hit&&hit.k!==HRK){HRK=hit.k;st.brg='';st.bf=null;setTimeout(()=>{if(st.view==='main')renderMain()},0)}}
   return Promise.all(rs.map(r=>loadRg(r.k).catch(()=>null))).then(L=>{if(my!==HMT||!HM)return;
    const cand=[];L.filter(Boolean).forEach(R=>R.list.forEach(c=>{if(!c.g||c.g[0]<s0||c.g[0]>n0||c.g[1]<w0||c.g[1]>e0)return;let bk=null;Object.keys(c.t).forEach(k=>{const e=eg(c.id,k);if(!e)return;const d=Math.abs(PYk(c.id+'|'+k)-33);if(!bk||d<bk.d)bk={k,e,d}});if(bk)cand.push({c,k:bk.k,e:bk.e,n:Object.values(c.t).reduce((x,t)=>x+t.length,0)})}));
    cand.sort((x,y)=>y.n-x.n);HMO.forEach(o=>o.setMap(null));HMO=[];
@@ -2123,13 +2123,14 @@ function budSheet(){const hasB=st.cashSet,r=capacity(st.cash,st.first),bx=$('own
   <p class="note" style="margin-top:10px">자기자본과 주택담보대출만으로 계산해요. 취득세·중개보수는 따로 준비하세요. 예산은 단지 탭의 '내 예산 안'과 대출 계산에 쓰여요.</p>${hasB?'<button class="mall" data-hclear style="margin-top:8px;background:var(--panel);color:var(--ink)">예산 지우기</button>':''}`;
  $('ownsheet').hidden=false;bx.scrollTop=0;setTimeout(()=>$('hcash')?.focus(),80)}
 /* ---------- 홈 브리핑: 지도에 보이는 시·구 전체 단지 기준 ---------- */
+if(!st.bfv){st.bfv=1;st.bf=null}   /* 브리핑 기본 칩을 신고가로 바꾸면서 한 번 초기화 */
 let HRK=(st.hrk&&/^\d{5}$/.test(st.hrk))?st.hrk:'41135',HFIX=!!st.hrk;const HDC={};
 /* 내 지역: 최대 3곳 저장(st.myr), 보고 있는 곳은 st.hrk. 고르면 지도·브리핑·지수 그래프가 그 지역으로 시작한다 */
 const MYMAX=3,rgNm=k=>{const r=RGX&&RGX.regions.find(x=>x.k===k);return r?r.name:(REG[k]?REG[k].short:'')};
 function hmCenterOn(k){if(!HM||!REG[k])return;const g=REG[k].list.map(c=>c.g).filter(Boolean);if(!g.length)return;const md=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];
  HMC=new kakao.maps.LatLng(md(g.map(x=>x[0])),md(g.map(x=>x[1])));HM.setCenter(HMC);HMO.forEach(o=>o.setMap(null));HMO=[];hmDraw()}
 function setHomeRg(k,o){o=o||{};st.myr=st.myr||[];if(o.save!==false&&!st.myr.includes(k)){if(st.myr.length>=MYMAX){toast(`내 지역은 ${MYMAX}곳까지 저장돼요. 하나를 빼고 추가해 주세요`);return false}st.myr.push(k)}
- HRK=k;HFIX=true;if(st.myr.includes(k))st.hrk=k;st.bf='';save();renderMain();if(!o.keepMap)loadRg(k).then(()=>{if(HRK===k)hmCenterOn(k)},()=>{});return true}
+ HRK=k;HFIX=true;if(st.myr.includes(k))st.hrk=k;st.bf=null;save();renderMain();if(!o.keepMap)loadRg(k).then(()=>{if(HRK===k)hmCenterOn(k)},()=>{});return true}
 function myrSheet(sd){if(!RGX){loadIdx().then(()=>myrSheet(sd));return}st.myr=st.myr||[];const cur=RGX.regions.find(x=>x.k===HRK);sd=sd||(cur?cur.sido:'경기');const sds=[...new Set(RGX.regions.map(r=>r.sido))];
  const bx=$('ownsheet').querySelector('.fsb');
  bx.innerHTML=`<div class="fsh"><b>내 지역</b><button class="x" data-ownc aria-label="닫기">×</button></div>
@@ -2173,9 +2174,10 @@ function renderMain(){
  const hc=(x,top,big,sub,foot)=>`<button class="hcard" data-open="${x.c.id}" data-k="${x.k}"><span class="hc-t">${top}</span><b class="hc-n">${esc(short(x.c.name))}</b><small class="hc-s">${Math.round(PYk(x.c.id+'|'+x.k))}평 · ${lab(rgOf(x.c))}</small><span class="hc-b num">${big}</span><span class="hc-u">${sub}</span>${foot?`<span class="hc-f">${foot}</span>`:''}</button>`;
  const pickC=x=>hc(x,`<span class="vp b">거래 활발</span>`,eok(x.e.mid),`적정 기준가 · 최근 실거래 ${eok(lastT(x.e).p)}`,`최근 3개월 ${x.e.s3n}건 거래`);
  const car=(title,sub,cards,more)=>`<section class="msec hsec"><div class="hsh"><h2>${title}</h2>${more||''}</div>${sub?`<div class="s">${sub}</div>`:''}<div class="hcar">${cards}</div></section>`;
- const tile=(k,t,n,cls,attr)=>`<button ${attr} class="${st.bf===k?'on':''}"><span>${t}</span><b class="num ${cls}">${n}</b></button>`;
- const brow=x=>`<button data-open="${x.c.id}" data-k="${x.k}"><span><b style="font-size:16px">${esc(x.c.name)}</b><small>${PL(x.c.id,x.k)} · ${x.d.slice(5).replace('-','/')} · ${x.f}층</small></span><span class="pr"><b class="num">${eok(x.p)}</b>${st.bf==='hi'?`<span style="color:var(--hot)">▲ ${eok(x.up)} 신고가</span>`:st.bf==='dn'?`<span style="color:var(--mintk)">▼ ${eok(-x.dn)}</span>`:x.up?'<span style="color:var(--hot)">신고가</span>':''}</span></button>`;
- const BL=B[st.bf]||null,bsh=BL?(st.bfAll?BL:BL.slice(0,5)):[];
+ const bf=st.bf==null?(B.hi.length?'hi':'nw'):st.bf;
+ const tile=(k,t,n,cls,attr)=>`<button ${attr} class="${bf===k?'on':''}"><span>${t}</span><b class="num ${cls}">${n}</b></button>`;
+ const brow=x=>`<button data-open="${x.c.id}" data-k="${x.k}"><span><b style="font-size:16px">${esc(x.c.name)}</b><small>${PL(x.c.id,x.k)} · ${x.d.slice(5).replace('-','/')} · ${x.f}층</small></span><span class="pr"><b class="num">${eok(x.p)}</b>${bf==='hi'?`<span style="color:var(--hot)">▲ ${eok(x.up)} 신고가</span>`:bf==='dn'?`<span style="color:var(--mintk)">▼ ${eok(-x.dn)}</span>`:x.up?'<span style="color:var(--hot)">신고가</span>':''}</span></button>`;
+ const BL=B[bf]||null,bsh=BL?(st.bfAll?BL:BL.slice(0,5)):[];
  const sumT=S.n?`최근 3개월 실거래 <b>${S.n}건</b>, 평당가 <b>${man(S.ppy)}원</b>${S.chg==null?'':` <b class="${S.chg>0?'red':'grn'}">(${pct(S.chg)})</b>`}`:'최근 3개월 실거래가 없어요';
  const ico={loan:'<path d="M4 7h16v12H4z"/><path d="M4 11h16M8 15h3"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',ask:'<path d="M4 5h16v11H8l-4 4z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'};
  const sc=(attr,i,t)=>`<button ${attr}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[i]}</svg><span>${t}</span></button>`;
@@ -2191,7 +2193,6 @@ function renderMain(){
  ${favs.length?car('관심 단지','',favs.slice(0,10).map(x=>hc(x,'<span class="vp b">관심</span>',eok(x.e.mid),`적정 기준가 · 최근 실거래 ${eok(lastT(x.e).p)}`,`1년 ${x.e.n}건 거래`)).join(''),'<button class="hmore" data-v="saved">전체 ›</button>'):''}
  
  ${under.length?car('상대적 저평가 후보',`${HR.short}${rg?' '+rg:''} · 같은 동네 비슷한 평형보다 2~3년 새 덜 오른 곳`,under.map(x=>hc(x,'<span class="vp b">덜 오름</span>',pct(x.d),`이 평형 ${pct(x.g)}`,`주변 ${x.n}곳 ${pct(x.pg)}`)).join(''),''):''}
- ${B.hi.length?car('최근 신고가',`${HR.short}${rg?' '+rg:''} · ${f(b.from)}~${f(b.to)} 계약분 · 최근 ${HYR()}년 내 최고가 경신`,B.hi.slice(0,10).map(x=>hc(x,'<span class="vp r">신고가</span>',eok(x.p),`<b class="red">▲ ${eok(x.up)}</b> · ${x.f}층`,x.d.slice(5).replace('-','/')+' 계약')).join(''),''):''}
  ${volHTML()}
  ${supHTML()}
  ${ixHTML()}
@@ -3053,7 +3054,7 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-cdiff]')){st.cdiff=!st.cdiff;save();renderCmp();return}
  if(ev.target.closest('[data-cadd]')){const q=$('cq');if(q){q.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>q.focus({preventScroll:true}),350)}return}
  const brb=ev.target.closest('[data-brg]');if(brb){st.brg=brb.dataset.brg;st.bfAll=false;save();const y=scrollY;renderMain();scrollTo(0,y);return}
- const bfb=ev.target.closest('[data-bf]');if(bfb){st.bf=st.bf===bfb.dataset.bf?'':bfb.dataset.bf;st.bfAll=false;const y=scrollY;renderMain();scrollTo(0,y);return}
+ const bfb=ev.target.closest('[data-bf]');if(bfb){st.bf=bfb.getAttribute('class')==='on'?'':bfb.dataset.bf;st.bfAll=false;const y=scrollY;renderMain();scrollTo(0,y);return}
  if(ev.target.closest('[data-bfall]')){st.bfAll=!st.bfAll;const y=scrollY;renderMain();scrollTo(0,y);return}
  if(ev.target.closest('[data-udall]')){st.udAll=!st.udAll;const y=scrollY;renderMain();scrollTo(0,y);return}
  const cr=ev.target.closest('[data-crm]');if(cr){st.cmp.splice(+cr.dataset.crm,1);save();renderCmp();return}
