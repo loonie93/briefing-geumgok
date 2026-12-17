@@ -192,7 +192,7 @@ body.det .bnav{display:none}
 .rbt>i{position:absolute;top:0;bottom:0}.rbt>i:first-child{border-radius:99px 0 0 99px}.rbt>i:nth-last-of-type(1){border-radius:0 99px 99px 0}
 .szb{display:flex;flex-direction:column;align-items:center;line-height:1.2;min-width:72px}.szb b{font-size:15px}.szb small{font-size:11px;color:var(--mute);white-space:nowrap}
 .bdn{margin-top:10px;font-size:13px;opacity:.85}.bdn summary{cursor:pointer;font-weight:700}.bdn p{margin:6px 0 0;line-height:1.55}
-.hmsec{margin:0 0 6px}.kmk.sm{min-width:0}.kmk.sm .h{font-size:11px;padding:2px 7px}.kmk.sm .h em{max-width:84px}.kmk.sm .b{padding:2px 8px 3px}.kmk.sm .b b{font-size:14px}.kmk.sm .b i{font-size:10px}.hmw{position:relative;height:min(46vh,340px);min-height:240px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}#hmslot,#hmap2{position:absolute;inset:0}#hmap2 *{pointer-events:none}#hmap2 .kmk,#hmap2 .kmk *{pointer-events:auto}.hmloc,.hmbig{position:absolute;z-index:5;border:0;border-radius:99px;font-weight:700;font-size:13.5px;min-height:38px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.22)}.hmloc{left:10px;top:10px;background:#fff;color:#111}.hmbig{right:10px;bottom:10px;background:#111;color:#fff}.hmme{display:block;width:16px;height:16px;border-radius:50%;background:#ef4444;border:3px solid #fff;box-shadow:0 0 0 6px rgba(239,68,68,.22)}
+.hmsec{margin:0 0 6px}#hmap2{cursor:pointer}.kmk.sm{min-width:0}.kmk.sm .h{font-size:11px;padding:2px 7px}.kmk.sm .h em{max-width:84px}.kmk.sm .b{padding:2px 8px 3px}.kmk.sm .b b{font-size:14px}.kmk.sm .b i{font-size:10px}.hmw{position:relative;height:min(46vh,340px);min-height:240px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}#hmslot,#hmap2{position:absolute;inset:0}#hmap2 *{pointer-events:none}#hmap2 .kmk,#hmap2 .kmk *{pointer-events:auto}.hmloc,.hmbig{position:absolute;z-index:5;border:0;border-radius:99px;font-weight:700;font-size:13.5px;min-height:38px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.22)}.hmloc{left:10px;top:10px;background:#fff;color:#111}.hmbig{right:10px;bottom:10px;background:#111;color:#fff}.hmme{display:block;width:16px;height:16px;border-radius:50%;background:#ef4444;border:3px solid #fff;box-shadow:0 0 0 6px rgba(239,68,68,.22)}
 .hmapw{position:relative;display:block;height:200px;border-radius:16px;overflow:hidden;border:1px solid var(--line);cursor:pointer;margin-top:8px;background:var(--panel)}
 #hmap{position:absolute;inset:0}#hmap *{pointer-events:none}
 .hmapc{position:absolute;right:10px;bottom:10px;z-index:5;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:7px 12px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
@@ -639,7 +639,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797529745';
+const VER='1797530192';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -2158,13 +2158,15 @@ function ixSheet(q){if(!IDX)return;q=(q||'').trim();const on=new Set(ixList().ma
  el.hidden=false;bx.scrollTop=0;bx.querySelector('#ixq').addEventListener('input',e=>ixSheet(e.target.value))}
 /* ---------- 홈: 내 주변 지도 (미리보기. 움직이지 않고, 카드만 누를 수 있다) ---------- */
 let HM=null,HMEL=null,HMC=null,HMO=[],HMDOT=null,HMT=0;
+/* 홈 지도에서 지도 탭으로: 홈 지도가 보여 주던 자리·배율 그대로 연다 */
+function hmGo(){try{if(HM){const c=HM.getCenter();window.kmAt={la:c.getLat(),lo:c.getLng(),lv:HM.getLevel()}}}catch(e){}go('#map')}
 const inSG=(la,ln)=>la>36.88&&la<38.3&&ln>124.6&&ln<127.87;/* 서울·경기·인천(강화·옹진 포함) */
 function initHM(){const slot=$('hmslot');if(!slot)return;
  if(HMEL){slot.appendChild(HMEL);if(HM){HM.relayout();if(HMC)HM.setCenter(HMC);if(!HMO.length)hmDraw()}return}
  HMEL=document.createElement('div');HMEL.id='hmap2';HMEL.innerHTML='<div class="hmapx">지도를 불러오고 있어요…</div>';slot.appendChild(HMEL);
  const fail=setTimeout(()=>{if(!HM&&HMEL)HMEL.innerHTML='<div class="hmapx">지도를 불러오지 못했어요. 지도 탭에서 다시 시도해 주세요.</div>'},9000);
  loadK(()=>{try{clearTimeout(fail);HMEL.innerHTML='';HMC=new kakao.maps.LatLng(37.3660,127.1085);
-  HM=new kakao.maps.Map(HMEL,{center:HMC,level:5,draggable:false,scrollwheel:false,disableDoubleClickZoom:true,keyboardShortcuts:false});HM.setZoomable(false);
+  HM=new kakao.maps.Map(HMEL,{center:HMC,level:5,draggable:false,scrollwheel:false,disableDoubleClickZoom:true,keyboardShortcuts:false});HM.setZoomable(false);kakao.maps.event.addListener(HM,'click',()=>{if(st.view==='main')hmGo()});
   hmDraw();
   /* 위치 권한을 이미 허용한 사람에게만 바로 현 위치를 보여 준다. 처음 온 사람에게는 권한 창을 띄우지 않는다 */
   if(st.hrk)loadRg(HRK).then(()=>hmCenterOn(HRK),()=>{});
@@ -2894,7 +2896,7 @@ function initMini(){const box=$('hmap');if(!box)return;const items=window.__mini
   if(keep.length===1){m.setCenter(new kakao.maps.LatLng(keep[0].p[0],keep[0].p[1]));m.setLevel(5)}else{m.setBounds(bounds,16,16,16,16);const lv=m.getLevel();m.setLevel(lv-1);const bb=m.getBounds();if(!keep.every(q=>bb.contain(new kakao.maps.LatLng(q.p[0],q.p[1]))))m.setLevel(lv)}KMINI=m});
 }
 function initKakao(){
- renderFbar();if(KM){KM.relayout();if(window.kmDraw)window.kmDraw();return}
+ renderFbar();if(KM){KM.relayout();const at=window.kmAt;window.kmAt=null;if(at){KM.setLevel(at.lv);KM.setCenter(new kakao.maps.LatLng(at.la,at.lo))}if(window.kmDraw)window.kmDraw();return}
  if(window.__kming)return;window.__kming=true;
  $('msvg').style.display='none';$('lmap').style.display='block';
  $('mapnote').textContent='카드의 "최근"은 가장 최근 실거래가, "적정"은 실거래로 계산한 적정 기준가예요.';
@@ -2957,7 +2959,7 @@ function initKakao(){
      KM.setLevel(5);KM.setCenter(ct);const vb=KM.getBounds();if(pts.filter(q=>vb.contain(q)).length>30)KM.setLevel(4)}}};
   window.kmDraw();
   kakao.maps.event.addListener(KM,'idle',viewRg);kakao.maps.event.addListener(KM,'idle',outChk);window.kmView=viewRg;
-  if(MF())setTimeout(()=>window.kmDraw(true),0);
+  const at0=window.kmAt;window.kmAt=null;if(at0){KM.setLevel(at0.lv);KM.setCenter(new kakao.maps.LatLng(at0.la,at0.lo));setTimeout(()=>window.kmDraw(),0)}else if(MF())setTimeout(()=>window.kmDraw(true),0);
   /* 기본: 레벨 5(축척 250m), 서비스 지역 안에 있으면 내 위치 중심 */
   KM.setCenter(new kakao.maps.LatLng(37.3565,127.1105));KM.setLevel(5);
   const me=document.createElement('button');me.type='button';me.className='kme';me.setAttribute('aria-label','내 위치로 이동');me.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>';$('mapwrap').appendChild(me);
@@ -2967,7 +2969,7 @@ function initKakao(){
     if(far){if(manual)toast('현재 위치가 서비스 지역(수도권) 밖이라 기본 위치로 보여드려요');return}
     if(!dot){const d=document.createElement('span');d.className='kmed';dot=new kakao.maps.CustomOverlay({position:ll,content:d,zIndex:9})}else dot.setPosition(ll);dot.setMap(KM);
     KM.setLevel(5);KM.panTo(ll)},()=>{if(manual)toast('위치 권한이 꺼져 있어 기본 위치로 보여드려요')},{enableHighAccuracy:false,timeout:8000,maximumAge:300000})};
-  me.onclick=()=>locate(true);if(!MF())locate(false);
+  me.onclick=()=>locate(true);if(!MF()&&!at0)locate(false);
   const zl=()=>{const lv=KM.getLevel(),m=$('lmap');m.classList.toggle('far',lv>=6);m.classList.toggle('mid',lv===4||lv===5);const dn=$('mapdot');if(dn)dn.hidden=!(lv>=6&&mmode()!=='n'&&(window.kmN||0)>0)};window.kmZl=zl;zl();kakao.maps.event.addListener(KM,'zoom_changed',zl);
  });
  loadK(boot);setTimeout(()=>{if(!KM&&!(window.kakao&&kakao.maps&&kakao.maps.Map)){$('msvg').style.display='';$('lmap').style.display='none';$('mapnote').textContent='카카오맵을 불러오지 못해 개략도로 보여드립니다.';window.__kming=false}},8000);
@@ -3027,7 +3029,7 @@ document.addEventListener('click',ev=>{
   if(t.hasAttribute('data-mmx')){p.hidden=true;return}
   st.mm=t.dataset.mm;save();mmPanel();if(window.kmDraw)window.kmDraw();return}}
  if(ev.target.closest('[data-hmloc]')){hmLocate(true);return}
- if(ev.target.closest('[data-gomap]')){go('#map');return}
+ if(ev.target.closest('[data-gomap]')){hmGo();return}
  if(ev.target.closest('[data-hbud]')){budSheet();return}
  if(ev.target.closest('[data-hclear]')){st.cashSet=false;st.budgetOnly=false;save();$('ownsheet').hidden=true;renderAll();return}
  const hc=ev.target.closest('[data-hc]');if(hc){const i=$('hcash');if(i){i.value=hc.dataset.hc;i.dispatchEvent(new Event('input',{bubbles:true}))}return}
