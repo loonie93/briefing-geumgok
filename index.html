@@ -639,7 +639,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797528228';
+const VER='1797528528';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -1724,11 +1724,11 @@ function cgResult(){const w=st.swc||{},r=cgCalc(+w.sell||0);if(!r)return `<p cla
  ${r.tg>0?row('지방소득세',m(r.loc),'양도소득세의 10%'):''}
  ${row('<b>내야 할 세금 (예상)</b>',`<b>${m(r.tot)}</b>`,'','bd')}
  </table><button type="button" class="btn" data-cgput="${r.tot}" style="width:100%;margin-top:8px">이 금액을 양도소득세 칸에 넣기</button>
- <p class="note" style="margin-top:8px">2026년 12월 기준 규정으로 계산한 참고용 추정치예요. 상속·증여·입주권·감면·임대주택 등은 반영하지 않았어요. 실제 신고 전에는 세무사나 홈택스 모의계산으로 확인하세요.</p></div>`}
+ <p class="note" style="margin-top:8px">2026년 12월 기준 규정으로 계산했어요. 상속·증여·입주권·감면·임대주택 등은 반영하지 않았어요.</p></div>`}
 function cgHTML(){const g={...CG0,...(st.cg||{})},inp=(f,t,ph)=>`<label>${t}<input data-cg="${f}" inputmode="decimal" value="${esc(String(g[f]??''))}" placeholder="${ph||''}"></label>`,
  sel=(f,t,o)=>`<label>${t}<select data-cg="${f}">${o.map(([v,n])=>`<option value="${v}" ${g[f]===v?'selected':''}>${n}</option>`).join('')}</select></label>`,YN=[['n','아니오'],['y','예']];
  const sv=+(st.swc||{}).sell||0;
- return `<div id="cgw"><p class="note" style="margin:10px 0 0">${sv>0?`매도(예상) 금액 <b>${eok(sv)}</b> 기준이에요. 금액은 갈아타기 계산기에서 바꿔요.`:'갈아타기 계산기에 매도(예상) 금액을 먼저 넣어 주세요.'}</p>
+ return `<div id="cgw"><p style="margin:10px 0 0;padding:9px 11px;border-radius:10px;background:var(--panel);font-size:13.5px;font-weight:700;line-height:1.45">참고용 추정치예요. 신고 전에는 세무사나 홈택스 모의계산으로 꼭 확인하세요.</p><p class="note" style="margin:10px 0 0">${sv>0?`매도(예상) 금액 <b>${eok(sv)}</b> 기준이에요. 금액은 갈아타기 계산기에서 바꿔요.`:'갈아타기 계산기에 매도(예상) 금액을 먼저 넣어 주세요.'}</p>
  <div class="dsrg" style="margin-top:8px">${inp('buy','취득가액 (억)','예: 7')}${inp('exp','필요경비 (만원)','취득세·중개보수·수리비')}${inp('hold','보유 기간 (년)','예: 6')}${inp('live','거주 기간 (년)','예: 4')}
  ${sel('kind','주택 수 (매도 시점, 세대 기준)',[['1','1주택'],['t','일시적 2주택 (갈아타기)'],['2','2주택'],['3','3주택 이상']])}${sel('joint','부부 공동명의 (절반씩)',YN)}
  ${sel('adjA','살 때 조정대상지역이었나요? (2017.8.3 이후 취득)',YN)}
