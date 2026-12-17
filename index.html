@@ -639,7 +639,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797529500';
+const VER='1797529745';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -2926,7 +2926,11 @@ function initKakao(){
     const hit=ix.regions.filter(r=>r.bb&&r.bb[0]<ne.getLat()&&r.bb[2]>sw.getLat()&&r.bb[1]<ne.getLng()&&r.bb[3]>sw.getLng()).sort((x,y)=>Math.hypot((x.bb[0]+x.bb[2])/2-c.getLat(),(x.bb[1]+x.bb[3])/2-c.getLng())-Math.hypot((y.bb[0]+y.bb[2])/2-c.getLat(),(y.bb[1]+y.bb[3])/2-c.getLng())).slice(0,4);
     let need=false;hit.forEach(r=>{if(!VR.has(r.k)){VR.add(r.k);need=true}});
     Promise.all(hit.map(r=>loadRg(r.k).catch(()=>null))).then(()=>window.kmDraw())}).catch(()=>{})},350)};
-  window.kmDraw=(fit)=>{if(window.kmNoFit){if(FF().rn===window.kmNoFit){fit=false;if(REG[window.kmNoFit])window.kmNoFit=''}else window.kmNoFit=''}cl.clear();mmBtn();LPT=[];$('maprx').hidden=!MF();if(mmode()==='n'){window.kmN=0;if(window.kmZl)window.kmZl();const nt=$('mapcnt');if(nt)nt.textContent='지도만 보는 중이에요. 단지 카드는 오른쪽 아래 버튼에서 다시 켤 수 있어요';outChk();return}const ovs=[],pts=[],rn=MF(),rk=rn?RK():'';let miss=0,na=0;
+  /* 손가락으로 지도를 끄는 동안에는 카드를 다시 그리지 않는다: 잡고 있던 카드가 지워지면 끌기가 끊긴다. 손을 떼면 미뤄 둔 그리기를 한다 */
+  {const lm=$('lmap'),dn=()=>{window.kmHold=Date.now()},up=e=>{if(e&&e.touches&&e.touches.length)return;if(!window.kmHold)return;window.kmHold=0;if(window.kmPend){const f=window.kmPend[0];window.kmPend=null;setTimeout(()=>{if(!window.kmHold)window.kmDraw(f)},150)}};
+   lm.addEventListener('touchstart',dn,{capture:true,passive:true});lm.addEventListener('mousedown',dn,true);
+   ['touchend','touchcancel','mouseup'].forEach(t=>window.addEventListener(t,up,{capture:true,passive:true}))}
+  window.kmDraw=(fit)=>{if(window.kmHold&&Date.now()-window.kmHold<15000){window.kmPend=[fit||(window.kmPend&&window.kmPend[0])];return}if(window.kmNoFit){if(FF().rn===window.kmNoFit){fit=false;if(REG[window.kmNoFit])window.kmNoFit=''}else window.kmNoFit=''}cl.clear();mmBtn();LPT=[];$('maprx').hidden=!MF();if(mmode()==='n'){window.kmN=0;if(window.kmZl)window.kmZl();const nt=$('mapcnt');if(nt)nt.textContent='지도만 보는 중이에요. 단지 카드는 오른쪽 아래 버튼에서 다시 켤 수 있어요';outChk();return}const ovs=[],pts=[],rn=MF(),rk=rn?RK():'';let miss=0,na=0;
    /* 서울·경기 지역: 미리 구해 둔 좌표(g)로 실거래 기반 적정가를 표시 */
    for(const c of (rk?REG[rk].list:autoList())){if(rk&&!inR(c))continue;const pk=pickR(c);if(!pk)continue;if(!c.g){miss++;continue}
     const ll=new kakao.maps.LatLng(c.g[0],c.g[1]);if(rk)pts.push(ll);else na++;
