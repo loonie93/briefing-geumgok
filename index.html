@@ -633,7 +633,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797506200';
+const VER='1797506667';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,17);
@@ -1870,6 +1870,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    <div class="legend"><span><i style="background:#ef4444;height:3px"></i>적정 상단</span><span><i style="background:#3b82f6;height:3px"></i>적정 하단</span><span><i style="background:#7c3aed;border-radius:50%"></i>실거래가</span><span><i style="background:var(--line)"></i>월 거래량</span></div>
    <dl class="pbr"><div><dt>적정 매수가격</dt><dd class="num">${eok(e.base)}</dd></div><div><dt>적정 구간</dt><dd class="num">${eok(e.lo)} ~ ${eok(e.hi)}</dd></div><div><dt>최근 1년 실거래</dt><dd class="num">${e.n}건</dd></div></dl>
    <p class="note">띠는 그 달까지의 실거래로 다시 계산한 부리핑 적정 구간이에요. 한국부동산원·KB 시세가 아니라 부리핑 자체 계산값입니다.</p>
+   ${supDHTML(c)}
    ${IDX&&e.gx&&e.gx.nm&&IDX.s[e.gx.nm]?(()=>{const nm=e.gx.nm,sd=nm.split(' ')[0],p=st.ixp||52;return `<h3 style="margin-top:22px">${esc(ixShort(nm))} 주간 아파트 매매가격지수</h3><div class="yrs" style="margin-top:8px" id="ixdp">${[[13,'3개월'],[52,'1년'],[104,'2년']].map(([v,t])=>`<button data-ixpd="${v}" aria-pressed="${p===v}">${t}</button>`).join('')}</div><div class="fig" style="height:210px"><svg id="ixd" role="img" aria-label="${esc(ixShort(nm))} 주간 아파트 매매가격지수 추이"></svg></div><div class="legend"><span><i style="background:${IXC[0]}"></i>${esc(ixShort(nm))}</span>${sd!==nm&&IDX.s[sd]?`<span><i style="background:${IXC[1]}"></i>${sd} 전체</span>`:''}</div><p class="note">${e.gx.raw!=null?`최근 4주 <b class="${e.gx.raw>0?'red':e.gx.raw<0?'grn':''}">${pct(e.gx.raw,2)}</b> (${e.gx.w.slice(5).replace('-','/')} 기준) · 이 변동률이 적정 기준가 ③에 반영돼요${Math.abs(e.gx.raw)>GCAP?` (한도 ${pct(e.gx.g,0)}까지)`:''}. `:''}선은 기간 시작 주를 100으로 맞춘 지수예요. 자료: 한국부동산원 주간아파트가격동향.</p>`})():''}${ADM?wkH:''}`;
   body+=`</div><div class="dsec" data-sec="trade"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">실거래</h3><div class="yrs" role="group" aria-label="실거래 기간">${YRS().map(n=>`<button data-tyr="${n}" aria-pressed="${(st.tyr||1)===n}">${n}년</button>`).join('')}</div></div>
    <div id="trbox">${tradeHTML(e)}</div>
@@ -1913,7 +1914,7 @@ function mticks(x0,x1,every=1){const a=[];let d=new Date(x0);d=new Date(d.getFul
 const none=(s,t)=>{s.innerHTML=`<text x="${s.clientWidth/2}" y="${s.clientHeight/2}" text-anchor="middle" class="ax" style="font-size:13px">${t}</text>`};
 const dotT=(x,y,r,fill,t)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="var(--ink)" stroke-width="1.2"><title>${t}</title></circle>`;
 function drawDetail(){if(!st.det)return;const c=byId(st.det.id),k=st.det.k,e=c&&eg(c.id,k);if(!e)return;const L=listings(c.id,k);
- drawBand(e,L);drawFH(c,k);drawC1(e);drawC2(e,k);drawC3(e,k);drawC4(e);drawLT(e);drawTR(e);drawIxD(e);drawPB(e)}
+ drawBand(e,L);drawFH(c,k);drawC1(e);drawC2(e,k);drawC3(e,k);drawC4(e);drawLT(e);drawTR(e);drawIxD(e);drawSupD(c);drawPB(e)}
 
 /* 메인: 판정 구간 자(ruler) — 적극 검토 / 협상 후 검토 / 관망 / 매수 포기 */
 function tw(t,fs){let w=0;for(const ch of String(t))w+=ch.charCodeAt(0)>255?fs*1.02:fs*.62;return w}
@@ -2055,7 +2056,22 @@ function supHTML(){if(!SDX)return'';const L=supList();if(!L.length)return'';cons
   <div class="yrs" style="margin-top:4px">${[[13,'3개월'],[52,'1년'],[104,'2년']].map(([q,t])=>`<button data-sdp="${q}" aria-pressed="${p===q}">${t}</button>`).join('')}</div>
   <div class="fig" style="height:210px"><svg id="supc" role="img" aria-label="지역별 주간 매매수급지수 추이"></svg></div>
   <p class="hnote">매매수급지수는 한국부동산원이 매주 중개업소를 조사해 0~200으로 내는 값이에요. 100보다 높으면 사려는 사람이, 낮으면 팔려는 사람이 더 많다는 뜻이고, 사려는 사람이 많으면 파는 쪽이 유리하므로 부리핑은 101 이상을 매도자 우위, 99 이하를 매수자 우위, 그 사이를 균형으로 표시해요. 시·군·구가 아니라 권역 단위로 발표돼요. 자료: 한국부동산원 주간아파트가격동향.</p></section>`}
-function drawSup(){const s=$('supc');if(!s||!SDX)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const L=supList(),N=SDX.w.length,p=Math.min(st.sdp||52,N-1),i0=N-1-p;
+/* 추이 탭: 이 단지가 속한 권역의 매수·매도 우위 (지역은 고정) */
+function supDL(c){if(!SDX||!SDX.m)return[];const k=SDX.m[lawdOf(c)];if(!k||!SDX.s[k])return[];const out=[k],top=k.split('>')[0];[top,'수도권','전국'].forEach(x=>{if(SDX.s[x]&&!out.includes(x))out.push(x)});return out}
+function supDHTML(c){const L=supDL(c);if(!L.length)return'';const N=SDX.w.length,i1=N-1,d=SDX.w[i1],p=st.sdp||52,mine=L[0],v=SDX.s[mine],cur=v[i1];if(cur==null)return'';const w1=v[i1-1],w4=v[Math.max(0,i1-4)],[jt,jc,jx]=supJ(cur);
+ const dl=(a,b)=>a==null||b==null?'-':`${a-b>0?'+':a-b<0?'−':''}${Math.abs(a-b).toFixed(1)}`,gx=Math.max(0,Math.min(100,(cur-60)/80*100)),st0=st.sdr;st.sdr=mine;const inn=supIn(mine,null);st.sdr=st0;
+ return `<h3 style="margin-top:22px">${esc(supNm(mine))} 매수·매도 우위</h3>
+  <div class="supc" style="margin-top:8px"><div class="supt"><span>${esc(supNm(mine))}<small>${esc(inn)} · ${+d.slice(5,7)}/${+d.slice(8)} 조사</small></span><span class="vp ${jc}">${jt}</span></div>
+   <div class="supv"><b class="num ${jx}">${cur.toFixed(1)}</b><span>전주 대비 <b class="num">${dl(cur,w1)}</b> · 4주 전 대비 <b class="num">${dl(cur,w4)}</b></span></div>
+   <div class="supg" role="img" aria-label="매매수급지수 ${cur.toFixed(1)}, 기준 100"><i style="left:${gx.toFixed(1)}%"></i><em></em></div>
+   <div class="supgl"><span>← 매수자 우위 (팔 사람 많음)</span><span>100</span><span>매도자 우위 (살 사람 많음) →</span></div></div>
+  <div class="yrs" style="margin-top:8px">${[[13,'3개월'],[52,'1년'],[104,'2년']].map(([q,t])=>`<button data-sdpd="${q}" aria-pressed="${p===q}">${t}</button>`).join('')}</div>
+  <div class="fig" style="height:210px"><svg id="supd" role="img" aria-label="${esc(supNm(mine))} 주간 매매수급지수 추이"></svg></div>
+  <div class="legend">${L.map((k,i)=>`<span><i style="background:${IXC[i%IXC.length]}"></i>${esc(supNm(k))} ${SDX.s[k][i1]!=null?SDX.s[k][i1].toFixed(1):''}</span>`).join('')}</div>
+  <p class="note">한국부동산원 매매수급지수예요. 100보다 높으면 사려는 사람이 많아 매도자 우위, 낮으면 매수자 우위로 봐요. 시·군·구가 아니라 권역 단위로 발표돼요.</p>`}
+function drawSupD(c){drawSupS($('supd'),supDL(c))}
+function drawSup(){drawSupS($('supc'),supList())}
+function drawSupS(s,L){if(!s||!SDX)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const N=SDX.w.length,p=Math.min(st.sdp||52,N-1),i0=N-1-p;
  const ser=L.map((k,i)=>({c:IXC[i%IXC.length],pts:SDX.s[k].map((v,q)=>[q,v]).filter(x=>x[0]>=i0&&x[1]!=null)})).filter(x=>x.pts.length>1);if(!ser.length){s.innerHTML='';return}
  const ys=ser.flatMap(x=>x.pts.map(q=>q[1]));let y0=Math.min(...ys,100),y1=Math.max(...ys,100);const pad=Math.max((y1-y0)*.1,1);y0-=pad;y1+=pad;
  const Lm=36,R=10,T=8,Bm=22,X=q=>Lm+(q-i0)/(N-1-i0)*(W-Lm-R),Y=v=>T+(y1-v)/(y1-y0)*(H-T-Bm),step=[2,5,10,20].find(z=>(y1-y0)/z<=5)||50;let h='';
@@ -2972,7 +2988,7 @@ function route(){
 function updChip(){const b=$('bchip');if(b)b.innerHTML=st.cashSet?`예산 <b class="num">${eok(CAP())}</b>`:'예산 입력'}
 function uaApply(key){uaEdit=null;const[id,k]=key.split('|'),c=byId(id);if(c&&c.t[k])E[key]=engine(c,k);renderAll()}
 loadLoan();
-fetch('data/idx/supply.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.w||!j.s||!j.s['전국'])return;SDX=j;if(st.view==='main')renderMain()}).catch(()=>{});
+fetch('data/idx/supply.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.w||!j.s||!j.s['전국'])return;SDX=j;if(st.det&&location.hash.startsWith('#d-')){if(st.sec==='trend')renderDetail()}else if(st.view==='main')renderMain()}).catch(()=>{});
 fetch('data/rt/vol.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.m||!j.r||!j.r['수도권'])return;VOL=j;if(st.view==='main')renderMain()}).catch(()=>{});
 function loadWk(){fetch('data/idx/weekly.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.w||!j.s||!j.m)return;j.T=j.w.map(tOf);IDX=j;
  Object.keys(E).forEach(key=>{const[id,k]=key.split('|'),c=byId(id);if(c&&c.t[k])E[key]=engine(c,k)});renderAll()}).catch(()=>{})}
@@ -3065,6 +3081,7 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-al]')){alSheet('set');return}
  if(ev.target.closest('[data-albox]')){alSheet('inbox');return}
  {const t=ev.target.closest('[data-pby]');if(t){st.pby=+t.dataset.pby;save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));drawDetail();return}}
+ {const t=ev.target.closest('[data-sdpd]');if(t){st.sdp=+t.dataset.sdpd;save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));drawDetail();return}}
  {const t=ev.target.closest('[data-ixpd]');if(t){st.ixp=+t.dataset.ixpd;save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));drawDetail();return}}
  {const t=ev.target.closest('[data-ixp],[data-sdp],[data-sdr],[data-vr],[data-vp],[data-ixadd],[data-ixt],[data-ixrm]');if(t){
   if(t.dataset.ixp){st.ixp=+t.dataset.ixp;save();renderMain();return}
