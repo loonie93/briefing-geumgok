@@ -639,7 +639,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797526407';
+const VER='1797528228';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -1712,7 +1712,7 @@ function cgCalc(sell){const g={...CG0,...(st.cg||{})},buy=parseFloat(g.buy),hold
  const n=g.joint==='y'?2:1,inc=tg*(1-ltR)/n,tb=Math.max(inc-250,0);
  let t1,rt;if(hold<1){t1=tb*.7;rt='1년 미만 보유 70%'}else if(hold<2){t1=Math.max(tb*.6,cgTax(tb,heavy));rt='2년 미만 보유 60%'}else{t1=cgTax(tb,heavy);const b=CGB.find(x=>tb<=x[0]);rt=`누진세율 ${Math.round(b[1]*100)}% 구간${heavy?` + 중과 ${Math.round(heavy*100)}%p`:''}`}
  const nat=t1*n,loc=nat*.1;return{g,gain,ex,why,lim,tg,ltR,ltT,n,tb,rt,nat,loc,tot:Math.round(nat+loc),heavy,sell}}
-function cgResult(){const w=st.swc||{},r=cgCalc(+w.sell||0);if(!r)return `<p class="note" style="margin:8px 0 0">위 매도(예상) 금액과 취득가액·보유 기간을 넣으면 계산해요.</p>`;
+function cgResult(){const w=st.swc||{},r=cgCalc(+w.sell||0);if(!r)return `<p class="note" style="margin:8px 0 0">취득가액과 보유 기간을 넣으면 계산해요.</p>`;
  const row=(t,v,sub,cls)=>`<tr class="${cls||''}"><td>${t}${sub?`<small>${sub}</small>`:''}</td><td class="num">${v}</td></tr>`,m=v=>man(v)+'원';
  const head=r.ex?(r.tot?`<div class="big num grn" style="font-size:20px">비과세 요건 충족 · 12억 초과분만 과세</div>`:`<div class="big num grn" style="font-size:20px">비과세 · 양도소득세 0원</div>`):`<div class="big num red" style="font-size:20px">비과세가 안 돼요</div><div style="font-size:13px;color:var(--mute)">${r.why.join(' · ')}</div>`;
  return `<div class="loan fund" style="margin-top:10px">${head}<table class="tr dsrt" style="margin-top:6px">
@@ -1727,19 +1727,20 @@ function cgResult(){const w=st.swc||{},r=cgCalc(+w.sell||0);if(!r)return `<p cla
  <p class="note" style="margin-top:8px">2026년 12월 기준 규정으로 계산한 참고용 추정치예요. 상속·증여·입주권·감면·임대주택 등은 반영하지 않았어요. 실제 신고 전에는 세무사나 홈택스 모의계산으로 확인하세요.</p></div>`}
 function cgHTML(){const g={...CG0,...(st.cg||{})},inp=(f,t,ph)=>`<label>${t}<input data-cg="${f}" inputmode="decimal" value="${esc(String(g[f]??''))}" placeholder="${ph||''}"></label>`,
  sel=(f,t,o)=>`<label>${t}<select data-cg="${f}">${o.map(([v,n])=>`<option value="${v}" ${g[f]===v?'selected':''}>${n}</option>`).join('')}</select></label>`,YN=[['n','아니오'],['y','예']];
- return `<details class="cinfo" id="cgw" ${st.cgo?'open':''} style="margin-top:10px"><summary>양도소득세 계산기</summary>
+ const sv=+(st.swc||{}).sell||0;
+ return `<div id="cgw"><p class="note" style="margin:10px 0 0">${sv>0?`매도(예상) 금액 <b>${eok(sv)}</b> 기준이에요. 금액은 갈아타기 계산기에서 바꿔요.`:'갈아타기 계산기에 매도(예상) 금액을 먼저 넣어 주세요.'}</p>
  <div class="dsrg" style="margin-top:8px">${inp('buy','취득가액 (억)','예: 7')}${inp('exp','필요경비 (만원)','취득세·중개보수·수리비')}${inp('hold','보유 기간 (년)','예: 6')}${inp('live','거주 기간 (년)','예: 4')}
  ${sel('kind','주택 수 (매도 시점, 세대 기준)',[['1','1주택'],['t','일시적 2주택 (갈아타기)'],['2','2주택'],['3','3주택 이상']])}${sel('joint','부부 공동명의 (절반씩)',YN)}
  ${sel('adjA','살 때 조정대상지역이었나요? (2017.8.3 이후 취득)',YN)}
  ${g.kind==='t'?sel('t1','새 집을 종전 집 산 지 1년 지나서 샀나요?',[['y','예'],['n','아니오']])+inp('gap','새 집 취득 후 매도까지 (년)','예: 0.5')+sel('adj2','두 집 모두 조정대상지역 + 새 집을 2026.8.4 이후 취득',YN):''}
  ${g.kind!=='1'?sel('adjN','파는 집이 지금 조정대상지역인가요?',YN):''}</div>
- <div id="cgbox">${cgResult()}</div></details>`}
+ <div id="cgbox">${cgResult()}</div></div>`}
 function swcHTML(key){const w={sell:'',debt:'',tax:'',...(st.swc||{})},e=eg(...key.split('|')),kb=kbOf(key),def=e?e.rec:kb.mid||10,price=(st.dsrP&&st.dsrP[key])||def;
  const inp=(f,t,v,ph)=>`<label>${t}<input data-swc="${f}" inputmode="decimal" value="${v===0?'':v}" placeholder="${ph||''}"></label>`;
  return `<div id="swcw"><h3 style="margin-top:22px">갈아타기 계산기</h3><p class="lrh" style="margin-bottom:6px">지금 집을 팔고 이 집을 살 때 필요한 대출과 가능 여부를 계산해요.</p>
  <p class="swcn grn">소득·금리·만기·금리 유형은 ‘DSR·자금’에 넣은 값을 그대로 써요.<button type="button" class="swcgo" data-lsel="dsr">조건 바꾸기 ›</button></p>
  <div class="dsrg">${inp('sell','매도(예상) 금액 (억)',w.sell,'예: 12')}${inp('debt','기존 집 대출 잔액 (억)',w.debt,'없으면 0')}${inp('tax','양도소득세 (만원)',w.tax,'비과세면 0')}${inp('price','매수(예정) 금액 (억)',Math.round(price*100)/100)}</div>
- ${cgHTML()}
+ <div style="margin-top:8px;font-size:13.5px;color:var(--mute)">양도소득세를 모르면 <button type="button" class="swcgo" data-cgopen>양도소득세 계산하기 ›</button></div>
  <div id="swcbox">${swcResult(key)}</div></div>`}
 function dsrHTML(key){const d={...DSR0,...(st.dsr||{})},e=eg(...key.split('|')),kb=kbOf(key),def=e?e.rec:kb.mid||10,price=(st.dsrP&&st.dsrP[key])||def;
  const inp=(f,t,v,ph)=>`<label>${t}<input data-dsr="${f}" inputmode="decimal" value="${v}" placeholder="${ph||''}"></label>`;
@@ -3173,7 +3174,8 @@ document.addEventListener('input',swcIn);
 document.addEventListener('input',dsrIn);document.addEventListener('change',dsrIn);
 const cgIn=ev=>{const t=ev.target;if(!t.dataset||!t.dataset.cg||!st.det)return;const f=t.dataset.cg;/* 값이 그대로인 change(포커스 이동)에서는 다시 그리지 않는다: 버튼을 누르는 도중 버튼이 바뀌면 클릭이 사라진다 */if(st.cg&&String(st.cg[f]??'')===t.value)return;st.cg={...CG0,...(st.cg||{}),[f]:t.value};st.cgo=1;save();if(f==='kind'){const w=$('cgw');if(w)w.outerHTML=cgHTML()}else if($('cgbox'))$('cgbox').innerHTML=cgResult()};
 document.addEventListener('input',cgIn);document.addEventListener('change',cgIn);
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-cgput]');if(!b||!st.det)return;const v=+b.dataset.cgput||0,key=lkey(st.det.id,st.det.k);st.swc={...(st.swc||{}),tax:v};save();const i=document.querySelector('[data-swc="tax"]');if(i)i.value=v||'';if($('swcbox'))$('swcbox').innerHTML=swcResult(key);b.textContent='넣었어요 ✓'});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-cgput]');if(!b||!st.det)return;const v=+b.dataset.cgput||0,key=lkey(st.det.id,st.det.k);st.swc={...(st.swc||{}),tax:v};save();const i=document.querySelector('[data-swc="tax"]');if(i)i.value=v||'';if($('swcbox'))$('swcbox').innerHTML=swcResult(key);$('ownsheet').hidden=true;toast(`양도소득세 ${man(v)}원을 넣었어요`)});
+document.addEventListener('click',ev=>{if(!ev.target.closest('[data-cgopen]')||!st.det)return;sheetBox(`<div class="osh"><b>양도소득세 계산기</b><button data-ownc aria-label="닫기">✕</button></div>${cgHTML()}`)});
 document.addEventListener('toggle',ev=>{if(ev.target&&ev.target.id==='cgw')st.cgo=ev.target.open?1:0},true);
 
 document.addEventListener('input',ev=>{if(ev.target.id==='cq'){st.cq=ev.target.value;const l=$('cpl');if(l)l.innerHTML=cmpPicks(st.cq)}});
