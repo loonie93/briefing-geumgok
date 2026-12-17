@@ -633,7 +633,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797497645';
+const VER='1797504130';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,17);
@@ -1687,7 +1687,7 @@ function swcResult(key){const w={sell:0,debt:0,tax:0,...(st.swc||{})},e=eg(...ke
  ${row('<b>매수 소요자금</b>',`<b>${eok(need)}</b>`,'','bd')}
  ${row('<b>③ 조달 필요 금액</b>',`<b>${eok(want)}</b>`,'매수 소요자금 − 순자기자본','bd')}
  ${want>0?row('대출 한도 (DSR·자금 기준)',eok(r.loan),`LTV ${eok(r.byLtv)} · 구간 ${eok(r.byCap)} · DSR ${eok(r.byDsr)} 중 가장 작은 값`):''}
- ${want>0?row('내 DSR',`${(myDsr*100).toFixed(1)}%`,`조달 필요 금액 기준 · 한도 ${Math.round(r.lim*100)}% · 심사 금리 ${(r.sr*100).toFixed(2)}%`):''}
+ ${want>0?row('내 DSR',`${(myDsr*100).toFixed(1)}%`,`조달 필요 금액을 원리금균등으로 갚을 때 · 한도 ${Math.round(r.lim*100)}% · 심사 금리 ${(r.sr*100).toFixed(2)}%`):''}
  ${want>0?`<tr><td colspan="2" style="padding-bottom:2px;border-bottom:0">월 상환액 (원리금균등 · 원금균등)<small>금리 ${d.rate}%, ${r.yrs}년</small></td></tr>`+row('　원리금균등',man(mon)+'원','　매달 같은 금액')+row('　원금균등',`첫 달 ${man(eq1)}원`,`　매달 줄어 마지막 달 ${man(eqN)}원`):''}</table>
  <p class="note" style="margin-top:8px">양도소득세는 보유·거주 기간과 취득가에 따라 크게 달라 직접 넣도록 했어요. 취득세는 살던 집을 먼저 팔아 1주택이 되는 경우 기준이에요. 중개보수는 상한 요율로 계산했고(부가세 별도), 이사·수리비는 빠져 있어요. 정확한 세액은 세무사에게 확인하세요.</p></div>`}
 function swcHTML(key){const w={sell:'',debt:'',tax:'',...(st.swc||{})},e=eg(...key.split('|')),kb=kbOf(key),def=e?e.rec:kb.mid||10,price=(st.dsrP&&st.dsrP[key])||def;
