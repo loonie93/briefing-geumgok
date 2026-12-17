@@ -407,7 +407,7 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .cc .ct b{color:var(--ink);font-size:15px}
 .cc .fig{height:170px;margin:8px 0 2px}
 .cc p{margin:4px 0 0;font-size:12.5px;color:var(--mute)}
-.fhc{display:flex;gap:6px;margin:8px 0}.fhc>div{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:7px 4px;text-align:center}.fhc small{display:block;font-size:11.5px;color:var(--mute)}.fhc b{display:block;font-size:15px;font-weight:800}.fhc i{display:block;font-style:normal;font-size:11.5px}.fhc .up{color:var(--hot)}.fhc .dn{color:#2563eb}.fhc .fl{color:var(--mute)}.fhl{margin-top:8px;font-size:13px;font-weight:700}.fhl small{font-weight:400;color:var(--mute);font-size:11.5px}
+.fhc{display:flex;gap:6px;margin:8px 0}.fhc>div{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:7px 4px;text-align:center}.fhc small{display:block;font-size:11.5px;color:var(--mute)}.fhc b{display:block;font-size:15px;font-weight:800}.fhc i{display:block;font-style:normal;font-size:11.5px}.fhc .up{color:var(--hot)}.fhc .dn{color:#2563eb}.fhc .fl{color:var(--mute)}
 .wt td{font-size:14px}
 .wt td:first-child{text-align:left}
 .kbg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -640,7 +640,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797548570';
+const VER='1797549483';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -1844,7 +1844,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    ${verdict}
    ${zone}${bri}
    <div class="fig" id="bandw"><svg id="band" role="img" aria-label="적정 구간, 실거래, 매수 포기 구간 금액 비교"></svg></div>
-   <div class="cc" style="margin-top:14px"><div class="ct">적정 기준가 주간 추이</div><div id="fhc" class="fhc"></div><div class="fig" style="height:170px"><svg id="fh" role="img" aria-label="최근 12주 적정 기준가 변화"></svg></div><div class="fhl">주간 변동 <small>전주 대비 · 만원</small></div><div class="fig" style="height:104px;margin-top:2px"><svg id="fhb" role="img" aria-label="주간 변동 막대"></svg></div><p>매주 토요일 기준으로, 그 시점까지의 실거래로 다시 계산한 값이에요.</p></div>
+   <div class="cc" style="margin-top:14px"><div class="ct">적정 기준가 주간 추이</div><div id="fhc" class="fhc"></div><div class="fig" style="height:170px"><svg id="fh" role="img" aria-label="최근 12주 적정 기준가 변화"></svg></div><p>매주 토요일 기준으로, 그 시점까지의 실거래로 다시 계산한 값이에요.</p></div>
    ${drHTML(c,k)}
    ${cinfoHTML(c)}
    ${schHTML(c)}
@@ -1954,15 +1954,7 @@ function drawFH(c,k){const s=$('fh');if(!s)return;const pts=[];for(let i=12;i>=0
  pts.forEach((p,i)=>{const last=i===N-1;if(!last&&(N-1-i)%4)return;const near=i===N-5;h+=`<text x="${F.X(p.t)+(last?-8:i===0?-2:near?8:0)}" y="${F.Y(p.b)-9}" text-anchor="${last||near?'end':i===0?'start':'middle'}" style="font-size:${last?12:11}px;font-weight:800;fill:var(--mintk);paint-order:stroke;stroke:var(--bg,#fff);stroke-width:3px">${eok(p.b)}</text>`});s.innerHTML=h;
  /* 요약: 1·4·12주 전 대비 */
  const cls=d=>d>0?'up':d<0?'dn':'fl',sg=d=>d>0?'+':d<0?'−':'',fc=$('fhc');
- if(fc)fc.innerHTML=[[1,'1주 전 대비'],[4,'4주 전 대비'],[12,'12주 전 대비']].map(([n,t])=>{const q=pts.find(p=>Math.abs(p.t-(T0-n*7*DAY))<DAY);if(!q)return'';const d=z.b-q.b;return `<div><small>${t}</small><b class="num ${cls(d)}">${pct(z.b/q.b-1,2)}</b><i class="num ${cls(d)}">${d?sg(d)+man(Math.abs(d)*1e4):'변동 없음'}</i></div>`}).join('');
- /* 주간 변동 막대: 위 그래프와 같은 가로 위치. 숫자가 붙지 않게 한 칸씩 높이를 엇갈린다 */
- const sb=$('fhb');if(sb){const Hb=sb.clientHeight,ds=pts.map((p,i)=>i?Math.round((p.b-pts[i-1].b)*1e4):0),up=Math.max(0,...ds),dn=Math.max(0,...ds.map(d=>-d)),LB=26,av=Hb-(up?LB:4)-(dn?LB:4),tot=(up+dn)||1,y0=(up?LB:4)+av*up/tot,sc=av/tot,col=d=>d>0?'var(--hot)':'#2563eb',bw=Math.max(6,Math.min(14,(F.X(pts[1].t)-F.X(pts[0].t))*.55));
-  let g=`<line x1="${F.Lm}" x2="${F.W-F.R}" y1="${y0}" y2="${y0}" stroke="var(--mute)" stroke-width=".8"/>`;
-  ds.forEach((d,i)=>{if(!i||!d)return;const x=F.X(pts[i].t),hh=Math.max(Math.abs(d)*sc,1.5),st=i%2?0:11;
-   g+=`<rect x="${x-bw/2}" y="${d>0?y0-hh:y0}" width="${bw}" height="${hh}" rx="2" fill="${col(d)}"><title>${new Date(pts[i].t).toLocaleDateString('ko-KR')} 전주 대비 ${sg(d)}${man(Math.abs(d))}</title></rect>`;
-   /* 숫자는 막대 바깥 두 줄(오르면 위, 내리면 아래)에 적어 옆 막대와 겹치지 않게 한다 */
-   g+=`<text x="${Math.min(x,F.W-14)}" y="${d>0?10+st:Hb-14+st}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:${col(d)}">${sg(d)}${Math.abs(d).toLocaleString()}</text>`});
-  sb.innerHTML=g}}
+ if(fc)fc.innerHTML=[[1,'1주 전 대비'],[4,'4주 전 대비'],[12,'12주 전 대비']].map(([n,t])=>{const q=pts.find(p=>Math.abs(p.t-(T0-n*7*DAY))<DAY);if(!q)return'';const d=z.b-q.b;return `<div><small>${t}</small><b class="num ${cls(d)}">${pct(z.b/q.b-1,2)}</b><i class="num ${cls(d)}">${d?sg(d)+man(Math.abs(d)*1e4):'변동 없음'}</i></div>`}).join('');}
 function drawC1(e){const s=$('c1');if(!s)return;const x0=T0-e.win*DAY,x1=T0;const pts=e.raw.filter(r=>r.inW);
  if(!pts.length)return none(s,'최근 1년 거래가 없습니다');
  const F=frame(s,x0,x1,...yr([...pts.flatMap(r=>[r.adj,r.adjT]),e.lo,e.hi]),{xt:mticks(x0,x1,s.clientWidth<330?4:3)});if(!F)return;let h=F.h+fairBand(F,e.lo,e.hi,`기준가 ${eok(e.mid)}`);
