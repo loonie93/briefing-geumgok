@@ -633,7 +633,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797504537';
+const VER='1797504739';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,17);
@@ -1674,8 +1674,8 @@ function swcResult(key){const w={sell:0,debt:0,tax:0,...(st.swc||{})},e=eg(...ke
  const row=(t,v,sub,cls)=>`<tr class="${cls||''}"><td>${t}${sub?`<small>${sub}</small>`:''}</td><td class="num">${v}</td></tr>`;
  const head=net<0?`<div class="big num red">매도해도 ${eok(-net)} 모자라요</div><div style="font-size:13px;color:var(--mute)">대출·양도세·중개보수가 매도 금액보다 커요</div>`
   :want<=0?`<div class="big num grn">대출 없이 가능 · ${eok(net-need)} 남아요</div><div style="font-size:13px;color:var(--mute)">순자기자본 ${eok(net)} − 매수 소요자금 ${eok(need)}</div>`
-  :ok?`<div class="big num grn">대출 ${eok(want)} · 가능해요</div><div style="font-size:13px;color:var(--mute)">대출 한도 ${eok(r.loan)} (${BN[r.bind]} 적용) 안이에요</div>`
-  :`<div class="big num red">${eok(short)} 부족해요</div><div style="font-size:13px;color:var(--mute)">필요한 조달 금액 ${eok(want)} − 대출 한도 ${eok(r.loan)} (${BN[r.bind]} 적용)</div>`;
+  :ok?`<div class="big num grn">대출 ${eok(want)} · 가능해요</div><div style="font-size:13px;color:var(--mute)">필요한 조달 금액 ${eok(want)} 기준</div><div style="margin-top:6px;border:1px solid var(--line,#e5e7eb);border-radius:10px;overflow:hidden;font-size:13.5px">${[['원리금균등',r.loan,r.bind],['원금균등',r.loan2,r.bind2]].map(([n,L,bd],i)=>{const k=want<=L+1e-9;return `<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 10px;${i?'border-top:1px solid var(--line,#e5e7eb)':''}"><span><b>${n}</b> <span style="color:var(--mute)">한도 ${eok(L)} · ${BN[bd]}</span></span><b class="num" style="color:${k?'#1d4ed8':'#dc2626'}">${k?'가능':eok(want-L)+' 부족'}</b></div>`}).join('')}</div>`
+  :`<div class="big num red">${eok(short)} 부족해요</div><div style="font-size:13px;color:var(--mute)">필요한 조달 금액 ${eok(want)} 기준 · 큰 글씨는 원리금균등</div><div style="margin-top:6px;border:1px solid var(--line,#e5e7eb);border-radius:10px;overflow:hidden;font-size:13.5px">${[['원리금균등',r.loan,r.bind],['원금균등',r.loan2,r.bind2]].map(([n,L,bd],i)=>{const k=want<=L+1e-9;return `<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 10px;${i?'border-top:1px solid var(--line,#e5e7eb)':''}"><span><b>${n}</b> <span style="color:var(--mute)">한도 ${eok(L)} · ${BN[bd]}</span></span><b class="num" style="color:${k?'#1d4ed8':'#dc2626'}">${k?'가능':eok(want-L)+' 부족'}</b></div>`}).join('')}</div>`;
  return `<div class="loan fund"><div style="font-size:14px;color:var(--mute)">갈아타기 결과</div>${head}
  <div style="font-size:12.5px;color:var(--mute);margin-top:6px">적용한 조건: 연소득 ${man(d.inc)}원 · 금리 ${d.rate}% · ${r.yrs}년 · 원리금균등 상환 · ${DSRT[d.type][0]} · ${d.sec==='b'?'은행':'2금융권'}</div>
  <table class="tr dsrt" style="margin-top:6px">
@@ -1686,7 +1686,7 @@ function swcResult(key){const w={sell:0,debt:0,tax:0,...(st.swc||{})},e=eg(...ke
  ${row('매수 중개보수 · 등기',man((c.fee+c.etc)*1e4)+'원',`${feeTx(price)} + 등기·법무사 등`)}
  ${row('<b>매수 소요자금</b>',`<b>${eok(need)}</b>`,'','bd')}
  ${row('<b>③ 조달 필요 금액</b>',`<b>${eok(want)}</b>`,'매수 소요자금 − 순자기자본','bd')}
- ${want>0?row('대출 한도 (DSR·자금 기준)',eok(r.loan),`LTV ${eok(r.byLtv)} · 구간 ${eok(r.byCap)} · DSR ${eok(r.byDsr)} 중 가장 작은 값`):''}
+ ${want>0?`<tr><td colspan="2" style="padding-bottom:2px;border-bottom:0">대출 한도 (원리금균등 · 원금균등)<small>LTV ${eok(r.byLtv)} · 구간 ${eok(r.byCap)} · DSR 중 가장 작은 값</small></td></tr>`+row('　원리금균등',eok(r.loan),`　DSR ${eok(r.byDsr)} · ${BN[r.bind]} 적용`)+row('　원금균등',eok(r.loan2),`　DSR ${eok(r.byDsr2)} · ${BN[r.bind2]} 적용`):''}
  ${want>0?`<tr><td colspan="2" style="padding-bottom:2px;border-bottom:0">내 DSR (원리금균등 · 원금균등)<small>조달 필요 금액 기준 · 한도 ${Math.round(r.lim*100)}% · 심사 금리 ${(r.sr*100).toFixed(2)}%</small></td></tr>`+row('　원리금균등',`${(myDsr*100).toFixed(1)}%`,'　대출 한도를 계산한 방식')+row('　원금균등',`${(myDsrE*100).toFixed(1)}%`,'　전체 기간 연평균 원리금 기준'):''}
  ${want>0?`<tr><td colspan="2" style="padding-bottom:2px;border-bottom:0">월 상환액 (원리금균등 · 원금균등)<small>금리 ${d.rate}%, ${r.yrs}년</small></td></tr>`+row('　원리금균등',man(mon)+'원','　매달 같은 금액')+row('　원금균등',`첫 달 ${man(eq1)}원`,`　매달 줄어 마지막 달 ${man(eqN)}원`):''}</table>
  <p class="note" style="margin-top:8px">양도소득세는 보유·거주 기간과 취득가에 따라 크게 달라 직접 넣도록 했어요. 취득세는 살던 집을 먼저 팔아 1주택이 되는 경우 기준이에요. 중개보수는 상한 요율로 계산했고(부가세 별도), 이사·수리비는 빠져 있어요. 정확한 세액은 세무사에게 확인하세요.</p></div>`}
