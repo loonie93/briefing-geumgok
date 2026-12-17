@@ -633,7 +633,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797504739';
+const VER='1797505644';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,17);
@@ -1725,6 +1725,14 @@ const LSN=[['lim','대출 한도'],['rate','은행 금리'],['dsr','DSR·자금'
 function lsSel(k){st.lsec=k;save();const d=document.querySelector('.dsec[data-sec="loan"]');if(!d)return;d.dataset.lsv=k;d.querySelectorAll('[data-lsel]').forEach(b=>{if(b.closest('.lchips'))b.setAttribute('aria-pressed',String(b.dataset.lsel===k))})}
 const SECS=[['sum','요약'],['calc','산출 근거'],['loan','대출·갈아타기'],['trend','추이'],['trade','실거래']];
 /* 단지 정보 (K-apt 공동주택 정보·건축물대장). 자료가 있는 항목만 보여 준다 */
+/* 배정 초등학교: 단지 좌표가 들어가는 통학구역(한국교육시설안전원 공개 자료)으로 미리 판정해 둔 값 */
+const SCH={},SCHP={};
+function schKey(c){return c.L?[c.L,String(c.id).slice(('r'+c.L+'a').length)]:['cur',c.id]}
+function schBox(v,asof){const S=Array.isArray(v)?v:[v],m=S.length>1;
+ return `<details class="cinfo" open><summary>배정 초등학교</summary><dl><div><dt>${m?'공동통학구역':'통학구역'}</dt><dd><b>${S.map(esc).join('</b> · <b>')}</b>${m?'<br><span class="mute">주소에 따라 이 중 한 곳으로 배정돼요</span>':''}</dd></div></dl><p class="note">단지 위치 기준 참고용이에요. 동·입주 시기에 따라 다를 수 있으니 정확한 배정은 교육지원청에서 확인하세요. <a href="https://schoolzone.emac.kr" target="_blank" rel="noopener" style="font-weight:700">학구도안내서비스에서 확인 ›</a><br>자료: 한국교육시설안전원 초등학교 통학구역${asof?` (${asof.replace('-0','.').replace('-','.')} 기준)`:''}</p></details>`}
+function schHTML(c){const [f,i]=schKey(c),j=SCH[f],v=j&&j.c&&j.c[i];
+ if(j===undefined&&!SCHP[f])SCHP[f]=fetch('data/school/'+f+'.json?v='+VER).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{SCH[f]=d||null;const el=document.getElementById('schw');if(el&&el.dataset.c===c.id){const x=d&&d.c&&d.c[i];el.innerHTML=x?schBox(x,d.asof):''}});
+ return `<div id="schw" data-c="${esc(c.id)}">${v?schBox(v,j.asof):''}</div>`}
 function cinfoHTML(c){const i=c.inf||{},R=c.L&&REG[c.L],rows=[],tel=t=>{t=String(t).replace(/\D/g,'');const m=t.match(/^(02|0\d{2})(\d{3,4})(\d{4})$/);return m?`${m[1]}-${m[2]}-${m[3]}`:t};
  if(R&&c.jb)rows.push(['위치',`${esc(R.name)} ${esc(c.dg)} ${esc(c.jb)}`]);else if(c.road)rows.push(['위치',esc(c.road)]);
  rows.push(['건축물용도','공동주택 (아파트)']);
@@ -1792,6 +1800,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    <div class="cc" style="margin-top:14px"><div class="ct">적정 기준가 주간 추이<b class="num" id="fhv"></b></div><div class="fig" style="height:170px"><svg id="fh" role="img" aria-label="최근 12주 적정 기준가 변화"></svg></div><p>매주 토요일 기준으로, 그 시점까지의 실거래로 다시 계산한 값이에요.</p></div>
    ${drHTML(c,k)}
    ${cinfoHTML(c)}
+   ${schHTML(c)}
    <button class="btn cta" data-ask id="ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg>부리핑 상담(중개)의뢰</button></div>`;
   const wkChart=(()=>{if(!wk.length)return '';const ws=wk.slice(-12),W=340,H=170,L=42,R=10,T=18,B=26;const vs=ws.flatMap(x=>[x.lo,x.hi]).concat([e.lo,e.hi]);let y0=Math.min(...vs),y1=Math.max(...vs);const pd=Math.max((y1-y0)*.12,.1);y0-=pd;y1+=pd;
    const X=i=>L+(ws.length===1?.5:(i+.5)/ws.length)*(W-L-R),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);let h=`<rect x="${L}" y="${Y(e.hi)}" width="${W-L-R}" height="${Math.max(Y(e.lo)-Y(e.hi),2)}" fill="var(--band)" opacity=".7"/><line x1="${L}" x2="${W-R}" y1="${Y(e.base)}" y2="${Y(e.base)}" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4 3"/>`;
