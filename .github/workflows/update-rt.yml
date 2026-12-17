@@ -35,7 +35,7 @@ jobs:
         env:
           MOLIT_KEY: ${{ secrets.MOLIT_KEY }}
           KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
-        run: python3 scripts/update_rt.py ${{ github.event.inputs.months || '6' }} ${{ github.event.inputs.rebuild == 'true' && '--rebuild' || '' }} ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }}
+        run: python3 -u scripts/update_rt.py ${{ github.event.inputs.months || '6' }} ${{ github.event.inputs.rebuild == 'true' && '--rebuild' || '' }} ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }}
       - name: 한국부동산원 주간 매매가격지수 받기
         continue-on-error: true
         env:

@@ -140,6 +140,7 @@ class Quota(Exception):
 
 
 STOP = threading.Event()
+FAILS = [0]   # 연속 실패 횟수(스레드 사이 대략값이면 충분)
 FATAL = ('20', '21', '22', '30', '31', '32', '33')   # 접근 거부, 키 정지, 한도 초과, 미등록 키, 기한 만료, 미등록 IP, 서명 없음
 
 
@@ -159,10 +160,18 @@ def fetch(lawd, ym, key, fixture=None):
                 with urllib.request.urlopen(u, timeout=40) as r:
                     txt = r.read().decode('utf-8')
                 check(txt)
+                FAILS[0] = 0
                 break
             except Quota:
                 raise
-            except Exception:
+            except Exception as e:
+                # 하루 호출 한도를 넘기면 오류 XML 대신 HTTP 429 같은 응답이 오기도 한다. 그때 계속 다시 시도하면
+                # 몇 시간을 허비하고 받은 것도 저장하지 못하므로, 바로 멈추고 받은 데까지만 반영한다.
+                if isinstance(e, urllib.error.HTTPError) and e.code in (401, 403, 429):
+                    raise Quota(f'HTTP {e.code} (호출 한도 초과 또는 접근 거부)')
+                FAILS[0] += 1
+                if FAILS[0] >= 40:
+                    raise Quota(f'연속 {FAILS[0]}번 실패: {type(e).__name__} (호출 한도 초과로 보임)')
                 if attempt == 5:
                     raise
                 time.sleep(4 * (attempt + 1))
