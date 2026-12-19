@@ -355,7 +355,7 @@ body.det .bnav{display:none}
 .srow .val{grid-area:v;font-size:clamp(22px,3.4vw,28px);letter-spacing:-.02em;line-height:1.2}
 .srow .sub{grid-area:s;font-size:13px;color:var(--mute)}
 /* 관리자에게만: 적정 기준가 줄 아래 산출 근거 */
-.srow:has(+.admwhy){border-bottom:0;padding-bottom:2px}.admwhy{padding:0 0 10px;border-bottom:1px solid var(--line)}.admwhy .why{margin-top:0}.admwhy .why summary{min-height:32px;font-size:13.5px;color:#2563eb}.admtag{margin-left:6px;padding:1px 7px;border-radius:99px;background:#111;color:#fff;font-size:11px;font-weight:700}.admwhy table{font-size:13px}
+.srow:has(+.admwhy){border-bottom:0;padding-bottom:2px}.admwhy{padding:0 0 10px;border-bottom:1px solid var(--line)}.admwhy .why{margin-top:0}.admwhy .why summary{min-height:32px;font-size:13.5px;color:#2563eb}.admtag{margin-left:6px;padding:1px 7px;border-radius:99px;background:#111;color:#fff;font-size:11px;font-weight:700}.admwhy table{font-size:13px}.awh{margin:14px 0 4px;font-size:14px}.awt td{padding:6px 6px;white-space:nowrap}.awt small{font-size:11px}
 .grn{color:var(--mintk)}
 .mute{color:var(--mute);font-size:18px}
 .vline{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px;font-size:15px}
@@ -642,7 +642,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797672128';
+const VER='1797679717';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -1853,7 +1853,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    <tr><td>적극 매수가격 = 적정 구간 하단 · 적정 매수가격 = 기준가 · 최대 매수가격 = 적정 구간 상단</td><td class="num" colspan="2">${eok(e.neg)} / ${eok(e.rec)} / ${eok(e.maxb)}</td></tr></table>
    <ul><li>판정: 적정 하단 이하 <b>적극 매수 검토</b> → 기준가 이하 <b>매수 추천</b> → 최대 매수가격 이하 <b>협상 후 매수</b> → 그 초과 <b>매수 비추천</b>. 저층(1~3층)은 기준을 4% 낮춰 보고, 하단보다 2% 이상 싸면 급매 후보로 표시해요.</li><li>③의 변동률은 한국부동산원 주간아파트가격동향의 시군구 매매가격지수를 4주 전과 비교한 값이고, ±2%를 넘으면 ±2%까지만 반영해요.</li><li>시점 보정: 같은 평형의 연속 실거래로 월별 변동률을 구해, 거래일부터 오늘까지의 변동계수를 거래마다 곱했어요. 매수 기준이라 오른 만큼은 절반만, 내린 만큼은 전부 반영해요.</li></ul></details>`;
   body=`<div class="dsec" data-sec="sum"><div class="hero"><div class="k">${PL(c.id,k)} · ${A?A.w.slice(5).replace('-','/'):c.L?REG[c.L].asof.slice(5).replace('-','/'):'12/05'} 기준</div>${conf}
-   <div class="sum">${rowsS.map(([a,b,c2],ri)=>`<div class="srow"><span class="lab">${a}</span><span class="val">${b}</span><span class="sub">${c2}</span></div>${ri===1&&ADM?`<div class="admwhy">${why.replace('<summary>계산 근거 보기</summary>','<summary>산출 근거 보기 <span class="admtag">관리자 전용</span></summary>')}</div>`:''}`).join('')}</div>
+   <div class="sum">${rowsS.map(([a,b,c2],ri)=>`<div class="srow"><span class="lab">${a}</span><span class="val">${b}</span><span class="sub">${c2}</span></div>${ri===1&&ADM?`<div class="admwhy">${why.replace('<summary>계산 근거 보기</summary>','<summary>산출 근거 보기 <span class="admtag">관리자 전용</span></summary>').replace(/<\/details>\s*$/,askWkHTML(key,e)+'</details>')}</div>`:''}`).join('')}</div>
    ${guide}${urg}
    ${verdict}
    ${zone}${bri}
@@ -2576,6 +2576,14 @@ const admReq=async(method,path,body,pref)=>{await admFresh();const h=sbHd(true,b
 async function admAsk(key,v){try{if(v)await admReq('POST','/rest/v1/ask_overrides',{key,lo:v.lo,hi:v.hi,n:v.n,week:LAST_W,updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal');else await admReq('DELETE','/rest/v1/ask_overrides?key=eq.'+encodeURIComponent(key));
   if(v)AOV[key]={...v,week:LAST_W};else delete AOV[key];if(st.ua)delete st.ua[key];toast(v?'모든 이용자에게 적용했어요':'원래 값으로 돌렸어요');uaApply(key)}catch(e){toast(e.message)}}
 let ADL=[],ADC=[],ADB=[];
+/* 관리자: 요약의 산출 근거 안에 보여 주는 최근 4주 매물(텐) 호가. 맨 위가 최근 주 */
+function askWkHTML(key,e){const w=weeksA(key).slice(-4).reverse();if(!w.length)return `<h4 class="awh">최근 4주 매물 호가 (텐)</h4><p class="note" style="margin:4px 0 0">이 평형은 매물 호가 기록이 없어요.</p>`;
+ const used=e&&e.ask?e.ask.w:null,dd=(a,b)=>b==null||a===b?'':` <small class="${a>b?'red':'grn'}">${a>b?'▲':'▼'}${eok(Math.abs(a-b))}</small>`,lo=x=>x.tl>0?x.tl:x.lo,hi=x=>x.th>0?x.th:x.hi,z=w[0],
+ low=f=>{f=String(f||'').split('/')[0];return f==='저'||(/^\d+$/.test(f)&&+f<=3)};
+ return `<h4 class="awh">최근 4주 매물 호가 (텐)</h4><div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="tr awt"><tr style="color:var(--mute);font-size:12px;white-space:nowrap"><td>주</td><td>매물</td><td>최저</td><td>중앙</td><td>최고</td></tr>
+ ${w.map((x,i)=>{const p=w[i+1];return `<tr${x.w===used?' style="background:var(--panel)"':''}><td class="num">${x.w.slice(5).replace('-','/')}${x.w===used?' <small style="color:#2563eb;font-weight:700">반영</small>':''}</td><td class="num">${x.n?x.n+'건':'-'}</td><td class="num">${eok(lo(x))}${dd(lo(x),p?lo(p):null)}</td><td class="num">${x.m?eok(x.m):'-'}</td><td class="num">${eok(hi(x))}</td></tr>`}).join('')}</table></div>
+ ${(z.it||[]).length?`<p class="note" style="margin:8px 0 2px">${z.w.slice(5).replace('-','/')} 주 낮은 호가 순 (최대 5건)</p><table class="tr awt">${z.it.slice(0,5).map(x=>`<tr><td class="num"><b>${eok(x[0])}</b>${x[0]<lo(z)-1e-9?' <small class="mute">제외(이상치)</small>':low(x[2])?` <small class="mute">저층 → ${eok(x[0]/0.96)}</small>`:''}</td><td>${esc([x[1]?String(x[1]).replace(/동$/,'')+'동':'',x[2]?String(x[2]).replace(/층$/,'')+'층':'',x[3]||''].filter(Boolean).join(' · '))}</td></tr>`).join('')}</table>`:''}
+ <p class="note" style="margin:6px 0 0">최저·최고는 중앙값에서 20% 넘게 벗어난 호가를 뺀 값이에요. 그 주에 매물이 없으면 줄이 없어요.</p>`}
 /* 관리자: 매물(텐) 최저 호가로 적정 기준가를 낮춘 평형 목록. 5% 상한이 걸린 '확인 필요'를 맨 위에 */
 function askList(){return Object.keys(E).map(key=>({key,e:E[key]})).filter(x=>x.e&&x.e.ask).sort((a,b)=>(b.e.ask.cap-a.e.ask.cap)||(b.e.ask.cut/b.e.b0-a.e.ask.cut/a.e.b0))}
 function askSheet(){const L=askList(),row=x=>{const [id,k]=x.key.split('|'),c=byId(id),a=x.e.ask;return `<button type="button" data-askgo="${esc(x.key)}" style="display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;color:inherit;font:inherit">
@@ -3110,7 +3118,7 @@ document.addEventListener('click',ev=>{
     return `<h3 style="margin:16px 0 4px;font-size:16px">${Math.round(PYk(c.id+'|'+k))}평 <small style="color:var(--mute);font-weight:600">전용 ${AR[c.id+'|'+k]||k}㎡${e?` · 적정 ${eok(e.mid)}`:''}</small></h3><div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="tr wt"><tr style="color:var(--mute);font-size:12px;white-space:nowrap"><td>주</td><td>매물</td><td>최저</td><td>최고</td><td>최저 변동</td><td>최고 변동</td></tr>${s2.map((x,i)=>{const p=s2[i+1];return `<tr data-open="${c.id}" data-k="${k}" style="cursor:pointer"><td class="num">${x.w.slice(5).replace('-','/')}</td><td class="num">${x.n?x.n+'개':'-'}</td><td class="num red">${eok(x.lo)}</td><td class="num red">${eok(x.hi)}</td><td class="num">${dd(x.lo,p?p.lo:null)}</td><td class="num">${dd(x.hi,p?p.hi:null)}</td></tr>`}).join('')}</table></div>`}).join('');
    sheetBox(`<div class="osh"><b>주별 매물 호가</b><button data-ownc aria-label="닫기">✕</button></div><button class="btn ghost" data-adm style="margin:4px 0 8px">‹ 관리자 화면</button>
     <p class="osn" style="margin-top:0"><b>${esc(c.name)}</b> · 평형별 주간 기록</p>${secs||'<p class="note">이 단지는 주별 매물 호가 기록이 없어요.</p>'}
-    <p class="note">줄을 누르면 그 평형으로 이동하고, 추이 탭 아래에서 주별 그래프를 볼 수 있어요. 관리자에게만 보이고 적정 기준가 계산에는 쓰지 않아요.</p>`);return}
+    <p class="note">줄을 누르면 그 평형으로 이동하고, 추이 탭 아래에서 주별 그래프를 볼 수 있어요. 관리자에게만 보여요. 그 주 최저 호가가 실거래 계산값보다 낮으면 적정 기준가를 낮추는 데 써요.</p>`);return}
   if(g('data-admcalc')!=null&&CALCH){const c=byId(CALCH.key.split('|')[0]);sheetBox(`<div class="osh"><b>산출 근거 · 계산 근거</b><button data-ownc aria-label="닫기">✕</button></div><button class="btn ghost" data-adm style="margin:4px 0 8px">‹ 관리자 화면</button><p class="osn" style="margin-top:0"><b>${c?esc(c.name):''} ${Math.round(PYk(CALCH.key))}평</b></p><div class="dsec">${CALCH.calc}${CALCH.why.replace('<details class="why">','<details class="why" open>')}</div>`);{const[ci,ck]=CALCH.key.split('|'),ce=eg(ci,ck);if(ce)requestAnimationFrame(()=>{drawC1(ce);drawC2(ce,ck);drawC3(ce,ck);drawC4(ce)})}return}
   if(g('data-admout')!=null){admSet(null);$('ownsheet').hidden=true;toast('로그아웃했어요');renderAll();return}
   if((x=g('data-admokn'))!=null){const bt=T.closest('button');bt.disabled=true;(async()=>{try{await admFresh();await sbRpc('set_listing_urgent',{p_id:x,p_urgent:false},true);const r=ADL.find(q=>q.id===x);if(r)r.urgent=false;admDecide(x,true)}catch(e){bt.disabled=false;toast(e.message)}})();return}
