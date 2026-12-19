@@ -443,7 +443,8 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .cks{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:6px}.cks button{font-size:11px;padding:3px 6px}
 .cks button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .byb{display:block;margin-top:6px;font-size:13px;font-weight:700;color:#0f766e;letter-spacing:0}.ownreg.buy{background:#0f9d6e}.byb.sel{color:#1d4ed8}
-.swgo2{width:100%;margin:10px 0 4px}.srpb{display:block;grid-column:1/-1;width:100%;margin-top:2px;border:0;background:none;color:var(--mute);font-size:13px;text-align:left;padding:6px 2px;cursor:pointer}.srpb b{color:var(--chiponk);font-weight:700}.srs{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--panel);font-size:14px;line-height:1.6}.srh{margin:18px 0 4px;font-size:15px}.srh small{font-weight:500;color:var(--mute);font-size:12px;margin-left:4px}
+.swgo2{width:100%;margin:10px 0 4px}.mts{font-size:12px!important;color:var(--mute);font-weight:500}.mtb{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--panel);font-size:13.5px;line-height:1.7}.mtb>b{display:block;font-size:12.5px;color:var(--mute)}.mtb.ok>b{color:var(--chiponk)}.mtb.own>b{color:var(--hot)}
+.srpb{display:block;grid-column:1/-1;width:100%;margin-top:2px;border:0;background:none;color:var(--mute);font-size:13px;text-align:left;padding:6px 2px;cursor:pointer}.srpb b{color:var(--chiponk);font-weight:700}.srs{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--panel);font-size:14px;line-height:1.6}.srh{margin:18px 0 4px;font-size:15px}.srh small{font-weight:500;color:var(--mute);font-size:12px;margin-left:4px}
 .swpl{display:grid;grid-template-columns:1fr auto 1.25fr;gap:8px;align-items:center}.swpl small{display:block}.swpl b{display:block;font-size:16px}.swpl i{font-style:normal;color:var(--mute);font-size:18px}.swv{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--panel);font-weight:800;font-size:14.5px}
 .ldc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:6px}.ldc b{display:block;font-size:16px}.ldc small{color:var(--mute);font-size:12.5px}
 .ofl select{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:16px;font-weight:700;padding:11px 12px;min-height:46px;width:100%}
@@ -657,7 +658,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797692374';
+const VER='1797692955';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -2424,7 +2425,7 @@ async function buyLeadSend(){const key=BLK;if(!key)return;const[id,k]=key.split(
  if(!(p>0&&p<500))return bad('희망 매수가를 억 단위 숫자로 넣어 주세요. 예: 12.5');
  if(!v('bl-n'))return bad('이름을 넣어 주세요.');if(v('bl-t').replace(/\D/g,'').length<9)return bad('연락처를 확인해 주세요.');if(!$('bl-a').checked)return bad('개인정보 수집·이용에 동의해 주세요.');
  const b=document.querySelector('[data-buysend]');b.disabled=true;b.textContent='보내는 중…';
- const data={'상담 종류':'간편 매수 접수','이름':v('bl-n'),'연락처':v('bl-t'),'매수희망 단지(평형)':`${c?c.name:id} ${py}평`,'매수 희망가':eok(p),'입주 희망 시기':v('bl-w'),'단지ID':id,'평형키':k};
+ const data={'상담 종류':'간편 매수 접수','이름':v('bl-n'),'연락처':v('bl-t'),'매수희망 단지(평형)':`${c?c.name:id} ${py}평`,'매수 희망가':eok(p),'희망가(억)':String(p),'입주 희망 시기':v('bl-w'),'단지ID':id,'평형키':k};
  if(v('bl-d'))data['희망 동·층']=v('bl-d');if(e)data['접수 시점 적정 기준가']=`${eok(e.base)} (구간 ${eok(e.lo)}~${eok(e.hi)})`;
  try{await (SES()?uRpc:sbRpc)('submit_consult',{p:data});LBT[key]=(LBT[key]||0)+1;buyLeadDone(key,p)}
  catch(err){b.disabled=false;b.textContent='접수하기';bad(err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했어요. 잠시 후 다시 시도해 주세요.')}}
@@ -2492,7 +2493,7 @@ async function leadSend(){const key=LEADK;if(!key)return;const[id,k]=key.split('
  if(!(p>0&&p<500))return bad('희망 매도가를 억 단위 숫자로 넣어 주세요. 예: 12.5');
  if(!v('ld-n'))return bad('이름을 넣어 주세요.');if(v('ld-t').replace(/\D/g,'').length<9)return bad('연락처를 확인해 주세요.');if(!$('ld-a').checked)return bad('개인정보 수집·이용에 동의해 주세요.');
  const b=document.querySelector('[data-leadsend]');b.disabled=true;b.textContent='보내는 중…';
- const data={'상담 종류':'간편 매도 접수','이름':v('ld-n'),'연락처':v('ld-t'),'매도 단지(평형)':`${c?c.name:id} ${py}평`,'매도 희망가':eok(p),'매도 희망 시기':v('ld-w'),'단지ID':id,'평형키':k};
+ const data={'상담 종류':'간편 매도 접수','이름':v('ld-n'),'연락처':v('ld-t'),'매도 단지(평형)':`${c?c.name:id} ${py}평`,'매도 희망가':eok(p),'희망가(억)':String(p),'매도 희망 시기':v('ld-w'),'단지ID':id,'평형키':k};
  if(v('ld-d'))data['동·층']=v('ld-d');if(e)data['접수 시점 적정 기준가']=`${eok(e.base)} (구간 ${eok(e.lo)}~${eok(e.hi)})`;
  try{await (SES()?uRpc:sbRpc)('submit_consult',{p:data});LST[key]=(LST[key]||0)+1;leadDone(key,p)}   /* 로그인 없이도 접수된다 */
  catch(err){b.disabled=false;b.textContent='접수하기';bad(err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했어요. 잠시 후 다시 시도해 주세요.')}}
@@ -2737,6 +2738,28 @@ function askWkHTML(key,e){const w=weeksA(key).slice(-4).reverse();if(!w.length)r
  ${w.map((x,i)=>{const p=w[i+1];return `<tr${x.w===used?' style="background:var(--panel)"':''}><td class="num">${x.w.slice(5).replace('-','/')}${x.w===used?' <small style="color:#2563eb;font-weight:700">반영</small>':''}</td><td class="num">${x.n?x.n+'건':'-'}</td><td class="num">${eok(lo(x))}${dd(lo(x),p?lo(p):null)}</td><td class="num">${x.m?eok(x.m):'-'}</td><td class="num">${eok(hi(x))}</td></tr>`}).join('')}</table></div>
  ${(z.it||[]).length?`<p class="note" style="margin:8px 0 2px">${z.w.slice(5).replace('-','/')} 주 낮은 호가 순 (최대 5건)</p><table class="tr awt">${z.it.slice(0,5).map(x=>`<tr><td class="num"><b>${eok(x[0])}</b>${x[0]<lo(z)-1e-9?' <small class="mute">제외(이상치)</small>':low(x[2])?` <small class="mute">저층 → ${eok(x[0]/0.96)}</small>`:''}</td><td>${esc([x[1]?String(x[1]).replace(/동$/,'')+'동':'',x[2]?String(x[2]).replace(/층$/,'')+'층':'',x[3]||''].filter(Boolean).join(' · '))}</td></tr>`).join('')}</table>`:''}
  <p class="note" style="margin:6px 0 0">최저·최고는 중앙값에서 20% 넘게 벗어난 호가를 뺀 값이에요. 그 주에 매물이 없으면 줄이 없어요.</p>`}
+/* 관리자: 매수자 매칭 후보. 매수 접수(간편 매수 접수 + 매수 등록)마다 ① 부리핑에 등록된 매도 매물 ② 이번 주 텐 매물(공동중개 후보) 가운데 희망가 이하인 것을 보여 준다.
+   텐 매물은 추천 단지에 한해 평형별로 낮은 호가 8건까지만 저장돼 있다. 방문자에게는 보이지 않는다 */
+function matchList(){const num=t=>{t=String(t||'');const m=parseFloat(t.replace(/,/g,''));return isNaN(m)?0:/만/.test(t)&&!/억/.test(t)?m/1e4:m},out=[],pv=r=>Array.isArray(r.buyer_private)?r.buyer_private[0]||{}:r.buyer_private||{},lv=r=>Array.isArray(r.listing_private)?r.listing_private[0]||{}:r.listing_private||{},now=Date.now();
+ ADC.filter(c=>!c.done_at&&c.data&&c.data['상담 종류']==='간편 매수 접수'&&c.data['단지ID']).forEach(c=>{const d=c.data;out.push({src:'간편 접수',lab:d['매수희망 단지(평형)']||'',id:d['단지ID'],k:d['평형키'],p:+d['희망가(억)']||num(d['매수 희망가']),name:d['이름']||'',tel:d['연락처']||'',note:[d['희망 동·층'],d['입주 희망 시기']].filter(Boolean).join(' · '),at:c.created_at})});
+ ADB.filter(r=>r.status==='approved'&&Date.parse(r.expires_at)>now).forEach(r=>out.push({src:'매수 등록',id:r.complex_id,k:r.size_key,p:+r.price,name:pv(r).name||'',tel:pv(r).phone||'',note:[r.dong,r.ho,r.move_in].filter(Boolean).join(' · '),at:r.created_at}));
+ out.forEach(x=>{const key=x.id+'|'+x.k,w=weeksA(key),z=w.length?w[w.length-1]:null,it=z&&z.w===LAST_W?(z.it||[]):[];x.key=key;x.wk=it.length?z.w:null;x.n=it.length?(z.n||it.length):0;
+  x.ok=it.filter(t=>t[0]<=x.p+1e-9);x.near=it.filter(t=>t[0]>x.p+1e-9&&t[0]<=x.p*1.05);x.low=it.length?it[0][0]:null;
+  x.own=ADL.filter(l=>l.status==='approved'&&Date.parse(l.expires_at)>now&&l.complex_id===x.id&&l.size_key===x.k&&+l.price<=x.p*1.05).map(l=>({p:+l.price,dong:l.dong,ho:lv(l).ho,name:lv(l).owner_name,tel:lv(l).phone}))});
+ return out.sort((a,b)=>((b.own.length>0)-(a.own.length>0))||((b.ok.length>0)-(a.ok.length>0))||((b.near.length>0)-(a.near.length>0))||(a.at<b.at?1:-1))}
+function matchSheet(){const M=matchList(),tel=t=>`<a href="tel:${esc(t||'')}">${esc(t||'')}</a>`,it=t=>`<b class="num">${eok(t[0])}</b> ${esc([t[1]?String(t[1]).replace(/동$/,'')+'동':'',t[2]?String(t[2]).replace(/층$/,'')+'층':'',t[3]||''].filter(Boolean).join(' · '))}`,
+ card=x=>{const c=byId(x.id);return `<div class="adc"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b>${c?`${esc(c.name)} ${c.t[x.k]?Math.round(PYk(x.key))+'평':esc(x.k)}`:esc(x.lab||x.id+' '+x.k)}</b><small class="mts">${x.src}</small></div>
+  <div style="margin-top:2px">매수 희망 <b class="num">${eok(x.p)}</b> · ${esc(x.name)} ${tel(x.tel)}${x.note?`<br><small class="mts">${esc(x.note)}</small>`:''}</div>
+  ${x.own.length?`<div class="mtb own"><b>부리핑 등록 매물 ${x.own.length}건</b>${x.own.map(o=>`<div><b class="num">${eok(o.p)}</b> ${esc(o.dong||'')}동 ${esc(o.ho||'')}호 · ${esc(o.name||'')} ${tel(o.tel)}</div>`).join('')}</div>`:''}
+  ${x.ok.length?`<div class="mtb ok"><b>텐 매물 · 희망가 이하 ${x.ok.length}건</b>${x.ok.map(t=>`<div>${it(t)}</div>`).join('')}</div>`:''}
+  ${x.near.length?`<div class="mtb"><b>텐 매물 · 희망가보다 5% 이내로 높음 ${x.near.length}건</b>${x.near.map(t=>`<div>${it(t)} <small class="mts">+${((t[0]/x.p-1)*100).toFixed(1)}%</small></div>`).join('')}</div>`:''}
+  ${!x.own.length&&!x.ok.length&&!x.near.length?`<p class="osn" style="margin:6px 0 0">${x.low?`이번 주 텐 매물 ${x.n}건 · 최저 ${eok(x.low)} (희망가보다 ${((x.low/x.p-1)*100).toFixed(1)}% 높음)`:'이번 주 텐 매물 기록이 없어요 (추천 단지가 아니거나 매물 없음)'}</p>`:''}
+  <button type="button" class="btn ghost" data-askgo="${esc(x.key)}" style="margin-top:8px;min-height:36px;font-size:13px">단지 화면 열기</button></div>`};
+ sheetBox(`<div class="osh"><b>매수자 매칭 후보</b><button data-ownc aria-label="닫기">✕</button></div>
+ <p class="osn" style="margin:0 0 6px"><button data-adm style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">‹ 관리자 화면으로</button></p>
+ <p class="osn" style="margin:0 0 4px">매수 접수 ${M.length}명 · 텐 매물은 ${LAST_W.slice(5).replace('-','/')} 주 수집분(추천 단지, 평형별 낮은 호가 8건까지)이에요. 텐 매물은 공동중개 후보이니 사이트에 올리지 말고 전화로 안내하세요.</p>
+ ${M.length?M.map(card).join(''):'<p class="note">처리 전인 매수 접수가 없어요.</p>'}`)}
+document.addEventListener('click',ev=>{if(ADM&&ev.target.closest&&ev.target.closest('[data-admmatch]'))matchSheet()});
 /* 관리자: 매물(텐) 최저 호가로 적정 기준가를 낮춘 평형 목록. 5% 상한이 걸린 '확인 필요'를 맨 위에 */
 function askList(){return Object.keys(E).map(key=>({key,e:E[key]})).filter(x=>x.e&&x.e.ask).sort((a,b)=>(b.e.ask.cap-a.e.ask.cap)||(b.e.ask.cut/b.e.b0-a.e.ask.cut/a.e.b0))}
 function askSheet(){const L=askList(),row=x=>{const [id,k]=x.key.split('|'),c=byId(id),a=x.e.ask;return `<button type="button" data-askgo="${esc(x.key)}" style="display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;color:inherit;font:inherit">
@@ -2782,6 +2805,7 @@ async function admOpen(){if(!ADM){sheetBox(`<div class="osh"><b>관리자 로그
  ${CALCH?'':'<p class="osn">단지 화면을 연 뒤 들어오면 그 평형의 산출 근거·계산 근거를 볼 수 있어요.</p>'}
  ${admPushOn()?'<p class="osn">새 신청이 오면 이 기기로 알림을 보내요. <button data-admpush="1" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">시험 알림 다시 보내기</button> · <button data-admpush="0" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">끄기</button></p>':pushOK()?'<button class="btn" data-admpush="1" style="width:100%;margin-top:10px">승인 알림 받기</button>':`<p class="osn">${pushWhy()}.</p>`}
  <button class="btn ghost" data-admhist="1" style="width:100%;margin-top:10px">처리 내역 보기 (승인·반려·내림)</button>
+ ${(()=>{const M=matchList(),n=M.filter(x=>x.ok.length||x.own.length).length;return M.length?`<button class="btn ghost" data-admmatch style="width:100%;margin-top:8px">매수자 매칭 후보 (매수 ${M.length}명${n?` · <b class="red">맞는 매물 있음 ${n}</b>`:''})</button>`:''})()}
  ${(()=>{const L=askList(),n=L.filter(x=>x.e.ask.cap).length;return L.length?`<button class="btn ghost" data-admask style="width:100%;margin-top:8px">매물 가격 반영 목록 (${L.length}개${n?` · <b class="red">확인 필요 ${n}</b>`:''})</button>`:''})()}
  ${pairs.length?`<h4>가격이 맞는 매수·매도 ${pairs.length}건</h4>${pairs.map(pcard).join('')}`:''}
  <h4>상담(중개)의뢰 ${cq.length}건</h4>${cq.length?cq.map(ccard).join(''):'<p class="osn">새 상담(중개)의뢰가 없어요.</p>'}
