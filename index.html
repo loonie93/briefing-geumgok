@@ -642,7 +642,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797683684';
+const VER='1797684241';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -2013,7 +2013,8 @@ function drawTR(e){const s=$('trc');if(!s)return;const N=st.tyr||1,x0=T0-N*365.2
 /* 적정 시세와 실거래: 월별 적정 구간(상단·하단 선과 띠) + 실거래 점 + 월 거래량 막대 */
 function drawPB(e){const s=$('pb');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const N=st.pby||1,x1=T0+12*DAY,x0=T0-N*365.25*DAY,[id0,k0]=e.key.split('|'),c0=byId(id0);
  const bs=[];for(let t=x0;t<T0-15*DAY;t+=30.44*DAY){const x=c0&&engine(c0,k0,t);if(x)bs.push([t,x.lo,x.hi])}bs.push([T0,e.lo,e.hi]);
- const tr=e.raw.filter(r=>tOf(r.d)>=x0&&!r.out);
+ /* 점·거래량에 쓰는 실거래: '특수거래 제외(out)'는 지금 시세 기준이라 계산 기간(최근 1~2년) 안에서만 적용한다. 그보다 오래된 거래는 가격대가 달라 전부 걸러지므로, 직거래만 빼고 모두 찍는다 */
+ const allDr=e.raw.every(r=>r.dr),tr=e.raw.filter(r=>tOf(r.d)>=x0&&(r.inW?!r.out:allDr||!r.dr));
  const vals=[...bs.flatMap(b=>[b[1],b[2]]),...tr.map(r=>r.p)];if(!vals.length)return none(s,`최근 ${N}년 자료가 없습니다`);
  let y0=Math.min(...vals),y1=Math.max(...vals);const pd=(y1-y0)*.12||.3;y0-=pd;y1+=pd;
  const L=46,R=10,T=10,VB=46,B=22,ph=H-T-B-VB-8,X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>T+(1-(v-y0)/(y1-y0))*ph;let h='';
