@@ -578,6 +578,12 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
 .dlf .btn{width:100%}
 #cfmsg{margin:0 18px;font-size:14px}
 @media(max-width:520px){.kbg,.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.fg{grid-template-columns:minmax(0,1fr)}}
+
+/* 칩 공통 모양(2026-12 개편): 테두리 없이 연한 바탕, 선택은 파란 바탕 + 파란 글자. 홈 브리핑 세 칸·순위 탭의 선택 표시도 파란 테두리로 맞춘다 */
+:root{--chip:light-dark(#f1f3f5,#1c201e);--chipk:light-dark(#4b5563,#b6beb9);--chipon:light-dark(#d3e2ff,#1e3a6e);--chiponk:light-dark(#1746c8,#b9d2ff);--selb:light-dark(#2563eb,#6ea0ff);--selbg:light-dark(#f4f8ff,#131d33)}
+.ahf button,.brc button,.cdf,.chip,.cks button,.hb-c button,.lchips button,.mmc button,.oseg button,.yrs button,.fb,.albtn{border-color:transparent!important;background:var(--chip)!important;color:var(--chipk)!important;box-shadow:none!important}
+.ahf button[aria-pressed=true],.brc button[aria-pressed=true],.cdf[aria-pressed=true],.chip[aria-pressed=true],.cks button[aria-pressed=true],.hb-c button[aria-pressed=true],.lchips button[aria-pressed=true],.mmc button[aria-pressed=true],.oseg button[aria-pressed=true],.yrs button[aria-pressed=true],.fb.on,.albtn.on{background:var(--chipon)!important;color:var(--chiponk)!important}
+.bft button[aria-pressed=true],.htl button.on{border-color:var(--selb)!important;box-shadow:inset 0 0 0 1px var(--selb)!important;background:var(--selbg)!important}
 </style>
 
 <nav class="bnav" aria-label="메뉴"><i class="ind" aria-hidden="true"></i>
@@ -642,7 +648,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797684876';
+const VER='1797686078';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
