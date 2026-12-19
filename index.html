@@ -76,6 +76,7 @@ button{cursor:pointer}
  .mcta{display:block;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
  .mcta .btn{width:100%;min-height:50px;font-size:16px;border-radius:12px}
 .mcta .btn{background:linear-gradient(90deg,#2563eb,#10a37f)!important;color:#fff!important;border:0!important;border-radius:99px!important;font-weight:800;box-shadow:0 6px 16px rgba(37,99,235,.25)}.mcta{border-top:0!important;background:linear-gradient(to top,var(--bg) 70%,transparent)!important}
+.mcta{transition:transform .22s ease,opacity .22s ease}.mcta.off{transform:translateY(110%);opacity:0;pointer-events:none}
  .wt td{font-size:13px;padding:7px 2px}
  .kbg input{padding:10px 8px}
 }
@@ -681,7 +682,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797699288';
+const VER='1797699555';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -3433,6 +3434,9 @@ document.addEventListener('input',cgIn);document.addEventListener('change',cgIn)
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-cgput]');if(!b||!st.det)return;const v=+b.dataset.cgput||0,key=lkey(st.det.id,st.det.k);st.swc={...(st.swc||{}),tax:v};save();const i=document.querySelector('[data-swc="tax"]');if(i)i.value=v||'';if($('swcbox'))$('swcbox').innerHTML=swcResult(key);$('ownsheet').hidden=true;toast(`양도소득세 ${man(v)}원을 넣었어요`)});
 document.addEventListener('click',ev=>{if(!ev.target.closest('[data-cgopen]')||!st.det)return;sheetBox(`<div class="osh"><b>양도소득세 계산기</b><button data-ownc aria-label="닫기">✕</button></div>${cgHTML()}`)});
 document.addEventListener('toggle',ev=>{if(ev.target&&ev.target.id==='cgw')st.cgo=ev.target.open?1:0},true);
+/* 하단 상담 버튼: '부리핑에 맡기기' 카드가 화면에 보이는 동안은 숨긴다(접수 버튼이 겹치지 않게) */
+function mctaSync(){const m=document.querySelector('.mcta');if(!m)return;const k=document.querySelector('.sumk');let hide=false;if(k&&k.offsetParent!==null){const r=k.getBoundingClientRect();hide=r.bottom>70&&r.top<innerHeight-30}m.classList.toggle('off',hide)}
+addEventListener('scroll',mctaSync,{passive:true});addEventListener('resize',mctaSync);document.addEventListener('click',()=>setTimeout(mctaSync,60),true);setInterval(mctaSync,500);
 /* 매수 전략: 직접 누른 경우만 기억(1 펼침, 0 접음). 안 눌렀으면 비교할 가격이 있을 때만 펼친다 */
 document.addEventListener('click',ev=>{const sm=ev.target.closest&&ev.target.closest('#zbd>summary');if(sm)setTimeout(()=>{st.zo2=sm.parentNode.open?1:0;save()},0)},true);
 
