@@ -40,7 +40,14 @@ def main():
         assert all(len(x) == 3 for x in it) and len(it) == min(8, int(n)) and float(lo) == float(it[0][0]), l
         cs += round(float(lo) * 100) + round(float(hi) * 100) + int(n); nt += int(n)
         for x in it: cs += round(float(x[0]) * 100); ni += 1
-        W[key] = "{w:'%s',lo:%s,hi:%s,n:%s,m:%s%s,it:[%s]}" % (a.week, lo, hi, n, m, trim, ','.join("[%s,'%s','%s','']" % (x[0], x[1], x[2]) for x in it))
+        # 매물 상세(동·층·호가 목록)는 사이트 파일에 남기지 않는다. 적정 기준가 보정에 쓰는 두 숫자만 적는다:
+        # r1 = 가장 낮은 호가, r2 = 두 번째로 낮은 호가. 저층(1~3층·'저')은 ÷0.96 으로 일반층 값으로 환산하고, 걸러낸 최저(tl)보다 싼 이상치는 뺀다
+        fl0 = lambda f: f.split('/')[0]
+        lowf = lambda f: fl0(f) == '저' or (fl0(f).isdigit() and int(fl0(f)) <= 3)
+        base = float(h[4]) if len(h) == 6 else float(lo)
+        refs = sorted((float(x[0]) / 0.96 if lowf(x[2]) else float(x[0])) for x in it if float(x[0]) >= base - 1e-9) or [base]
+        fmt = lambda v: ('%.3f' % v).rstrip('0').rstrip('.')
+        W[key] = "{w:'%s',lo:%s,hi:%s,n:%s,m:%s%s,r1:%s%s}" % (a.week, lo, hi, n, m, trim, fmt(refs[0]), ',r2:' + fmt(refs[1]) if len(refs) > 1 else '')
     got = (len(W), cs, ni, nt); print('매물', got)
     if a.check:
         want = tuple(int(x) for x in a.check.split(','))
