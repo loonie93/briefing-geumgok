@@ -680,7 +680,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797697644';
+const VER='1797699094';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -1899,7 +1899,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
   const urg=j0&&j0.urg?`<div class="urg"><b>급매 후보</b> ${L[0].own?'소유자 등록 매물':'넣은 가격'} ${eok(lo)}가 ${L[0].fl==='low'?'저층 보정한 ':''}적정 하단 ${eok(j0.lo)}보다 <b>${eok(j0.gap)}</b> (${(j0.gap/j0.lo*100).toFixed(1)}%) 낮아요. 적정 하단보다 2% 이상 낮은 매물을 급매 후보로 표시해요.</div>`:'';
   const conf=`<details class="conf ${({높음:'h',보통:'m',낮음:'l'})[e.conf]}"><summary>표본 신뢰도 <b>${e.conf}</b></summary><p>${e.confWhy.join(' · ')}</p></details>`;
   const zone=(()=>{const sp=Math.max(e.maxb-e.lo,.3),x0=Math.min(e.lo,lo??1e9)-sp*.45,x1=Math.max(e.maxb,lo??0)+sp*.45,P=v=>((v-x0)/(x1-x0)*100),bs=[x0,e.lo,e.base,e.maxb,x1],cl=['g','b','y','r'],nm=['적극 매수 검토','매수 추천','협상 후 매수','매수 비추천'],rg=[`${eok(e.lo)} 이하`,`~ ${eok(e.base)} (적정 매수가격)`,`~ ${eok(e.maxb)} (최대 매수가격)`,`${eok(e.maxb)} 초과`],cur=lo==null?-1:lo<=e.lo?0:lo<=e.base?1:lo<=e.maxb?2:3;
-   return `<details class="zb zbd" id="zbd"${st.zo?' open':''}><summary class="zh">가격 구간별 매수 전략<span class="zmore" aria-hidden="true"></span></summary><div class="zw">${lo!=null?`<div class="zm" style="left:${P(lo).toFixed(1)}%"><span>${L[0]&&L[0].own?'소유자 매물':'본 가격'} ${eok(lo)}</span></div>`:''}<div class="zt">${cl.map((c,i)=>`<i class="z${c}" style="width:${(P(bs[i+1])-P(bs[i])).toFixed(2)}%"></i>`).join('')}</div></div>
+   return `<details class="zb zbd" id="zbd"${st.zo2===1||(lo!=null&&st.zo2!==0)?' open':''}><summary class="zh">가격 구간별 매수 전략<span class="zmore" aria-hidden="true"></span></summary><div class="zw">${lo!=null?`<div class="zm" style="left:${P(lo).toFixed(1)}%"><span>${L[0]&&L[0].own?'소유자 매물':'본 가격'} ${eok(lo)}</span></div>`:''}<div class="zt">${cl.map((c,i)=>`<i class="z${c}" style="width:${(P(bs[i+1])-P(bs[i])).toFixed(2)}%"></i>`).join('')}</div></div>
    <div class="zl">${cl.map((c,i)=>`<span class="${i===cur?'on':''}"><i class="z${c}"></i><b>${nm[i]}</b><small class="num">${rg[i]}</small></span>`).join('')}</div></details>`})();
   const r0=lastT(e),bri=(()=>{const d=lo!=null&&r0?lo/r0.p-1:null,t=[];
    if(d!=null)t.push(`${L[0].own?'소유자 등록 매물':'넣은 가격'} <b>${eok(lo)}</b>는 최근 실거래가 ${eok(r0.p)}(${r0.d.slice(2).replace(/-/g,'.')}, ${r0.f}층)${Math.abs(d)<.0005?'와 같아요.':`보다 <b class="${d>0?'red':'grn'}">${pct(d)}</b> ${d>0?'높아요':'낮아요'}.`}`);else if(r0)t.push(`최근 실거래가는 ${eok(r0.p)}(${r0.d.slice(2).replace(/-/g,'.')}, ${r0.f}층)예요.`);
@@ -3432,7 +3432,8 @@ document.addEventListener('input',cgIn);document.addEventListener('change',cgIn)
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-cgput]');if(!b||!st.det)return;const v=+b.dataset.cgput||0,key=lkey(st.det.id,st.det.k);st.swc={...(st.swc||{}),tax:v};save();const i=document.querySelector('[data-swc="tax"]');if(i)i.value=v||'';if($('swcbox'))$('swcbox').innerHTML=swcResult(key);$('ownsheet').hidden=true;toast(`양도소득세 ${man(v)}원을 넣었어요`)});
 document.addEventListener('click',ev=>{if(!ev.target.closest('[data-cgopen]')||!st.det)return;sheetBox(`<div class="osh"><b>양도소득세 계산기</b><button data-ownc aria-label="닫기">✕</button></div>${cgHTML()}`)});
 document.addEventListener('toggle',ev=>{if(ev.target&&ev.target.id==='cgw')st.cgo=ev.target.open?1:0},true);
-document.addEventListener('toggle',ev=>{if(ev.target&&ev.target.id==='zbd'){st.zo=ev.target.open?1:0;save()}},true);
+/* 매수 전략: 직접 누른 경우만 기억(1 펼침, 0 접음). 안 눌렀으면 비교할 가격이 있을 때만 펼친다 */
+document.addEventListener('click',ev=>{const sm=ev.target.closest&&ev.target.closest('#zbd>summary');if(sm)setTimeout(()=>{st.zo2=sm.parentNode.open?1:0;save()},0)},true);
 
 document.addEventListener('input',ev=>{if(ev.target.id==='cq'){st.cq=ev.target.value;const l=$('cpl');if(l)l.innerHTML=cmpPicks(st.cq)}});
 document.addEventListener('change',ev=>{if(ev.target.id==='cash')renderBudget();const cs=ev.target.dataset&&ev.target.dataset.cs;if(cs!=null){const x=st.cmp[+cs];if(ev.target.dataset.ct==='id'){x.id=ev.target.value;x.k=Object.keys(byId(x.id).t)[0]}else x.k=ev.target.value;save();renderCmp()}});
