@@ -642,7 +642,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797684241';
+const VER='1797684368';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -1305,6 +1305,8 @@ const eok=v=>v==null||isNaN(v)?'-':(Math.round(v*100)/100).toFixed(2).replace(/0
 const man=v=>Math.round(v).toLocaleString()+'만';
 const pct=(v,d=1)=>v==null?'-':(v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(d)+'%';
 const lastT=e=>e.raw.find(r=>!r.out)||e.raw[0];
+/* 그래프·기간 비교에 쓰는 실거래. '특수거래 제외(out)'는 지금 시세 기준이라 계산 기간(최근 1~2년) 안에서만 적용하고, 그보다 오래된 거래는 직거래만 뺀다(가격대가 달라 거의 다 걸러지기 때문) */
+const shownT=e=>{const allDr=e.raw.every(r=>r.dr);return e.raw.filter(r=>r.inW?!r.out:allDr||!r.dr)};
 const short=n=>n.replace('청솔마을','청솔 ');
 const H='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/></svg>';
 const H0='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/></svg>';
@@ -2014,7 +2016,7 @@ function drawTR(e){const s=$('trc');if(!s)return;const N=st.tyr||1,x0=T0-N*365.2
 function drawPB(e){const s=$('pb');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const N=st.pby||1,x1=T0+12*DAY,x0=T0-N*365.25*DAY,[id0,k0]=e.key.split('|'),c0=byId(id0);
  const bs=[];for(let t=x0;t<T0-15*DAY;t+=30.44*DAY){const x=c0&&engine(c0,k0,t);if(x)bs.push([t,x.lo,x.hi])}bs.push([T0,e.lo,e.hi]);
  /* 점·거래량에 쓰는 실거래: '특수거래 제외(out)'는 지금 시세 기준이라 계산 기간(최근 1~2년) 안에서만 적용한다. 그보다 오래된 거래는 가격대가 달라 전부 걸러지므로, 직거래만 빼고 모두 찍는다 */
- const allDr=e.raw.every(r=>r.dr),tr=e.raw.filter(r=>tOf(r.d)>=x0&&(r.inW?!r.out:allDr||!r.dr));
+ const tr=shownT(e).filter(r=>tOf(r.d)>=x0);
  const vals=[...bs.flatMap(b=>[b[1],b[2]]),...tr.map(r=>r.p)];if(!vals.length)return none(s,`최근 ${N}년 자료가 없습니다`);
  let y0=Math.min(...vals),y1=Math.max(...vals);const pd=(y1-y0)*.12||.3;y0-=pd;y1+=pd;
  const L=46,R=10,T=10,VB=46,B=22,ph=H-T-B-VB-8,X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>T+(1-(v-y0)/(y1-y0))*ph;let h='';
@@ -2262,7 +2264,7 @@ function homeData(k){if(HDC[k])return HDC[k];const R=REG[k];if(!R)return null;co
  const SC={};o.stat=rg=>{if(SC[rg])return SC[rg];const now=[],prev=[];R.list.forEach(c=>{if(rg&&c.dg!==rg)return;Object.keys(c.t).forEach(k2=>{const py=PYk(c.id+'|'+k2);c.t[k2].forEach(t=>{const age=(t1-tOf(t[0]))/DAY,v=(t[1]<=3?t[2]/.96:t[2])/py*1e4;if(age<=92)now.push(v);else if(age<=184)prev.push(v)})})});
   return SC[rg]={n:now.length,ppy:md(now),chg:now.length>=5&&prev.length>=5?md(now)/md(prev)-1:null}};
  /* 상대적 저평가 후보: 같은 동의 비슷한 평형보다 2~3년 새 덜 오른 평형. 1년 거래 6건 이상만 */
- const base=[];R.list.forEach(c=>Object.keys(c.t).forEach(k2=>{const e=eg(c.id,k2);if(!e)return;const now=e.raw.filter(r=>r.age<=365&&!r.out).map(r=>r.adj),past=e.raw.filter(r=>r.age>730&&r.age<=1096&&!r.out).map(r=>r.adj);if(now.length<6||past.length<3)return;
+ const base=[];R.list.forEach(c=>Object.keys(c.t).forEach(k2=>{const e=eg(c.id,k2);if(!e)return;const now=e.raw.filter(r=>r.age<=365&&!r.out).map(r=>r.adj),past=shownT(e).filter(r=>r.age>730&&r.age<=1096).map(r=>r.adj);if(now.length<6||past.length<3)return;
   base.push({c,k:k2,py:PYk(c.id+'|'+k2),rg:c.dg,g:md(now)/md(past)-1})}));
  o.under=[];base.forEach(x=>{const near=p=>base.filter(y=>y.c!==x.c&&Math.abs(y.py/x.py-1)<=p);let peers=near(.25).filter(y=>y.rg===x.rg);if(peers.length<3)peers=near(.15);if(peers.length<3)return;
   const pg=md(peers.map(y=>y.g)),d=(1+x.g)/(1+pg)-1;if(d<=-.05)o.under.push({...x,pg,n:peers.length,d})});o.under.sort((x,y)=>x.d-y.d);
@@ -2904,7 +2906,7 @@ const HYR=()=>RGX&&RGX.hist>=60?5:3,YRS=()=>HYR()>=5?[1,2,3,5]:[1,2,3];
 const mmode=()=>['p','c','y','n'].includes(st.mm)?st.mm:'p',mmon=()=>st.mmm>=1&&st.mmm<=MMAX?Math.round(st.mmm):12,mAgo=m=>m%12===0?`${m/12}년 전`:m>12?`${Math.floor(m/12)}년 ${m%12}개월 전`:`${m}개월 전`,mBase=m=>{const d=new Date(+TODAY);d.setMonth(d.getMonth()-m);return `${String(d.getFullYear()).slice(2)}년 ${d.getMonth()+1}월`};
 function chgOf(e,m){const md=a=>{a=a.slice().sort((x,y)=>x-y);const n=a.length;return n?n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2:null};
  /* 그 시점 앞뒤(최대 3개월) 실거래 중앙값 → 최근 실거래 중앙값. 층 보정가 기준, 특수거래 제외 */
- const ok=e.raw.filter(r=>!r.out),ctr=m*30.44,hw=Math.min(91,ctr/2),then=ok.filter(r=>Math.abs(r.age-ctr)<=hw).map(r=>r.adj),now=ok.filter(r=>r.age<=Math.min(183,ctr-hw)).map(r=>r.adj);
+ const ok=shownT(e),ctr=m*30.44,hw=Math.min(91,ctr/2),then=ok.filter(r=>Math.abs(r.age-ctr)<=hw).map(r=>r.adj),now=ok.filter(r=>r.age<=Math.min(183,ctr-hw)).map(r=>r.adj);
  return now.length&&then.length?md(now)/md(then)-1:null}
 const mapNm=n=>short(n).replace(/마을/g,'').replace(/아파트$/,'').replace(/\((\d+단지)\)/g,'$1').replace(/[()]/g,' ').replace(/\s+/g,' ').trim();
 function mapCard(c,pk){const e=pk.e,mo=mmode(),py=PYk(c.id+'|'+pk.k),hd=`<span class="h" style="background:#2563eb"><em>${esc(mapNm(c.name))}</em><small>${Math.round(py)}평</small></span>`,tl='<span class="t" style="--tc:#2563eb"></span>',lt=lastT(e);
