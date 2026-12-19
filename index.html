@@ -640,7 +640,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797662958';
+const VER='1797663292';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -1835,7 +1835,6 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    if(d!=null)t.push(`${L[0].own?'소유자 등록 매물':'넣은 가격'} <b>${eok(lo)}</b>는 최근 실거래가 ${eok(r0.p)}(${r0.d.slice(2).replace(/-/g,'.')}, ${r0.f}층)${Math.abs(d)<.0005?'와 같아요.':`보다 <b class="${d>0?'red':'grn'}">${pct(d)}</b> ${d>0?'높아요':'낮아요'}.`}`);else if(r0)t.push(`최근 실거래가는 ${eok(r0.p)}(${r0.d.slice(2).replace(/-/g,'.')}, ${r0.f}층)예요.`);
    t.push(`최근 1년 실거래 ${e.n}건으로 본 적정 매수 검토 범위는 <b>${eok(e.lo)}~${eok(e.hi)}</b>, 적정 매수가격은 <b>${eok(e.rec)}</b>예요.`);
    if(e.gx&&e.gx.raw!=null)t.push(`${esc(ixShort(e.gx.nm))} 아파트값은 최근 4주 <b>${pct(e.gx.raw,2)}</b> 움직였어요(한국부동산원 주간 지수).`);
-   if(e.ask)t.push(`지금 나와 있는 매물이 실거래로 계산한 값보다 낮아, 적정 기준가를 <b>${man(e.ask.cut*1e4)}</b> 낮춰 잡았어요.`);
    if(j0)t.push(j0.c==='g'||j0.c==='b'?`이 가격은 적정 기준가 이하라 <b>${j0.v}</b> 구간이에요.`:j0.c==='y'?`이 가격은 적정 상단 안쪽이라 <b>${eok(e.neg)}</b>부터 협상해 볼 만해요.`:`이 가격은 적정 구간을 넘어 <b>${j0.v}</b> 구간이에요. ${eok(e.maxb)} 아래로 내려오는지 지켜보세요.`);
    return `<div class="bri"><div class="zh">부리핑 가격 브리핑</div><p>${t.join(' ')}</p><div class="brf"><span>분석 신뢰도</span><b>${e.conf} · 1년 거래 ${e.n}건</b></div></div>`})();
   const ex=x=>e.parts.find(p=>p[0]===x)?Math.round(W3[x]/e.sw*100)+'%':'제외';
@@ -2575,6 +2574,15 @@ const admReq=async(method,path,body,pref)=>{await admFresh();const h=sbHd(true,b
 async function admAsk(key,v){try{if(v)await admReq('POST','/rest/v1/ask_overrides',{key,lo:v.lo,hi:v.hi,n:v.n,week:LAST_W,updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal');else await admReq('DELETE','/rest/v1/ask_overrides?key=eq.'+encodeURIComponent(key));
   if(v)AOV[key]={...v,week:LAST_W};else delete AOV[key];if(st.ua)delete st.ua[key];toast(v?'모든 이용자에게 적용했어요':'원래 값으로 돌렸어요');uaApply(key)}catch(e){toast(e.message)}}
 let ADL=[],ADC=[],ADB=[];
+/* 관리자: 매물(텐) 최저 호가로 적정 기준가를 낮춘 평형 목록. 5% 상한이 걸린 '확인 필요'를 맨 위에 */
+function askList(){return Object.keys(E).map(key=>({key,e:E[key]})).filter(x=>x.e&&x.e.ask).sort((a,b)=>(b.e.ask.cap-a.e.ask.cap)||(b.e.ask.cut/b.e.b0-a.e.ask.cut/a.e.b0))}
+function askSheet(){const L=askList(),row=x=>{const [id,k]=x.key.split('|'),c=byId(id),a=x.e.ask;return `<button type="button" data-askgo="${esc(x.key)}" style="display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;color:inherit;font:inherit">
+  <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b>${esc(c?c.name:id)} ${Math.round(PYk(x.key))}평${a.cap?' <span class="red" style="font-size:12px">확인 필요</span>':''}</b><span class="num" style="font-weight:800;color:#2563eb">−${(a.cut/x.e.b0*100).toFixed(1)}%</span></div>
+  <div style="font-size:13px;color:var(--mute);margin-top:2px;white-space:normal;font-variant-numeric:tabular-nums">${eok(x.e.b0)} → <b style="color:var(--ink,#111)">${eok(x.e.base)}</b> (−${man(a.cut*1e4)}) · 매물 ${a.n}건 · ${a.step===2?'두 번째 호가':'최저 호가'}${a.cap?' · 5% 상한':''}</div></button>`};
+ sheetBox(`<div class="osh"><b>매물 가격 반영 목록</b><button data-ownc aria-label="닫기">✕</button></div>
+ <p class="osn" style="margin:0 0 6px"><button data-adm style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">‹ 관리자 화면으로</button></p>
+ <p class="osn" style="margin:0 0 4px">${L.length?`${L[0].e.ask.w.slice(5).replace('-','/')} 주 매물 기준 · ${L.length}개 평형. 최저 호가가 실거래 계산값보다 낮아 차이의 ${Math.round(ASKW*100)}%만큼 낮춘 곳이에요. 누르면 그 단지로 가요.`:'이번 주에 조정된 평형이 없어요.'}</p>${L.map(row).join('')}`)}
+document.addEventListener('click',ev=>{if(!ADM)return;if(ev.target.closest('[data-admask]')){askSheet();return}const b=ev.target.closest('[data-askgo]');if(b){const [id,k]=b.dataset.askgo.split('|');$('ownsheet').hidden=true;go('#d-'+id+'-'+k)}});
 async function admOpen(){if(!ADM){sheetBox(`<div class="osh"><b>관리자 로그인</b><button data-ownc aria-label="닫기">✕</button></div>
   <label class="ofl">이메일<input id="ad-e" type="email" autocomplete="username" autocapitalize="off"></label><label class="ofl">비밀번호<input id="ad-p" type="password" autocomplete="current-password"></label>
   <button class="btn" data-admlogin style="width:100%;margin-top:14px">로그인</button>`);return}
@@ -2611,6 +2619,7 @@ async function admOpen(){if(!ADM){sheetBox(`<div class="osh"><b>관리자 로그
  ${CALCH?'':'<p class="osn">단지 화면을 연 뒤 들어오면 그 평형의 산출 근거·계산 근거를 볼 수 있어요.</p>'}
  ${admPushOn()?'<p class="osn">새 신청이 오면 이 기기로 알림을 보내요. <button data-admpush="1" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">시험 알림 다시 보내기</button> · <button data-admpush="0" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">끄기</button></p>':pushOK()?'<button class="btn" data-admpush="1" style="width:100%;margin-top:10px">승인 알림 받기</button>':`<p class="osn">${pushWhy()}.</p>`}
  <button class="btn ghost" data-admhist="1" style="width:100%;margin-top:10px">처리 내역 보기 (승인·반려·내림)</button>
+ ${(()=>{const L=askList(),n=L.filter(x=>x.e.ask.cap).length;return L.length?`<button class="btn ghost" data-admask style="width:100%;margin-top:8px">매물 가격 반영 목록 (${L.length}개${n?` · <b class="red">확인 필요 ${n}</b>`:''})</button>`:''})()}
  ${pairs.length?`<h4>가격이 맞는 매수·매도 ${pairs.length}건</h4>${pairs.map(pcard).join('')}`:''}
  <h4>상담(중개)의뢰 ${cq.length}건</h4>${cq.length?cq.map(ccard).join(''):'<p class="osn">새 상담(중개)의뢰가 없어요.</p>'}
  ${cd.length?`<details style="margin-top:10px"><summary class="osn" style="cursor:pointer">처리한 문의 ${cd.length}건 (1년 뒤 자동 삭제)</summary>${cd.map(ccard).join('')}</details>`:''}
