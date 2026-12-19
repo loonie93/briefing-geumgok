@@ -444,7 +444,7 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .cks button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .byb{display:block;margin-top:6px;font-size:13px;font-weight:700;color:#0f766e;letter-spacing:0}.ownreg.buy{background:#0f9d6e}.byb.sel{color:#1d4ed8}
 .swgo2{width:100%;margin:10px 0 4px}.tenl{font-size:13.5px;font-weight:700;color:var(--chiponk)}.mts{font-size:12px!important;color:var(--mute);font-weight:500}.mtb{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--panel);font-size:13.5px;line-height:1.7}.mtb>b{display:block;font-size:12.5px;color:var(--mute)}.mtb.ok>b{color:var(--chiponk)}.mtb.own>b{color:var(--hot)}
-.srpb{display:block;grid-column:1/-1;width:100%;margin-top:2px;border:0;background:none;color:var(--mute);font-size:13px;text-align:left;padding:6px 2px;cursor:pointer}.srpb b{color:var(--chiponk);font-weight:700}.srs{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--panel);font-size:14px;line-height:1.6}.srh{margin:18px 0 4px;font-size:15px}.srh small{font-weight:500;color:var(--mute);font-size:12px;margin-left:4px}
+.akn{grid-column:1/-1;margin:2px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute);font-weight:400;letter-spacing:0}.srpb{display:block;grid-column:1/-1;width:100%;margin-top:2px;border:0;background:none;color:var(--mute);font-size:13px;text-align:left;padding:6px 2px;cursor:pointer}.srpb b{color:var(--chiponk);font-weight:700}.srs{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--panel);font-size:14px;line-height:1.6}.srh{margin:18px 0 4px;font-size:15px}.srh small{font-weight:500;color:var(--mute);font-size:12px;margin-left:4px}
 .swpl{display:grid;grid-template-columns:1fr auto 1.25fr;gap:8px;align-items:center}.swpl small{display:block}.swpl b{display:block;font-size:16px}.swpl i{font-style:normal;color:var(--mute);font-size:18px}.swv{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--panel);font-weight:800;font-size:14.5px}
 .ldc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:6px}.ldc b{display:block;font-size:16px}.ldc small{color:var(--mute);font-size:12.5px}
 .ofl select{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:16px;font-weight:700;padding:11px 12px;min-height:46px;width:100%}
@@ -658,7 +658,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797693519';
+const VER='1797694812';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -1867,7 +1867,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
   const askLine=(!L.length?'':`<b class="num red">${eok(lo)}${hi>lo?' ~ '+eok(hi):''}</b>`)+mineOf(key).map(m=>`<button class="ownb my" data-ownmy="${m.id}">내 등록 매물 · ${MST[m.s]} ›</button>`).join('')+(LST[key]?`<span class="byb sel">매도 검토 중 ${LST[key]}건</span>`:'')+(buyN(key)?`<span class="byb">매수 대기 ${buyN(key)}명${BST[key]?` · 희망가 ${eok(BST[key].lo)}${BST[key].hi>BST[key].lo?' ~ '+eok(BST[key].hi):''}`:''}</span>`:'')+buysOf(key).map(m=>`<button class="ownb my" data-buymy="${m.id}">내 매수 등록 · ${m.s==='approved'?'대기 중':MST[m.s]} ›</button>`).join('')+L.filter(l=>l.own).map(l=>`<button class="ownb" data-ownv="${l.own.oid}">${l.own.urg?'<span class="urgb">급매</span>':''}소유자 등록 매물 · ${eok(l.p)} ›</button>`).join('');
   const AW=askW(key),uaOn=uaEdit===key;
   const TW=ADM?wk[wk.length-1]:null;
-  const askSub=`<div class="akb">${OREG?`<button class="ownreg" data-ownreg="${key}">매도 등록</button><button class="ownreg buy" data-buylead="${key}">매수 등록</button>`:''}<a class="albtn nvb" href="${nvUrl(c)}" target="_blank" rel="noopener">네이버 매물 보기 ›</a><button type="button" class="srpb" data-srpt="${key}">집주인이라면 <b>매도 리포트 보기 ›</b></button></div>`;
+  const askSub=`<div class="akb">${OREG?`<button class="ownreg" data-ownreg="${key}">매도 등록</button><button class="ownreg buy" data-buylead="${key}">매수 등록</button>`:''}${OREG?`<p class="akn">원하는 매물이 있으면 매수 등록을 남겨 주세요. 부리핑이 찾아서 연락드려요.</p>`:''}<button type="button" class="srpb" data-srpt="${key}">집주인이라면 <b>매도 리포트 보기 ›</b></button></div>`;
   /* 판정은 최저가, 중위값에 가장 가까운 매물, 최고가 세 가지만 */
   const vsel=(()=>{const n=L.length;if(n<=1)return L.map(l=>[l,l.own?'소유자 매물':'본 가격']);if(n===2)return[[L[0],'최저'],[L[1],'최고']];const ps=L.map(l=>l.p).slice().sort((x,y)=>x-y),m=n%2?ps[(n-1)/2]:(ps[n/2-1]+ps[n/2])/2;let bi=1;for(let i=1;i<n-1;i++)if(Math.abs(L[i].p-m)<Math.abs(L[bi].p-m))bi=i;return[[L[0],'최저'],[L[bi],'중위'],[L[n-1],'최고']]})();
   const verdict=L.length?`<div class="vline">`+vsel.map(([l,t])=>{const j=judge(e,l,lo);return `<span><span class="vp ${j.c}">${j.v}</span> ${t} <b class="num red">${eok(l.p)}</b></span>`}).join('<span style="color:var(--line)">|</span>')+`</div>${L.length>3?`<p class="note" style="margin:4px 0 0">매물 ${L.length}개 중 최저가, 중위값에 가장 가까운 가격, 최고가만 판정했어요.</p>`:''}`:'';
