@@ -442,7 +442,14 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .cpk button:disabled{opacity:.35}
 .cks{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:6px}.cks button{font-size:11px;padding:3px 6px}
 .cks button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.byb{display:block;margin-top:6px;font-size:13px;font-weight:700;color:#0f766e;letter-spacing:0}.ownreg.buy{background:#0f9d6e}
+.byb{display:block;margin-top:6px;font-size:13px;font-weight:700;color:#0f766e;letter-spacing:0}.ownreg.buy{background:#0f9d6e}.byb.sel{color:#1d4ed8}
+.ldc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:6px}.ldc b{display:block;font-size:16px}.ldc small{color:var(--mute);font-size:12.5px}
+.ofl select{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:16px;font-weight:700;padding:11px 12px;min-height:46px;width:100%}
+.ldag{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--mute);margin-top:12px;line-height:1.5}.ldag input{margin-top:2px;width:18px;height:18px;flex:none}.ldag a{color:inherit}
+.ldr{border:1px solid var(--line);border-radius:14px;padding:12px;margin:4px 0 10px}.ldrt{font-size:14.5px;line-height:1.5}
+.ldbar{position:relative;height:10px;border-radius:99px;background:var(--panel);margin-top:14px}.ldbar i{position:absolute;top:0;bottom:0;border-radius:99px;background:var(--band)}.ldbar em{position:absolute;top:-5px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.ldbl{position:relative;height:16px;margin-top:4px;font-size:11.5px;color:var(--mute)}.ldbl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ldst{margin:6px 0 8px;padding:0;list-style:none;counter-reset:s;font-size:13.5px;color:var(--mute)}.ldst li{counter-increment:s;padding:6px 0 6px 30px;position:relative}.ldst li::before{content:counter(s);position:absolute;left:0;top:5px;width:22px;height:22px;border-radius:50%;background:var(--chipon);color:var(--chiponk);font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center}.ldst b{color:var(--ink);margin-right:4px}
 .akb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;max-width:300px}.akb>.nvb{grid-column:1/-1;text-decoration:none;color:var(--ink)}.akb .ownreg,.akb .albtn{margin:0;min-height:34px;padding:0 12px;font-size:13px;font-weight:700;border-radius:99px;display:inline-flex;align-items:center;justify-content:center}
 .ownreg{margin-left:8px;padding:4px 10px;border-radius:99px;border:0;background:#3b7cf6;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;vertical-align:middle;min-height:28px}
 .ahf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.ahf button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;min-height:34px;padding:0 12px;font-weight:700;font-size:13px;cursor:pointer}.ahf button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -648,7 +655,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797686078';
+const VER='1797690850';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -1826,7 +1833,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
  if(!e){const hh=HIST[key];body=`<div class="hero"><div class="k">${PL(c.id,k)}</div><div class="sum"><div class="srow"><span class="lab">매물 호가</span><span class="val">${L.length?`<b class="num red">${eok(L[0].p)}${L.length>1?' ~ '+eok(L[L.length-1].p):''}</b>`:'<span class="mute">기록 없음</span>'}</span><span class="sub"></span></div><div class="srow"><span class="lab">적정 매수가</span><span class="val"><span class="mute">계산 안 함</span></span><span class="sub">최근 2년 실거래가 없어 적정가를 내지 않았습니다</span></div>${hh?`<div class="srow"><span class="lab">역대 최고가</span><span class="val"><b class="num">${eok(hh.mx[0])}</b></span><span class="sub">${hh.mx[1].slice(2).replace(/-/g,'.')} · 넘으면 매수 포기</span></div>`:''}</div></div>`}
  else{
   const lo=L.length?L[0].p:null,hi=L.length?L[L.length-1].p:null,exc=L.length&&lo>e.max;
-  const askLine=(!L.length?'':`<b class="num red">${eok(lo)}${hi>lo?' ~ '+eok(hi):''}</b>`)+mineOf(key).map(m=>`<button class="ownb my" data-ownmy="${m.id}">내 등록 매물 · ${MST[m.s]} ›</button>`).join('')+(BST[key]?`<span class="byb">매수 대기 ${BST[key].n}명 · 희망가 ${eok(BST[key].lo)}${BST[key].hi>BST[key].lo?' ~ '+eok(BST[key].hi):''}</span>`:'')+buysOf(key).map(m=>`<button class="ownb my" data-buymy="${m.id}">내 매수 등록 · ${m.s==='approved'?'대기 중':MST[m.s]} ›</button>`).join('')+L.filter(l=>l.own).map(l=>`<button class="ownb" data-ownv="${l.own.oid}">${l.own.urg?'<span class="urgb">급매</span>':''}소유자 등록 매물 · ${eok(l.p)} ›</button>`).join('');
+  const askLine=(!L.length?'':`<b class="num red">${eok(lo)}${hi>lo?' ~ '+eok(hi):''}</b>`)+mineOf(key).map(m=>`<button class="ownb my" data-ownmy="${m.id}">내 등록 매물 · ${MST[m.s]} ›</button>`).join('')+(LST[key]?`<span class="byb sel">매도 검토 중 ${LST[key]}건</span>`:'')+(BST[key]?`<span class="byb">매수 대기 ${BST[key].n}명 · 희망가 ${eok(BST[key].lo)}${BST[key].hi>BST[key].lo?' ~ '+eok(BST[key].hi):''}</span>`:'')+buysOf(key).map(m=>`<button class="ownb my" data-buymy="${m.id}">내 매수 등록 · ${m.s==='approved'?'대기 중':MST[m.s]} ›</button>`).join('')+L.filter(l=>l.own).map(l=>`<button class="ownb" data-ownv="${l.own.oid}">${l.own.urg?'<span class="urgb">급매</span>':''}소유자 등록 매물 · ${eok(l.p)} ›</button>`).join('');
   const AW=askW(key),uaOn=uaEdit===key;
   const TW=ADM?wk[wk.length-1]:null;
   const askSub=`<div class="akb">${OREG?`<button class="ownreg" data-ownreg="${key}">매도 등록</button><button class="ownreg buy" data-buyreg="${key}">매수 등록</button>`:''}<a class="albtn nvb" href="${nvUrl(c)}" target="_blank" rel="noopener">네이버 매물 보기 ›</a></div>`;
@@ -2342,6 +2349,7 @@ function rgNeed(ids,cb){[...new Set(ids.filter(x=>/^r\d{5}a/.test(x||'')&&!byId(
 function ownBuild(){OWN.length=0;OWNRAW.forEach(r=>{const c=byId(r.complex_id);if(!c||!c.t[r.size_key])return;OWN.push({oid:r.id,id:r.complex_id,k:r.size_key,p:+r.price,dong:r.dong,fl:r.floor,lease:r.lease_dep!=null?{dep:+r.lease_dep,rent:r.lease_rent||0}:null,repair:r.repair,close:r.closing,urg:!!r.urgent,date:(r.approved_at||r.created_at).slice(0,10),exp:r.expires_at});OWNP[r.id]=Object.fromEntries(Object.entries(r.photos||{}).map(([i,p])=>[i,sbPic(p)]))});}
 async function sbLoad(){try{const[ls,ov,bs]=await Promise.all([sbGet('listings?select=*&status=eq.approved&expires_at=gt.'+new Date().toISOString()),sbGet('ask_overrides?select=*&week=eq.'+LAST_W),sbRpc('buyer_stats',{}).catch(()=>[])]);
  Object.keys(BST).forEach(k=>delete BST[k]);(bs||[]).forEach(b=>{BST[b.key]={n:b.n,lo:+b.lo,hi:+b.hi}});
+ sbRpc('lead_stats',{}).then(ld=>{Object.keys(LST).forEach(k=>delete LST[k]);(ld||[]).forEach(b=>{LST[b.key]=+b.n});renderAll()}).catch(()=>{});   /* 12_leads.sql 을 아직 안 돌렸으면 조용히 건너뛴다 */
  OWNRAW=ls;rgNeed(ls.map(r=>r.complex_id),()=>{ownBuild();ownSync();renderAll()});ownBuild();
  const ch=new Set([...Object.keys(AOV),...ov.map(o=>o.key)]);Object.keys(AOV).forEach(k=>delete AOV[k]);ov.forEach(o=>{AOV[o.key]={lo:+o.lo,hi:+o.hi,n:o.n||0,week:o.week}});
  ownSync();ch.forEach(reEng);RELC=null;renderAll()}catch(e){}}
@@ -2369,6 +2377,43 @@ function swRead(px){const w=SW[px];if(!w||w.on!=='o')return null;const v=i=>($(p
  return{mode:'sim',apt:v('swa'),size:v('swz'),price:pr,memo:v('swm')}}
 const swTxt=(w,side)=>{if(!w||!w.mode)return'X';const cp=side==='sell'?'매수':'매도',d=x=>esc(String(x||'').slice(2).replace(/-/g,'.'));return (w.mode==='done'?`<b>${cp} 완료</b> · 계약 ${d(w.contract)} · 잔금 ${d(w.balance)}`:`<b>${cp} 동시진행</b> · ${esc(w.apt||'')} ${esc(w.size||'')} · 희망가 ${w.price>0?eok(+w.price):'-'}`)+(w.memo?`<br><small>${esc(w.memo)}</small>`:'')};
 const OF={};
+/* 간편 매도 접수: 로그인·사진·소유 확인 없이 단지·희망가·연락처만 받는다. 상담 기록(submit_consult)에 '간편 매도 접수'로 저장되고 매물로 공개되지 않는다.
+   부리핑이 전화로 확인한 뒤 정식 등록(소유 확인·사진)으로 넘긴다 */
+let LEADK=null;
+function leadForm(key){LEADK=key;const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Math.round(PYk(key));
+ sheetBox(`<div class="osh"><b>매도 간편 접수</b><button data-ownc aria-label="닫기">✕</button></div>
+ <p class="osn" style="margin:0 0 6px;font-weight:700;color:var(--ink)">30초면 끝나요. 사진이나 서류는 나중에 받아요.</p>
+ <div class="ldc"><b>${esc(c?c.name:'')} ${py}평</b><small>전용 ${AR[key]||k}㎡${e?` · 적정 기준가 ${eok(e.base)}`:''}</small></div>
+ <label class="ofl">희망 매도가 (억)<input id="ld-p" inputmode="decimal" placeholder="${e?`예: ${(Math.round(e.base*10)/10)}`:'예: 12.5'}"></label>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">이름<input id="ld-n" autocomplete="name"></label><label class="ofl">연락처<input id="ld-t" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">동·층 (선택)<input id="ld-d" placeholder="예: 302동 12층"></label><label class="ofl">매도 희망 시기<select id="ld-w"><option>정하지 않음</option><option>바로</option><option>3개월 안</option><option>6개월 안</option><option>1년 안</option></select></label></div>
+ <label class="ldag"><input type="checkbox" id="ld-a"> <span>개인정보 수집·이용에 동의해요 (이름·연락처·매도 희망 내용, 상담 목적, 1년 보관) <a href="privacy.html" target="_blank" rel="noopener">자세히</a></span></label>
+ <p class="osn" id="ld-m" style="min-height:1.2em"></p>
+ <button class="btn" data-leadsend style="width:100%">접수하기</button>
+ <p class="osn" style="text-align:center;margin-top:10px">접수 내용은 공개되지 않아요. 부리핑 공인중개사가 연락드린 뒤 진행해요.<br><button type="button" data-ownfull="${esc(key)}" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:6px 0;font:inherit">사진·소유 확인까지 지금 한 번에 등록하기 ›</button></p>`)}
+async function leadSend(){const key=LEADK;if(!key)return;const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Math.round(PYk(key)),m=$('ld-m'),v=i=>($(i).value||'').trim(),p=parseFloat(v('ld-p'));
+ const bad=t=>{m.innerHTML=`<span class="red">${t}</span>`};
+ if(!(p>0&&p<500))return bad('희망 매도가를 억 단위 숫자로 넣어 주세요. 예: 12.5');
+ if(!v('ld-n'))return bad('이름을 넣어 주세요.');if(v('ld-t').replace(/\D/g,'').length<9)return bad('연락처를 확인해 주세요.');if(!$('ld-a').checked)return bad('개인정보 수집·이용에 동의해 주세요.');
+ const b=document.querySelector('[data-leadsend]');b.disabled=true;b.textContent='보내는 중…';
+ const data={'상담 종류':'간편 매도 접수','이름':v('ld-n'),'연락처':v('ld-t'),'매도 단지(평형)':`${c?c.name:id} ${py}평`,'매도 희망가':eok(p),'매도 희망 시기':v('ld-w'),'단지ID':id,'평형키':k};
+ if(v('ld-d'))data['동·층']=v('ld-d');if(e)data['접수 시점 적정 기준가']=`${eok(e.base)} (구간 ${eok(e.lo)}~${eok(e.hi)})`;
+ try{await (SES()?uRpc:sbRpc)('submit_consult',{p:data});LST[key]=(LST[key]||0)+1;leadDone(key,p)}   /* 로그인 없이도 접수된다 */
+ catch(err){b.disabled=false;b.textContent='접수하기';bad(err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했어요. 잠시 후 다시 시도해 주세요.')}}
+/* 접수 직후: 희망가가 적정 구간의 어디쯤인지, 최근 거래, 매수 대기를 바로 보여 준다 */
+function leadDone(key,p){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Math.round(PYk(key));let pos='';
+ if(e){const a=Math.min(e.lo,p)-(e.hi-e.lo)*.6,z=Math.max(e.hi,p)+(e.hi-e.lo)*.6,X=v=>((v-a)/(z-a)*100).toFixed(1),d=p>e.hi?`적정 구간 상단보다 <b>${pct(p/e.hi-1,1)}</b> 높아요`:p<e.lo?`적정 구간 하단보다 <b>${pct(1-p/e.lo,1).replace(/^[+−-]/,'')}</b> 낮아요`:'적정 구간 안이에요',
+   t3=e.raw.filter(r=>r.age<=92&&!r.out),md=t3.map(r=>r.p).sort((x,y)=>x-y)[Math.floor(t3.length/2)];
+  pos=`<div class="ldr"><div class="ldrt">희망가 <b class="num">${eok(p)}</b>은 ${d}</div>
+   <div class="ldbar"><i style="left:${X(e.lo)}%;width:${(X(e.hi)-X(e.lo)).toFixed(1)}%"></i><em style="left:${X(p)}%"></em></div>
+   <div class="ldbl"><span style="left:${X(e.lo)}%">${eok(e.lo)}</span><span style="left:${X(e.hi)}%">${eok(e.hi)}</span></div>
+   <table class="tr" style="margin-top:14px"><tr><td>적정 기준가</td><td class="num"><b>${eok(e.base)}</b></td></tr><tr><td>최근 3개월 같은 평형 거래</td><td class="num">${t3.length?`<b>${t3.length}건</b> · 가운데 값 ${eok(md)}`:'없음'}</td></tr><tr><td>이 평형 매수 대기</td><td class="num">${BST[key]?`<b>${BST[key].n}명</b>`:'아직 없음'}</td></tr></table></div>`}
+ sheetBox(`<div class="osh"><b>접수됐어요</b><button data-ownc aria-label="닫기">✕</button></div>
+ <p class="osn" style="margin:0 0 8px"><b>${esc(c?c.name:'')} ${py}평</b> 매도 간편 접수를 받았어요. 남겨 주신 번호로 부리핑 공인중개사가 연락드릴게요.</p>${pos}
+ <ol class="ldst"><li><b>전화 확인</b> 희망 조건을 여쭤봐요</li><li><b>소유 확인·사진</b> 상담하면서 받아요</li><li><b>매물 공개</b> 확인이 끝나면 부리핑에 올라가요</li></ol>
+ <button class="btn" data-ownc style="width:100%;margin-top:6px">확인</button>
+ <p class="osn" style="text-align:center;margin-top:8px"><button type="button" data-ownfull="${esc(key)}" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:6px 0;font:inherit">사진·소유 확인을 지금 바로 하기 ›</button></p>`);
+ if(st.det)renderDetail()}
 function ownForm(key){const[id,k]=key.split('|'),c=byId(id);Object.assign(OF,{key,lease:'x',urgent:'x',repair:'',close:'',ph:{},doc:{},busy:false});
  const seg=(f,vals)=>`<div class="oseg" data-ofs="${f}">${vals.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${OF[f]===v}">${t}</button>`).join('')}</div>`;
  const file=(attr,t,req)=>`<label class="oph"><input type="file" accept="image/*" ${attr} hidden><i></i>${req?'<em class="oreq">필수</em>':''}<span>${t}</span></label>`;
@@ -2439,6 +2484,7 @@ document.addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||!t.file
  if(t.dataset.owndoc)ownImg(t.files[0],2200,b=>{if(!b){toast('사진을 읽지 못했어요');return}OF.doc[t.dataset.owndoc]=b;lb.classList.add('has','doc');lb.querySelector('span').textContent='등기권리증 ✓'})});
 /* ---------- 매수 등록: 평형별 매수 대기자. 화면에는 인원과 희망가 범위만 공개 ---------- */
 const BST={};   /* key → {n,lo,hi} */
+const LST={};   /* key → 간편 매도 접수(매도 검토 중) 건수 */
 const buysOf=key=>(st.buys||[]).filter(m=>m.key===key&&MST[m.s]);
 const BF={};
 function buyForm(key){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);Object.assign(BF,{key,move:'',busy:false});
@@ -2513,10 +2559,10 @@ const uRpc=async(f,b)=>{await usrFresh();return fetch(SB+'/rest/v1/rpc/'+f,{meth
 const AUTH_ERR={'Invalid login credentials':'이메일이나 비밀번호가 맞지 않아요','Email not confirmed':'메일로 보낸 확인 링크를 먼저 눌러 주세요','User already registered':'이미 가입된 이메일이에요. 로그인해 주세요','Email rate limit exceeded':'확인 메일을 너무 자주 요청했어요. 잠시 뒤 다시 시도해 주세요'};
 const authMsg=e=>{const m=e&&e.message||'';for(const k in AUTH_ERR)if(m.toLowerCase().includes(k.toLowerCase()))return AUTH_ERR[k];return /password/i.test(m)?'비밀번호는 8자 이상으로 정해 주세요':/rate limit|security purposes/i.test(m)?'잠시 뒤 다시 시도해 주세요':m||'잠시 뒤 다시 시도해 주세요'};
 /* 로그인 뒤 이어서 할 일(누르려던 버튼)을 기억해 둔다. 카카오 로그인은 페이지를 떠났다 돌아오므로 sessionStorage 에 둔다 */
-const GATE=['data-ownreg','data-buyreg','data-al','data-albox','data-ask'];
+const GATE=['data-ownfull','data-buyreg','data-al','data-albox','data-ask'];   /* 매도 등록 버튼(data-ownreg)은 로그인 없이 간편 접수로 연다. 사진·소유 확인까지 하는 정식 등록(data-ownfull)만 로그인이 필요하다 */
 const intentSet=o=>{try{o?sessionStorage.setItem('bp-intent',JSON.stringify(o)):sessionStorage.removeItem('bp-intent')}catch(e){}};
 function intentRun(){let o=null;try{o=JSON.parse(sessionStorage.getItem('bp-intent')||'null')}catch(e){}intentSet(null);if(!o||!SES())return;
- const fire=()=>{const el=document.querySelector(`[${o.a}${o.v?`="${o.v}"`:''}]`)||document.querySelector(`[${o.a}]`);if(el)el.click()};
+ const fire=()=>{if(o.a==='data-ownfull'&&o.v){ownForm(o.v);return}const el=document.querySelector(`[${o.a}${o.v?`="${o.v}"`:''}]`)||document.querySelector(`[${o.a}]`);if(el)el.click()};
  if(o.h&&location.hash!==o.h){location.hash=o.h;setTimeout(fire,350)}else setTimeout(fire,50)}
 async function usrAfterLogin(){usrBtn();$('ownsheet').hidden=true;
  try{if(USR&&!ADM&&USR.e){const ok=await uRpc('is_admin',{});if(ok)admSet({t:USR.t,r:USR.r,x:USR.x,e:USR.e})}}catch(e){}
@@ -3093,7 +3139,8 @@ document.addEventListener('click',ev=>{
  const vf=ev.target.closest('[data-vf]');if(vf){const hr=st.view==='main'?(st.brg||''):'';st.F={ct:hr==='성남'||hr==='용인'?hr:'all',dg:hr&&hr!=='성남'&&hr!=='용인'?[hr]:[],sz:[],pr:[],vd:['g','b','y'].includes(vf.dataset.vf)?[vf.dataset.vf]:[]};st.vf=['g','b','y'].includes(vf.dataset.vf)?null:vf.dataset.vf;st.mode='p';st.grp='all';st.q='';if($('q'))$('q').value='';st.view='home';go('#home');window.scrollTo(0,0);return}
  if(ev.target.closest('[data-vfx]')){st.vf=null;renderAll();return}
  const rgo=ev.target.closest('[data-rgopen]');if(rgo){const[k,id]=rgo.dataset.rgopen.split('|');toast('실거래를 불러오는 중이에요…');loadRg(k).then(()=>{const c=CID[id];if(!c){toast('단지를 찾지 못했어요');return}const kk=Object.keys(c.t).sort((a,b)=>c.t[b].length-c.t[a].length)[0];go('#d-'+id+'-'+kk)}).catch(()=>toast('불러오지 못했어요. 잠시 뒤 다시 눌러 주세요'));return}
- const orb=ev.target.closest('[data-ownreg]');if(orb){ownForm(orb.dataset.ownreg);return}
+ const orb=ev.target.closest('[data-ownreg]');if(orb){leadForm(orb.dataset.ownreg);return}
+ {const fb=ev.target.closest('[data-ownfull]');if(fb){ownForm(fb.dataset.ownfull);return}const ls=ev.target.closest('[data-leadsend]');if(ls){leadSend();return}}
  const ovb=ev.target.closest('[data-ownv]');if(ovb){ev.stopPropagation();ownView(ovb.dataset.ownv);return}
  {const b=ev.target.closest('[data-ownsub]');if(b){ownSubmit(b);return}}
  {const T=ev.target,g=a=>{const b=T.closest('['+a+']');return b?b.getAttribute(a):null};let x;
