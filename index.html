@@ -354,6 +354,8 @@ body.det .bnav{display:none}
 .srow .lab{grid-area:l;font-size:14px;color:var(--mute);padding-top:6px}
 .srow .val{grid-area:v;font-size:clamp(22px,3.4vw,28px);letter-spacing:-.02em;line-height:1.2}
 .srow .sub{grid-area:s;font-size:13px;color:var(--mute)}
+/* 관리자에게만: 적정 기준가 줄 아래 산출 근거 */
+.srow:has(+.admwhy){border-bottom:0;padding-bottom:2px}.admwhy{padding:0 0 10px;border-bottom:1px solid var(--line)}.admwhy .why{margin-top:0}.admwhy .why summary{min-height:32px;font-size:13.5px;color:#2563eb}.admtag{margin-left:6px;padding:1px 7px;border-radius:99px;background:#111;color:#fff;font-size:11px;font-weight:700}.admwhy table{font-size:13px}
 .grn{color:var(--mintk)}
 .mute{color:var(--mute);font-size:18px}
 .vline{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px;font-size:15px}
@@ -640,7 +642,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797663292';
+const VER='1797672128';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -1851,7 +1853,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    <tr><td>적극 매수가격 = 적정 구간 하단 · 적정 매수가격 = 기준가 · 최대 매수가격 = 적정 구간 상단</td><td class="num" colspan="2">${eok(e.neg)} / ${eok(e.rec)} / ${eok(e.maxb)}</td></tr></table>
    <ul><li>판정: 적정 하단 이하 <b>적극 매수 검토</b> → 기준가 이하 <b>매수 추천</b> → 최대 매수가격 이하 <b>협상 후 매수</b> → 그 초과 <b>매수 비추천</b>. 저층(1~3층)은 기준을 4% 낮춰 보고, 하단보다 2% 이상 싸면 급매 후보로 표시해요.</li><li>③의 변동률은 한국부동산원 주간아파트가격동향의 시군구 매매가격지수를 4주 전과 비교한 값이고, ±2%를 넘으면 ±2%까지만 반영해요.</li><li>시점 보정: 같은 평형의 연속 실거래로 월별 변동률을 구해, 거래일부터 오늘까지의 변동계수를 거래마다 곱했어요. 매수 기준이라 오른 만큼은 절반만, 내린 만큼은 전부 반영해요.</li></ul></details>`;
   body=`<div class="dsec" data-sec="sum"><div class="hero"><div class="k">${PL(c.id,k)} · ${A?A.w.slice(5).replace('-','/'):c.L?REG[c.L].asof.slice(5).replace('-','/'):'12/05'} 기준</div>${conf}
-   <div class="sum">${rowsS.map(([a,b,c2])=>`<div class="srow"><span class="lab">${a}</span><span class="val">${b}</span><span class="sub">${c2}</span></div>`).join('')}</div>
+   <div class="sum">${rowsS.map(([a,b,c2],ri)=>`<div class="srow"><span class="lab">${a}</span><span class="val">${b}</span><span class="sub">${c2}</span></div>${ri===1&&ADM?`<div class="admwhy">${why.replace('<summary>계산 근거 보기</summary>','<summary>산출 근거 보기 <span class="admtag">관리자 전용</span></summary>')}</div>`:''}`).join('')}</div>
    ${guide}${urg}
    ${verdict}
    ${zone}${bri}
