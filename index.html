@@ -443,7 +443,8 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .cks{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:6px}.cks button{font-size:11px;padding:3px 6px}
 .cks button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .byb{display:block;margin-top:6px;font-size:13px;font-weight:700;color:#0f766e;letter-spacing:0}.ownreg.buy{background:#0f9d6e}.byb.sel{color:#1d4ed8}
-.swgo2{width:100%;margin:10px 0 4px}.swpl{display:grid;grid-template-columns:1fr auto 1.25fr;gap:8px;align-items:center}.swpl small{display:block}.swpl b{display:block;font-size:16px}.swpl i{font-style:normal;color:var(--mute);font-size:18px}.swv{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--panel);font-weight:800;font-size:14.5px}
+.swgo2{width:100%;margin:10px 0 4px}.srpb{display:block;grid-column:1/-1;width:100%;margin-top:2px;border:0;background:none;color:var(--mute);font-size:13px;text-align:left;padding:6px 2px;cursor:pointer}.srpb b{color:var(--chiponk);font-weight:700}.srs{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--panel);font-size:14px;line-height:1.6}.srh{margin:18px 0 4px;font-size:15px}.srh small{font-weight:500;color:var(--mute);font-size:12px;margin-left:4px}
+.swpl{display:grid;grid-template-columns:1fr auto 1.25fr;gap:8px;align-items:center}.swpl small{display:block}.swpl b{display:block;font-size:16px}.swpl i{font-style:normal;color:var(--mute);font-size:18px}.swv{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--panel);font-weight:800;font-size:14.5px}
 .ldc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:6px}.ldc b{display:block;font-size:16px}.ldc small{color:var(--mute);font-size:12.5px}
 .ofl select{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:16px;font-weight:700;padding:11px 12px;min-height:46px;width:100%}
 .ldag{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--mute);margin-top:12px;line-height:1.5}.ldag input{margin-top:2px;width:18px;height:18px;flex:none}.ldag a{color:inherit}
@@ -656,7 +657,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797691593';
+const VER='1797692045';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -1865,7 +1866,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
   const askLine=(!L.length?'':`<b class="num red">${eok(lo)}${hi>lo?' ~ '+eok(hi):''}</b>`)+mineOf(key).map(m=>`<button class="ownb my" data-ownmy="${m.id}">내 등록 매물 · ${MST[m.s]} ›</button>`).join('')+(LST[key]?`<span class="byb sel">매도 검토 중 ${LST[key]}건</span>`:'')+(BST[key]?`<span class="byb">매수 대기 ${BST[key].n}명 · 희망가 ${eok(BST[key].lo)}${BST[key].hi>BST[key].lo?' ~ '+eok(BST[key].hi):''}</span>`:'')+buysOf(key).map(m=>`<button class="ownb my" data-buymy="${m.id}">내 매수 등록 · ${m.s==='approved'?'대기 중':MST[m.s]} ›</button>`).join('')+L.filter(l=>l.own).map(l=>`<button class="ownb" data-ownv="${l.own.oid}">${l.own.urg?'<span class="urgb">급매</span>':''}소유자 등록 매물 · ${eok(l.p)} ›</button>`).join('');
   const AW=askW(key),uaOn=uaEdit===key;
   const TW=ADM?wk[wk.length-1]:null;
-  const askSub=`<div class="akb">${OREG?`<button class="ownreg" data-ownreg="${key}">매도 등록</button><button class="ownreg buy" data-buyreg="${key}">매수 등록</button>`:''}<a class="albtn nvb" href="${nvUrl(c)}" target="_blank" rel="noopener">네이버 매물 보기 ›</a></div>`;
+  const askSub=`<div class="akb">${OREG?`<button class="ownreg" data-ownreg="${key}">매도 등록</button><button class="ownreg buy" data-buyreg="${key}">매수 등록</button>`:''}<a class="albtn nvb" href="${nvUrl(c)}" target="_blank" rel="noopener">네이버 매물 보기 ›</a><button type="button" class="srpb" data-srpt="${key}">집주인이라면 <b>매도 리포트 보기 ›</b></button></div>`;
   /* 판정은 최저가, 중위값에 가장 가까운 매물, 최고가 세 가지만 */
   const vsel=(()=>{const n=L.length;if(n<=1)return L.map(l=>[l,l.own?'소유자 매물':'본 가격']);if(n===2)return[[L[0],'최저'],[L[1],'최고']];const ps=L.map(l=>l.p).slice().sort((x,y)=>x-y),m=n%2?ps[(n-1)/2]:(ps[n/2-1]+ps[n/2])/2;let bi=1;for(let i=1;i<n-1;i++)if(Math.abs(L[i].p-m)<Math.abs(L[bi].p-m))bi=i;return[[L[0],'최저'],[L[bi],'중위'],[L[n-1],'최고']]})();
   const verdict=L.length?`<div class="vline">`+vsel.map(([l,t])=>{const j=judge(e,l,lo);return `<span><span class="vp ${j.c}">${j.v}</span> ${t} <b class="num red">${eok(l.p)}</b></span>`}).join('<span style="color:var(--line)">|</span>')+`</div>${L.length>3?`<p class="note" style="margin:4px 0 0">매물 ${L.length}개 중 최저가, 중위값에 가장 가까운 가격, 최고가만 판정했어요.</p>`:''}`:'';
@@ -2406,14 +2407,46 @@ function swRead(px){const w=SW[px];if(!w||w.on!=='o')return null;const v=i=>($(p
  return{mode:'sim',apt:v('swa'),size:v('swz'),price:pr,memo:v('swm')}}
 const swTxt=(w,side)=>{if(!w||!w.mode)return'X';const cp=side==='sell'?'매수':'매도',d=x=>esc(String(x||'').slice(2).replace(/-/g,'.'));return (w.mode==='done'?`<b>${cp} 완료</b> · 계약 ${d(w.contract)} · 잔금 ${d(w.balance)}`:`<b>${cp} 동시진행</b> · ${esc(w.apt||'')} ${esc(w.size||'')} · 희망가 ${w.price>0?eok(+w.price):'-'}`)+(w.memo?`<br><small>${esc(w.memo)}</small>`:'')};
 const OF={};
+/* 매도 리포트: 집주인이 '지금 내놓으면 어떤가'를 한 장으로 본다. 수치만 보여 주고 팔라는 권유는 하지 않는다. 층·희망가는 선택 입력 */
+let SRP={key:null,fl:'',p:''};
+function srptCalc(key){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);if(!e)return null;const fl=parseInt(SRP.fl),lowF=fl>=1&&fl<=3,fa=lowF?.96:1,lo=e.lo*fa,hi=e.hi*fa,base=e.base*fa,p=parseFloat(SRP.p)>0?parseFloat(SRP.p):base,
+  md=a=>{a=a.slice().sort((x,y)=>x-y);const n=a.length;return n?n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2:null},T=shownT(e),r6=T.filter(r=>r.age<=183),p6=T.filter(r=>r.age>183&&r.age<=366),m6=md(r6.map(r=>r.adj)),mp=md(p6.map(r=>r.adj)),
+  e4=c?engine(c,k,T0-28*DAY):null,ch4=e4?e.base/e4.base-1:null,SL=typeof supDL==='function'&&SDX?supDL(c):[],sv=SL.length?SDX.s[SL[0]][SDX.w.length-1]:null,fee=feeOf(p);
+ return{c,e,k,lowF,lo,hi,base,p,hasP:parseFloat(SRP.p)>0,r6,p6,m6,mp,ch4,sup:sv!=null?{nm:supNm(SL[0]),v:sv,j:supJ(sv)}:null,fee,left:p-fee}}
+function srptBody(key){const R=srptCalc(key);if(!R)return '<p class="note">이 평형은 거래가 적어 리포트를 만들 수 없어요.</p>';const{e}=R,a=Math.min(R.lo,R.p)-(R.hi-R.lo)*.6,z=Math.max(R.hi,R.p)+(R.hi-R.lo)*.6,X=v=>((v-a)/(z-a)*100).toFixed(1),
+  up=v=>v>0?'red':v<0?'grn':'',row=(t,v,sub)=>`<tr><td>${t}${sub?`<small>${sub}</small>`:''}</td><td class="num">${v}</td></tr>`,
+  pos=!R.hasP?'':R.p>R.hi?`희망가는 적정 구간 상단보다 <b>${pct(R.p/R.hi-1,1)}</b> 높아요`:R.p<R.lo?`희망가는 적정 구간 하단보다 <b>${pct(1-R.p/R.lo,1).replace(/^[+−-]/,'')}</b> 낮아요`:'희망가는 적정 구간 안이에요',
+  sum=[e.gx&&e.gx.nm&&e.gx.raw!=null?`${esc(ixShort(e.gx.nm))} 아파트값 최근 4주 <b class="${up(e.gx.raw)}">${pct(e.gx.raw,2)}</b>`:'',R.sup?`${esc(R.sup.nm)} <b class="${R.sup.j[2]}">${R.sup.j[0]}</b>(${R.sup.v.toFixed(1)})`:'',`최근 6개월 거래 <b>${R.r6.length}건</b>${R.p6.length?` (직전 6개월 ${R.p6.length}건)`:''}`].filter(Boolean).join(' · ');
+ return `<div class="srs">${sum}</div>
+ <h4 class="srh">1. 적정 구간${R.lowF?' <small>저층(1~3층)은 4% 낮춰 봐요</small>':''}</h4>
+ <div class="ldr" style="margin:4px 0 0">${pos?`<div class="ldrt">${pos}</div>`:''}<div class="ldbar"${pos?'':' style="margin-top:4px"'}><i style="left:${X(R.lo)}%;width:${(X(R.hi)-X(R.lo)).toFixed(1)}%"></i>${R.hasP?`<em style="left:${X(R.p)}%"></em>`:''}</div>
+  <div class="ldbl"><span style="left:${X(R.lo)}%">${eok(R.lo)}</span><span style="left:${X(R.hi)}%">${eok(R.hi)}</span></div>
+  <table class="tr dsrt" style="margin-top:12px">${row('적정 기준가',`<b>${eok(R.base)}</b>`)}${row('최근 실거래',`<b>${eok(lastT(e).p)}</b>`,`${lastT(e).d.slice(2).replace(/-/g,'.')} · ${lastT(e).f}층`)}${row(R.c&&R.c.L?'3년 내 최고가':'역대 최고가',eok(e.max),e.maxD.slice(2).replace(/-/g,'.'))}</table></div>
+ <h4 class="srh">2. 최근 거래 흐름</h4>
+ <table class="tr dsrt">${row('최근 6개월',`<b>${R.r6.length}건</b>${R.m6?` · 가운데 값 ${eok(R.m6)}`:''}`,'같은 평형, 층 보정가 기준')}${row('직전 6개월',R.p6.length?`${R.p6.length}건 · 가운데 값 ${eok(R.mp)}`:'거래 없음')}${R.m6&&R.mp?row('가격 변화',`<b class="${up(R.m6/R.mp-1)}">${pct(R.m6/R.mp-1,1)}</b>`,'직전 6개월 → 최근 6개월'):''}</table>
+ <h4 class="srh">3. 시장 분위기와 대기 수요</h4>
+ <table class="tr dsrt">${R.sup?row('매수·매도 우위',`<b class="${R.sup.j[2]}">${R.sup.j[0]}</b> ${R.sup.v.toFixed(1)}`,`${esc(R.sup.nm)} · 100보다 높으면 살 사람이 많아요`):''}${e.gx&&e.gx.nm&&e.gx.raw!=null?row('아파트값 4주 변화',`<b class="${up(e.gx.raw)}">${pct(e.gx.raw,2)}</b>`,`${esc(ixShort(e.gx.nm))} · 한국부동산원`):''}${row('이 평형 매수 대기',BST[key]?`<b>${BST[key].n}명</b> · 희망가 ${eok(BST[key].lo)}${BST[key].hi>BST[key].lo?' ~ '+eok(BST[key].hi):''}`:'아직 없음','부리핑에 매수 등록한 사람')}${LST[key]?row('매도 검토 중',`${LST[key]}건`,'같은 평형 간편 접수'):''}</table>
+ <h4 class="srh">4. 팔면 손에 남는 돈 <small>${R.hasP?'희망가':'적정 기준가'} ${eok(R.p)} 기준</small></h4>
+ <table class="tr dsrt">${row('매도 금액',eok(R.p))}${row('매도 중개보수',`−${man(R.fee*1e4)}원`,`${feeTx(R.p)} · 부가세 별도, 협의 가능`)}${row('<b>남는 금액</b>',`<b>${eok(R.left)}</b>`,'대출 상환·양도소득세 빼기 전')}</table>
+ <p class="note" style="margin:6px 0 0">양도소득세는 보유·거주 기간에 따라 달라요. 대출·갈아타기 탭의 양도소득세 계산기로 따로 확인하세요.</p>`}
+function srpt(key){SRP={key,fl:'',p:''};const[id,k]=key.split('|'),c=byId(id),py=Math.round(PYk(key));
+ sheetBox(`<div class="osh"><b>매도 리포트</b><button data-ownc aria-label="닫기">✕</button></div>
+ <div class="ldc"><b>${esc(c?c.name:'')} ${py}평</b><small>전용 ${AR[key]||k}㎡ · ${new Date(T0).getMonth()+1}/${new Date(T0).getDate()} 기준</small></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">내 집 층 (선택)<input data-srp="fl" inputmode="numeric" placeholder="예: 12"></label><label class="ofl">희망 매도가 (억, 선택)<input data-srp="p" inputmode="decimal" placeholder="예: 20.5"></label></div>
+ <div id="srpb">${srptBody(key)}</div>
+ <button class="btn" data-srpgo style="width:100%;margin-top:14px">이 가격대로 간편 매도 접수 ›</button>
+ <button class="btn ghost" data-ask="매도 상담" style="width:100%;margin-top:8px">매도 상담 의뢰</button>
+ <p class="note" style="margin-top:10px">실거래와 공개 통계로 계산한 참고용 자료예요. 매도 시점이나 가격을 권유하는 것이 아니에요.</p>`)}
+document.addEventListener('click',ev=>{if(!ev.target.closest)return;const b=ev.target.closest('[data-srpt]');if(b){srpt(b.dataset.srpt);return}if(ev.target.closest('[data-srpgo]')&&SRP.key){const R=srptCalc(SRP.key);leadForm(SRP.key,parseFloat(SRP.p)>0?parseFloat(SRP.p):R?Math.round(R.base*100)/100:0)}});
+document.addEventListener('input',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.srp||!SRP.key)return;SRP[t.dataset.srp]=t.value;if($('srpb'))$('srpb').innerHTML=srptBody(SRP.key)});
 /* 간편 매도 접수: 로그인·사진·소유 확인 없이 단지·희망가·연락처만 받는다. 상담 기록(submit_consult)에 '간편 매도 접수'로 저장되고 매물로 공개되지 않는다.
    부리핑이 전화로 확인한 뒤 정식 등록(소유 확인·사진)으로 넘긴다 */
 let LEADK=null;
-function leadForm(key){LEADK=key;const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Math.round(PYk(key));
+function leadForm(key,pre){LEADK=key;const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Math.round(PYk(key));
  sheetBox(`<div class="osh"><b>매도 간편 접수</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 6px;font-weight:700;color:var(--ink)">30초면 끝나요. 사진이나 서류는 나중에 받아요.</p>
  <div class="ldc"><b>${esc(c?c.name:'')} ${py}평</b><small>전용 ${AR[key]||k}㎡${e?` · 적정 기준가 ${eok(e.base)}`:''}</small></div>
- <label class="ofl">희망 매도가 (억)<input id="ld-p" inputmode="decimal" placeholder="${e?`예: ${(Math.round(e.base*10)/10)}`:'예: 12.5'}"></label>
+ <label class="ofl">희망 매도가 (억)<input id="ld-p" inputmode="decimal" value="${pre>0?pre:''}" placeholder="${e?`예: ${(Math.round(e.base*10)/10)}`:'예: 12.5'}"></label>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">이름<input id="ld-n" autocomplete="name"></label><label class="ofl">연락처<input id="ld-t" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">동·층 (선택)<input id="ld-d" placeholder="예: 302동 12층"></label><label class="ofl">매도 희망 시기<select id="ld-w"><option>정하지 않음</option><option>바로</option><option>3개월 안</option><option>6개월 안</option><option>1년 안</option></select></label></div>
  <label class="ldag"><input type="checkbox" id="ld-a"> <span>개인정보 수집·이용에 동의해요 (이름·연락처·매도 희망 내용, 상담 목적, 1년 보관) <a href="privacy.html" target="_blank" rel="noopener">자세히</a></span></label>
