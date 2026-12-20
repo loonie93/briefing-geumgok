@@ -682,7 +682,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797740440';
+const VER='1797740612';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -2497,6 +2497,7 @@ function srpt(key){SRP={key,fl:'',p:''};const[id,k]=key.split('|'),c=byId(id),py
  <div id="srpb">${srptBody(key)}</div>
  <button class="btn" data-srpgo style="width:100%;margin-top:14px">이 가격대로 간편 매도 접수 ›</button>
  <button class="btn ghost" data-ask="매도 상담" style="width:100%;margin-top:8px">매도 상담 의뢰</button>
+ <button class="btn ghost" data-kk="${esc(key)}" data-kkr="1" style="width:100%;margin-top:8px">카카오톡으로 공유</button>
  <p class="note" style="margin-top:10px">실거래와 공개 통계로 계산한 참고용 자료예요. 매도 시점이나 가격을 권유하는 것이 아니에요.</p>`)}
 document.addEventListener('click',ev=>{if(!ev.target.closest)return;const b=ev.target.closest('[data-srpt]');if(b){srpt(b.dataset.srpt);return}if(ev.target.closest('[data-srpgo]')&&SRP.key){const R=srptCalc(SRP.key);leadForm(SRP.key,parseFloat(SRP.p)>0?parseFloat(SRP.p):R?Math.round(R.base*100)/100:0)}});
 document.addEventListener('input',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.srp||!SRP.key)return;SRP[t.dataset.srp]=t.value;if($('srpb'))$('srpb').innerHTML=srptBody(SRP.key)});
@@ -3397,7 +3398,9 @@ document.addEventListener('click',ev=>{
  const sk=ev.target.closest('.seg [data-k]');if(sk&&st.det){go('#d-'+st.det.id+'-'+sk.dataset.k);return}
  const o=ev.target.closest('[data-open]');if(o){go('#d-'+o.dataset.open+(o.dataset.k?'-'+o.dataset.k:''));return}
  if(ev.target.closest('#back')){history.length>1?history.back():go('#'+st.view);return}
- if(ev.target.closest('#share')){const u=location.href,cp=()=>navigator.clipboard?.writeText(u).then(()=>toast('링크를 복사했어요'),()=>toast(u));if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:document.title,url:u}).catch(e=>{if(e&&e.name!=='AbortError')cp()});else cp();return}
+ if(ev.target.closest('#share')){if(st.det&&eg(st.det.id,st.det.k))shareSheet(st.det.id+'|'+st.det.k);else shareLink();return}
+ if(ev.target.closest('[data-shlink]')){$('ownsheet').hidden=true;shareLink();return}
+ {const kb=ev.target.closest('[data-kk]');if(kb){kkShare(kb.dataset.kk,kb.dataset.kkr==='1');return}}
  if(ev.target.closest('[data-tall]')){st.tall=!st.tall;const c=byId(st.det.id),e=eg(c.id,st.det.k);$('trlist').innerHTML=tradeList(e);return}
  const ty=ev.target.closest('[data-tyr]');if(ty){st.tyr=+ty.dataset.tyr;save();document.querySelectorAll('[data-tyr]').forEach(x=>x.setAttribute('aria-pressed',x===ty));const c=byId(st.det.id),e=eg(c.id,st.det.k);$('trbox').innerHTML=tradeHTML(e);$('trlist').innerHTML=tradeList(e);drawTR(e);return}
  const yb=ev.target.closest('[data-yrs]');if(yb){st.yrs=+yb.dataset.yrs;save();document.querySelectorAll('[data-yrs]').forEach(x=>x.setAttribute('aria-pressed',x===yb));drawDetail();return}
@@ -3452,6 +3455,18 @@ document.addEventListener('input',cgIn);document.addEventListener('change',cgIn)
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-cgput]');if(!b||!st.det)return;const v=+b.dataset.cgput||0,key=lkey(st.det.id,st.det.k);st.swc={...(st.swc||{}),tax:v};save();const i=document.querySelector('[data-swc="tax"]');if(i)i.value=v||'';if($('swcbox'))$('swcbox').innerHTML=swcResult(key);$('ownsheet').hidden=true;toast(`양도소득세 ${man(v)}원을 넣었어요`)});
 document.addEventListener('click',ev=>{if(!ev.target.closest('[data-cgopen]')||!st.det)return;sheetBox(`<div class="osh"><b>양도소득세 계산기</b><button data-ownc aria-label="닫기">✕</button></div>${cgHTML()}`)});
 document.addEventListener('toggle',ev=>{if(ev.target&&ev.target.id==='cgw')st.cgo=ev.target.open?1:0},true);
+/* 카카오톡 공유: 단지명·평형·적정 기준가가 담긴 카드를 보낸다. 지도와 같은 카카오 앱의 JavaScript 키를 쓴다(누를 때만 SDK를 불러온다) */
+function shareLink(){const u=location.href,cp=()=>navigator.clipboard?.writeText(u).then(()=>toast('링크를 복사했어요'),()=>toast(u));if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:document.title,url:u}).catch(e=>{if(e&&e.name!=='AbortError')cp()});else cp()}
+function shareSheet(key){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);sheetBox(`<div class="osh"><b>공유하기</b><button data-ownc aria-label="닫기">✕</button></div>
+ <p class="osn" style="margin:0 0 10px">${esc(c.name)} ${Math.round(PYk(key))}평 · 적정 기준가 <b class="num">${eok(e.base)}</b></p>
+ <button class="btn" data-kk="${esc(key)}" style="width:100%;background:#FEE500;color:#191600;border:0">카카오톡으로 보내기</button>
+ <button class="btn ghost" data-shlink style="width:100%;margin-top:8px">링크 복사 · 다른 앱으로 공유</button>`)}
+function kkLoad(){return window.__kkp=window.__kkp||new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js';sc.integrity='sha384-zt/G7/KfaRQ9dT/QIkS0ujMtzouJqzuSJcXVQu50x0rl/+mD1dc70AeOejVbMD9E';sc.crossOrigin='anonymous';sc.onload=()=>{try{if(!Kakao.isInitialized())Kakao.init(KAKAO_KEY);ok()}catch(e){no(e)}};sc.onerror=()=>{window.__kkp=null;no(new Error('load'))};document.head.appendChild(sc)})}
+async function kkShare(key,rpt){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);if(!c||!e)return;const py=Math.round(PYk(key)),url='https://buriping.com/#d-'+id+'-'+k,r=lastT(e),
+  title=rpt?`${c.name} ${py}평 매도 리포트`:`${c.name} ${py}평 적정 기준가 ${eok(e.base)}`,
+  description=(rpt?`적정 기준가 ${eok(e.base)} · `:'')+`적정 구간 ${eok(e.lo)}~${eok(e.hi)}`+(r?` · 최근 실거래 ${eok(r.p)}`:'');
+ try{await kkLoad();Kakao.Share.sendDefault({objectType:'feed',content:{title,description,imageUrl:'https://buriping.com/og-image.png?v=4',imageWidth:1200,imageHeight:630,link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:rpt?'우리 집 적정가 보기':'적정가 자세히 보기',link:{mobileWebUrl:url,webUrl:url}}]})}
+ catch(err){toast('카카오톡 공유를 열지 못했어요. 링크를 복사할게요');try{await navigator.clipboard.writeText(url)}catch(e2){}}}
 /* 방문 통계: 본 화면·누른 접수 버튼·접수 완료를 건수로만 센다(scripts/supabase/14_stats.sql).
    기기에서 만든 무작위 방문 번호만 보내고 이름·연락처·계정은 보내지 않는다. 관리자 기기·자동 접속(봇)·시험 주소에서는 기록하지 않는다. */
 const TKQ=[];let TKS='',TKV='';
@@ -3463,12 +3478,12 @@ function tkView(){const s=document.body.classList.contains('det')?'d:'+(st.sec||
 setTimeout(tkView,1200);setInterval(()=>{tkView();tkFlush()},3000);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')tkFlush()});addEventListener('pagehide',tkFlush);
 /* [선택자, 이름, 접수 경로로 기억할지] 위에서부터 먼저 맞는 것 하나만 */
-const TKC=[['.mcta [data-ask]','ask-bar',1],['[data-ownreg]','ownreg',1],['[data-buylead]','buylead',1],['[data-srpgo]','srpgo',1],['[data-srpt]','srpt',1],['[data-swgo]','swgo',1],['[data-ownfull]','ownfull',1],['[data-buyreg]','buyreg',1],['[data-ask]','ask',1],['[data-leadsend]','send-lead'],['[data-buysend]','send-buy'],['[data-swsend]','send-swap'],['[data-cgopen]','cg'],['[data-al]','al'],['#zbd>summary','zone'],['.rbrm','rbr']];
+const TKC=[['.mcta [data-ask]','ask-bar',1],['[data-ownreg]','ownreg',1],['[data-buylead]','buylead',1],['[data-srpgo]','srpgo',1],['[data-srpt]','srpt',1],['[data-swgo]','swgo',1],['[data-ownfull]','ownfull',1],['[data-buyreg]','buyreg',1],['[data-ask]','ask',1],['[data-leadsend]','send-lead'],['[data-buysend]','send-buy'],['[data-swsend]','send-swap'],['[data-kk]','share-kk'],['[data-shlink]','share-link'],['[data-cgopen]','cg'],['[data-al]','al'],['#zbd>summary','zone'],['.rbrm','rbr']];
 document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;for(const[s,n,src]of TKC){if(t.closest(s)){tk('c',n);if(src)TKS=n;break}}},true);
 const tkDone=kind=>{tk('s',kind+'<'+(TKS||'-'));tkFlush()};
 /* 관리자: 방문 통계 화면 */
 const TKL={v:{main:'홈',home:'단지 목록',map:'지도',cmp:'비교',saved:'관심',info:'안내',budget:'예산','d:sum':'단지 · 요약','d:calc':'단지 · 산출 근거','d:loan':'단지 · 대출·갈아타기','d:trend':'단지 · 추이','d:trade':'단지 · 실거래'},
- c:{'ask-bar':'하단 상담(중개)의뢰 버튼',ask:'상담(중개)의뢰 버튼(그 외)',ownreg:'집 내놓기',buylead:'집 구하기',srpt:'매도 리포트 보기',srpgo:'매도 리포트 → 접수',swgo:'갈아타기 → 맡기기',ownfull:'정식 매물 등록',buyreg:'정식 매수 등록','send-lead':'매도 접수 창 · 보내기','send-buy':'매수 접수 창 · 보내기','send-swap':'갈아타기 접수 창 · 보내기',cg:'양도소득세 계산기',al:'알림',zone:'매수 전략 펼치기/접기',rbr:'실거래 전체 보기'}};
+ c:{'ask-bar':'하단 상담(중개)의뢰 버튼',ask:'상담(중개)의뢰 버튼(그 외)',ownreg:'집 내놓기',buylead:'집 구하기',srpt:'매도 리포트 보기',srpgo:'매도 리포트 → 접수',swgo:'갈아타기 → 맡기기',ownfull:'정식 매물 등록',buyreg:'정식 매수 등록','send-lead':'매도 접수 창 · 보내기','send-buy':'매수 접수 창 · 보내기','send-swap':'갈아타기 접수 창 · 보내기',cg:'양도소득세 계산기','share-kk':'카카오톡으로 보내기','share-link':'링크 복사·다른 앱 공유',al:'알림',zone:'매수 전략 펼치기/접기',rbr:'실거래 전체 보기'}};
 let TKD=14;
 async function statSheet(days){if(days)TKD=days;const hd=`<div class="osh"><b>방문 통계</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 6px"><button data-adm style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">‹ 관리자 화면으로</button></p>
