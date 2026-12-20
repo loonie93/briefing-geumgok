@@ -24,9 +24,6 @@ def load():
         # 매물 호가 알림용 공개 자료: 평형별 적정 거래가격와 이번 주 매물 가격 (서버가 알림 조건과 대조)
         mk = pg.evaluate('window.__market ? window.__market() : null')
         if mk: (ROOT / 'market.json').write_text(json.dumps(mk, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
-        # 적정 거래가 적중 기록(전체 성적): 안내 탭에 보여 줄 건수만 담는다
-        ht = pg.evaluate('window.__hit ? window.__hit() : null')
-        if ht and ht.get('n'): (ROOT / 'data' / 'hit.json').write_text(json.dumps(ht, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
         b.close(); return d
 
 CSS = """*{box-sizing:border-box}body{margin:0;font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#141614;background:#fff;line-height:1.55;word-break:keep-all}
@@ -140,7 +137,29 @@ def watch():
     (ROOT / 'watch.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     print(f"watch.json: 알림 대상 {len(ids)}개 단지 중 {len(out.get('c', {}))}개 계산")
 
+def hit_all():
+    """적정 거래가 적중 기록(수도권 전체, 최근 3개월): 안내 탭에 보여 줄 건수만 data/hit.json에 담는다.
+    지역 파일을 fetch로 읽어야 해서 잠깐 로컬 서버를 띄운다."""
+    import functools, http.server, threading
+    class H(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=str(ROOT))); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(); pg = b.new_page(); pg.set_default_timeout(900000)
+            pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html', wait_until='domcontentloaded')
+            pg.wait_for_function('typeof window.__hitAll==="function"', timeout=30000)
+            ht = pg.evaluate('window.__hitAll()'); b.close()
+    finally: srv.shutdown()
+    if ht and ht.get('n3', 0) >= 1000 and ht.get('rg', 0) >= 70:   # 지역을 거의 다 읽었을 때만 바꾼다
+        (ROOT / 'data' / 'hit.json').write_text(json.dumps(ht, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+        print(f"hit.json: 수도권 {ht['cx']}개 단지 · 최근 3개월 {ht['n3']}건 중 {ht['k3']}건")
+    else: print('hit.json 건너뜀:', ht)
+
 if __name__ == '__main__':
     if '--watch' not in sys.argv: build()   # --watch: 알림용 watch.json만 다시 만든다
     try: watch()
     except Exception as e: print('watch.json 건너뜀:', e)
+    if '--watch' not in sys.argv:
+        try: hit_all()
+        except Exception as e: print('hit.json 건너뜀:', e)
