@@ -1,15 +1,16 @@
 -- 평형별 알림 창: 매물 알림(살 때)·매수 알림(팔 때)을 로그인 없이 받게 한다. 16_watch.sql, 15_crm.sql 다음에 실행. 여러 번 실행해도 안전.
 --   kind 'lst' : key = '단지ID|평형키' → 그 평형에 소유자 매물이 공개 승인되면 알림
 --   kind 'buy' : key = '단지ID|평형키' → 그 평형을 사려는 사람이 확인되면 알림(가격과 건수만. 이름·연락처는 보내지 않는다)
---   opt  'all' 전부 · 'rec' 적정 거래가 이하(매물)/이상(매수) · 'lo' 적정 하한가 이하(매물) · 'hi' 적정 상한가 이상(매수)
+--   opt  'all' 전부 · 'rec' 적정 거래가 이하(매물)/이상(매수) · 'lo' 적정 하한가 이하(매물) · 'hi' 적정 상한가 이상(매수) · 'p' 직접 정한 가격(price, 억) 이하(매물)/이상(매수)
 -- 발송 함수(push)도 새 코드로 다시 배포해야 한다.
 alter table public.watch_subs add column if not exists opt text not null default 'all';
+alter table public.watch_subs add column if not exists price numeric;   -- opt 'p'일 때 기준 가격(억)
 alter table public.watch_subs drop constraint if exists watch_subs_kind_check;
 alter table public.watch_subs add constraint watch_subs_kind_check check (kind in ('fav','own','lst','buy'));
 
 create or replace function public.sync_watch(p_sub jsonb, p_items jsonb) returns int
 language plpgsql security definer set search_path = public as $$
-declare v_ep text := p_sub->>'endpoint'; a jsonb; n int := 0; v_opt text;
+declare v_ep text := p_sub->>'endpoint'; a jsonb; n int := 0; v_opt text; v_price numeric;
 begin
   if v_ep is null or v_ep !~ '^https://' or length(v_ep) > 1000 or p_sub->'keys'->>'p256dh' is null or p_sub->'keys'->>'auth' is null then raise exception '알림 주소가 올바르지 않아요'; end if;
   if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) > 80 or length(p_items::text) > 16000 then raise exception '알림은 80개까지 받을 수 있어요'; end if;
@@ -19,9 +20,11 @@ begin
     if a->>'kind' not in ('fav','own','lst','buy') then continue; end if;
     if a->>'kind' = 'fav' and coalesce(a->>'key','') !~ '^[A-Za-z0-9_]{1,40}$' then continue; end if;
     if a->>'kind' <> 'fav' and coalesce(a->>'key','') !~ '^[A-Za-z0-9_]{1,40}\|[A-Za-z0-9_.]{1,12}$' then continue; end if;
-    v_opt := case when a->>'opt' in ('all','rec','lo','hi') then a->>'opt' else 'all' end;
-    insert into watch_subs (endpoint, kind, key, sub, opt) values (v_ep, a->>'kind', a->>'key', p_sub, v_opt)
-    on conflict (endpoint, kind, key) do update set sub = excluded.sub, opt = excluded.opt, updated_at = now();
+    v_opt := case when a->>'opt' in ('all','rec','lo','hi','p') then a->>'opt' else 'all' end;
+    v_price := case when v_opt = 'p' and coalesce(a->>'price','') ~ '^[0-9]{1,4}(\.[0-9]{1,4})?$' then (a->>'price')::numeric else null end;
+    if v_opt = 'p' and v_price is null then v_opt := 'all'; end if;
+    insert into watch_subs (endpoint, kind, key, sub, opt, price) values (v_ep, a->>'kind', a->>'key', p_sub, v_opt, v_price)
+    on conflict (endpoint, kind, key) do update set sub = excluded.sub, opt = excluded.opt, price = excluded.price, updated_at = now();
     n := n + 1;
   end loop;
   return n;

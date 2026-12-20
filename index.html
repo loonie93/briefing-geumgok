@@ -300,7 +300,7 @@ body.det .bnav{display:none}
   </nav>
   <div class="gr">
   <button class="bchip" id="bchip" data-hbud aria-label="내 예산">예산 입력</button>
-  <button class="albell" id="albell" data-albox aria-label="매물 알림"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i></i></button>
+  <button class="albell" id="albell" data-albox aria-label="내 알림"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i></i></button>
   <button class="gbtn" id="admbtn" data-adm hidden aria-label="관리자">관리</button>
   <button class="gbtn" id="usrbtn" data-usr>로그인</button>
   </div>
@@ -366,7 +366,8 @@ body.det .bnav{display:none}
 .zsd{display:flex;gap:6px;margin:14px 0 6px}.zsd button{flex:1;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;min-height:42px;font:inherit;font-size:15px;font-weight:800;color:var(--mute)}.zsd button.on[data-zs=b]{background:#0f9f7a;border-color:#0f9f7a;color:#fff}.zsd button.on[data-zs=s]{background:#2f6fed;border-color:#2f6fed;color:#fff}
 .zl2 span{flex-wrap:wrap}.zl2 span{padding:6px 6px}.zl2 em{flex-basis:100%;font-style:normal;font-size:13.5px;font-weight:700;padding:1px 0 0 16px}.zl2 em{color:var(--ink)}.zl2 em::before{content:'→ ';font-weight:400}
 .valb{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.wrow{padding:14px 0;border-bottom:1px solid var(--line)}.wrow>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px}.wrow b{font-size:15.5px}.wrow small{display:block;font-size:13px;color:var(--mute);margin-top:3px;line-height:1.45}.wsw{flex:none;width:48px;height:28px;border-radius:99px;border:0;background:var(--line);position:relative;cursor:pointer}.wsw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}.wsw.on::after{left:23px}.wsw.on.zb{background:#0f9f7a}.wsw.on.zs{background:#2f6fed}.wopt{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.wopt .chip{min-height:34px;padding:6px 12px;font-size:13px}
+.wrow{padding:14px 0;border-bottom:1px solid var(--line)}.wrow>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px}.wrow b{font-size:15.5px}.wrow small{display:block;font-size:13px;color:var(--mute);margin-top:3px;line-height:1.45}.wsw{flex:none;width:48px;height:28px;border-radius:99px;border:0;background:var(--line);position:relative;cursor:pointer}.wsw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}.wsw.on::after{left:23px}.wsw.on.zb{background:#0f9f7a}.wsw.on.zs{background:#2f6fed}.wopt{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.wopt .chip{min-height:34px;padding:6px 12px;font-size:13px}.wpi{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}.wpi input{width:84px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-size:16px;padding:0 10px;text-align:right}.wpi span{flex:1;color:var(--mute)}.wpi .btn{min-height:42px;padding:0 16px}
+.wli{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:12px;padding:12px 14px;margin-top:8px;font:inherit;cursor:pointer}.wli b{display:block;font-size:15px}.wli small{display:block;margin-top:3px;font-size:13px;color:var(--mute)}
 .stl{display:inline-block;margin-bottom:3px;padding:2px 8px;border-radius:99px;background:var(--ambbg);color:var(--amb);font-size:12px;font-weight:700}
 .sumk{margin-top:10px;border-top:1px solid var(--line)}.sumk .srow{border-bottom:0}
 /* 부리핑에 맡기기 카드 · 매수 전략 제목은 조용하게 */
@@ -692,7 +693,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797769778';
+const VER='1797775076';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -1692,7 +1693,7 @@ function alMatches(){const out=[];Object.entries(AL()).forEach(([key,cfg])=>{con
    if(why.length)out.push({key,c,k,l,why,sig:alSig(key,l),isNew:!(st.alSeen||[]).includes(alSig(key,l))})})});
  return out.sort((a,b)=>(b.isNew-a.isNew)||a.l.p-b.l.p)}
 const alLine=m=>`${m.c.name} ${Math.round(PYk(m.key))}평${m.l.dong?' '+m.l.dong:''}${m.l.floor?' '+m.l.floor+'층':''}${m.l.dir?' '+m.l.dir:''} ${eok(m.l.p)}`;
-function alBadge(){const b=$('albell');if(!b)return;const n=alMatches().filter(m=>m.isNew).length;b.querySelector('i').textContent=n||'';b.classList.toggle('on',n>0);b.hidden=false}
+function alBadge(){const b=$('albell');if(!b)return;b.querySelector('i').textContent='';b.classList.remove('on');b.hidden=false}
 /* 알림 조건을 서버에 맞춰 둔다: 매주 매물이 갱신되면 앱을 열지 않아도 서버가 푸시를 보낸다 */
 let alSyncT=0;
 function alSync(){clearTimeout(alSyncT);alSyncT=setTimeout(async()=>{try{if(!pushOK()||Notification.permission!=='granted')return;if(!Object.keys(AL()).length&&!st.alSrv)return;
@@ -2714,7 +2715,7 @@ const uRpc=async(f,b)=>{await usrFresh();return fetch(SB+'/rest/v1/rpc/'+f,{meth
 const AUTH_ERR={'Invalid login credentials':'이메일이나 비밀번호가 맞지 않아요','Email not confirmed':'메일로 보낸 확인 링크를 먼저 눌러 주세요','User already registered':'이미 가입된 이메일이에요. 로그인해 주세요','Email rate limit exceeded':'확인 메일을 너무 자주 요청했어요. 잠시 뒤 다시 시도해 주세요'};
 const authMsg=e=>{const m=e&&e.message||'';for(const k in AUTH_ERR)if(m.toLowerCase().includes(k.toLowerCase()))return AUTH_ERR[k];return /password/i.test(m)?'비밀번호는 8자 이상으로 정해 주세요':/rate limit|security purposes/i.test(m)?'잠시 뒤 다시 시도해 주세요':m||'잠시 뒤 다시 시도해 주세요'};
 /* 로그인 뒤 이어서 할 일(누르려던 버튼)을 기억해 둔다. 카카오 로그인은 페이지를 떠났다 돌아오므로 sessionStorage 에 둔다 */
-const GATE=['data-ownfull','data-buyreg','data-al','data-albox','data-ask'];   /* 매도 등록 버튼(data-ownreg)은 로그인 없이 간편 접수로 연다. 사진·소유 확인까지 하는 정식 등록(data-ownfull)만 로그인이 필요하다 */
+const GATE=['data-ownfull','data-buyreg','data-al','data-ask'];   /* 매도 등록 버튼(data-ownreg)은 로그인 없이 간편 접수로 연다. 사진·소유 확인까지 하는 정식 등록(data-ownfull)만 로그인이 필요하다 */
 const intentSet=o=>{try{o?sessionStorage.setItem('bp-intent',JSON.stringify(o)):sessionStorage.removeItem('bp-intent')}catch(e){}};
 function intentRun(){let o=null;try{o=JSON.parse(sessionStorage.getItem('bp-intent')||'null')}catch(e){}intentSet(null);if(!o||!SES())return;
  const fire=()=>{if(o.a==='data-ownfull'&&o.v){ownForm(o.v);return}if(o.a==='data-buyreg'&&o.v){buyForm(o.v);return}const el=document.querySelector(`[${o.a}${o.v?`="${o.v}"`:''}]`)||document.querySelector(`[${o.a}]`);if(el)el.click()};
@@ -3392,7 +3393,7 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-uasave]')&&st.det){const key=lkey(st.det.id,st.det.k);let lo=parseEok($('ualo').value),hi=parseEok($('uahi').value);if(isNaN(lo)&&isNaN(hi))return;if(isNaN(lo))lo=hi;if(isNaN(hi))hi=lo;if(lo>hi){const t=lo;lo=hi;hi=t}if(!(lo>=.3&&hi<=300))return;const un=parseInt($('uan').value,10),uv={lo:Math.round(lo*1e4)/1e4,hi:Math.round(hi*1e4)/1e4,n:un>0&&un<1000?un:0};if(ADM){admAsk(key,uv);return}st.ua=st.ua||{};st.ua[key]={...uv,d:LAST_W};uaApply(key);return}
  if(ev.target.closest('[data-uareset]')&&st.det){const key=lkey(st.det.id,st.det.k);if(ADM){admAsk(key,null);return}if(st.ua)delete st.ua[key];uaApply(key);return}
  if(ev.target.closest('[data-al]')){alSheet('set');return}
- if(ev.target.closest('[data-albox]')){alSheet('inbox');return}
+ if(ev.target.closest('[data-albox]')){wList();return}
  {const t=ev.target.closest('[data-pby]');if(t){st.pby=+t.dataset.pby;save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));drawDetail();return}}
  {const t=ev.target.closest('[data-sdpd]');if(t){st.sdp=+t.dataset.sdpd;save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));drawDetail();return}}
  {const t=ev.target.closest('[data-ixpd]');if(t){st.ixp=+t.dataset.ixpd;save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));drawDetail();return}}
@@ -3486,7 +3487,8 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('[data-cgopen]')||!
 document.addEventListener('toggle',ev=>{if(ev.target&&ev.target.id==='cgw')st.cgo=ev.target.open?1:0},true);
 /* 관심 단지 소식 알림 · 우리 집 주간 알림(scripts/supabase/16_watch.sql, supabase/functions/push).
    기기의 알림 주소와 대상(단지ID 또는 평형)만 서버에 맞춰 둔다. 로그인 없이 쓴다. st.wf 관심 단지 알림 켬, st.wo 우리 집으로 받는 평형들 */
-const watchItems=()=>[...[...new Set([...(st.wf?st.fav.slice(0,30):[]),...(st.wc||[])])].slice(0,40).map(id=>({kind:'fav',key:id})),...(st.wo||[]).slice(0,10).map(key=>({kind:'own',key})),...Object.entries(st.wl||{}).slice(0,10).map(([key,opt])=>({kind:'lst',key,opt})),...Object.entries(st.wb||{}).slice(0,10).map(([key,opt])=>({kind:'buy',key,opt}))];
+const watchItems=()=>[...[...new Set([...(st.wf?st.fav.slice(0,30):[]),...(st.wc||[])])].slice(0,40).map(id=>({kind:'fav',key:id})),...(st.wo||[]).slice(0,10).map(key=>({kind:'own',key})),...Object.entries(st.wl||{}).slice(0,10).map(([key,o])=>wIt('lst',key,o)),...Object.entries(st.wb||{}).slice(0,10).map(([key,o])=>wIt('buy',key,o))];
+const wIt=(kind,key,o)=>String(o).startsWith('p:')?{kind,key,opt:'p',price:String(+o.slice(2))}:{kind,key,opt:o};
 const wOn=key=>{const id=key.split('|')[0];return !!((st.wl||{})[key]||(st.wb||{})[key]||(st.wo||[]).includes(key)||(st.wc||[]).includes(id))};
 async function watchSync(){const sub=await pushSub(),it=watchItems(),n=await sbRpc('sync_watch',{p_sub:sub,p_items:it});if(typeof n==='number'&&n<it.length)throw new Error('schema cache')/* 서버가 아직 새 알림 종류를 모름(17_watch2.sql 실행 전) */}
 let watchT=0;function watchLater(){clearTimeout(watchT);watchT=setTimeout(()=>{if(pushOK()&&Notification.permission==='granted')watchSync().catch(()=>{})},1500)}
@@ -3501,20 +3503,21 @@ document.addEventListener('click',ev=>{if(!ev.target.closest)return;let b=ev.tar
 function wSheet(key,side){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);if(!c||!e)return;side=side||(st.zs==='s'||(st.zs!=='b'&&st.zsh)?'s':'b');const B=side==='b',zc=B?'zb':'zs',
   cur=B?(st.wl||{})[key]:(st.wb||{})[key],own=(st.wo||[]).includes(key),fav=(st.wc||[]).includes(id)||(st.wf&&st.fav.includes(id)),
   sw=(t,on)=>`<button type="button" class="wsw ${zc}${on?' on':''}" role="switch" aria-checked="${!!on}" data-wt="${t}" aria-label="${on?'끄기':'켜기'}"></button>`,
-  opts=B?[['all','모든 매물'],['rec','적정 거래가 이하'],['lo','적정 하한가 이하']]:[['all','모든 접수'],['rec','적정 거래가 이상'],['hi','적정 상한가 이상']],
+  isP=String(cur||'').startsWith('p:'),pv=isP?+cur.slice(2):'',opts=B?[['all','모든 매물'],['rec','적정 거래가 이하'],['lo','적정 하한가 이하'],['p','가격 직접 입력']]:[['all','모든 접수'],['rec','적정 거래가 이상'],['hi','적정 상한가 이상'],['p','가격 직접 입력']],
+  optH=()=>`<div class="wopt">${opts.map(([v,l])=>{const on=v==='p'?isP:cur===v;return `<button type="button" class="chip${on?' on':''}" data-wopt="${v}" aria-pressed="${on}">${l}</button>`}).join('')}</div>${isP?`<div class="wpi"><input id="w-pv" inputmode="decimal" value="${pv||''}" placeholder="${e.base.toFixed(1)}" aria-label="기준 가격(억)"><span>억 ${B?'이하 매물만':'이상 접수만'}</span><button type="button" class="btn" data-wpsave>저장</button></div>`:''}`,
   row=(t,ti,d,on,ex)=>`<div class="wrow"><div><span><b>${ti}</b><small>${d}</small></span>${sw(t,on)}</div>${ex||''}</div>`;
  sheetBox(`<div class="osh"><b>알림 받기</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 10px">${esc(c.name)} ${Math.round(PYk(key))}평 · 적정 거래가 <b class="num">${eok(e.base)}</b></p>
  <div class="zsd" role="group" aria-label="보는 입장" data-wkey="${esc(key)}"><button type="button" class="${B?'on':''}" data-wside="b" data-zs="b" aria-pressed="${B}">살 때</button><button type="button" class="${B?'':'on'}" data-wside="s" data-zs="s" aria-pressed="${!B}">팔 때</button></div>
  <div data-wkey="${esc(key)}" data-wsd="${side}">
- ${B?row('lst','매물 알림','이 평형에 매물이 나오면 알려 드려요.',cur,cur?`<div class="wopt">${opts.map(([v,l])=>`<button type="button" class="chip${cur===v?' on':''}" data-wopt="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`:'')
-    :row('buy','매수 알림','이 평형을 사려는 분이 확인되면 알려 드려요. 가격과 건수만 알려 드리고, 연결은 부리핑이 도와드려요.',cur,cur?`<div class="wopt">${opts.map(([v,l])=>`<button type="button" class="chip${cur===v?' on':''}" data-wopt="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`:'')}
+ ${B?row('lst','매물 알림','이 평형에 매물이 나오면 알려 드려요.',cur,cur?optH():'')
+    :row('buy','매수 알림','이 평형을 사려는 분이 확인되면 알려 드려요. 가격과 건수만 알려 드리고, 연결은 부리핑이 도와드려요.',cur,cur?optH():'')}
  ${row('own','매주 적정가 알림','매주 월요일쯤 이 평형의 적정 거래가와 지난주 대비 변화를 알려 드려요.',own)}
  ${row('fav','새 실거래 알림','이 단지에 새 실거래가 신고되거나 적정 거래가가 1% 이상 바뀌면 알려 드려요.',fav)}
  </div>
  <p class="note" style="margin-top:12px">로그인 없이 이 기기로 알림을 받아요. 아이폰은 부리핑을 홈 화면에 추가해야 받을 수 있어요.</p>`)}
 async function wToggle(key,side,t,opt,bt){const id=key.split('|')[0],snap=JSON.stringify([st.wl||{},st.wb||{},st.wo||[],st.wc||[]]);
- if(t==='lst'||t==='buy'){const m=t==='lst'?(st.wl=st.wl||{}):(st.wb=st.wb||{});if(opt)m[key]=opt;else if(m[key])delete m[key];else m[key]='rec'}
+ if(t==='lst'||t==='buy'){const m=t==='lst'?(st.wl=st.wl||{}):(st.wb=st.wb||{});if(opt==='p'){const e0=eg(...key.split('|'));m[key]='p:'+(String(m[key]||'').startsWith('p:')?m[key].slice(2):e0?+e0.base.toFixed(1):0)}else if(opt)m[key]=opt;else if(m[key])delete m[key];else m[key]='rec'}
  else if(t==='own')st.wo=(st.wo||[]).includes(key)?st.wo.filter(x=>x!==key):[...(st.wo||[]),key];
  else if(t==='fav'){if((st.wc||[]).includes(id))st.wc=st.wc.filter(x=>x!==id);else if(st.wf&&st.fav.includes(id)){toast('관심 단지 소식 알림으로 받고 있어요. 관심 탭에서 끌 수 있어요');return}else st.wc=[...(st.wc||[]),id]}
  if(bt)bt.disabled=true;
@@ -3522,8 +3525,22 @@ async function wToggle(key,side,t,opt,bt){const id=key.split('|')[0],snap=JSON.s
  catch(e){[st.wl,st.wb,st.wo,st.wc]=JSON.parse(snap);toast(/function|schema cache|find/i.test(e.message||'')?'알림 준비가 아직 안 됐어요. 잠시 뒤 다시 시도해 주세요':e.message)}
  wSheet(key,side);if(st.det)renderDetail()}
 document.addEventListener('click',ev=>{if(!ev.target.closest)return;let b=ev.target.closest('[data-wal]');if(b){wSheet(b.dataset.wal);return}
+ b=ev.target.closest('.wli[data-go]');if(b){$('ownsheet').hidden=true;go(b.dataset.go);return}
  b=ev.target.closest('[data-wside]');if(b){ev.stopPropagation();wSheet(b.parentNode.dataset.wkey,b.dataset.wside);return}
+ b=ev.target.closest('[data-wpsave]');if(b){const bx=b.closest('[data-wkey]'),v=parseFloat(($('w-pv').value||'').replace(/[^0-9.]/g,''));if(!(v>0&&v<1000)){toast('가격을 억 단위 숫자로 넣어 주세요');return}wToggle(bx.dataset.wkey,bx.dataset.wsd,bx.dataset.wsd==='b'?'lst':'buy','p:'+v,b);return}
  b=ev.target.closest('[data-wt],[data-wopt]');if(b){const bx=b.closest('[data-wkey]');if(!bx)return;const t=b.dataset.wt||(bx.dataset.wsd==='b'?'lst':'buy');wToggle(bx.dataset.wkey,bx.dataset.wsd,t,b.dataset.wopt||'',b)}},true);
+/* 헤더 종: 내가 켜 둔 알림 목록. 누르면 그 평형의 알림 창이 열린다 */
+function wOptL(kind,o){const B=kind==='lst';return String(o).startsWith('p:')?`${eok(+o.slice(2))} ${B?'이하':'이상'}`:({all:B?'모든 매물':'모든 접수',rec:'적정 거래가 '+(B?'이하':'이상'),lo:'적정 하한가 이하',hi:'적정 상한가 이상'})[o]||''}
+function wList(){const keys=[...new Set([...Object.keys(st.wl||{}),...Object.keys(st.wb||{}),...(st.wo||[])])],cx=(st.wc||[]).filter(id=>!keys.some(k=>k.split('|')[0]===id));
+ const nm=key=>{const[id,k]=key.split('|'),c=byId(id);return c?`${esc(c.name)} ${Math.round(PYk(key))}평`:esc(key.replace('|',' '))};
+ sheetBox(`<div class="osh"><b>내 알림</b><button data-ownc aria-label="닫기">✕</button></div>
+ ${keys.length||cx.length||st.wf?'':'<p class="osn">켜 둔 알림이 없어요. 단지 화면의 적정 거래가 옆 <b>알림 받기</b>를 눌러 켤 수 있어요.</p>'}
+ ${keys.map(key=>{const id=key.split('|')[0],a=[];if((st.wl||{})[key])a.push('매물 알림('+wOptL('lst',st.wl[key])+')');if((st.wb||{})[key])a.push('매수 알림('+wOptL('buy',st.wb[key])+')');if((st.wo||[]).includes(key))a.push('매주 적정가');if((st.wc||[]).includes(id))a.push('새 실거래');return `<button type="button" class="wli" data-wal="${esc(key)}"><b>${nm(key)}</b><small>${a.join(' · ')}</small></button>`}).join('')}
+ ${cx.map(id=>{const c=byId(id);return `<button type="button" class="wli" data-open="${esc(id)}"><b>${c?esc(c.name):esc(id)}</b><small>새 실거래</small></button>`}).join('')}
+ ${st.wf?`<button type="button" class="wli" data-go="#saved"><b>관심 단지 ${st.fav.length}곳</b><small>관심 단지 소식 알림 켜짐 (관심 탭에서 끌 수 있어요)</small></button>`:''}
+ <p class="note" style="margin-top:12px">알림은 로그인 없이 이 기기로 받아요. 평형을 누르면 조건을 바꾸거나 끌 수 있어요.</p>`)}
+/* 예전 매물 알림(st.al, 로그인 필요)을 새 매물 알림으로 한 번 옮긴다: 적정 거래가 이하 → rec, 가격 범위 → 범위의 가장 높은 값 이하 */
+(()=>{const a=st.al;if(!a||!Object.keys(a).length)return;st.wl=st.wl||{};Object.entries(a).forEach(([key,cfg])=>{if(st.wl[key])return;const hi=Math.max(0,...(cfg.rg||[]).map(r=>+r[1]||0));st.wl[key]=cfg.rec||!hi?'rec':'p:'+hi});st.al={};st.alSrv=0;save()})();
 /* 알림·공유 카드의 ?srpt=1: 자료가 준비되면 매도 리포트를 연다 */
 function srptWhen(key){let n=0;const[id,k]=key.split('|'),t=setInterval(()=>{if(byId(id)&&eg(id,k)){clearInterval(t);srpt(key)}else if(++n>40)clearInterval(t)},300)}
 if(window.__srptKey)srptWhen(window.__srptKey);

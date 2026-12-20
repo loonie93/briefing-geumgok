@@ -110,7 +110,8 @@ export function watchMsg(s: any, W: any) {
   return { seen: ns, msg: { title: news.length ? `${c.nm} 새 실거래` : `${c.nm} 적정 거래가 변동`, body, url: `/?d=${s.key}-${k1 || big.k}`, tag: "bp-fav-" + s.key } };
 }
 // 알림 조건: 가격이나 적정 거래가를 모르면 보내는 쪽으로 둔다. BAND 5%는 사이트의 적정 구간 폭과 같아야 한다
-export function watchOpt(kind: string, opt: string, p: number, b: number) {
+export function watchOpt(kind: string, opt: string, p: number, b: number, price = 0) {
+  if (opt === "p") return !p || !price ? true : kind === "lst" ? p <= price : p >= price;   // 직접 정한 가격
   if (opt === "all" || !p || !b) return true;
   return kind === "lst" ? p <= b * (opt === "lo" ? 0.95 : 1) : p >= b * (opt === "hi" ? 1.05 : 1);
 }
@@ -172,10 +173,10 @@ if (D) {
         if (row.target === "admin") subs = (await db("GET", "push_subs?select=endpoint,sub")).map((x: any) => x.sub);
         else if (row.target === "buyer") subs = row.buyer_id ? (await db("GET", `buyer_private?select=push_sub&buyer_id=eq.${row.buyer_id}`)).map((x: any) => x.push_sub) : [];
         else if (row.target === "watch") {   // 평형별 매물 알림(lst)·매수 알림(buy): 조건(opt)에 맞는 기기에만
-          const ws = await db("GET", `watch_subs?select=sub,opt&kind=eq.${row.wkind}&key=eq.${encodeURIComponent(row.wkey)}`);
+          const ws = await db("GET", `watch_subs?select=sub,opt,price&kind=eq.${row.wkind}&key=eq.${encodeURIComponent(row.wkey)}`);
           let b = 0;
           try { const W = await (await fetch("https://buriping.com/watch.json?t=" + Date.now())).json(); const [id, kk] = String(row.wkey).split("|"); b = +(W.c?.[id]?.t?.[kk]?.b) || 0; } catch (_) { b = 0; }
-          subs = ws.filter((w: any) => watchOpt(row.wkind, w.opt, +row.wprice || 0, b)).map((w: any) => w.sub);
+          subs = ws.filter((w: any) => watchOpt(row.wkind, w.opt, +row.wprice || 0, b, +w.price || 0)).map((w: any) => w.sub);
         }
         else if (row.listing_id) subs = (await db("GET", `listing_private?select=push_sub&listing_id=eq.${row.listing_id}`)).map((x: any) => x.push_sub);
         subs = subs.filter(okSub);
