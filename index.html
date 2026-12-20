@@ -361,6 +361,8 @@ body.det .bnav{display:none}
 .zbd .zmore{flex:none;font-size:13px;font-weight:700;color:var(--chiponk);background:var(--chipon);border-radius:99px;padding:5px 11px}.zbd .zmore::after{content:'펼치기 ▾'}.zbd[open] .zmore::after{content:'접기 ▴'}
 .zbd:not([open]){padding-bottom:0}.zbd:not([open])>summary{margin-bottom:0}
 .srx{display:block;margin-top:3px}.srx b{color:var(--ink);font-weight:700}.wbar{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 0 12px;padding:12px 14px;border:1px solid var(--selb);background:var(--selbg);border-radius:14px;font-size:13.5px;line-height:1.45}.wbar .btn{flex:none;min-height:38px;padding:0 14px;font-size:13.5px}
+.zsd{display:flex;gap:6px;margin:14px 0 6px}.zsd button{flex:1;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;min-height:42px;font:inherit;font-size:15px;font-weight:800;color:var(--mute)}.zsd button.on[data-zs=b]{background:#0f9f7a;border-color:#0f9f7a;color:#fff}.zsd button.on[data-zs=s]{background:#2f6fed;border-color:#2f6fed;color:#fff}
+.zl2 span{flex-wrap:wrap}.zl2 span{padding:6px 6px}.zl2 em{flex-basis:100%;font-style:normal;font-size:13.5px;font-weight:700;padding:1px 0 0 16px}.zl2 em.zeb{color:light-dark(#0b7d60,#5fd6b4)}.zl2 em.zes{color:light-dark(#1f56c9,#8fb4ff)}.zl2 em::before{content:'→ ';font-weight:400}
 .sumk{margin-top:10px;border-top:1px solid var(--line)}.sumk .srow{border-bottom:0}
 /* 부리핑에 맡기기 카드 · 매수 전략 제목은 조용하게 */
 .zbd>summary.zh{font-size:13.5px;font-weight:600;color:var(--mute);margin-bottom:0;padding:10px 0}
@@ -685,7 +687,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797744492';
+const VER='1797745291';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -1906,9 +1908,10 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
   const guide=`<div class="pg3"><div><small>적정 하한가</small><b class="num">${eok(e.lo)}</b></div><div class="on"><small><span aria-hidden="true" style="font-size:inherit;color:var(--mintk)">★</span> 적정 거래가</small><b class="num">${eok(e.rec)}</b></div><div><small>적정 상한가</small><b class="num">${eok(e.maxb)}</b></div></div>`;
   const urg=j0&&j0.urg?`<div class="urg"><b>급매 후보</b> ${L[0].own?'소유자 등록 매물':'넣은 가격'} ${eok(lo)}가 ${L[0].fl==='low'?'저층 보정한 ':''}적정 하단 ${eok(j0.lo)}보다 <b>${eok(j0.gap)}</b> (${(j0.gap/j0.lo*100).toFixed(1)}%) 낮아요. 적정 하단보다 2% 이상 낮은 매물을 급매 후보로 표시해요.</div>`:'';
   const conf=`<details class="conf ${({높음:'h',보통:'m',낮음:'l'})[e.conf]}"><summary>표본 신뢰도 <b>${e.conf}</b></summary><p>${e.confWhy.join(' · ')}</p></details>`;
-  const zone=(()=>{const sp=Math.max(e.maxb-e.lo,.3),x0=Math.min(e.lo,lo??1e9)-sp*.45,x1=Math.max(e.maxb,lo??0)+sp*.45,P=v=>((v-x0)/(x1-x0)*100),bs=[x0,e.lo,e.base,e.maxb,x1],cl=['g','b','y','r'],nm=['저가 구간','적정 구간 (낮은 쪽)','적정 구간 (높은 쪽)','고가 구간'],rg=[`${eok(e.lo)} 이하`,`~ ${eok(e.base)} (적정 거래가)`,`~ ${eok(e.maxb)} (적정 상한가)`,`${eok(e.maxb)} 초과`],cur=lo==null?-1:lo<=e.lo?0:lo<=e.base?1:lo<=e.maxb?2:3;
-   return `<details class="zb zbd" id="zbd"${st.zo2===1||(lo!=null&&st.zo2!==0)?' open':''}><summary class="zh">가격 구간별 부리핑<span class="zmore" aria-hidden="true"></span></summary><div class="zw"${lo!=null?'':' style="padding-top:6px"'}>${lo!=null?`<div class="zm" style="left:${P(lo).toFixed(1)}%"><span>${L[0]&&L[0].own?'소유자 매물':'본 가격'} ${eok(lo)}</span></div>`:''}<div class="zt">${cl.map((c,i)=>`<i class="z${c}" style="width:${(P(bs[i+1])-P(bs[i])).toFixed(2)}%"></i>`).join('')}</div></div>
-   <div class="zl">${cl.map((c,i)=>`<span class="${i===cur?'on':''}"><i class="z${c}"></i><b>${nm[i]}</b><small class="num">${rg[i]}</small></span>`).join('')}</div></details>`})();
+  const zone=(()=>{const zs=st.zs==='s'||(st.zs!=='b'&&st.zsh)?'s':'b',sp=Math.max(e.maxb-e.lo,.3),x0=Math.min(e.lo,lo??1e9)-sp*.45,x1=Math.max(e.maxb,lo??0)+sp*.45,P=v=>((v-x0)/(x1-x0)*100),bs=[x0,e.lo,e.base,e.maxb,x1],cl=['g','b','y','r'],nm=['저가 구간','적정 구간 (낮은 쪽)','적정 구간 (높은 쪽)','고가 구간'],rg=[`~ ${eok(e.lo)} (적정 하한가)`,`~ ${eok(e.base)} (적정 거래가)`,`~ ${eok(e.maxb)} (적정 상한가)`,`${eok(e.maxb)} 초과`],cur=lo==null?-1:lo<=e.lo?0:lo<=e.base?1:lo<=e.maxb?2:3;
+   return `<details class="zb zbd" id="zbd"${st.zo2!==0?' open':''}><summary class="zh">가격 구간별 부리핑<span class="zmore" aria-hidden="true"></span></summary><div class="zw"${lo!=null?'':' style="padding-top:6px"'}>${lo!=null?`<div class="zm" style="left:${P(lo).toFixed(1)}%"><span>${L[0]&&L[0].own?'소유자 매물':'본 가격'} ${eok(lo)}</span></div>`:''}<div class="zt">${cl.map((c,i)=>`<i class="z${c}" style="width:${(P(bs[i+1])-P(bs[i])).toFixed(2)}%"></i>`).join('')}</div></div>
+   <div class="zsd z${zs}" role="group" aria-label="보는 입장"><button type="button" class="${zs==='b'?'on':''}" data-zs="b" aria-pressed="${zs==='b'}">살 때</button><button type="button" class="${zs==='s'?'on':''}" data-zs="s" aria-pressed="${zs==='s'}">팔 때</button></div>
+   <div class="zl zl2">${cl.map((c,i)=>`<span class="${i===cur?'on':''}"><i class="z${c}"></i><b>${nm[i]}</b><small class="num">${rg[i]}</small><em class="ze${zs}">${ZADV[zs][i]}</em></span>`).join('')}</div></details>`})();
   const r0=lastT(e),bri=(()=>{const d=lo!=null&&r0?lo/r0.p-1:null,t=[];
    if(d!=null)t.push(`${L[0].own?'소유자 등록 매물':'넣은 가격'} <b>${eok(lo)}</b>는 최근 실거래가 ${eok(r0.p)}(${r0.d.slice(2).replace(/-/g,'.')}, ${r0.f}층)${Math.abs(d)<.0005?'와 같아요.':`보다 <b class="${d>0?'red':'grn'}">${pct(d)}</b> ${d>0?'높아요':'낮아요'}.`}`);else if(r0)t.push(`최근 실거래가는 ${eok(r0.p)}(${r0.d.slice(2).replace(/-/g,'.')}, ${r0.f}층)예요.`);
    t.push(`최근 1년 실거래 ${e.n}건으로 본 적정 구간은 <b>${eok(e.lo)}~${eok(e.hi)}</b>, 적정 거래가는 <b>${eok(e.rec)}</b>예요.`);
@@ -3529,6 +3532,9 @@ document.addEventListener('click',ev=>{if(!ADM||!ev.target.closest)return;const 
 /* 하단 상담 버튼: '부리핑에 맡기기' 카드가 화면에 보이는 동안은 숨긴다(접수 버튼이 겹치지 않게) */
 function mctaSync(){const m=document.querySelector('.mcta');if(!m)return;const k=document.querySelector('.sumk');let hide=false;if(k&&k.offsetParent!==null){const r=k.getBoundingClientRect();hide=r.bottom>70&&r.top<innerHeight-30}m.classList.toggle('off',hide)}
 addEventListener('scroll',mctaSync,{passive:true});addEventListener('resize',mctaSync);document.addEventListener('click',()=>setTimeout(mctaSync,60),true);setInterval(mctaSync,500);
+/* 가격 구간별 부리핑: 같은 구간을 살 때·팔 때 입장으로 풀어 준다. 숫자와 구간은 같고 설명만 바뀐다 */
+const ZADV={b:['적극적으로 검토할 만한 가격','사도 무리 없는 가격','가격 조정을 요청해 볼 가격','실거래보다 높아 권하지 않는 가격'],s:['급하게 팔아야 할 때의 가격','매수자가 붙기 쉬운 가격','실거래 범위 안에서 받을 만한 가격','실거래보다 높아 오래 걸릴 수 있는 가격']};
+document.addEventListener('click',ev=>{if(!ev.target.closest)return;const b=ev.target.closest('[data-zs]');if(b){st.zs=b.dataset.zs;save();renderDetail();return}if(!st.zsh&&ev.target.closest('[data-ownreg],[data-srpt]')){st.zsh=1;save()}/* 집 내놓기·매도 리포트를 누른 사람에게는 '팔 때'를 먼저 보여 준다(직접 고른 쪽이 우선) */},true);
 /* 매수 전략: 직접 누른 경우만 기억(1 펼침, 0 접음). 안 눌렀으면 비교할 가격이 있을 때만 펼친다 */
 document.addEventListener('click',ev=>{const sm=ev.target.closest&&ev.target.closest('#zbd>summary');if(sm)setTimeout(()=>{st.zo2=sm.parentNode.open?1:0;save()},0)},true);
 
