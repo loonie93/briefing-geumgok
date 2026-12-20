@@ -682,7 +682,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797699555';
+const VER='1797739931';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -1747,7 +1747,7 @@ async function swSend(){const P=SWP;if(!P)return;const[id,k]=P.key.split('|'),c=
  const b=document.querySelector('[data-swsend]');b.disabled=true;b.textContent='보내는 중…';
  const data={'상담 종류':'갈아타기 상담','접수 경로':'갈아타기 계산기','이름':v('sg-n'),'연락처':v('sg-t'),'매도 단지(평형)':v('sg-a'),'매도 예상 금액':eok(P.sell),'기존 대출':eok(P.debt),'양도소득세':man(P.tax)+'원','매도 후 순자기자본':eok(P.net),
   '매수희망 단지(평형)':`${c?c.name:id} ${py}평`,'매수 예정 금액':eok(P.price),'매수 소요자금':eok(P.need),'조달 필요 금액':eok(P.want),'대출 한도(원리금균등)':eok(P.loan),'계산 결과':P.v,'계산 조건':`연소득 ${man(P.inc)}원 · 금리 ${P.rate}% · ${P.yrs}년`};
- try{await (SES()?uRpc:sbRpc)('submit_consult',{p:data});
+ try{await (SES()?uRpc:sbRpc)('submit_consult',{p:data});tkDone(data['상담 종류']||'상담');
   sheetBox(`<div class="osh"><b>접수됐어요</b><button data-ownc aria-label="닫기">✕</button></div>
   <p class="osn" style="margin:0 0 8px">갈아타기 계획을 받았어요. 남겨 주신 번호로 부리핑 공인중개사가 연락드릴게요.</p>
   <ol class="ldst"><li><b>전화 확인</b> 팔 집·살 집 조건을 여쭤봐요</li><li><b>매도·매수 접수</b> 팔 집은 매도로, 살 집은 매수로 나눠 진행해요</li><li><b>일정 맞추기</b> 매도 잔금과 매수 잔금 날짜를 함께 조율해요</li></ol>
@@ -2453,7 +2453,7 @@ async function buyLeadSend(){const key=BLK;if(!key)return;const[id,k]=key.split(
  const b=document.querySelector('[data-buysend]');b.disabled=true;b.textContent='보내는 중…';
  const data={'상담 종류':'간편 매수 접수','이름':v('bl-n'),'연락처':v('bl-t'),'매수희망 단지(평형)':`${c?c.name:id} ${py}평`,'매수 희망가':eok(p),'희망가(억)':String(p),'입주 희망 시기':v('bl-w'),'단지ID':id,'평형키':k};
  if(v('bl-d'))data['희망 동·층']=v('bl-d');if(e)data['접수 시점 적정 기준가']=`${eok(e.base)} (구간 ${eok(e.lo)}~${eok(e.hi)})`;
- try{await (SES()?uRpc:sbRpc)('submit_consult',{p:data});LBT[key]=(LBT[key]||0)+1;buyLeadDone(key,p)}
+ try{await (SES()?uRpc:sbRpc)('submit_consult',{p:data});tkDone(data['상담 종류']||'상담');LBT[key]=(LBT[key]||0)+1;buyLeadDone(key,p)}
  catch(err){b.disabled=false;b.textContent='접수하기';bad(err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했어요. 잠시 후 다시 시도해 주세요.')}}
 function buyLeadDone(key,p){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Math.round(PYk(key));let pos='';
  if(e){const a=Math.min(e.lo,p)-(e.hi-e.lo)*.6,z=Math.max(e.hi,p)+(e.hi-e.lo)*.6,X=v=>((v-a)/(z-a)*100).toFixed(1),d=p>e.hi?`최대 매수가격보다 <b>${pct(p/e.hi-1,1)}</b> 높아요`:p<e.lo?`적극 매수가격보다 <b>${pct(1-p/e.lo,1).replace(/^[+−-]/,'')}</b> 낮아요. 이 가격의 매물은 드물 수 있어요`:p<=e.base?'적정 매수가격 이하예요':'적정 매수가격과 최대 매수가격 사이예요',
@@ -2521,7 +2521,7 @@ async function leadSend(){const key=LEADK;if(!key)return;const[id,k]=key.split('
  const b=document.querySelector('[data-leadsend]');b.disabled=true;b.textContent='보내는 중…';
  const data={'상담 종류':'간편 매도 접수','이름':v('ld-n'),'연락처':v('ld-t'),'매도 단지(평형)':`${c?c.name:id} ${py}평`,'매도 희망가':eok(p),'희망가(억)':String(p),'매도 희망 시기':v('ld-w'),'단지ID':id,'평형키':k};
  if(v('ld-d'))data['동·층']=v('ld-d');if(e)data['접수 시점 적정 기준가']=`${eok(e.base)} (구간 ${eok(e.lo)}~${eok(e.hi)})`;
- try{await (SES()?uRpc:sbRpc)('submit_consult',{p:data});LST[key]=(LST[key]||0)+1;leadDone(key,p)}   /* 로그인 없이도 접수된다 */
+ try{await (SES()?uRpc:sbRpc)('submit_consult',{p:data});tkDone(data['상담 종류']||'상담');LST[key]=(LST[key]||0)+1;leadDone(key,p)}   /* 로그인 없이도 접수된다 */
  catch(err){b.disabled=false;b.textContent='접수하기';bad(err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했어요. 잠시 후 다시 시도해 주세요.')}}
 /* 접수 직후: 희망가가 적정 구간의 어디쯤인지, 최근 거래, 매수 대기를 바로 보여 준다 */
 function leadDone(key,p){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Math.round(PYk(key));let pos='';
@@ -2597,7 +2597,7 @@ async function ownSubmit(btn){if(OF.busy)return;const v=i=>($(i)||{}).value?.tri
   const miss=e=>{if(!/function|schema cache|find/i.test(e.message||''))throw e};let swOff=false;
   if(swp){try{r=await uRpc('submit_listing',{...args,p_urgent:urg,p_swap:swp})}catch(e){miss(e);swOff=true}}
   if(!r&&urg){try{r=await uRpc('submit_listing',{...args,p_urgent:true})}catch(e){miss(e);urgOff=true}}
-  if(!r)r=await uRpc('submit_listing',args);
+  if(!r)r=await uRpc('submit_listing',args);tkDone('정식 매물 등록');
   (st.mine=st.mine||[]).push({id:r.id,tok:r.token,key:OF.key,p,d:new Date().toISOString().slice(0,10),s:'pending',push:psub?1:0,urg:urg&&!urgOff?1:0,sw:swp&&!swOff?1:0});save();toast(swOff?'접수됐어요. 갈아타기 내용은 저장되지 않아 상담 때 다시 여쭤볼게요':urgOff?'접수됐어요. 급매 표시는 준비 중이라 일반 매물로 접수됐어요':'등록 신청이 접수됐어요');renderDetail();ownMy(r.id)}
  catch(e){toast(e.message||'보내지 못했어요. 잠시 뒤 다시 눌러 주세요');btn.disabled=false;btn.textContent='등록 신청하기'}
  OF.busy=false}
@@ -2634,7 +2634,7 @@ async function buySubmit(btn){if(BF.busy)return;const v=i=>($(i)||{}).value?.tri
  try{const args={p_complex:id,p_size:k,p_price:p,p_dong:v('bf-dong'),p_ho:v('bf-ho'),p_move:BF.move,p_name:v('bf-name'),p_phone:v('bf-tel'),p_push:psub};let r,swOff=false;
   /* 갈아타기 칸은 Supabase에 11_swap.sql을 실행한 뒤부터 저장된다 */
   if(swp){try{r=await uRpc('submit_buyer',{...args,p_swap:swp})}catch(e){if(!/function|schema cache|find/i.test(e.message||''))throw e;swOff=true}}
-  if(!r)r=await uRpc('submit_buyer',args);
+  if(!r)r=await uRpc('submit_buyer',args);tkDone('정식 매수 등록');
   (st.buys=st.buys||[]).push({id:r.id,tok:r.token,key:BF.key,p,d:new Date().toISOString().slice(0,10),s:'pending',push:psub?1:0,sw:swp&&!swOff?1:0});save();toast(swOff?'접수됐어요. 갈아타기 내용은 저장되지 않아 상담 때 다시 여쭤볼게요':'매수 등록이 접수됐어요');renderDetail();buyMy(r.id)}
  catch(e){toast(e.message||'보내지 못했어요. 잠시 뒤 다시 눌러 주세요');btn.disabled=false;btn.textContent='매수 등록 신청하기'}
  BF.busy=false}
@@ -2830,6 +2830,7 @@ async function admOpen(){if(!ADM){sheetBox(`<div class="osh"><b>관리자 로그
  ${CALCH?'':'<p class="osn">단지 화면을 연 뒤 들어오면 그 평형의 산출 근거·계산 근거를 볼 수 있어요.</p>'}
  ${admPushOn()?'<p class="osn">새 신청이 오면 이 기기로 알림을 보내요. <button data-admpush="1" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">시험 알림 다시 보내기</button> · <button data-admpush="0" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">끄기</button></p>':pushOK()?'<button class="btn" data-admpush="1" style="width:100%;margin-top:10px">승인 알림 받기</button>':`<p class="osn">${pushWhy()}.</p>`}
  <button class="btn ghost" data-admhist="1" style="width:100%;margin-top:10px">처리 내역 보기 (승인·반려·내림)</button>
+ <button class="btn ghost" data-admstat="0" style="width:100%;margin-top:8px">방문 통계 (화면·버튼·접수)</button>
  ${(()=>{const M=matchList(),n=M.filter(x=>x.ok||x.own.length).length;return M.length?`<button class="btn ghost" data-admmatch style="width:100%;margin-top:8px">매수자 매칭 후보 (매수 ${M.length}명${n?` · <b class="red">맞는 매물 있음 ${n}</b>`:''})</button>`:''})()}
  ${(()=>{const L=askList(),n=L.filter(x=>x.e.ask.cap).length;return L.length?`<button class="btn ghost" data-admask style="width:100%;margin-top:8px">매물 가격 반영 목록 (${L.length}개${n?` · <b class="red">확인 필요 ${n}</b>`:''})</button>`:''})()}
  ${pairs.length?`<h4>가격이 맞는 매수·매도 ${pairs.length}건</h4>${pairs.map(pcard).join('')}`:''}
@@ -3047,7 +3048,7 @@ async function sendAsk(f){
  if(o['배우자소득']!=='유')Object.keys(o).forEach(k=>{if(k.startsWith('배우자 '))delete o[k]});
  const b=$('cfsend');b.disabled=true;b.textContent='보내는 중…';
  /* 내용은 부리핑 서버에 저장하고 관리자 기기로 알림. 이메일은 내용 없이 '문의가 왔다'는 예비 알림만 */
- try{const{['개인정보 수집·이용 동의']:_ag,...data}=o;await uRpc('submit_consult',{p:data});
+ try{const{['개인정보 수집·이용 동의']:_ag,...data}=o;await uRpc('submit_consult',{p:data});tkDone(data['상담 종류']||'상담(중개)의뢰');
   if(FORM_KEY)fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:FORM_KEY,subject:'[부리핑] 새 상담(중개)의뢰가 접수됐어요',from_name:'부리핑',botcheck:'',message:'새 상담(중개)의뢰가 접수됐어요. 부리핑 앱의 관리자 화면에서 내용을 확인해 주세요. (이 메일에는 문의 내용이 들어 있지 않습니다)'})}).catch(()=>{});
   f.reset();$('spbox').hidden=true;$('cf-sell').hidden=true;$('cf-buy').hidden=false;msg.innerHTML='<span class="grn"><b>상담(중개)의뢰를 보냈습니다.</b> 남겨 주신 연락처로 곧 연락드리겠습니다.</span>'}
  catch(err){msg.innerHTML=`<span class="red">${err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했습니다. 잠시 후 다시 시도해 주세요.'}</span>`}
@@ -3434,6 +3435,42 @@ document.addEventListener('input',cgIn);document.addEventListener('change',cgIn)
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-cgput]');if(!b||!st.det)return;const v=+b.dataset.cgput||0,key=lkey(st.det.id,st.det.k);st.swc={...(st.swc||{}),tax:v};save();const i=document.querySelector('[data-swc="tax"]');if(i)i.value=v||'';if($('swcbox'))$('swcbox').innerHTML=swcResult(key);$('ownsheet').hidden=true;toast(`양도소득세 ${man(v)}원을 넣었어요`)});
 document.addEventListener('click',ev=>{if(!ev.target.closest('[data-cgopen]')||!st.det)return;sheetBox(`<div class="osh"><b>양도소득세 계산기</b><button data-ownc aria-label="닫기">✕</button></div>${cgHTML()}`)});
 document.addEventListener('toggle',ev=>{if(ev.target&&ev.target.id==='cgw')st.cgo=ev.target.open?1:0},true);
+/* 방문 통계: 본 화면·누른 접수 버튼·접수 완료를 건수로만 센다(scripts/supabase/14_stats.sql).
+   기기에서 만든 무작위 방문 번호만 보내고 이름·연락처·계정은 보내지 않는다. 관리자 기기·자동 접속(봇)·시험 주소에서는 기록하지 않는다. */
+const TKQ=[];let TKS='',TKV='';
+const tkOn=()=>{try{if(window.__tk)return true;if(!/^(www\.)?buriping\.com$/.test(location.hostname))return false;if(ADM||localStorage.getItem('bp-adm')||localStorage.getItem('bp-notk'))return false;return !(navigator.webdriver||/bot|crawl|spider|headless|lighthouse|preview/i.test(navigator.userAgent))}catch(e){return false}};
+const tkVid=()=>{try{let v=localStorage.getItem('bp-vid');if(!v){v=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>(b%36).toString(36)).join('')+Date.now().toString(36).slice(-4);localStorage.setItem('bp-vid',v)}return v}catch(e){return ''}};
+function tk(e,k){if(!tkOn())return;TKQ.push({e,k:String(k).slice(0,60)});if(TKQ.length>=20)tkFlush()}
+function tkFlush(){if(!TKQ.length)return;const v=tkVid(),b=TKQ.splice(0,30);if(!v)return;try{fetch(SB+'/rest/v1/rpc/track',{method:'POST',keepalive:true,headers:sbHd(false,'application/json'),body:JSON.stringify({p_vid:v,p_ev:b})}).catch(()=>{})}catch(e){}}
+function tkView(){const s=document.body.classList.contains('det')?'d:'+(st.sec||'sum'):(st.view||'main');if(s!==TKV){TKV=s;tk('v',s)}}
+setTimeout(tkView,1200);setInterval(()=>{tkView();tkFlush()},3000);
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')tkFlush()});addEventListener('pagehide',tkFlush);
+/* [선택자, 이름, 접수 경로로 기억할지] 위에서부터 먼저 맞는 것 하나만 */
+const TKC=[['.mcta [data-ask]','ask-bar',1],['[data-ownreg]','ownreg',1],['[data-buylead]','buylead',1],['[data-srpgo]','srpgo',1],['[data-srpt]','srpt',1],['[data-swgo]','swgo',1],['[data-ownfull]','ownfull',1],['[data-buyreg]','buyreg',1],['[data-ask]','ask',1],['[data-leadsend]','send-lead'],['[data-buysend]','send-buy'],['[data-swsend]','send-swap'],['[data-cgopen]','cg'],['[data-al]','al'],['#zbd>summary','zone'],['.rbrm','rbr']];
+document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;for(const[s,n,src]of TKC){if(t.closest(s)){tk('c',n);if(src)TKS=n;break}}},true);
+const tkDone=kind=>{tk('s',kind+'<'+(TKS||'-'));tkFlush()};
+/* 관리자: 방문 통계 화면 */
+const TKL={v:{main:'홈',home:'단지 목록',map:'지도',cmp:'비교',saved:'관심',info:'안내',budget:'예산','d:sum':'단지 · 요약','d:calc':'단지 · 산출 근거','d:loan':'단지 · 대출·갈아타기','d:trend':'단지 · 추이','d:trade':'단지 · 실거래'},
+ c:{'ask-bar':'하단 상담(중개)의뢰 버튼',ask:'상담(중개)의뢰 버튼(그 외)',ownreg:'집 내놓기',buylead:'집 구하기',srpt:'매도 리포트 보기',srpgo:'매도 리포트 → 접수',swgo:'갈아타기 → 맡기기',ownfull:'정식 매물 등록',buyreg:'정식 매수 등록','send-lead':'매도 접수 창 · 보내기','send-buy':'매수 접수 창 · 보내기','send-swap':'갈아타기 접수 창 · 보내기',cg:'양도소득세 계산기',al:'알림',zone:'매수 전략 펼치기/접기',rbr:'실거래 전체 보기'}};
+let TKD=14;
+async function statSheet(days){if(days)TKD=days;const hd=`<div class="osh"><b>방문 통계</b><button data-ownc aria-label="닫기">✕</button></div>
+ <p class="osn" style="margin:0 0 6px"><button data-adm style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">‹ 관리자 화면으로</button></p>
+ <div class="chips" style="display:flex;gap:6px;margin:4px 0 10px">${[7,14,30].map(d=>`<button type="button" class="chip${d===TKD?' on':''}" data-admstat="${d}" aria-pressed="${d===TKD}">최근 ${d}일</button>`).join('')}</div>`;
+ sheetBox(hd+'<p class="osn">불러오는 중…</p>');let j;
+ try{await admFresh();j=await sbRpc('admin_stats',{p_days:TKD},true)}catch(e){sheetBox(hd+`<p class="note">통계를 불러오지 못했어요. Supabase에 scripts/supabase/14_stats.sql을 실행했는지 확인해 주세요.<br><small>${esc(e.message||'')}</small></p>`);return}
+ const T=j.tot||{},P=j.prev||{},pct=(a,b)=>b?Math.round(a/b*100)+'%':'-',
+  dl=(a,b)=>b?`<small class="${a>=b?'up':'dn'}" style="color:${a>=b?'var(--red,#dc2626)':'var(--selb)'}">${a>=b?'▲':'▼'}${Math.abs(Math.round((a/b-1)*100))}%</small>`:'<small class="mts">비교 없음</small>',
+  tile=(l,v,p,s)=>`<div style="flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center"><div style="font-size:12px;color:var(--mute)">${l}</div><b class="num" style="font-size:20px">${v||0}</b><div>${dl(v||0,p||0)}</div>${s?`<div style="font-size:11.5px;color:var(--mute)">${s}</div>`:''}</div>`,
+  ev=j.ev||[],pm={};(j.evp||[]).forEach(x=>pm[x.ev+'|'+x.k]=x);
+ const rows=(t,lab,unit)=>{const L=ev.filter(x=>x.ev===t).sort((a,b)=>b.u-a.u||b.n-a.n);return L.length?`<table class="tbl" style="width:100%;font-size:13.5px;border-collapse:collapse">${L.map(x=>{const p=pm[x.ev+'|'+x.k];return `<tr style="border-bottom:1px solid var(--line)"><td style="padding:7px 2px">${esc(lab(x.k))}</td><td class="num" style="text-align:right;white-space:nowrap;padding:7px 2px"><b>${t==='s'?x.n+'건':x.u+unit}</b>${t==='s'?'':` <small class="mts">${x.n}회</small>`} <small class="mts">${p?'이전 '+(t==='s'?p.n+'건':p.u+unit):''}</small></td></tr>`}).join('')}</table>`:'<p class="osn">아직 기록이 없어요.</p>'};
+ const subLab=k=>{const[kind,src]=k.split('<');return kind+(src&&src!=='-'?` ← ${TKL.c[src]||src}`:'')};
+ sheetBox(hd+`<p class="osn" style="margin:0 0 8px">사람 수는 기기(브라우저) 기준이에요. 관리자로 로그인한 기기와 자동 접속(봇)은 세지 않아요. 화살표는 바로 앞 ${TKD}일과 비교한 값이에요.</p>
+ <div style="display:flex;gap:6px">${tile('방문자',T.vis,P.vis)}${tile('단지 화면 봄',T.det,P.det,'방문자의 '+pct(T.det,T.vis))}${tile('버튼 누름',T.clk,P.clk,'단지 본 사람의 '+pct(T.clk,T.det))}${tile('접수 완료',T.sub,P.sub,'건')}</div>
+ <h4>접수 완료 (어느 버튼에서 왔는지)</h4>${rows('s',subLab,'')}
+ <h4>버튼별 누른 사람</h4>${rows('c',k=>TKL.c[k]||k,'명')}
+ <h4>화면별 본 사람</h4>${rows('v',k=>TKL.v[k]||k,'명')}
+ <h4>날짜별</h4>${(j.days||[]).length?`<table class="tbl" style="width:100%;font-size:13.5px;border-collapse:collapse;text-align:right"><tr style="color:var(--mute);border-bottom:1px solid var(--line)"><th style="text-align:left;font-weight:600;padding:6px 2px">날짜</th><th style="font-weight:600">방문자</th><th style="font-weight:600">단지 봄</th><th style="font-weight:600">버튼</th><th style="font-weight:600">접수</th></tr>${[...j.days].reverse().map(d=>`<tr style="border-bottom:1px solid var(--line)"><td style="text-align:left;padding:6px 2px">${String(d.d).slice(5).replace('-','.')}</td><td class="num">${d.vis}</td><td class="num">${d.det}</td><td class="num">${d.clk}</td><td class="num"><b>${d.sub}</b></td></tr>`).join('')}</table>`:'<p class="osn">아직 기록이 없어요.</p>'}`)}
+document.addEventListener('click',ev=>{if(!ADM||!ev.target.closest)return;const b=ev.target.closest('[data-admstat]');if(b)statSheet(+b.dataset.admstat||0)});
 /* 하단 상담 버튼: '부리핑에 맡기기' 카드가 화면에 보이는 동안은 숨긴다(접수 버튼이 겹치지 않게) */
 function mctaSync(){const m=document.querySelector('.mcta');if(!m)return;const k=document.querySelector('.sumk');let hide=false;if(k&&k.offsetParent!==null){const r=k.getBoundingClientRect();hide=r.bottom>70&&r.top<innerHeight-30}m.classList.toggle('off',hide)}
 addEventListener('scroll',mctaSync,{passive:true});addEventListener('resize',mctaSync);document.addEventListener('click',()=>setTimeout(mctaSync,60),true);setInterval(mctaSync,500);
