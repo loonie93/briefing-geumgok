@@ -109,6 +109,11 @@ export function watchMsg(s: any, W: any) {
   const body = [news.length ? news.slice(0, 2).join(", ") + (news.length > 2 ? ` 외 ${news.length - 2}건` : "") : "", big ? `${big.t.py}평 적정 거래가 ${eokT(big.t.b)} (${big.p > 0 ? "▲" : "▼"}${Math.abs(big.p).toFixed(1)}%)` : ""].filter(Boolean).join(" · ");
   return { seen: ns, msg: { title: news.length ? `${c.nm} 새 실거래` : `${c.nm} 적정 거래가 변동`, body, url: `/?d=${s.key}-${k1 || big.k}`, tag: "bp-fav-" + s.key } };
 }
+// 알림 조건: 가격이나 적정 거래가를 모르면 보내는 쪽으로 둔다. BAND 5%는 사이트의 적정 구간 폭과 같아야 한다
+export function watchOpt(kind: string, opt: string, p: number, b: number) {
+  if (opt === "all" || !p || !b) return true;
+  return kind === "lst" ? p <= b * (opt === "lo" ? 0.95 : 1) : p >= b * (opt === "hi" ? 1.05 : 1);
+}
 async function runWatch(db: any, k: any) {
   let subs: any[] = [];
   try { subs = await db("GET", "watch_subs?select=*&limit=5000"); } catch (_) { return { subs: 0, sent: 0, note: "watch_subs 표 없음" }; }
@@ -166,6 +171,12 @@ if (D) {
         let subs: any[] = [];
         if (row.target === "admin") subs = (await db("GET", "push_subs?select=endpoint,sub")).map((x: any) => x.sub);
         else if (row.target === "buyer") subs = row.buyer_id ? (await db("GET", `buyer_private?select=push_sub&buyer_id=eq.${row.buyer_id}`)).map((x: any) => x.push_sub) : [];
+        else if (row.target === "watch") {   // 평형별 매물 알림(lst)·매수 알림(buy): 조건(opt)에 맞는 기기에만
+          const ws = await db("GET", `watch_subs?select=sub,opt&kind=eq.${row.wkind}&key=eq.${encodeURIComponent(row.wkey)}`);
+          let b = 0;
+          try { const W = await (await fetch("https://buriping.com/watch.json?t=" + Date.now())).json(); const [id, kk] = String(row.wkey).split("|"); b = +(W.c?.[id]?.t?.[kk]?.b) || 0; } catch (_) { b = 0; }
+          subs = ws.filter((w: any) => watchOpt(row.wkind, w.opt, +row.wprice || 0, b)).map((w: any) => w.sub);
+        }
         else if (row.listing_id) subs = (await db("GET", `listing_private?select=push_sub&listing_id=eq.${row.listing_id}`)).map((x: any) => x.push_sub);
         subs = subs.filter(okSub);
         let fail = 0; const st: number[] = [];
@@ -176,6 +187,7 @@ if (D) {
           if (code === 404 || code === 410) {   // 더 이상 쓰지 않는 기기
             if (row.target === "admin") await db("DELETE", `push_subs?endpoint=eq.${encodeURIComponent(s.endpoint)}`);
             else if (row.target === "buyer") await db("PATCH", `buyer_private?buyer_id=eq.${row.buyer_id}`, { push_sub: null });
+            else if (row.target === "watch") await db("DELETE", `watch_subs?endpoint=eq.${encodeURIComponent(s.endpoint)}`);
             else await db("PATCH", `listing_private?listing_id=eq.${row.listing_id}`, { push_sub: null });
           } else if (code < 200 || code >= 300) fail++;
         }
