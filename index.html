@@ -682,7 +682,7 @@ const VWORLD_KEY='';
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797739931';
+const VER='1797740440';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -2820,9 +2820,17 @@ async function admOpen(){if(!ADM){sheetBox(`<div class="osh"><b>관리자 로그
   <div class="adb"><button class="btn" data-admbok="${r.id}">승인</button><button class="btn ghost" data-admno="${r.id}">반려</button></div>
   <div class="adr" hidden><label class="ofl">반려 사유 (고객에게 그대로 전달돼요)<input maxlength="80" placeholder="예: 연락처 확인이 되지 않아요"></label><button class="btn" data-admbnogo="${r.id}" style="width:100%;margin-top:8px">반려 확정</button></div></div>`;
  const cq=ADC.filter(c=>!c.done_at),cd=ADC.filter(c=>c.done_at);
- const ccard=c=>{const d=c.data||{},tel=String(d['연락처']||'');return`<div class="adc"><b>${esc(d['이름']||'')}</b> <a href="tel:${esc(tel)}">${esc(tel)}</a><br><small>${dOf(c.created_at)} 접수${c.done_at?` · ${dOf(c.done_at)} 처리`:''}</small>
-  <table class="tr dsrt" style="margin-top:8px">${Object.entries(d).filter(([k])=>k!=='이름'&&k!=='연락처').map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>
-  <div class="adb">${c.done_at?'':`<button class="btn" data-admcdone="${c.id}">처리 완료</button>`}<button class="btn ghost" data-admcdel="${c.id}">삭제</button></div></div>`};
+ const tdy=new Date(Date.now()+9*36e5).toISOString().slice(0,10),due=c=>!c.done_at&&c.next_at&&c.next_at<=tdy,
+  ccard=c=>{const d=c.data||{},tel=String(d['연락처']||''),sg=c.stage||'new',late=due(c)?Math.round((Date.parse(tdy)-Date.parse(c.next_at))/864e5):-1;
+  return`<div class="adc"${late>=0?' style="border-color:var(--red,#dc2626)"':''}><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><span><b>${esc(d['이름']||'')}</b> <a href="tel:${esc(tel)}">${esc(tel)}</a></span><small class="mts">${esc(d['상담 종류']||'')}</small></div>
+  <small>${dOf(c.created_at)} 접수${c.done_at?` · ${dOf(c.done_at)} 처리`:''}${late>=0?` · <b class="red">${late?late+'일 지남':'오늘 연락'}</b>`:''}</small>
+  <div style="display:flex;gap:6px;margin-top:8px;align-items:center"><select data-admcst="${c.id}" aria-label="진행 단계" style="flex:1;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;padding:0 8px">${CST.map(([k,l])=>`<option value="${k}"${k===sg?' selected':''}>${l}</option>`).join('')}</select><label style="flex:1;display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)">다음 연락<input type="date" data-admcnx="${c.id}" value="${esc(c.next_at||'')}" style="flex:1;min-width:0;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;padding:0 6px"></label></div>
+  <textarea data-admcmm="${c.id}" rows="2" placeholder="메모 (통화 내용, 조건, 다음에 할 일)" style="width:100%;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-size:14px;padding:8px">${esc(c.memo||'')}</textarea>
+  <details style="margin-top:4px"><summary class="osn" style="cursor:pointer">접수 내용 보기</summary><table class="tr dsrt" style="margin-top:6px">${Object.entries(d).filter(([k])=>k!=='이름'&&k!=='연락처').map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table></details>
+  <div class="adb"><button class="btn ghost" data-admcsave="${c.id}">메모 저장</button>${c.done_at?'':`<button class="btn" data-admcdone="${c.id}">처리 완료</button>`}<button class="btn ghost" data-admcdel="${c.id}">삭제</button></div></div>`};
+ const cqs=[...cq].sort((x,y)=>(due(y)-due(x))||(CST.findIndex(s=>s[0]===(x.stage||'new'))-CST.findIndex(s=>s[0]===(y.stage||'new')))||(x.created_at<y.created_at?1:-1)),nd=cq.filter(due).length,
+  cf=ADCF==='due'?cqs.filter(due):ADCF?cqs.filter(c=>(c.stage||'new')===ADCF):cqs,
+  cbar=`<div style="display:flex;gap:6px;overflow-x:auto;margin:6px 0 2px;padding-bottom:2px">${[['','전체',cq.length],['due','연락할 차례',nd],...CST.slice(0,4).map(([k,l])=>[k,l,cq.filter(c=>(c.stage||'new')===k).length])].map(([k,l,n])=>`<button type="button" class="chip${ADCF===k?' on':''}" data-admcf="${k}" aria-pressed="${ADCF===k}" style="min-height:34px;padding:5px 11px;font-size:13px">${l} ${n}</button>`).join('')}</div>`;
  const bx=sheetBox(`<div class="osh"><b>관리자</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn">${esc(ADM.e)} · <button data-admout style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">로그아웃</button><br>로그인한 동안 ‘매물 호가 수정’으로 저장한 값은 모든 이용자에게 적용돼요.</p>
  <h4>산출 근거 · 계산 기준</h4><p class="osn" style="margin-top:0">이용자 화면에는 나오지 않고 여기에서만 볼 수 있어요.</p>
@@ -2834,7 +2842,7 @@ async function admOpen(){if(!ADM){sheetBox(`<div class="osh"><b>관리자 로그
  ${(()=>{const M=matchList(),n=M.filter(x=>x.ok||x.own.length).length;return M.length?`<button class="btn ghost" data-admmatch style="width:100%;margin-top:8px">매수자 매칭 후보 (매수 ${M.length}명${n?` · <b class="red">맞는 매물 있음 ${n}</b>`:''})</button>`:''})()}
  ${(()=>{const L=askList(),n=L.filter(x=>x.e.ask.cap).length;return L.length?`<button class="btn ghost" data-admask style="width:100%;margin-top:8px">매물 가격 반영 목록 (${L.length}개${n?` · <b class="red">확인 필요 ${n}</b>`:''})</button>`:''})()}
  ${pairs.length?`<h4>가격이 맞는 매수·매도 ${pairs.length}건</h4>${pairs.map(pcard).join('')}`:''}
- <h4>상담(중개)의뢰 ${cq.length}건</h4>${cq.length?cq.map(ccard).join(''):'<p class="osn">새 상담(중개)의뢰가 없어요.</p>'}
+ <h4 id="admch">상담·접수 ${cq.length}건${nd?` · <b class="red">연락할 차례 ${nd}</b>`:''}</h4>${cq.length?cbar+(cf.length?cf.map(ccard).join(''):'<p class="osn">이 단계에 해당하는 건이 없어요.</p>'):'<p class="osn">새 상담·접수가 없어요.</p>'}
  ${cd.length?`<details style="margin-top:10px"><summary class="osn" style="cursor:pointer">처리한 문의 ${cd.length}건 (1년 뒤 자동 삭제)</summary>${cd.map(ccard).join('')}</details>`:''}
  <h4>확인할 신청 ${pend.length}건</h4>${pend.length?pend.map(card).join(''):'<p class="osn">기다리는 신청이 없어요.</p>'}
  <h4>확인할 매수 등록 ${bpend.length}건</h4>${bpend.length?bpend.map(bcard).join(''):'<p class="osn">기다리는 매수 등록이 없어요.</p>'}
@@ -2866,6 +2874,15 @@ async function admHist(reload){if(!ADM)return admOpen();
 async function admDecide(id,ok,reason){const r=ADL.find(x=>x.id===id);if(!r)return;const p=Array.isArray(r.listing_private)?r.listing_private[0]||{}:r.listing_private||{};
  try{await admFresh();await sbRpc('admin_decide',{p_id:id,p_ok:ok,p_reason:reason||null},true);let del=true;if(p.deed_path){try{await admReq('DELETE','/storage/v1/object/deeds/'+p.deed_path)}catch(e){del=false}}
   toast((ok?'승인했어요':'반려했어요')+(del?'':' · 등기권리증 사진은 지우지 못했어요'));await sbLoad();admOpen()}catch(e){toast(e.message)}}
+/* 접수 관리: 진행 단계·메모·다음 연락일(scripts/supabase/15_crm.sql). 계약·종료 단계는 처리 완료로 함께 옮긴다 */
+const CST=[['new','신규'],['called','연락함'],['talk','상담 중'],['match','매칭 중'],['deal','계약'],['end','종료']];let ADCF='';
+async function admKeep(){const bx=$('ownsheet').querySelector('.fsb'),y=bx?bx.scrollTop:0;await admOpen();const b2=$('ownsheet').querySelector('.fsb');if(b2)b2.scrollTop=y}
+async function admConSet(id,patch,msg,redraw){try{await admFresh();await admReq('PATCH','/rest/v1/consults?id=eq.'+id,patch,'return=minimal');const c=ADC.find(x=>x.id===id);if(c)Object.assign(c,patch);toast(msg);if(redraw)await admKeep()}catch(e){toast(/column|schema cache/i.test(e.message||'')?'Supabase에 15_crm.sql을 먼저 실행해 주세요':e.message)}}
+document.addEventListener('change',ev=>{if(!ADM)return;const t=ev.target,d=t&&t.dataset;if(!d)return;
+ if(d.admcst!=null){const v=t.value,fin=v==='deal'||v==='end',c=ADC.find(x=>x.id===d.admcst);admConSet(d.admcst,{stage:v,done_at:fin?(c&&c.done_at)||new Date().toISOString():null},'단계를 바꿨어요',true)}
+ else if(d.admcnx!=null)admConSet(d.admcnx,{next_at:t.value||null},t.value?'다음 연락일을 저장했어요':'다음 연락일을 지웠어요',true)});
+document.addEventListener('click',ev=>{if(!ADM||!ev.target.closest)return;let b=ev.target.closest('[data-admcsave]');if(b){const ta=b.closest('.adc').querySelector('[data-admcmm]');admConSet(b.dataset.admcsave,{memo:(ta.value||'').trim().slice(0,2000)||null},'메모를 저장했어요');return}
+ b=ev.target.closest('[data-admcf]');if(b){ADCF=b.dataset.admcf;admKeep()}});
 async function admCon(id,del){try{if(del)await admReq('DELETE','/rest/v1/consults?id=eq.'+id);else await admReq('PATCH','/rest/v1/consults?id=eq.'+id,{done_at:new Date().toISOString()},'return=minimal');toast(del?'삭제했어요':'처리 완료로 옮겼어요');admOpen()}catch(e){toast(e.message)}}
 async function admDecideB(id,ok,reason){try{await admFresh();await sbRpc('admin_decide_buyer',{p_id:id,p_ok:ok,p_reason:reason||null},true);toast(ok?'승인했어요':'반려했어요');await sbLoad();admOpen()}catch(e){toast(e.message)}}
 async function admBWd(id){try{await admReq('PATCH','/rest/v1/buyers?id=eq.'+id,{status:'withdrawn',reject_reason:ADMWD},'return=minimal');toast('매수 등록을 내렸어요');await sbLoad();admOpen()}catch(e){toast(e.message)}}
