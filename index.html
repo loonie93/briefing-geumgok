@@ -687,7 +687,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797746345';
+const VER='1797746781';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -3152,7 +3152,7 @@ document.addEventListener('input',ev=>{const t=ev.target;if(!t.matches||!t.match
 document.addEventListener('change',ev=>{const t=ev.target;if(!t.matches||!t.matches('[data-mmc]'))return;st.mmm=MMAX-(+t.value);save();if(window.kmDraw)window.kmDraw()});
 function pickR(c){let b=null;Object.keys(c.t).filter(k=>passK(c.id,k)).forEach(k=>{const e=eg(c.id,k);if(!e)return;const d=Math.abs(+k-84);if(!b||d<b.d)b={k,e,d}});return b}
 let KMINI=null;
-function loadK(cb){if(window.kakao&&kakao.maps&&kakao.maps.Map)return cb();if(window.kakao&&kakao.maps&&kakao.maps.load)return kakao.maps.load(cb);(window.__kq=window.__kq||[]).push(cb);if(window.__kl)return;window.__kl=1;const sc=document.createElement('script');sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+encodeURIComponent(KAKAO_KEY)+'&autoload=false&libraries=services,clusterer';sc.onload=()=>kakao.maps.load(()=>{(window.__kq||[]).splice(0).forEach(f=>f())});sc.onerror=()=>{const h=$('hmap');if(h)h.innerHTML='<div class="hmapx">지도를 불러오지 못했어요</div>'};document.head.appendChild(sc)}
+function loadK(cb){if(window.kakao&&kakao.maps&&kakao.maps.Map)return cb();if(window.kakao&&kakao.maps&&kakao.maps.load)return kakao.maps.load(cb);(window.__kq=window.__kq||[]).push(cb);if(window.__kl)return;window.__kl=1;/* kakao.json의 mapKey가 있으면 지도도 그 앱의 키로 부른다(비어 있으면 기존 키) */fetch('kakao.json?v='+VER).then(r=>r.ok?r.json():null).catch(()=>null).then(kj=>{const KK=kj&&/^[0-9a-f]{32}$/.test(kj.mapKey||'')?kj.mapKey:KAKAO_KEY;const sc=document.createElement('script');sc.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+encodeURIComponent(KK)+'&autoload=false&libraries=services,clusterer';sc.onload=()=>kakao.maps.load(()=>{(window.__kq||[]).splice(0).forEach(f=>f())});sc.onerror=()=>{const h=$('hmap');if(h)h.innerHTML='<div class="hmapx">지도를 불러오지 못했어요</div>'};document.head.appendChild(sc)})}
 function geoK(c){return new Promise(res=>{if(GEOFIX[c.id])return res(GEOFIX[c.id]);let cache={};try{cache=JSON.parse(localStorage.getItem('bg-geo-k')||'{}')}catch(e){}if(cache[c.id])return res(cache[c.id]);
  const ps=new kakao.maps.services.Places(),ctr=new kakao.maps.LatLng(37.3595,127.1135);
  ps.keywordSearch(c.qn||(c.name+' 아파트'),(d,stt)=>{if(stt===kakao.maps.services.Status.OK&&d.length){const a=d.find(x=>x.category_group_code==='AP'||/아파트/.test(x.category_name))||d[0];try{const c2=JSON.parse(localStorage.getItem('bg-geo-k')||'{}');c2[c.id]=[+a.y,+a.x];localStorage.setItem('bg-geo-k',JSON.stringify(c2))}catch(e){}res([+a.y,+a.x])}else res(null)},{location:ctr,radius:15000,sort:kakao.maps.services.SortBy.ACCURACY})})}
