@@ -687,7 +687,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797745746';
+const VER='1797746025';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -1913,8 +1913,8 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    <div class="zsd z${zs}" role="group" aria-label="보는 입장"><button type="button" class="${zs==='b'?'on':''}" data-zs="b" aria-pressed="${zs==='b'}">살 때</button><button type="button" class="${zs==='s'?'on':''}" data-zs="s" aria-pressed="${zs==='s'}">팔 때</button></div>
    <div class="zl zl2">${cl.map((c,i)=>`<span class="${i===cur?'on':''}"><i class="z${c}"></i><b>${nm[i]}</b><small class="num">${rg[i]}</small><em class="ze${zs}">${ZADV[zs][i]}</em></span>`).join('')}</div></details>`})();
   const r0=lastT(e),bri=(()=>{const d=lo!=null&&r0?lo/r0.p-1:null,t=[];
-   if(d!=null)t.push(`${L[0].own?'소유자 등록 매물':'넣은 가격'} <b>${eok(lo)}</b>는 최근 실거래가 ${eok(r0.p)}(${r0.d.slice(2).replace(/-/g,'.')}, ${r0.f}층)${Math.abs(d)<.0005?'와 같아요.':`보다 <b class="${d>0?'red':'grn'}">${pct(d)}</b> ${d>0?'높아요':'낮아요'}.`}`);else if(r0)t.push(`최근 실거래가는 ${eok(r0.p)}(${r0.d.slice(2).replace(/-/g,'.')}, ${r0.f}층)예요.`);
-   t.push(`최근 1년 실거래 ${e.n}건으로 본 적정 구간은 <b>${eok(e.lo)}~${eok(e.hi)}</b>, 적정 거래가는 <b>${eok(e.rec)}</b>예요.`);
+   if(d!=null)t.push(`${L[0].own?'소유자 등록 매물':'넣은 가격'} <b>${eok(lo)}</b>는 최근 실거래가 ${eok(r0.p)}(${r0.d.slice(2).replace(/-/g,'.')}, ${r0.f}층)${Math.abs(d)<.0005?'와 같아요.':`보다 <b class="${d>0?'red':'grn'}">${pct(d)}</b> ${d>0?'높아요':'낮아요'}.`}`);else if(r0)t.push(`최근 실거래가는 ${eok(r0.p)}(${r0.d.slice(2).replace(/-/g,'.')}, ${r0.f}층)이에요.`);
+   t.push(`최근 1년 실거래 ${e.n}건으로 본 적정 구간은 <b>${eok(e.lo)}~${eok(e.hi)}</b>, 적정 거래가는 <b>${eok(e.rec)}</b>이에요.`);
    if(e.gx&&e.gx.raw!=null)t.push(`${esc(ixShort(e.gx.nm))} 아파트값은 최근 4주 <b>${pct(e.gx.raw,2)}</b> 움직였어요(한국부동산원 주간 지수).`);
    if(j0)t.push(j0.c==='g'||j0.c==='b'?`이 가격은 적정 거래가 이하라 <b>${j0.v}</b> 구간이에요.`:j0.c==='y'?`이 가격은 적정 상단 안쪽이라 <b>${eok(e.neg)}</b>부터 협상해 볼 만해요.`:`이 가격은 적정 구간을 넘어 <b>${j0.v}</b> 구간이에요. ${eok(e.maxb)} 아래로 내려오는지 지켜보세요.`);
    return `<div class="bri"><div class="zh">부리핑 가격 브리핑</div><p>${t.join(' ')}</p><div class="brf"><span>분석 신뢰도</span><b>${e.conf} · 1년 거래 ${e.n}건</b></div></div>`})();
