@@ -679,10 +679,12 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
 /* 브이월드 인증키를 받으면 아래 따옴표 안에 넣으세요. 비어 있으면 개략도가 나옵니다. */
 const VWORLD_KEY='';
 /* 카카오맵 JavaScript 키 (developers.kakao.com → 내 애플리케이션 → 앱 키). 플랫폼 > Web에 https://buriping.com 등록 필요 */
+/* 카카오톡 공유 카드 주소(?d=단지-평형)를 단지 화면 주소(#d-…)로 바꾼다. 카드 링크에는 #을 쓰지 않는다 */
+try{const _d=new URLSearchParams(location.search).get('d');if(_d&&/^[\w.\-]+$/.test(_d))history.replaceState(null,'',location.pathname+'#d-'+_d)}catch(e){}
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797740612';
+const VER='1797741587';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -3462,7 +3464,7 @@ function shareSheet(key){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);sheetB
  <button class="btn" data-kk="${esc(key)}" style="width:100%;background:#FEE500;color:#191600;border:0">카카오톡으로 보내기</button>
  <button class="btn ghost" data-shlink style="width:100%;margin-top:8px">링크 복사 · 다른 앱으로 공유</button>`)}
 function kkLoad(){return window.__kkp=window.__kkp||new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js';sc.integrity='sha384-zt/G7/KfaRQ9dT/QIkS0ujMtzouJqzuSJcXVQu50x0rl/+mD1dc70AeOejVbMD9E';sc.crossOrigin='anonymous';sc.onload=()=>{try{if(!Kakao.isInitialized())Kakao.init(KAKAO_KEY);ok()}catch(e){no(e)}};sc.onerror=()=>{window.__kkp=null;no(new Error('load'))};document.head.appendChild(sc)})}
-async function kkShare(key,rpt){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);if(!c||!e)return;const py=Math.round(PYk(key)),url='https://buriping.com/#d-'+id+'-'+k,r=lastT(e),
+async function kkShare(key,rpt){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);if(!c||!e)return;const py=Math.round(PYk(key)),url='https://buriping.com/?d='+encodeURIComponent(id+'-'+k),r=lastT(e),
   title=rpt?`${c.name} ${py}평 매도 리포트`:`${c.name} ${py}평 적정 기준가 ${eok(e.base)}`,
   description=(rpt?`적정 기준가 ${eok(e.base)} · `:'')+`적정 구간 ${eok(e.lo)}~${eok(e.hi)}`+(r?` · 최근 실거래 ${eok(r.p)}`:'');
  try{await kkLoad();Kakao.Share.sendDefault({objectType:'feed',content:{title,description,imageUrl:'https://buriping.com/og-image.png?v=4',imageWidth:1200,imageHeight:630,link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:rpt?'우리 집 적정가 보기':'적정가 자세히 보기',link:{mobileWebUrl:url,webUrl:url}}]})}
