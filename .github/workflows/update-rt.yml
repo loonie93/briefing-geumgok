@@ -66,6 +66,7 @@ jobs:
         run: |
           git add index.html version.txt data/rt apt sitemap.xml market.json
           [ -f watch.json ] && git add watch.json
+          [ -f data/hit.json ] && git add data/hit.json
           [ -d data/idx ] && git add data/idx
           [ -d data/loan ] && git add data/loan
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi

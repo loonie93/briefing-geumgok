@@ -24,6 +24,9 @@ def load():
         # 매물 호가 알림용 공개 자료: 평형별 적정 거래가격와 이번 주 매물 가격 (서버가 알림 조건과 대조)
         mk = pg.evaluate('window.__market ? window.__market() : null')
         if mk: (ROOT / 'market.json').write_text(json.dumps(mk, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+        # 적정 거래가 적중 기록(전체 성적): 안내 탭에 보여 줄 건수만 담는다
+        ht = pg.evaluate('window.__hit ? window.__hit() : null')
+        if ht and ht.get('n'): (ROOT / 'data' / 'hit.json').write_text(json.dumps(ht, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
         b.close(); return d
 
 CSS = """*{box-sizing:border-box}body{margin:0;font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#141614;background:#fff;line-height:1.55;word-break:keep-all}

@@ -252,7 +252,9 @@ body.det .bnav{display:none}
 .rbf em{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:800;color:#fff;background:var(--mintk);padding:2px 7px;border-radius:6px;white-space:nowrap}
 .rbd{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}.rbd.o{background:var(--bg);border:3px solid var(--hot)}
 .rbz{position:relative;height:16px;margin:0 8px;font-size:11px;color:var(--mute)}.rbz span{position:absolute;text-align:center;overflow:hidden;white-space:nowrap}
-.rbr{border-top:1px solid var(--line);padding-top:8px}.rbrh{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:8px}.rbrm{border:0;background:none;font:inherit;font-weight:700;color:var(--chiponk);padding:6px 0 6px 8px;cursor:pointer}
+.rbr{border-top:1px solid var(--line);padding-top:8px}
+.hrd{grid-column:1/-1;font-style:normal;font-size:12px;color:var(--mute);text-align:right;margin-top:-2px}.hrd.in{color:light-dark(#0b7d60,#5fd6b4)}
+.hrs{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.hrt{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}.hrt span{font-weight:800;color:var(--selb)}.hrb{height:8px;border-radius:99px;background:var(--chip);margin:8px 0;overflow:hidden}.hrb i{display:block;height:100%;background:var(--selb);border-radius:99px}.hrs p{margin:0;font-size:12.5px;line-height:1.5;color:var(--mute)}.rbrh{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;gap:8px}.rbrm{border:0;background:none;font:inherit;font-weight:700;color:var(--chiponk);padding:6px 0 6px 8px;cursor:pointer}
 .rbri{display:grid;grid-template-columns:5.2em 3em 1fr auto;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:14px}.rbri span{color:var(--mute)}.rbri b{font-size:15px;text-align:right}.rbri .vp{font-style:normal;font-size:11px;padding:2px 7px}
 .rbl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
 .rbl div{background:var(--panel);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -687,7 +689,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797747506';
+const VER='1797747970';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -1455,6 +1457,10 @@ function engine(c,k,asOf){
  const conf=sc>=3?'높음':sc>=1?'보통':'낮음';
  return{key,raw,win,n,tb,err,tier,cv,m6,fit,A,B,Bm,s3,s3n,Craw,Cps,C,gx:X,cw,W0,b0,ask,sw,parts,T,Tok,Twhy,Tms,g4,w5n:w5.length,base,lo,hi,rec,neg,maxb,mid:base,last:raw[0].d,max,maxD,min:Math.min(...inW.map(r=>r.p)),conf,confWhy:why};
 }
+/* 적중 기록: 최근 1년 실거래(직거래 제외)마다 '그 거래 하루 전까지의 실거래로 다시 계산한 적정 거래가'(변동 지수는 현재 것)와 실제 거래가(저층은 일반층 환산)를 비교한다 */
+let HIT=null;const HRC={};function hitRec(key){if(HRC[key])return HRC[key];const[id,k]=key.split('|'),c=byId(id),e=E[key],o={n:0,k:0,up:0,dn:0,n3:0,k3:0,m:{}};if(!e||!c)return o;
+ e.raw.forEach(r=>{if(r.dr||r.age>365)return;let x=null;try{x=engine(c,k,r.t-DAY)}catch(_){}if(!x)return;const d=r.adj/x.base-1,inb=Math.abs(d)<=x.err;o.n++;if(inb)o.k++;else if(d>0)o.up++;else o.dn++;if(r.age<=92){o.n3++;if(inb)o.k3++}o.m[r.d+'|'+r.f+'|'+r.p]={b:x.base,d,in:inb}});
+ return HRC[key]=o}
 const URG=.02;/* 급매 후보: 적정 하단보다 2% 이상 낮은 호가 */
 function judge(e,l,m){
  const k=(l.fl==='low'?-.04:l.fl==='top'?-.015:0);
@@ -1501,6 +1507,7 @@ function setRg(k){const f=FF();f.rn=k;f.rnD=false;f.dg=[];f.ct='all';st.vf=null;
 window.__d={chgOf,mapCard,pickR,D,AR,askW,askEditable,eg:(i,k)=>E[i+"|"+k],listings:(i,k)=>listings(i,k),MG,tfac,judge:(e,l)=>judge(e,l,l.p)};window.__market=()=>{const keys={};D.forEach(c=>{if(c.L)return;Object.keys(c.t).forEach(k=>{const key=c.id+'|'+k,e=E[key],ls=listingsN(c.id,k).filter(l=>l.src==='n').map(l=>[l.p,l.dong||'',l.floor||'',l.w||'']);if(!e&&!ls.length)return;keys[key]={nm:c.name+' '+Math.round(PYk(key))+'평',rec:e?Math.round(e.rec*1e4)/1e4:null,ls}})});return{week:LAST_W,keys}};/* 관심 단지·우리 집 알림용 공개 자료(watch.json): 단지별 평형의 적정 거래가(이번 주·지난주)와 가장 최근 실거래. scripts/build_seo.py가 부른다 */
 window.__watch=async ids=>{const out={};for(const k of [...new Set(ids.filter(i=>/^r\d{5}a/.test(i)).map(i=>i.slice(1,6)))]){try{await loadRg(k)}catch(e){}}
  ids.forEach(id=>{const c=byId(id);if(!c)return;const t={};Object.keys(c.t).forEach(k=>{const e=E[id+'|'+k];if(!e)return;let pb=null;try{const p=engine(c,k,T0-7*DAY);pb=p?p.base:null}catch(x){}const r=lastT(e);t[k]={py:Math.round(PYk(id+'|'+k)),b:+e.base.toFixed(4),pb:pb==null?null:+pb.toFixed(4),tr:r?[r.d,+r.p,r.f==null?null:r.f]:null}});if(Object.keys(t).length)out[id]={nm:c.name,t}});return{week:LAST_W,c:out}};
+window.__hit=()=>{const o={asof:LAST_W,band:BAND,cx:0,n:0,k:0,n3:0,k3:0};D.forEach(c=>{if(c.L)return;o.cx++;Object.keys(c.t).forEach(k=>{const h=hitRec(c.id+'|'+k);o.n+=h.n;o.k+=h.k;o.n3+=h.n3;o.k3+=h.k3})});return o};
 window.__seo=()=>({asof:LAST_W,today:[TODAY.getFullYear(),TODAY.getMonth()+1,TODAY.getDate()],list:D.map(c=>({id:c.id,name:c.name,road:c.road,yr:c.yr,hh:c.hh,rg:rgOf(c),city:cityOf(c),sizes:Object.keys(c.t).map(k=>{const key=c.id+'|'+k,e=E[key],L=listings(c.id,k),j=e&&L.length?judge(e,L[0],L[0].p):null;return{k,py:Math.round(PYk(key)),ar:AR[key]||k,e:e?{base:e.base,lo:e.lo,hi:e.hi,rec:e.rec,maxb:e.maxb,max:e.max,maxD:e.maxD,conf:e.conf,n1:e.raw.filter(r=>r.age<=365).length}:null,ask:L.length?[L[0].p,L[L.length-1].p,L.length]:null,v:j?j.v:null,tr:(c.t[k]||[]).slice().sort((a,b)=>a[0]<b[0]?1:-1).slice(0,8)}})}))});
 
 
@@ -2035,7 +2042,7 @@ function drawBand(e,L){
    <span class="rbf" style="left:${P(e.mid)}"><em style="${(()=>{const q=(e.mid-a)/(b-a)*100;return q<14?'left:-2px;transform:none':q>86?'left:auto;right:-2px;transform:none':''})()}">적정 거래가 ${eok(e.mid)}</em></span>
    ${L.map((l,i)=>`<span class="rbd${i?' o':''}" style="left:${P(l.p)}"></span>`).join('')}</div>
   <div class="rbz">${Z.map(z=>`<span style="left:${P(z[0])};width:calc(${P(z[1])} - ${P(z[0])})">${(z[1]-z[0])/(b-a)>.13?z[2]:''}</span>`).join('')}</div>
-  ${(()=>{const t=e.raw.filter(r=>!r.out).slice(0,3);if(!t.length)return'';return `<div class="rbr"><div class="rbrh"><span>최근 실거래 ${t.length}건</span><button type="button" class="rbrm" data-gosec="trade">실거래 전체 보기 ›</button></div>${t.map(r=>{const c=r.p<=e.lo?'g':r.p<=e.base?'b':r.p<=e.hi?'y':r.p>e.max-.001?'r':'n';return `<div class="rbri"><span>${r.d.slice(2).replace(/-/g,'.')}</span><span>${r.b?`${esc(r.b)}동 `:''}${r.f}층</span><b class="num">${eok(r.p)}</b>${r.p>=e.max-.001?'<i class="vp r">최고가</i>':''}</div>`}).join('')}</div>`})()}</div>`;
+  ${(()=>{const t=e.raw.filter(r=>!r.out).slice(0,3);if(!t.length)return'';const HR=hitRec(e.key);return `<div class="rbr"><div class="rbrh"><span>최근 실거래 ${t.length}건</span><button type="button" class="rbrm" data-gosec="trade">실거래 전체 보기 ›</button></div>${t.map(r=>{const c=r.p<=e.lo?'g':r.p<=e.base?'b':r.p<=e.hi?'y':r.p>e.max-.001?'r':'n';return `<div class="rbri"><span>${r.d.slice(2).replace(/-/g,'.')}</span><span>${r.b?`${esc(r.b)}동 `:''}${r.f}층</span><b class="num">${eok(r.p)}</b>${r.p>=e.max-.001?'<i class="vp r">최고가</i>':''}${(()=>{const h=HR.m[r.d+'|'+r.f+'|'+r.p];return h?`<em class="hrd ${h.in?'in':''}">당시 적정가 ${eok(h.b)}${r.f<=3?` · 저층 환산 ${eok(r.adj)}`:''} · ${h.in?'구간 안':h.d>0?'구간 위':'구간 아래'} (${pct(h.d,1)})</em>`:''})()}</div>`}).join('')}${HR.n>=5?`<div class="hrs"><div class="hrt"><b>적정 거래가 적중 기록</b><span class="num">${HR.k}/${HR.n}건 · ${Math.round(HR.k/HR.n*100)}%</span></div><div class="hrb"><i style="width:${(HR.k/HR.n*100).toFixed(0)}%"></i></div><p>최근 1년 실거래 ${HR.n}건 가운데 ${HR.k}건이, 그 시점 기준으로 다시 계산한 적정 구간(±${Math.round(BAND*100)}%) 안에서 거래됐어요.${HR.up+HR.dn?` 벗어난 ${HR.up+HR.dn}건은 구간 위 ${HR.up}건, 아래 ${HR.dn}건이에요.`:''} 직거래는 빼고, 1~3층 거래는 일반층 가격으로 환산해서 비교했어요.</p></div>`:''}</div>`})()}</div>`;
 }
 const fairBand=(F,lo,hi,txt)=>`<rect x="${F.Lm}" y="${F.Y(hi)}" width="${F.W-F.R-F.Lm}" height="${Math.max(F.Y(lo)-F.Y(hi),2)}" fill="var(--band)" opacity=".45"/><line x1="${F.Lm}" x2="${F.W-F.R}" y1="${F.Y(hi)}" y2="${F.Y(hi)}" stroke="var(--mintk)" stroke-dasharray="4 3" opacity=".8"/><line x1="${F.Lm}" x2="${F.W-F.R}" y1="${F.Y(lo)}" y2="${F.Y(lo)}" stroke="var(--mintk)" stroke-dasharray="4 3" opacity=".8"/><text x="${F.W-F.R-4}" y="${F.Y(lo)+14}" text-anchor="end" style="font-size:11.5px;font-weight:800;fill:var(--mintk)">${txt}</text><line x1="${F.Lm}" x2="${F.W-F.R}" y1="${F.Y((lo+hi)/2)}" y2="${F.Y((lo+hi)/2)}" stroke="var(--mintk)" stroke-width="1.6"/>`;
 function drawFH(c,k){const s=$('fh');if(!s)return;const pts=[];for(let i=12;i>=0;i--){const t=T0-i*7*DAY,x=i?engine(c,k,t):eg(c.id,k);if(x)pts.push({t,b:x.base,lo:x.lo,hi:x.hi})}
@@ -3106,7 +3113,7 @@ const calcInfoHTML=()=>`<h3 style="margin-top:4px">이렇게 계산합니다</h3
  <li>역대 최고가: 국토교통부 실거래 집계(디아파트)의 면적별 최고가.</li>
  <li>판정: 적정 하단 이하 '저가 구간', 적정 거래가 이하 '적정 구간 (낮은 쪽)', 적정 상한가 이하 '적정 구간 (높은 쪽)', 그 초과 '고가 구간'. 1~3층 매물은 기준을 4% 낮춰서 보고, 하단보다 2% 이상 싸면 급매 후보로 표시합니다.</li></ul>`;
 function renderInfo(){
- $('v-info').innerHTML=` <h3 style="margin-top:4px">데이터와 한계</h3>
+ $('v-info').innerHTML=`${HIT&&HIT.n3>=30?`<h3 style="margin-top:4px">적정 거래가 적중 기록</h3><div class="hrs" style="margin:0 0 18px"><div class="hrt"><b>최근 3개월 실거래</b><span class="num">${HIT.k3.toLocaleString()}/${HIT.n3.toLocaleString()}건 · ${Math.round(HIT.k3/HIT.n3*100)}%</span></div><div class="hrb"><i style="width:${(HIT.k3/HIT.n3*100).toFixed(0)}%"></i></div><div class="hrt" style="margin-top:10px"><b>최근 1년 실거래</b><span class="num">${HIT.k.toLocaleString()}/${HIT.n.toLocaleString()}건 · ${Math.round(HIT.k/HIT.n*100)}%</span></div><div class="hrb"><i style="width:${(HIT.k/HIT.n*100).toFixed(0)}%"></i></div><p>분당·수지·기흥 ${HIT.cx}개 단지의 실거래마다, 그 시점 기준으로 다시 계산한 적정 구간(±${Math.round(HIT.band*100)}%) 안에서 거래됐는지 채점했어요(${HIT.asof.slice(5).replace('-','/')} 주 기준, 매주 갱신). 직거래는 빼고 1~3층 거래는 일반층 가격으로 환산했어요. 가격이 빠르게 오르거나 내리는 시기에는 적중률이 낮아질 수 있어요.</p></div>`:''} <h3 style="margin-top:4px">데이터와 한계</h3>
  <p style="color:var(--mute);font-size:15px">실거래는 국토교통부 실거래가 공개시스템에서 2023년 12월 6일~2026년 12월 6일 계약분(해제 거래 제외)을 받아 넣었습니다. 연평균과 역대 최고가는 디아파트(dapt.kr) 집계를 함께 씁니다. 계약 후 30일 안에 신고되므로 최근 한 달은 덜 잡힙니다. 큰 결정 전에는 <a href="https://rt.molit.go.kr" style="color:var(--ink)">국토교통부 실거래가 공개시스템</a>에서 다시 확인하세요.</p>
  <p style="color:var(--mute);font-size:15px">수도권 전체 단지(단지 탭의 지역 필터)는 국토교통부 실거래가 공개 API로 받은 최근 ${HYR()}년 계약분만으로 계산합니다. 계산 방식은 같고, 최고가는 최근 ${HYR()}년 안의 최고가입니다. 전용면적이 1㎡ 안팎으로 이어지는 타입은 한 평형으로 묶습니다. 매주 월요일에 갱신합니다.</p>
  <p style="color:var(--mute);font-size:15px">청솔마을주공6단지는 실거래 자료를 찾지 못해 빠졌습니다.</p>
@@ -3282,6 +3289,7 @@ function updChip(){const b=$('bchip');if(b)b.innerHTML=st.cashSet?`예산 <b cla
 function uaApply(key){uaEdit=null;const[id,k]=key.split('|'),c=byId(id);if(c&&c.t[k])E[key]=engine(c,k);renderAll()}
 loadLoan();
 fetch('data/idx/supply.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.w||!j.s||!j.s['전국'])return;SDX=j;if(st.det&&location.hash.startsWith('#d-')){if(st.sec==='trend')renderDetail()}else if(st.view==='main')renderMain()}).catch(()=>{});
+fetch('data/hit.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.n){HIT=j;if(st.view==='info')renderInfo()}}).catch(()=>{});
 fetch('data/rt/vol.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.m||!j.r||!j.r['수도권'])return;VOL=j;if(st.view==='main')renderMain()}).catch(()=>{});
 function loadWk(){fetch('data/idx/weekly.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.w||!j.s||!j.m)return;j.T=j.w.map(tOf);IDX=j;
  Object.keys(E).forEach(key=>{const[id,k]=key.split('|'),c=byId(id);if(c&&c.t[k])E[key]=engine(c,k)});renderAll()}).catch(()=>{})}
