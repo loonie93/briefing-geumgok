@@ -1,0 +1,35 @@
+name: 알림용 자료(watch.json) 갱신
+# 관심 단지 소식·우리 집 주간 알림을 켠 단지만 계산해 watch.json에 담는다.
+# 새로 알림을 켠 단지가 다음 날 아침 발송(09:00 KST)에 반영되도록 매일 한 번 돈다. 실거래 자료 자체는 주 1회 갱신된다.
+on:
+  schedule:
+    - cron: '30 23 * * *'   # 매일 08:30 KST
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update-rt-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: watch.json 만들기
+        run: |
+          pip install -q playwright
+          python3 -m playwright install --with-deps chromium
+          python3 scripts/build_seo.py --watch
+      - name: 커밋·푸시
+        run: |
+          git add watch.json
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "알림용 자료 갱신 (watch.json)"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

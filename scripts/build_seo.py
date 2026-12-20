@@ -110,5 +110,34 @@ def build():
     (ROOT / 'sitemap.xml').write_text(sm, encoding='utf-8')
     print(f'{len(L)}개 단지 페이지 생성, sitemap {len(urls)}개 URL')
 
+def watch():
+    """관심 단지·우리 집 알림용 watch.json: 누군가 알림을 켜 둔 단지만 계산해 공개 파일로 둔다(가격 정보뿐, 누가 켰는지는 없음).
+    발송 함수(supabase/functions/push)가 매일 이 파일과 기기별 '마지막으로 알린 값'을 대조한다."""
+    import functools, http.server, re, threading, urllib.request
+    src = (ROOT / 'index.html').read_text(encoding='utf-8')
+    sb = re.search(r"const SB='([^']+)',SBK='([^']+)'", src)
+    if not sb: print('watch: Supabase 주소를 찾지 못함'); return
+    req = urllib.request.Request(sb.group(1) + '/rest/v1/rpc/watch_keys', data=b'{}', method='POST',
+                                 headers={'apikey': sb.group(2), 'Authorization': 'Bearer ' + sb.group(2), 'Content-Type': 'application/json'})
+    ids = [i for i in json.loads(urllib.request.urlopen(req, timeout=30).read()) if isinstance(i, str) and re.fullmatch(r'[A-Za-z0-9_]{1,40}', i)]
+    out = {'week': None, 'c': {}}
+    if ids:
+        h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT)); h.log_message = lambda *a: None
+        srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), h); threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            with sync_playwright() as p:
+                b = p.chromium.launch(); pg = b.new_page()
+                pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html', wait_until='domcontentloaded')
+                pg.wait_for_function('typeof window.__watch==="function"', timeout=30000)
+                out = pg.evaluate('ids=>window.__watch(ids)', ids); b.close()
+        finally: srv.shutdown()
+    else:
+        try: out['week'] = json.loads((ROOT / 'market.json').read_text(encoding='utf-8')).get('week')
+        except Exception: pass
+    (ROOT / 'watch.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    print(f"watch.json: 알림 대상 {len(ids)}개 단지 중 {len(out.get('c', {}))}개 계산")
+
 if __name__ == '__main__':
-    build()
+    if '--watch' not in sys.argv: build()   # --watch: 알림용 watch.json만 다시 만든다
+    try: watch()
+    except Exception as e: print('watch.json 건너뜀:', e)

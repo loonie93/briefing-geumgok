@@ -360,7 +360,8 @@ body.det .bnav{display:none}
 .zbd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}.zbd>summary::-webkit-details-marker{display:none}
 .zbd .zmore{flex:none;font-size:13px;font-weight:700;color:var(--chiponk);background:var(--chipon);border-radius:99px;padding:5px 11px}.zbd .zmore::after{content:'펼치기 ▾'}.zbd[open] .zmore::after{content:'접기 ▴'}
 .zbd:not([open]){padding-bottom:0}.zbd:not([open])>summary{margin-bottom:0}
-.srx{display:block;margin-top:3px}.srx b{color:var(--ink);font-weight:700}.sumk{margin-top:10px;border-top:1px solid var(--line)}.sumk .srow{border-bottom:0}
+.srx{display:block;margin-top:3px}.srx b{color:var(--ink);font-weight:700}.wbar{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 0 12px;padding:12px 14px;border:1px solid var(--selb);background:var(--selbg);border-radius:14px;font-size:13.5px;line-height:1.45}.wbar .btn{flex:none;min-height:38px;padding:0 14px;font-size:13.5px}
+.sumk{margin-top:10px;border-top:1px solid var(--line)}.sumk .srow{border-bottom:0}
 /* 부리핑에 맡기기 카드 · 매수 전략 제목은 조용하게 */
 .zbd>summary.zh{font-size:13.5px;font-weight:600;color:var(--mute);margin-bottom:0;padding:10px 0}
 .zbd[open]>summary.zh{margin-bottom:8px}
@@ -680,11 +681,11 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
 const VWORLD_KEY='';
 /* 카카오맵 JavaScript 키 (developers.kakao.com → 내 애플리케이션 → 앱 키). 플랫폼 > Web에 https://buriping.com 등록 필요 */
 /* 카카오톡 공유 카드 주소(?d=단지-평형)를 단지 화면 주소(#d-…)로 바꾼다. 카드 링크에는 #을 쓰지 않는다 */
-try{const _d=new URLSearchParams(location.search).get('d');if(_d&&/^[\w.\-]+$/.test(_d))history.replaceState(null,'',location.pathname+'#d-'+_d)}catch(e){}
+try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-]+$/.test(_d)){if(_q.get('srpt'))window.__srptKey=_d.replace('-','|');history.replaceState(null,'',location.pathname+'#d-'+_d)}}catch(e){}
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797741765';
+const VER='1797742506';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -1495,7 +1496,10 @@ function loadIdx(){if(RGX)return Promise.resolve(RGX);
  return RGP._=RGP._||fetch('data/rt/index.json?v='+VER).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{RGX=j;if(j.hist>=60)MMAX=60;return j}).catch(e=>{delete RGP._;throw e})}
 function setRg(k){const f=FF();f.rn=k;f.rnD=false;f.dg=[];f.ct='all';st.vf=null;delete RGF[k];applyF();
  if(k&&!REG[k])loadRg(k).then(()=>{if(FF().rn===k)applyF()},()=>{if(FF().rn===k){FF().rn='';toast('지역 실거래를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요');applyF()}})}
-window.__d={chgOf,mapCard,pickR,D,AR,askW,askEditable,eg:(i,k)=>E[i+"|"+k],listings:(i,k)=>listings(i,k),MG,tfac,judge:(e,l)=>judge(e,l,l.p)};window.__market=()=>{const keys={};D.forEach(c=>{if(c.L)return;Object.keys(c.t).forEach(k=>{const key=c.id+'|'+k,e=E[key],ls=listingsN(c.id,k).filter(l=>l.src==='n').map(l=>[l.p,l.dong||'',l.floor||'',l.w||'']);if(!e&&!ls.length)return;keys[key]={nm:c.name+' '+Math.round(PYk(key))+'평',rec:e?Math.round(e.rec*1e4)/1e4:null,ls}})});return{week:LAST_W,keys}};window.__seo=()=>({asof:LAST_W,today:[TODAY.getFullYear(),TODAY.getMonth()+1,TODAY.getDate()],list:D.map(c=>({id:c.id,name:c.name,road:c.road,yr:c.yr,hh:c.hh,rg:rgOf(c),city:cityOf(c),sizes:Object.keys(c.t).map(k=>{const key=c.id+'|'+k,e=E[key],L=listings(c.id,k),j=e&&L.length?judge(e,L[0],L[0].p):null;return{k,py:Math.round(PYk(key)),ar:AR[key]||k,e:e?{base:e.base,lo:e.lo,hi:e.hi,rec:e.rec,maxb:e.maxb,max:e.max,maxD:e.maxD,conf:e.conf,n1:e.raw.filter(r=>r.age<=365).length}:null,ask:L.length?[L[0].p,L[L.length-1].p,L.length]:null,v:j?j.v:null,tr:(c.t[k]||[]).slice().sort((a,b)=>a[0]<b[0]?1:-1).slice(0,8)}})}))});
+window.__d={chgOf,mapCard,pickR,D,AR,askW,askEditable,eg:(i,k)=>E[i+"|"+k],listings:(i,k)=>listings(i,k),MG,tfac,judge:(e,l)=>judge(e,l,l.p)};window.__market=()=>{const keys={};D.forEach(c=>{if(c.L)return;Object.keys(c.t).forEach(k=>{const key=c.id+'|'+k,e=E[key],ls=listingsN(c.id,k).filter(l=>l.src==='n').map(l=>[l.p,l.dong||'',l.floor||'',l.w||'']);if(!e&&!ls.length)return;keys[key]={nm:c.name+' '+Math.round(PYk(key))+'평',rec:e?Math.round(e.rec*1e4)/1e4:null,ls}})});return{week:LAST_W,keys}};/* 관심 단지·우리 집 알림용 공개 자료(watch.json): 단지별 평형의 적정 기준가(이번 주·지난주)와 가장 최근 실거래. scripts/build_seo.py가 부른다 */
+window.__watch=async ids=>{const out={};for(const k of [...new Set(ids.filter(i=>/^r\d{5}a/.test(i)).map(i=>i.slice(1,6)))]){try{await loadRg(k)}catch(e){}}
+ ids.forEach(id=>{const c=byId(id);if(!c)return;const t={};Object.keys(c.t).forEach(k=>{const e=E[id+'|'+k];if(!e)return;let pb=null;try{const p=engine(c,k,T0-7*DAY);pb=p?p.base:null}catch(x){}const r=lastT(e);t[k]={py:Math.round(PYk(id+'|'+k)),b:+e.base.toFixed(4),pb:pb==null?null:+pb.toFixed(4),tr:r?[r.d,+r.p,r.f==null?null:r.f]:null}});if(Object.keys(t).length)out[id]={nm:c.name,t}});return{week:LAST_W,c:out}};
+window.__seo=()=>({asof:LAST_W,today:[TODAY.getFullYear(),TODAY.getMonth()+1,TODAY.getDate()],list:D.map(c=>({id:c.id,name:c.name,road:c.road,yr:c.yr,hh:c.hh,rg:rgOf(c),city:cityOf(c),sizes:Object.keys(c.t).map(k=>{const key=c.id+'|'+k,e=E[key],L=listings(c.id,k),j=e&&L.length?judge(e,L[0],L[0].p):null;return{k,py:Math.round(PYk(key)),ar:AR[key]||k,e:e?{base:e.base,lo:e.lo,hi:e.hi,rec:e.rec,maxb:e.maxb,max:e.max,maxD:e.maxD,conf:e.conf,n1:e.raw.filter(r=>r.age<=365).length}:null,ask:L.length?[L[0].p,L[L.length-1].p,L.length]:null,v:j?j.v:null,tr:(c.t[k]||[]).slice().sort((a,b)=>a[0]<b[0]?1:-1).slice(0,8)}})}))});
 
 
 const LIMIT=p=>p<=15?6:p<=25?4:2;
@@ -1639,7 +1643,7 @@ function renderHome(){
 }
 function renderSaved(){
  const r=[...D.filter(c=>st.fav.includes(c.id)),...st.fav.map(id=>CID[id]).filter(Boolean)];
- $('savedlist').innerHTML=r.length?r.map(cardHTML).join(''):'<div class="empty"><b>관심 단지가 아직 없어요</b><br>단지 카드나 상세 화면의 하트를 누르면 여기에 모여요.<br><button class="btn" data-v="home" style="margin-top:14px">단지 둘러보기</button></div>';
+ $('savedlist').innerHTML=r.length?watchBar()+r.map(cardHTML).join(''):'<div class="empty"><b>관심 단지가 아직 없어요</b><br>단지 카드나 상세 화면의 하트를 누르면 여기에 모여요.<br><button class="btn" data-v="home" style="margin-top:14px">단지 둘러보기</button></div>';
 }
 
 /* ---------- detail ---------- */
@@ -2499,6 +2503,7 @@ function srpt(key){SRP={key,fl:'',p:''};const[id,k]=key.split('|'),c=byId(id),py
  <div id="srpb">${srptBody(key)}</div>
  <button class="btn" data-srpgo style="width:100%;margin-top:14px">이 가격대로 간편 매도 접수 ›</button>
  <button class="btn ghost" data-ask="매도 상담" style="width:100%;margin-top:8px">매도 상담 의뢰</button>
+ <button class="btn ghost" data-wown="${esc(key)}" style="width:100%;margin-top:8px">${(st.wo||[]).includes(key)?'매주 받아보는 중 · 끄기':'매주 우리 집 적정가 알림 받기'}</button>
  <button class="btn ghost" data-kk="${esc(key)}" data-kkr="1" style="width:100%;margin-top:8px">카카오톡으로 공유</button>
  <p class="note" style="margin-top:10px">실거래와 공개 통계로 계산한 참고용 자료예요. 매도 시점이나 가격을 권유하는 것이 아니에요.</p>`)}
 document.addEventListener('click',ev=>{if(!ev.target.closest)return;const b=ev.target.closest('[data-srpt]');if(b){srpt(b.dataset.srpt);return}if(ev.target.closest('[data-srpgo]')&&SRP.key){const R=srptCalc(SRP.key);leadForm(SRP.key,parseFloat(SRP.p)>0?parseFloat(SRP.p):R?Math.round(R.base*100)/100:0)}});
@@ -2672,7 +2677,7 @@ const admUid=()=>{try{return JSON.parse(new TextDecoder().decode(ub64(ADM.t.spli
 const admPushOn=()=>{try{return localStorage.getItem('bp-adm-push')||''}catch(e){return ''}};
 async function admPush(on){try{if(on){const sub=await pushSub();await admReq('POST','/rest/v1/push_subs',{endpoint:sub.endpoint,sub,user_id:admUid()},'resolution=merge-duplicates,return=minimal');localStorage.setItem('bp-adm-push',sub.endpoint);toast('알림을 켰어요. 시험 알림을 보냈어요');sbRpc('admin_test_push',{},true).catch(()=>{})}
   else{const ep=admPushOn();if(ep)await admReq('DELETE','/rest/v1/push_subs?endpoint=eq.'+encodeURIComponent(ep));localStorage.removeItem('bp-adm-push');toast('이 기기의 승인 알림을 껐어요')}admOpen()}catch(e){toast(e.message)}}
-function openLink(u){try{const q=new URL(u,location.href).searchParams;if(q.has('admin')){admOpen();return}const dd=q.get('d');if(dd&&/^[\w]+-[\w.]+$/.test(dd)){go('#d-'+dd);return}const bid=q.get('buy'),bm=bid&&(st.buys||[]).find(x=>x.id===bid);if(bm){const[c,k]=bm.key.split('|');go('#d-'+c+'-'+k);mineSync().then(()=>buyMy(bid));buyMy(bid);return}const id=q.get('my'),m=id&&(st.mine||[]).find(x=>x.id===id);if(m){const[c,k]=m.key.split('|');go('#d-'+c+'-'+k);mineSync().then(()=>ownMy(id));ownMy(id)}}catch(e){}}
+function openLink(u){try{const q=new URL(u,location.href).searchParams;if(q.has('admin')){admOpen();return}const dd=q.get('d');if(dd&&/^[\w]+-[\w.]+$/.test(dd)){go('#d-'+dd);if(q.get('srpt'))srptWhen(dd.replace('-','|'));return}const bid=q.get('buy'),bm=bid&&(st.buys||[]).find(x=>x.id===bid);if(bm){const[c,k]=bm.key.split('|');go('#d-'+c+'-'+k);mineSync().then(()=>buyMy(bid));buyMy(bid);return}const id=q.get('my'),m=id&&(st.mine||[]).find(x=>x.id===id);if(m){const[c,k]=m.key.split('|');go('#d-'+c+'-'+k);mineSync().then(()=>ownMy(id));ownMy(id)}}catch(e){}}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.bpUrl){sbLoad();openLink(ev.data.bpUrl)}});
 /* ---------- 회원: 카카오 로그인(기본) · 이메일 로그인(보조) ---------- */
 let USR=null;try{USR=JSON.parse(localStorage.getItem('bp-usr')||'null')}catch(e){}
@@ -3303,7 +3308,7 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-hgo]')){const v=parseFloat(($('hcash')||{}).value);if(!(v>0)){toast('자기자본을 억 원 단위로 넣어 주세요');$('hcash')?.focus();return}st.cash=v;st.cashSet=true;st.budEdit=false;save();$('ownsheet').hidden=true;renderAll();toast(`예산 ${eok(CAP())}까지로 설정했어요`);return}
  if(ev.target.closest('[data-hskip]')){st.cashSet=false;st.budEdit=false;st.skipB=true;renderMain();document.querySelector('#v-main .msec')?.scrollIntoView({behavior:'smooth'});return}
  if(ev.target.closest('[data-hedit]')){st.budEdit=true;renderMain();setTimeout(()=>$('hcash')?.focus(),50);return}
- const f=ev.target.closest('[data-fav]');if(f){ev.stopPropagation();const id=f.dataset.fav;st.fav=st.fav.includes(id)?st.fav.filter(x=>x!==id):[...st.fav,id];toast(st.fav.includes(id)?'관심 단지에 담았습니다':'관심 단지에서 뺐습니다');renderAll();return}
+ const f=ev.target.closest('[data-fav]');if(f){ev.stopPropagation();const id=f.dataset.fav;st.fav=st.fav.includes(id)?st.fav.filter(x=>x!==id):[...st.fav,id];toast(st.fav.includes(id)?(st.wf?'관심 단지에 담았습니다. 소식을 알려 드릴게요':'관심 단지에 담았습니다'):'관심 단지에서 뺐습니다');renderAll();if(st.wf)watchLater();return}
  const vf=ev.target.closest('[data-vf]');if(vf){const hr=st.view==='main'?(st.brg||''):'';st.F={ct:hr==='성남'||hr==='용인'?hr:'all',dg:hr&&hr!=='성남'&&hr!=='용인'?[hr]:[],sz:[],pr:[],vd:['g','b','y'].includes(vf.dataset.vf)?[vf.dataset.vf]:[]};st.vf=['g','b','y'].includes(vf.dataset.vf)?null:vf.dataset.vf;st.mode='p';st.grp='all';st.q='';if($('q'))$('q').value='';st.view='home';go('#home');window.scrollTo(0,0);return}
  if(ev.target.closest('[data-vfx]')){st.vf=null;renderAll();return}
  const rgo=ev.target.closest('[data-rgopen]');if(rgo){const[k,id]=rgo.dataset.rgopen.split('|');toast('실거래를 불러오는 중이에요…');loadRg(k).then(()=>{const c=CID[id];if(!c){toast('단지를 찾지 못했어요');return}const kk=Object.keys(c.t).sort((a,b)=>c.t[b].length-c.t[a].length)[0];go('#d-'+id+'-'+kk)}).catch(()=>toast('불러오지 못했어요. 잠시 뒤 다시 눌러 주세요'));return}
@@ -3457,6 +3462,22 @@ document.addEventListener('input',cgIn);document.addEventListener('change',cgIn)
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-cgput]');if(!b||!st.det)return;const v=+b.dataset.cgput||0,key=lkey(st.det.id,st.det.k);st.swc={...(st.swc||{}),tax:v};save();const i=document.querySelector('[data-swc="tax"]');if(i)i.value=v||'';if($('swcbox'))$('swcbox').innerHTML=swcResult(key);$('ownsheet').hidden=true;toast(`양도소득세 ${man(v)}원을 넣었어요`)});
 document.addEventListener('click',ev=>{if(!ev.target.closest('[data-cgopen]')||!st.det)return;sheetBox(`<div class="osh"><b>양도소득세 계산기</b><button data-ownc aria-label="닫기">✕</button></div>${cgHTML()}`)});
 document.addEventListener('toggle',ev=>{if(ev.target&&ev.target.id==='cgw')st.cgo=ev.target.open?1:0},true);
+/* 관심 단지 소식 알림 · 우리 집 주간 알림(scripts/supabase/16_watch.sql, supabase/functions/push).
+   기기의 알림 주소와 대상(단지ID 또는 평형)만 서버에 맞춰 둔다. 로그인 없이 쓴다. st.wf 관심 단지 알림 켬, st.wo 우리 집으로 받는 평형들 */
+const watchItems=()=>[...(st.wf?st.fav.slice(0,30).map(id=>({kind:'fav',key:id})):[]),...(st.wo||[]).slice(0,10).map(key=>({kind:'own',key}))];
+async function watchSync(){const sub=await pushSub();await sbRpc('sync_watch',{p_sub:sub,p_items:watchItems()})}
+let watchT=0;function watchLater(){clearTimeout(watchT);watchT=setTimeout(()=>{if(pushOK()&&Notification.permission==='granted')watchSync().catch(()=>{})},1500)}
+function watchBar(){return `<div class="wbar"><span>${st.wf?'<b>소식 알림 켜짐</b> · 새 실거래가 나오거나 적정 기준가가 1% 이상 바뀌면 알려 드려요':'관심 단지에 <b>새 실거래</b>가 나오거나 <b>적정 기준가</b>가 바뀌면 알려 드릴까요?'}</span><button type="button" class="${st.wf?'btn ghost':'btn'}" data-wfav>${st.wf?'끄기':'알림 받기'}</button></div>`}
+async function watchSet(kind,key,bt){const was=kind==='fav'?!!st.wf:(st.wo||[]).includes(key);if(bt)bt.disabled=true;
+ const flip=()=>{if(kind==='fav')st.wf=st.wf?0:1;else st.wo=(st.wo||[]).includes(key)?st.wo.filter(x=>x!==key):[...(st.wo||[]),key]};
+ try{flip();await watchSync();save();toast(was?'알림을 껐어요':kind==='fav'?'알림을 켰어요. 소식이 생기면 알려 드릴게요':'매주 월요일쯤 우리 집 적정가를 알려 드릴게요')}
+ catch(e){flip();toast(/function|schema cache|find/i.test(e.message||'')?'알림 준비가 아직 안 됐어요. 잠시 뒤 다시 시도해 주세요':e.message)}
+ if(bt)bt.disabled=false;if(kind==='fav')renderSaved();else if(bt)bt.textContent=(st.wo||[]).includes(key)?'매주 받아보는 중 · 끄기':'매주 우리 집 적정가 알림 받기'}
+document.addEventListener('click',ev=>{if(!ev.target.closest)return;let b=ev.target.closest('[data-wfav]');if(b){watchSet('fav','',b);return}b=ev.target.closest('[data-wown]');if(b)watchSet('own',b.dataset.wown,b)});
+/* 알림·공유 카드의 ?srpt=1: 자료가 준비되면 매도 리포트를 연다 */
+function srptWhen(key){let n=0;const[id,k]=key.split('|'),t=setInterval(()=>{if(byId(id)&&eg(id,k)){clearInterval(t);srpt(key)}else if(++n>40)clearInterval(t)},300)}
+if(window.__srptKey)srptWhen(window.__srptKey);
+if(st.wf||(st.wo||[]).length)setTimeout(watchLater,4000);   /* 앱을 열 때마다 목록과 알림 주소를 새로 맞춘다(180일 동안 안 열면 서버에서 지워짐) */
 /* 카카오톡 공유: 단지명·평형·적정 기준가가 담긴 카드를 보낸다. 지도와 같은 카카오 앱의 JavaScript 키를 쓴다(누를 때만 SDK를 불러온다) */
 function shareLink(){const u=location.href,cp=()=>navigator.clipboard?.writeText(u).then(()=>toast('링크를 복사했어요'),()=>toast(u));if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:document.title,url:u}).catch(e=>{if(e&&e.name!=='AbortError')cp()});else cp()}
 function shareSheet(key){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);sheetBox(`<div class="osh"><b>공유하기</b><button data-ownc aria-label="닫기">✕</button></div>
@@ -3464,7 +3485,7 @@ function shareSheet(key){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);sheetB
  <button class="btn" data-kk="${esc(key)}" style="width:100%;background:#FEE500;color:#191600;border:0">카카오톡으로 보내기</button>
  <button class="btn ghost" data-shlink style="width:100%;margin-top:8px">링크 복사 · 다른 앱으로 공유</button>`)}
 function kkLoad(){return window.__kkp=window.__kkp||new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js';sc.integrity='sha384-zt/G7/KfaRQ9dT/QIkS0ujMtzouJqzuSJcXVQu50x0rl/+mD1dc70AeOejVbMD9E';sc.crossOrigin='anonymous';sc.onload=async()=>{try{let key=KAKAO_KEY;try{const j=await fetch('kakao.json?v='+Date.now()).then(r=>r.ok?r.json():null);if(j&&/^[0-9a-f]{32}$/.test(j.shareKey||''))key=j.shareKey}catch(e){}/* kakao.json의 shareKey가 있으면 공유에는 그 앱의 키를 쓴다(지도 키와 앱이 다를 때) */if(!Kakao.isInitialized())Kakao.init(key);ok()}catch(e){no(e)}};sc.onerror=()=>{window.__kkp=null;no(new Error('load'))};document.head.appendChild(sc)})}
-async function kkShare(key,rpt){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);if(!c||!e)return;const py=Math.round(PYk(key)),url='https://buriping.com/?d='+encodeURIComponent(id+'-'+k),r=lastT(e),
+async function kkShare(key,rpt){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);if(!c||!e)return;const py=Math.round(PYk(key)),url='https://buriping.com/?d='+encodeURIComponent(id+'-'+k)+(rpt?'&srpt=1':''),r=lastT(e),
   title=rpt?`${c.name} ${py}평 매도 리포트`:`${c.name} ${py}평 적정 기준가 ${eok(e.base)}`,
   description=(rpt?`적정 기준가 ${eok(e.base)} · `:'')+`적정 구간 ${eok(e.lo)}~${eok(e.hi)}`+(r?` · 최근 실거래 ${eok(r.p)}`:'');
  try{await kkLoad();Kakao.Share.sendDefault({objectType:'feed',content:{title,description,imageUrl:'https://buriping.com/og-image.png?v=4',imageWidth:1200,imageHeight:630,link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:rpt?'우리 집 적정가 보기':'적정가 자세히 보기',link:{mobileWebUrl:url,webUrl:url}}]})}
@@ -3480,12 +3501,12 @@ function tkView(){const s=document.body.classList.contains('det')?'d:'+(st.sec||
 setTimeout(tkView,1200);setInterval(()=>{tkView();tkFlush()},3000);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')tkFlush()});addEventListener('pagehide',tkFlush);
 /* [선택자, 이름, 접수 경로로 기억할지] 위에서부터 먼저 맞는 것 하나만 */
-const TKC=[['.mcta [data-ask]','ask-bar',1],['[data-ownreg]','ownreg',1],['[data-buylead]','buylead',1],['[data-srpgo]','srpgo',1],['[data-srpt]','srpt',1],['[data-swgo]','swgo',1],['[data-ownfull]','ownfull',1],['[data-buyreg]','buyreg',1],['[data-ask]','ask',1],['[data-leadsend]','send-lead'],['[data-buysend]','send-buy'],['[data-swsend]','send-swap'],['[data-kk]','share-kk'],['[data-shlink]','share-link'],['[data-cgopen]','cg'],['[data-al]','al'],['#zbd>summary','zone'],['.rbrm','rbr']];
+const TKC=[['.mcta [data-ask]','ask-bar',1],['[data-ownreg]','ownreg',1],['[data-buylead]','buylead',1],['[data-srpgo]','srpgo',1],['[data-srpt]','srpt',1],['[data-swgo]','swgo',1],['[data-ownfull]','ownfull',1],['[data-buyreg]','buyreg',1],['[data-ask]','ask',1],['[data-leadsend]','send-lead'],['[data-buysend]','send-buy'],['[data-swsend]','send-swap'],['[data-wfav]','w-fav'],['[data-wown]','w-own'],['[data-kk]','share-kk'],['[data-shlink]','share-link'],['[data-cgopen]','cg'],['[data-al]','al'],['#zbd>summary','zone'],['.rbrm','rbr']];
 document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;for(const[s,n,src]of TKC){if(t.closest(s)){tk('c',n);if(src)TKS=n;break}}},true);
 const tkDone=kind=>{tk('s',kind+'<'+(TKS||'-'));tkFlush()};
 /* 관리자: 방문 통계 화면 */
 const TKL={v:{main:'홈',home:'단지 목록',map:'지도',cmp:'비교',saved:'관심',info:'안내',budget:'예산','d:sum':'단지 · 요약','d:calc':'단지 · 산출 근거','d:loan':'단지 · 대출·갈아타기','d:trend':'단지 · 추이','d:trade':'단지 · 실거래'},
- c:{'ask-bar':'하단 상담(중개)의뢰 버튼',ask:'상담(중개)의뢰 버튼(그 외)',ownreg:'집 내놓기',buylead:'집 구하기',srpt:'매도 리포트 보기',srpgo:'매도 리포트 → 접수',swgo:'갈아타기 → 맡기기',ownfull:'정식 매물 등록',buyreg:'정식 매수 등록','send-lead':'매도 접수 창 · 보내기','send-buy':'매수 접수 창 · 보내기','send-swap':'갈아타기 접수 창 · 보내기',cg:'양도소득세 계산기','share-kk':'카카오톡으로 보내기','share-link':'링크 복사·다른 앱 공유',al:'알림',zone:'매수 전략 펼치기/접기',rbr:'실거래 전체 보기'}};
+ c:{'ask-bar':'하단 상담(중개)의뢰 버튼',ask:'상담(중개)의뢰 버튼(그 외)',ownreg:'집 내놓기',buylead:'집 구하기',srpt:'매도 리포트 보기',srpgo:'매도 리포트 → 접수',swgo:'갈아타기 → 맡기기',ownfull:'정식 매물 등록',buyreg:'정식 매수 등록','send-lead':'매도 접수 창 · 보내기','send-buy':'매수 접수 창 · 보내기','send-swap':'갈아타기 접수 창 · 보내기',cg:'양도소득세 계산기','w-fav':'관심 단지 알림 켜기/끄기','w-own':'우리 집 주간 알림 켜기/끄기','share-kk':'카카오톡으로 보내기','share-link':'링크 복사·다른 앱 공유',al:'알림',zone:'매수 전략 펼치기/접기',rbr:'실거래 전체 보기'}};
 let TKD=14;
 async function statSheet(days){if(days)TKD=days;const hd=`<div class="osh"><b>방문 통계</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 6px"><button data-adm style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">‹ 관리자 화면으로</button></p>

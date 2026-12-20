@@ -82,6 +82,55 @@ async function runAlerts(db: any, k: any) {
   return { alerts: alerts.length, sent };
 }
 
+// 관심 단지 소식 · 우리 집 주간 리포트: 사이트가 공개하는 watch.json(단지별 평형의 적정 기준가 이번 주·지난주, 최근 실거래)과 대조
+const manT = (m: number) => (m >= 10000 ? eokT(m / 10000) : m.toLocaleString("en-US") + "만 원");
+export function watchMsg(s: any, W: any) {
+  const seen = s.seen && typeof s.seen === "object" && !Array.isArray(s.seen) ? s.seen : {};
+  if (s.kind === "own") {   // 매주 한 번, 그 평형의 적정 기준가
+    const [id, k] = String(s.key).split("|"), c = W.c && W.c[id], t = c && c.t && c.t[k];
+    if (!t || seen.w === W.week) return null;
+    const d = t.pb ? Math.round((t.b - t.pb) * 1e4) : 0;
+    const chg = Math.abs(d) < 50 ? "지난주와 거의 같아요" : `지난주보다 ${d > 0 ? "+" : "-"}${manT(Math.abs(d))}`;
+    return { seen: { w: W.week }, msg: { title: `우리 집 적정가 ${eokT(t.b)}`, body: `${c.nm} ${t.py}평 · ${chg} · 눌러서 매도 리포트 보기`, url: `/?d=${id}-${k}&srpt=1`, tag: "bp-own-" + s.key } };
+  }
+  const c = W.c && W.c[s.key];   // 관심 단지: 새 실거래 또는 적정 기준가 1% 이상 변동
+  if (!c || !c.t) return null;
+  const tr0 = seen.tr || {}, tr: any = {}, news: string[] = []; let big: any = null, k1 = "";
+  for (const k of Object.keys(c.t)) {
+    const t = c.t[k];
+    if (t.tr) {
+      const sig = t.tr.join("|"); tr[k] = sig;
+      if (seen.w && tr0[k] !== sig && (!tr0[k] || String(t.tr[0]) >= String(tr0[k]).split("|")[0])) { news.push(`${t.py}평 ${eokT(+t.tr[1])}${t.tr[2] != null ? `(${t.tr[2]}층)` : ""}`); k1 = k1 || k; }
+    }
+    if (t.pb && seen.w && seen.w !== W.week) { const p = (t.b / t.pb - 1) * 100; if (Math.abs(p) >= 1 && (!big || Math.abs(p) > Math.abs(big.p))) big = { p, t, k }; }
+  }
+  const ns = { w: W.week, tr };
+  if (!news.length && !big) return JSON.stringify(ns) === JSON.stringify({ w: seen.w, tr: tr0 }) ? null : { seen: ns, msg: null };   // 처음 켠 주는 기준만 잡아 둔다
+  const body = [news.length ? news.slice(0, 2).join(", ") + (news.length > 2 ? ` 외 ${news.length - 2}건` : "") : "", big ? `${big.t.py}평 적정 기준가 ${eokT(big.t.b)} (${big.p > 0 ? "▲" : "▼"}${Math.abs(big.p).toFixed(1)}%)` : ""].filter(Boolean).join(" · ");
+  return { seen: ns, msg: { title: news.length ? `${c.nm} 새 실거래` : `${c.nm} 적정 기준가 변동`, body, url: `/?d=${s.key}-${k1 || big.k}`, tag: "bp-fav-" + s.key } };
+}
+async function runWatch(db: any, k: any) {
+  let subs: any[] = [];
+  try { subs = await db("GET", "watch_subs?select=*&limit=5000"); } catch (_) { return { subs: 0, sent: 0, note: "watch_subs 표 없음" }; }
+  if (!subs.length) return { subs: 0, sent: 0 };
+  const r = await fetch("https://buriping.com/watch.json?t=" + Date.now());
+  if (!r.ok) return { subs: subs.length, sent: 0, note: "watch.json " + r.status };
+  const W = await r.json();
+  let sent = 0; const dead = new Set<string>();
+  for (const s of subs) {
+    if (dead.has(s.endpoint)) continue;
+    const x = watchMsg(s, W);
+    if (!x) continue;
+    const q = `watch_subs?endpoint=eq.${encodeURIComponent(s.endpoint)}`, one = `${q}&kind=eq.${s.kind}&key=eq.${encodeURIComponent(s.key)}`;
+    if (!x.msg) { await db("PATCH", one, { seen: x.seen }); continue; }
+    let code = 0;
+    try { code = await send(s.sub, x.msg, k.pub, k.priv); } catch (_) { code = 0; }
+    if (code === 404 || code === 410) { dead.add(s.endpoint); await db("DELETE", q); }
+    else if (code >= 200 && code < 300) { sent++; await db("PATCH", one, { seen: x.seen }); }
+  }
+  return { subs: subs.length, sent };
+}
+
 // @ts-ignore Deno 전역
 const D = (globalThis as any).Deno;
 if (D) {
@@ -105,7 +154,12 @@ if (D) {
       if (req.headers.get("x-hook") !== k.hook) return Response.json({ ok: true, ready: !!k.pub });   // 열쇠 준비만 하고 끝
       let body: any = {};
       try { body = await req.json(); } catch (_) { body = {}; }
-      if (body && body.alerts) return Response.json({ ok: true, alerts: await runAlerts(db, k) });   // 호가 알림 대조만 하고 끝
+      if (body && body.alerts) {   // 호가 알림과 관심 단지·우리 집 알림 대조만 하고 끝
+        let alerts: unknown = null, watch: unknown = null;
+        try { alerts = await runAlerts(db, k); } catch (e) { alerts = { error: String((e as Error).message || e) }; }
+        try { watch = await runWatch(db, k); } catch (e) { watch = { error: String((e as Error).message || e) }; }
+        return Response.json({ ok: true, alerts, watch });
+      }
       const rows = await db("GET", "push_outbox?select=*&sent_at=is.null&tries=lt.5&order=id&limit=50");
       const out: unknown[] = [];
       for (const row of rows) {
