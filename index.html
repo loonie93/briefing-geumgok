@@ -368,6 +368,8 @@ body.det .bnav{display:none}
 .valb{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .wrow{padding:14px 0;border-bottom:1px solid var(--line)}.wrow>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px}.wrow b{font-size:15.5px}.wrow small{display:block;font-size:13px;color:var(--mute);margin-top:3px;line-height:1.45}.wsw{flex:none;width:48px;height:28px;border-radius:99px;border:0;background:var(--line);position:relative;cursor:pointer}.wsw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}.wsw.on::after{left:23px}.wsw.on.zb{background:#0f9f7a}.wsw.on.zs{background:#2f6fed}.wopt{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.wopt .chip{min-height:34px;padding:6px 12px;font-size:13px}.wpi{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}.wpi input{width:84px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-size:16px;padding:0 10px;text-align:right}.wpi span{flex:1;color:var(--mute)}.wpi .btn{min-height:42px;padding:0 16px}
 .wli{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:12px;padding:12px 14px;margin-top:8px;font:inherit;cursor:pointer}.wli b{display:block;font-size:15px}.wli small{display:block;margin-top:3px;font-size:13px;color:var(--mute)}
+.swgo2{background:linear-gradient(90deg,#2563eb,#10a37f)!important;color:#fff!important;border:0!important;border-radius:99px!important;font-weight:800;box-shadow:0 6px 16px rgba(37,99,235,.25)}
+.swbud{display:block;width:100%;margin-top:10px;min-height:44px;border:1.5px solid var(--selb);background:var(--selbg);color:var(--selb);border-radius:12px;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
 .stl{display:inline-block;margin-bottom:3px;padding:2px 8px;border-radius:99px;background:var(--ambbg);color:var(--amb);font-size:12px;font-weight:700}
 .sumk{margin-top:10px;border-top:1px solid var(--line)}.sumk .srow{border-bottom:0}
 /* 부리핑에 맡기기 카드 · 매수 전략 제목은 조용하게 */
@@ -693,7 +695,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797778242';
+const VER='1797779857';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -1796,9 +1798,9 @@ function swcResult(key){const w={sell:0,debt:0,tax:0,...(st.swc||{})},e=eg(...ke
  /* 결과를 그대로 들고 상담 접수로 넘어갈 수 있게 요약해 둔다 */
  SWP={key,sell:w.sell,debt:w.debt,tax:w.tax,net,price,need,want,loan:r.loan,v:net<0?`매도해도 ${eok(-net)} 모자람`:want<=0?`대출 없이 가능 (${eok(net-need)} 남음)`:ok?`대출 ${eok(want)} · 가능`:`${eok(short)} 부족`,bad:net<0||(want>0&&!ok),inc:d.inc,rate:d.rate,yrs:r.yrs};
  return `<div class="loan fund"><div style="font-size:14px;color:var(--mute)">갈아타기 결과</div>${head}
+ ${SWP.bad&&SWP.net>0?`<button type="button" class="swbud" data-swbud>${eok(SWP.net)}으로 살 수 있는 단지 보기 ›</button>`:''}
  <div style="font-size:12.5px;color:var(--mute);margin-top:6px">적용한 조건: 연소득 ${man(d.inc)}원 · 금리 ${d.rate}% · ${r.yrs}년 · 원리금균등 상환 · ${DSRT[d.type][0]} · ${d.sec==='b'?'은행':'2금융권'}</div>
  <button type="button" class="btn swgo2" data-swgo>${SWP.bad?'부족한 자금, 부리핑과 상담하기':'이 계획으로 부리핑에 맡기기'} ›</button>
- ${SWP.bad&&SWP.net>0?`<button type="button" class="btn ghost" data-swbud style="width:100%;margin-top:8px">매도 후 자금 ${eok(SWP.net)}으로 살 수 있는 단지 보기 ›</button>`:''}
  <table class="tr dsrt" style="margin-top:6px">
  ${row('매도(예상) 금액',eok(w.sell))}${row('기존 대출 상환',`−${eok(w.debt)}`)}${row('양도소득세',`−${man(w.tax)}원`,w.tax?'':'1세대 1주택 비과세면 0원')}${row('매도 중개보수',`−${man(sfee*1e4)}원`,`${feeTx(w.sell)} · 부가세 별도, 협의 가능`)}
  ${row('<b>① 매도 후 순자기자본</b>',`<b>${eok(net)}</b>`,'','bd')}
