@@ -106,7 +106,7 @@ button{cursor:pointer}
 </style>
 </head>
 <body>
-<noscript><p><a href="/apt/">단지별 적정 매수가 목록 보기</a></p></noscript>
+<noscript><p><a href="/apt/">단지별 적정 거래가 목록 보기</a></p></noscript>
 <style>
 .far .kpin{padding:0!important;width:22px;height:22px;justify-content:center;border-width:3px!important}.far .kpin span{display:none}.far .kpin i{width:10px!important;height:10px!important}
 .kmk{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:78px;padding:0;border:0;background:none;font-family:Pretendard,system-ui,sans-serif;cursor:pointer;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
@@ -316,7 +316,7 @@ body.det .bnav{display:none}
   <div id="rgchips" hidden></div>
   <div class="bar2"><span id="cnt"></span><select id="sort" aria-label="정렬"><option value="hi">적정가 높은 순</option><option value="lo">적정가 낮은 순</option><option value="n">거래 많은 순</option><option value="nm">이름 순</option></select></div>
   <div id="cards"></div>
-  <p style="font-size:13px;color:var(--mute)">실거래: 국토교통부 공개자료 기반(2026-12-05). 가격은 적정 매수가 범위의 가운데 값입니다.</p>
+  <p style="font-size:13px;color:var(--mute)">실거래: 국토교통부 공개자료 기반(2026-12-05). 가격은 적정 거래가 범위의 가운데 값입니다.</p>
  </section>
  <section class="view" id="v-map">
   <div class="fbar" data-fbar role="group" aria-label="필터" style="margin-bottom:8px"></div>
@@ -356,7 +356,7 @@ body.det .bnav{display:none}
 .srow .lab{grid-area:l;font-size:14px;color:var(--mute);padding-top:6px}
 .srow .val{grid-area:v;font-size:clamp(22px,3.4vw,28px);letter-spacing:-.02em;line-height:1.2}
 .srow .sub{grid-area:s;font-size:13px;color:var(--mute)}
-/* 가격 구간별 매수 전략: 접힘/펼침 */
+/* 가격 구간별 부리핑: 접힘/펼침 */
 .zbd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}.zbd>summary::-webkit-details-marker{display:none}
 .zbd .zmore{flex:none;font-size:13px;font-weight:700;color:var(--chiponk);background:var(--chipon);border-radius:99px;padding:5px 11px}.zbd .zmore::after{content:'펼치기 ▾'}.zbd[open] .zmore::after{content:'접기 ▴'}
 .zbd:not([open]){padding-bottom:0}.zbd:not([open])>summary{margin-bottom:0}
@@ -685,7 +685,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797744197';
+const VER='1797744492';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -1459,7 +1459,7 @@ function judge(e,l,m){
  const b=e.base*(1+k),lo=b*(1-e.err),hi=b*(1+e.err),cap=CAP();
  let v,c;
  const mx=hi;/* 적정 상한가 = 적정 구간 상단 */
- if(l.p<=lo){v='적극 매수 검토';c='g'}else if(l.p<=b){v='매수 추천';c='b'}else if(l.p<=mx){v='협상 후 매수';c='y'}else{v='매수 비추천';c='r'}
+ if(l.p<=lo){v='저가 구간';c='g'}else if(l.p<=b){v='적정 구간 (낮은 쪽)';c='b'}else if(l.p<=mx){v='적정 구간 (높은 쪽)';c='y'}else{v='고가 구간';c='r'}
  return{v,c,lo,hi,b,tgt:lo,urg:l.p<=lo*(1-URG),gap:lo-l.p,quit:e.max,over:l.p>cap};
 }
 const E={};D.forEach(c=>Object.keys(c.t).forEach(k=>{E[c.id+'|'+k]=engine(c,k)}));
@@ -1522,7 +1522,7 @@ const listingsN=(id,k)=>{const x=askW(lkey(id,k));if(x&&x.src){const tx=x.w.slic
 function cardHTML(c){
  const ks=Object.keys(c.t).filter(k=>inG(k,c.id));
  const rows=ks.map(k=>{const e=eg(c.id,k),L=listings(c.id,k),j=e&&L.length?judge(e,L[0],L[0].p):null;return{k,e,L,j}});
- const SH={g:'적극',b:'추천',y:'협상',n:'보류',r:'비추천'},cnt={g:0,b:0,y:0,n:0,r:0};rows.forEach(r=>{if(r.j)cnt[r.j.c]++});
+ const SH={g:'저가',b:'적정↓',y:'적정↑',n:'보류',r:'고가'},cnt={g:0,b:0,y:0,n:0,r:0};rows.forEach(r=>{if(r.j)cnt[r.j.c]++});
  const ex=(st.exp||[]).includes(c.id),show=ex?rows:rows.slice(0,4),more=rows.length-show.length;
  const fav=st.fav.includes(c.id),RL=true;
  const row=r=>`<button class="szr" data-open="${c.id}" data-k="${r.k}"><span class="p"><b>${Math.round(PYk(c.id+'|'+r.k))}평</b><small>전용 ${AR[c.id+'|'+r.k]||r.k}㎡</small></span><span class="a num"${RL?' style="color:var(--ink)"':''}>${RL?(r.e?eok(lastT(r.e).p):'<span class="x">-</span>'):r.L.length?eok(r.L[0].p):'<span class="x">매물 없음</span>'}</span><span class="f num">${r.e?eok(r.e.mid):'<span class="x">-</span>'}</span>${r.j?`<span class="vp ${r.j.c}">${SH[r.j.c]}</span>`:RL&&r.e?`<span class="x" style="font-size:12.5px;color:var(--mute)">${r.e.n}건</span>`:'<span></span>'}</button>`;
@@ -1539,7 +1539,7 @@ const YI=['죽전','보정','마북','동천'];const cityOf=c=>YI.includes(rgOf(
 const FSZ=[['10','10평대 이하',0,19.99],['20','20평대',20,29.99],['30','30평대',30,39.99],['40','40평대',40,49.99],['50','50평대 이상',50,999]];
 const PMAX=40,prOn=f=>f.p0>0||f.p1<PMAX,prLab=f=>!prOn(f)?'매수금액':f.p0<=0?`${f.p1}억 이하`:f.p1>=PMAX?`${f.p0}억 이상`:`${f.p0}~${f.p1}억`;
 const FPR=[['5','5억 이하',0,5],['10','5~10억',5,10],['15','10~15억',10,15],['20','15~20억',15,20],['30','20~30억',20,30],['99','30억 초과',30,999]];
-const FVD=[['g','적극 매수 검토'],['b','매수 추천'],['y','협상 후 매수']];
+const FVD=[['g','저가 구간'],['b','적정 구간 (낮은 쪽)'],['y','적정 구간 (높은 쪽)']];
 const FF=()=>{const f=st.F=st.F||{};f.ct=f.ct||'all';f.rn=f.rn||'';f.sd=f.sd||'';['dg','sz','pr','vd'].forEach(x=>{if(!Array.isArray(f[x]))f[x]=[]});f.vd=[];if(st.vf)st.vf='';
  /* 매수금액: 막대로 정한 구간 (억). p1이 PMAX면 위쪽 제한 없음. 예전 구간 선택(f.pr)은 한 번 옮겨 준다 */
  if(f.pr.length){const z=FPR.filter(x=>f.pr.includes(x[0]));f.p0=Math.min(...z.map(x=>x[2]));f.p1=Math.min(PMAX,Math.max(...z.map(x=>x[3])));f.pr=[]}
@@ -1591,7 +1591,7 @@ function filtered(){
  r.sort((a,b)=>st.sort==='hi'?val(b)-val(a):st.sort==='lo'?val(a)-val(b):st.sort==='n'?cnt(b)-cnt(a):a.name.localeCompare(b.name,'ko'));
  return r;
 }
-const VFN={g:'적극 매수 검토',b:'매수 추천',y:'협상 후 매수',n:'매수 보류',r:'매수 비추천'};
+const VFN={g:'저가 구간',b:'적정 구간 (낮은 쪽)',y:'적정 구간 (높은 쪽)',n:'판단 보류',r:'고가 구간'};
 const GRP=[['10평대','공급 20평 미만',0,19.99],['20평대','공급 20~29평',20,29.99],['30평대','공급 30~39평',30,39.99],['40평대','공급 40~49평',40,49.99],['50평대 이상','공급 50평 이상',50,999]];
 function renderBySize(){
  const q=st.q.trim().replace(/\s/g,'');
@@ -1884,14 +1884,14 @@ function cinfoHTML(c){const i=c.inf||{},R=c.L&&REG[c.L],rows=[],tel=t=>{t=String
  return `<details class="cinfo" open><summary>단지 정보</summary><dl>${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="note">자료: 국토교통부 공동주택관리정보(K-apt), 건축물대장. 등록되지 않은 항목은 표시하지 않아요.</p></details>`}
 function renderDetail(){if(st.sec==='calc')st.sec='sum';
  const el=$('detail');
- if(!st.det){el.innerHTML='<div class="placeholder"><div><b style="font-size:18px;color:var(--ink)">단지를 고르세요</b><br>목록에서 단지나 평형을 누르면<br>실거래로 계산한 적정 매수가를 보여 드립니다.</div></div>';return}
+ if(!st.det){el.innerHTML='<div class="placeholder"><div><b style="font-size:18px;color:var(--ink)">단지를 고르세요</b><br>목록에서 단지나 평형을 누르면<br>실거래로 계산한 적정 거래가를 보여 드립니다.</div></div>';return}
  const c=byId(st.det.id);if(!c){const rk=rkOf(st.det.id);if(rk&&!REG[rk]&&!RGF[rk]){el.innerHTML='<div class="placeholder"><div>단지 실거래를 불러오고 있어요…</div></div>';loadRg(rk).then(()=>{if(st.det)renderDetail()},()=>{if(st.det)renderDetail()});return}st.det=null;return renderDetail()}
  const ks=Object.keys(c.t);let k=st.det.k&&c.t[st.det.k]?st.det.k:ks[0];st.det.k=k;
  const e=eg(c.id,k),L=listings(c.id,k),fav=st.fav.includes(c.id),key=lkey(c.id,k);
  const age=2026-c.yr+1,q=encodeURIComponent(c.L?c.qn:'분당구 금곡동 '+c.name);
  const wk=weeksA(key),A=wk[wk.length-1];
  let body='';
- if(!e){const hh=HIST[key];body=`<div class="hero"><div class="k">${PL(c.id,k)}</div><div class="sum"><div class="srow"><span class="lab">매물 호가</span><span class="val">${L.length?`<b class="num red">${eok(L[0].p)}${L.length>1?' ~ '+eok(L[L.length-1].p):''}</b>`:'<span class="mute">기록 없음</span>'}</span><span class="sub"></span></div><div class="srow"><span class="lab">적정 매수가</span><span class="val"><span class="mute">계산 안 함</span></span><span class="sub">최근 2년 실거래가 없어 적정가를 내지 않았습니다</span></div>${hh?`<div class="srow"><span class="lab">역대 최고가</span><span class="val"><b class="num">${eok(hh.mx[0])}</b></span><span class="sub">${hh.mx[1].slice(2).replace(/-/g,'.')} · 넘으면 매수 포기</span></div>`:''}</div></div>`}
+ if(!e){const hh=HIST[key];body=`<div class="hero"><div class="k">${PL(c.id,k)}</div><div class="sum"><div class="srow"><span class="lab">매물 호가</span><span class="val">${L.length?`<b class="num red">${eok(L[0].p)}${L.length>1?' ~ '+eok(L[L.length-1].p):''}</b>`:'<span class="mute">기록 없음</span>'}</span><span class="sub"></span></div><div class="srow"><span class="lab">적정 거래가</span><span class="val"><span class="mute">계산 안 함</span></span><span class="sub">최근 2년 실거래가 없어 적정가를 내지 않았습니다</span></div>${hh?`<div class="srow"><span class="lab">역대 최고가</span><span class="val"><b class="num">${eok(hh.mx[0])}</b></span><span class="sub">${hh.mx[1].slice(2).replace(/-/g,'.')} · 넘으면 매수 포기</span></div>`:''}</div></div>`}
  else{
   const lo=L.length?L[0].p:null,hi=L.length?L[L.length-1].p:null,exc=L.length&&lo>e.max;
   const askLine=(!L.length?'':`<b class="num red">${eok(lo)}${hi>lo?' ~ '+eok(hi):''}</b>`)+mineOf(key).map(m=>`<button class="ownb my" data-ownmy="${m.id}">내 등록 매물 · ${MST[m.s]} ›</button>`).join('')+(LST[key]?`<span class="byb sel">매도 검토 중 ${LST[key]}건</span>`:'')+(buyN(key)?`<span class="byb">매수 대기 ${buyN(key)}명${BST[key]?` · 희망가 ${eok(BST[key].lo)}${BST[key].hi>BST[key].lo?' ~ '+eok(BST[key].hi):''}`:''}</span>`:'')+buysOf(key).map(m=>`<button class="ownb my" data-buymy="${m.id}">내 매수 등록 · ${m.s==='approved'?'대기 중':MST[m.s]} ›</button>`).join('')+L.filter(l=>l.own).map(l=>`<button class="ownb" data-ownv="${l.own.oid}">${l.own.urg?'<span class="urgb">급매</span>':''}소유자 등록 매물 · ${eok(l.p)} ›</button>`).join('');
@@ -1902,16 +1902,16 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
   const vsel=(()=>{const n=L.length;if(n<=1)return L.map(l=>[l,l.own?'소유자 매물':'본 가격']);if(n===2)return[[L[0],'최저'],[L[1],'최고']];const ps=L.map(l=>l.p).slice().sort((x,y)=>x-y),m=n%2?ps[(n-1)/2]:(ps[n/2-1]+ps[n/2])/2;let bi=1;for(let i=1;i<n-1;i++)if(Math.abs(L[i].p-m)<Math.abs(L[bi].p-m))bi=i;return[[L[0],'최저'],[L[bi],'중위'],[L[n-1],'최고']]})();
   const verdict=L.length?`<div class="vline">`+vsel.map(([l,t])=>{const j=judge(e,l,lo);return `<span><span class="vp ${j.c}">${j.v}</span> ${t} <b class="num red">${eok(l.p)}</b></span>`}).join('<span style="color:var(--line)">|</span>')+`</div>${L.length>3?`<p class="note" style="margin:4px 0 0">매물 ${L.length}개 중 최저가, 중위값에 가장 가까운 가격, 최고가만 판정했어요.</p>`:''}`:'';
   const j0=L.length?judge(e,L[0],lo):null;
-  const rowsS=[[`부리핑에 맡기기 <button class="albtn${AL()[key]?' on':''}" data-al aria-label="소유자 등록 매물 알림 설정"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${AL()[key]?'알림 켜짐':'알림'}</button>`,askLine,askSub],['적정 거래가',`<b class="num grn">${eok(e.base)}</b>`,`적정 구간 ${eok(e.lo)} ~ ${eok(e.hi)}<span class="srx">${(()=>{const r=lastT(e),top=c.L?'3년 내 최고':'역대 최고',dt=x=>x.slice(2).replace(/-/g,'.'),mo=Math.floor((Date.now()-new Date(r.d))/2629800000),ago=mo>=6?`, ${mo>=12?Math.floor(mo/12)+'년'+(mo%12?' '+mo%12+'개월':''):mo+'개월'} 전`:'';return r.p>=e.max-.001?`최근 실거래 <b class="num">${eok(r.p)}</b> (${dt(r.d)}${ago}, ${top})`:`최근 실거래 <b class="num">${eok(r.p)}</b> (${dt(r.d)}${ago}) · ${top} <b class="num">${eok(e.max)}</b>`})()}</span>`],[c.L?'3년 내 최고가':'역대 최고가',`<b class="num">${eok(e.max)}</b>`,`${e.maxD.slice(2).replace(/-/g,'.')}`]];
+  const rowsS=[[`부리핑에 맡기기 <button class="albtn${AL()[key]?' on':''}" data-al aria-label="소유자 등록 매물 알림 설정"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${AL()[key]?'알림 켜짐':'알림'}</button>`,askLine,askSub],['적정 거래가',`<b class="num grn">${eok(e.base)}</b>`,`<span class="srx" style="margin-top:0">${(()=>{const r=lastT(e),top=c.L?'3년 내 최고':'역대 최고',dt=x=>x.slice(2).replace(/-/g,'.'),mo=Math.floor((Date.now()-new Date(r.d))/2629800000),ago=mo>=6?`, ${mo>=12?Math.floor(mo/12)+'년'+(mo%12?' '+mo%12+'개월':''):mo+'개월'} 전`:'';return r.p>=e.max-.001?`최근 실거래 <b class="num">${eok(r.p)}</b> (${dt(r.d)}${ago}, ${top})`:`최근 실거래 <b class="num">${eok(r.p)}</b> (${dt(r.d)}${ago}) · ${top} <b class="num">${eok(e.max)}</b>`})()}</span>`],[c.L?'3년 내 최고가':'역대 최고가',`<b class="num">${eok(e.max)}</b>`,`${e.maxD.slice(2).replace(/-/g,'.')}`]];
   const guide=`<div class="pg3"><div><small>적정 하한가</small><b class="num">${eok(e.lo)}</b></div><div class="on"><small><span aria-hidden="true" style="font-size:inherit;color:var(--mintk)">★</span> 적정 거래가</small><b class="num">${eok(e.rec)}</b></div><div><small>적정 상한가</small><b class="num">${eok(e.maxb)}</b></div></div>`;
   const urg=j0&&j0.urg?`<div class="urg"><b>급매 후보</b> ${L[0].own?'소유자 등록 매물':'넣은 가격'} ${eok(lo)}가 ${L[0].fl==='low'?'저층 보정한 ':''}적정 하단 ${eok(j0.lo)}보다 <b>${eok(j0.gap)}</b> (${(j0.gap/j0.lo*100).toFixed(1)}%) 낮아요. 적정 하단보다 2% 이상 낮은 매물을 급매 후보로 표시해요.</div>`:'';
   const conf=`<details class="conf ${({높음:'h',보통:'m',낮음:'l'})[e.conf]}"><summary>표본 신뢰도 <b>${e.conf}</b></summary><p>${e.confWhy.join(' · ')}</p></details>`;
-  const zone=(()=>{const sp=Math.max(e.maxb-e.lo,.3),x0=Math.min(e.lo,lo??1e9)-sp*.45,x1=Math.max(e.maxb,lo??0)+sp*.45,P=v=>((v-x0)/(x1-x0)*100),bs=[x0,e.lo,e.base,e.maxb,x1],cl=['g','b','y','r'],nm=['적극 매수 검토','매수 추천','협상 후 매수','매수 비추천'],rg=[`${eok(e.lo)} 이하`,`~ ${eok(e.base)} (적정 거래가)`,`~ ${eok(e.maxb)} (적정 상한가)`,`${eok(e.maxb)} 초과`],cur=lo==null?-1:lo<=e.lo?0:lo<=e.base?1:lo<=e.maxb?2:3;
-   return `<details class="zb zbd" id="zbd"${st.zo2===1||(lo!=null&&st.zo2!==0)?' open':''}><summary class="zh">가격 구간별 매수 전략<span class="zmore" aria-hidden="true"></span></summary><div class="zw">${lo!=null?`<div class="zm" style="left:${P(lo).toFixed(1)}%"><span>${L[0]&&L[0].own?'소유자 매물':'본 가격'} ${eok(lo)}</span></div>`:''}<div class="zt">${cl.map((c,i)=>`<i class="z${c}" style="width:${(P(bs[i+1])-P(bs[i])).toFixed(2)}%"></i>`).join('')}</div></div>
+  const zone=(()=>{const sp=Math.max(e.maxb-e.lo,.3),x0=Math.min(e.lo,lo??1e9)-sp*.45,x1=Math.max(e.maxb,lo??0)+sp*.45,P=v=>((v-x0)/(x1-x0)*100),bs=[x0,e.lo,e.base,e.maxb,x1],cl=['g','b','y','r'],nm=['저가 구간','적정 구간 (낮은 쪽)','적정 구간 (높은 쪽)','고가 구간'],rg=[`${eok(e.lo)} 이하`,`~ ${eok(e.base)} (적정 거래가)`,`~ ${eok(e.maxb)} (적정 상한가)`,`${eok(e.maxb)} 초과`],cur=lo==null?-1:lo<=e.lo?0:lo<=e.base?1:lo<=e.maxb?2:3;
+   return `<details class="zb zbd" id="zbd"${st.zo2===1||(lo!=null&&st.zo2!==0)?' open':''}><summary class="zh">가격 구간별 부리핑<span class="zmore" aria-hidden="true"></span></summary><div class="zw"${lo!=null?'':' style="padding-top:6px"'}>${lo!=null?`<div class="zm" style="left:${P(lo).toFixed(1)}%"><span>${L[0]&&L[0].own?'소유자 매물':'본 가격'} ${eok(lo)}</span></div>`:''}<div class="zt">${cl.map((c,i)=>`<i class="z${c}" style="width:${(P(bs[i+1])-P(bs[i])).toFixed(2)}%"></i>`).join('')}</div></div>
    <div class="zl">${cl.map((c,i)=>`<span class="${i===cur?'on':''}"><i class="z${c}"></i><b>${nm[i]}</b><small class="num">${rg[i]}</small></span>`).join('')}</div></details>`})();
   const r0=lastT(e),bri=(()=>{const d=lo!=null&&r0?lo/r0.p-1:null,t=[];
    if(d!=null)t.push(`${L[0].own?'소유자 등록 매물':'넣은 가격'} <b>${eok(lo)}</b>는 최근 실거래가 ${eok(r0.p)}(${r0.d.slice(2).replace(/-/g,'.')}, ${r0.f}층)${Math.abs(d)<.0005?'와 같아요.':`보다 <b class="${d>0?'red':'grn'}">${pct(d)}</b> ${d>0?'높아요':'낮아요'}.`}`);else if(r0)t.push(`최근 실거래가는 ${eok(r0.p)}(${r0.d.slice(2).replace(/-/g,'.')}, ${r0.f}층)예요.`);
-   t.push(`최근 1년 실거래 ${e.n}건으로 본 적정 매수 검토 범위는 <b>${eok(e.lo)}~${eok(e.hi)}</b>, 적정 거래가은 <b>${eok(e.rec)}</b>예요.`);
+   t.push(`최근 1년 실거래 ${e.n}건으로 본 적정 구간은 <b>${eok(e.lo)}~${eok(e.hi)}</b>, 적정 거래가는 <b>${eok(e.rec)}</b>예요.`);
    if(e.gx&&e.gx.raw!=null)t.push(`${esc(ixShort(e.gx.nm))} 아파트값은 최근 4주 <b>${pct(e.gx.raw,2)}</b> 움직였어요(한국부동산원 주간 지수).`);
    if(j0)t.push(j0.c==='g'||j0.c==='b'?`이 가격은 적정 거래가 이하라 <b>${j0.v}</b> 구간이에요.`:j0.c==='y'?`이 가격은 적정 상단 안쪽이라 <b>${eok(e.neg)}</b>부터 협상해 볼 만해요.`:`이 가격은 적정 구간을 넘어 <b>${j0.v}</b> 구간이에요. ${eok(e.maxb)} 아래로 내려오는지 지켜보세요.`);
    return `<div class="bri"><div class="zh">부리핑 가격 브리핑</div><p>${t.join(' ')}</p><div class="brf"><span>분석 신뢰도</span><b>${e.conf} · 1년 거래 ${e.n}건</b></div></div>`})();
@@ -1927,7 +1927,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    <tr><td><b>적정 거래가</b></td><td class="num"><b>${eok(e.base)}</b></td><td></td></tr>
    <tr><td>⑤ 구간 폭 ±${(e.err*100).toFixed(1)}% · ${e.tier} (1년 ${e.n}건${e.cv!=null?`, 가격 편차 ${(e.cv*100).toFixed(1)}%`:''})</td><td class="num grn" colspan="2"><b>${eok(e.lo)}~${eok(e.hi)}</b></td></tr>
    <tr><td>적정 하한가 = 적정 구간 하단 · 적정 상한가 = 적정 구간 상단</td><td class="num" colspan="2">${eok(e.neg)} / ${eok(e.rec)} / ${eok(e.maxb)}</td></tr></table>
-   <ul><li>판정: 적정 하단 이하 <b>적극 매수 검토</b> → 적정 거래가 이하 <b>매수 추천</b> → 적정 상한가 이하 <b>협상 후 매수</b> → 그 초과 <b>매수 비추천</b>. 저층(1~3층)은 기준을 4% 낮춰 보고, 하단보다 2% 이상 싸면 급매 후보로 표시해요.</li><li>③의 변동률은 한국부동산원 주간아파트가격동향의 시군구 매매가격지수를 4주 전과 비교한 값이고, ±2%를 넘으면 ±2%까지만 반영해요.</li><li>시점 보정: 같은 평형의 연속 실거래로 월별 변동률을 구해, 거래일부터 오늘까지의 변동계수를 거래마다 곱했어요. 매수 기준이라 오른 만큼은 절반만, 내린 만큼은 전부 반영해요.</li></ul></details>`;
+   <ul><li>판정: 적정 하단 이하 <b>저가 구간</b> → 적정 거래가 이하 <b>적정 구간 (낮은 쪽)</b> → 적정 상한가 이하 <b>적정 구간 (높은 쪽)</b> → 그 초과 <b>고가 구간</b>. 저층(1~3층)은 기준을 4% 낮춰 보고, 하단보다 2% 이상 싸면 급매 후보로 표시해요.</li><li>③의 변동률은 한국부동산원 주간아파트가격동향의 시군구 매매가격지수를 4주 전과 비교한 값이고, ±2%를 넘으면 ±2%까지만 반영해요.</li><li>시점 보정: 같은 평형의 연속 실거래로 월별 변동률을 구해, 거래일부터 오늘까지의 변동계수를 거래마다 곱했어요. 매수 기준이라 오른 만큼은 절반만, 내린 만큼은 전부 반영해요.</li></ul></details>`;
   body=`<div class="dsec" data-sec="sum"><div class="hero"><div class="k">${PL(c.id,k)} · ${A?A.w.slice(5).replace('-','/'):c.L?REG[c.L].asof.slice(5).replace('-','/'):'12/05'} 기준</div>${conf}
    <div class="sum">${rowsS.slice(1,2).map(([a,b,c2],ri)=>`<div class="srow"><span class="lab">${a}</span><span class="val">${b}</span><span class="sub">${c2}</span></div>${ri===0&&ADM?`<div class="admwhy">${why.replace('<summary>계산 근거 보기</summary>','<summary>산출 근거 보기 <span class="admtag">관리자 전용</span></summary>').replace(/<\/details>\s*$/,askWkHTML(key,e)+'</details>')}</div>`:''}`).join('')}</div>
    ${guide}${urg}
@@ -1950,7 +1950,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
   let wkH='';if(wk.length){const s=[...wk].reverse();const dd=(a,b)=>b==null?'-':`<span class="${a>b?'red':a<b?'grn':''}">${a>b?'▲':a<b?'▼':''} ${pct(a/b-1)}</span>`;
    wkH=`<h3 style="margin-top:20px">주별 매물 호가 (텐 매물, 관리자 전용)</h3>${wkChart}<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table class="tr wt"><tr style="color:var(--mute);font-size:12px;white-space:nowrap"><td>주</td><td>매물</td><td>최저</td><td>최고</td><td>최저 변동</td><td>최고 변동</td></tr>`+s.map((x,i)=>{const p=s[i+1];return `<tr><td class="num">${x.w.slice(5).replace('-','/')}${i===0?'<small style="display:block;font-size:11px;color:var(--mute);font-weight:500">이번 주</small>':''}</td><td class="num">${x.n?x.n+'개':x.adm?'-':'대표'}</td><td class="num red">${eok(x.lo)}</td><td class="num red">${eok(x.hi)}</td><td class="num">${dd(x.lo,p&&p.lo)}</td><td class="num">${dd(x.hi,p&&p.hi)}</td></tr>`}).join('')+`</table></div><p class="note">매주 텐에서 확인한 매매 매물의 최저·최고 호가와 건수예요. 참고 기록이며 적정 거래가 계산에는 쓰지 않아요.</p>`}
   const cc=(id,t,v,n)=>`<div class="cc"><div class="ct">${t}<b class="num">${v}</b></div><div class="fig"><svg id="${id}"></svg></div><p>${n}</p></div>`;
-  body+=`</div><div class="dsec" data-sec="calc"><h3>적정 매수가 산출 요소</h3><div class="cg">
+  body+=`</div><div class="dsec" data-sec="calc"><h3>적정 거래가 산출 요소</h3><div class="cg">
    ${cc('c1','① 1년 실거래 시점 보정',`${eok(e.tb)} → ${eok(e.A)}`,`빈 점이 실제 거래가, 채운 점이 오늘 시점으로 보정한 값이에요. 보정 후 중앙값 ${eok(e.A)}`)}
    ${cc('c2','② 3개월 실거래',e.B?`${e.Bm} ${eok(e.B)}`:'거래 없음',e.B?`공급 평당 ${man(e.B/PYk(key)*1e4)} · ${e.s3n}건`:'최근 3개월 거래가 없어 비중을 ①③에 재배분')}
    <div class="cc"><div class="ct">③ 주간 매매가격지수 반영가<b class="num">${eok(e.C)}</b></div><p>${e.gx.raw==null?'지수 자료가 없어 변동률 0%로 계산':`${e.gx.nm.replace(/^(서울|경기|인천) /,'')} 최근 4주 ${pct(e.gx.raw,2)}${Math.abs(e.gx.raw)>GCAP?` → 한도 ${pct(e.gx.g,0)} 적용`:''} (${e.gx.w.slice(5).replace('-','/')} 기준)`}</p></div>
@@ -2024,7 +2024,7 @@ function drawBand(e,L){
  const lo=L.length?L[0].p:null,hi=L.length?L[L.length-1].p:null,quit=e.hi;
  const vals=[e.lo,e.hi,e.mid,e.max,...L.map(l=>l.p)];let a=Math.min(...vals),b=Math.max(...vals);const pd=Math.max((b-a)*.18,.4);a-=pd;b+=pd;
  const P=v=>((v-a)/(b-a)*100).toFixed(2)+'%';
- const Z=[[a,e.lo,'적극','var(--mint)'],[e.lo,e.base,'추천','#e3f5ee'],[e.base,e.hi,'협상','var(--ambbg)'],[e.hi,b,'비추천','var(--hotbg)']].filter(z=>z[1]-z[0]>.001);
+ const Z=[[a,e.lo,'저가','var(--mint)'],[e.lo,e.base,'적정↓','#e3f5ee'],[e.base,e.hi,'적정↑','var(--ambbg)'],[e.hi,b,'고가','var(--hotbg)']].filter(z=>z[1]-z[0]>.001);
  const j=lo!=null?judge(e,L[0],lo):null;
  w.innerHTML=`<svg id="band" style="display:none"></svg><div class="rb">
   ${j?`<p class="rbv">${L[0].own?'소유자 등록 매물':'넣은 가격'} <b class="num red">${eok(lo)}</b>는 <span class="vp ${j.c}">${j.v}</span> 구간이에요</p>`:''}
@@ -2462,7 +2462,7 @@ async function buyLeadSend(){const key=BLK;if(!key)return;const[id,k]=key.split(
  try{await (SES()?uRpc:sbRpc)('submit_consult',{p:data});tkDone(data['상담 종류']||'상담');LBT[key]=(LBT[key]||0)+1;buyLeadDone(key,p)}
  catch(err){b.disabled=false;b.textContent='접수하기';bad(err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했어요. 잠시 후 다시 시도해 주세요.')}}
 function buyLeadDone(key,p){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Math.round(PYk(key));let pos='';
- if(e){const a=Math.min(e.lo,p)-(e.hi-e.lo)*.6,z=Math.max(e.hi,p)+(e.hi-e.lo)*.6,X=v=>((v-a)/(z-a)*100).toFixed(1),d=p>e.hi?`적정 상한가보다 <b>${pct(p/e.hi-1,1)}</b> 높아요`:p<e.lo?`적정 하한가보다 <b>${pct(1-p/e.lo,1).replace(/^[+−-]/,'')}</b> 낮아요. 이 가격의 매물은 드물 수 있어요`:p<=e.base?'적정 거래가 이하예요':'적정 거래가과 적정 상한가 사이예요',
+ if(e){const a=Math.min(e.lo,p)-(e.hi-e.lo)*.6,z=Math.max(e.hi,p)+(e.hi-e.lo)*.6,X=v=>((v-a)/(z-a)*100).toFixed(1),d=p>e.hi?`적정 상한가보다 <b>${pct(p/e.hi-1,1)}</b> 높아요`:p<e.lo?`적정 하한가보다 <b>${pct(1-p/e.lo,1).replace(/^[+−-]/,'')}</b> 낮아요. 이 가격의 매물은 드물 수 있어요`:p<=e.base?'적정 거래가 이하예요':'적정 거래가와 적정 상한가 사이예요',
    t3=e.raw.filter(r=>r.age<=92&&!r.out),md=t3.map(r=>r.p).sort((x,y)=>x-y)[Math.floor(t3.length/2)];
   pos=`<div class="ldr"><div class="ldrt">희망가 <b class="num">${eok(p)}</b>은 ${d}</div>
    <div class="ldbar"><i style="left:${X(e.lo)}%;width:${(X(e.hi)-X(e.lo)).toFixed(1)}%"></i><em style="left:${X(p)}%"></em></div>
@@ -2943,7 +2943,7 @@ function briefHTML(){const b=brief(),tab=st.bf||'nw',rg=st.brg||'',f=d=>`${d.get
  const rgs=RGS.filter(r=>D.some(c=>rgOf(c)===r)),lab=r=>r===''?'전체':r==='성남'?'분당':r==='용인'?'용인 수지·기흥':r.endsWith('동')?r:r+'동';
  const tile=(k,t,cls)=>`<button data-bf="${k}" aria-pressed="${tab===k}"><span>${t}</span><b class="num ${cls}">${b[k].filter(inR).length}<small>건</small></b></button>`;
  const row=x=>`<button data-open="${x.c.id}" data-k="${x.k}"><span><b style="font-size:16px">${esc(x.c.name)}</b><small>${PL(x.c.id,x.k)} · ${x.d.slice(5).replace('-','/')} · ${x.f}층</small></span><span class="pr"><b class="num">${eok(x.p)}</b>${tab==='hi'?`<span style="color:var(--hot)">▲ ${eok(x.up)} 신고가</span>`:tab==='dn'?`<span style="color:var(--mintk)">▼ ${eok(-x.dn)}</span>`:x.up?'<span style="color:var(--hot)">신고가</span>':''}</span></button>`;
- const sumT=S.n?`<b>${lab(rg)}</b> 최근 3개월 실거래는 <b>${S.n}건</b>, 평당가 중앙값은 <b>${man(S.ppy)}원</b>${S.chg==null?'':`으로 직전 3개월보다 <b class="${S.chg>0?'red':'grn'}">${pct(S.chg)}</b> ${S.chg>0?'올랐어요':S.chg<0?'내렸어요':'그대로예요'}`}${S.chg==null?'이에요':''}. 매물이 있는 ${S.keys}개 평형 중 <b>${S.hot}개</b>가 적극 매수 검토 구간이에요.`:`<b>${lab(rg)}</b>은 최근 3개월 실거래가 없어요.`;
+ const sumT=S.n?`<b>${lab(rg)}</b> 최근 3개월 실거래는 <b>${S.n}건</b>, 평당가 중앙값은 <b>${man(S.ppy)}원</b>${S.chg==null?'':`으로 직전 3개월보다 <b class="${S.chg>0?'red':'grn'}">${pct(S.chg)}</b> ${S.chg>0?'올랐어요':S.chg<0?'내렸어요':'그대로예요'}`}${S.chg==null?'이에요':''}. 매물이 있는 ${S.keys}개 평형 중 <b>${S.hot}개</b>가 저가 구간이에요.`:`<b>${lab(rg)}</b>은 최근 3개월 실거래가 없어요.`;
  return `<section class="msec" aria-label="최근 2주 실거래 브리핑"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>지역별 브리핑</h2><small style="color:var(--mute)">${f(b.from)}~${f(b.to)} 계약분</small></div>
  <div class="brc" role="group" aria-label="지역">${['','성남','용인',...rgs].map(r=>`<button data-brg="${r}" aria-pressed="${rg===r}">${lab(r)}</button>`).join('')}</div>
  <div class="brs">${sumT}</div>
@@ -3034,8 +3034,8 @@ function renderCmp(){
   <div class="csech"><h3>항목별 비교</h3></div>
   <table class="ctab c${N}">${head}<tbody>${body}</tbody></table>
   <p class="note">색칠된 칸이 그 줄에서 더 유리한 값이에요. <b>차이만</b>을 누르면 값이 같은 줄을 숨겨요.</p>
-  ${its.some(x=>x.e)?`<div class="csech"><h3>가격 위치 한눈에</h3></div><div class="fig" style="height:${its.length*78+34}px;margin-top:8px"><svg id="cmpc" role="img" aria-label="선택한 평형의 적정 매수가, 역대 최고가 비교"></svg></div>
-  <div class="legend"><span><i style="background:var(--band)"></i>적정 매수가</span><span><i style="background:var(--ink);width:3px"></i>역대 최고가</span></div>`:''}
+  ${its.some(x=>x.e)?`<div class="csech"><h3>가격 위치 한눈에</h3></div><div class="fig" style="height:${its.length*78+34}px;margin-top:8px"><svg id="cmpc" role="img" aria-label="선택한 평형의 적정 거래가, 역대 최고가 비교"></svg></div>
+  <div class="legend"><span><i style="background:var(--band)"></i>적정 거래가</span><span><i style="background:var(--ink);width:3px"></i>역대 최고가</span></div>`:''}
   ${full?'<p class="note">3개까지 비교할 수 있어요. 바꾸려면 ✕로 하나를 빼세요.</p>':`<h3 style="font-size:16px;margin-top:18px">+ 비교할 단지 추가</h3>${picker}`}`;
  requestAnimationFrame(()=>{drawCmp(its);drawCmpT(its)});
 }
@@ -3101,13 +3101,13 @@ const calcInfoHTML=()=>`<h3 style="margin-top:4px">이렇게 계산합니다</h3
  <li>적정 매수구간: 적정 거래가 ± 구간 폭. 1년 거래 15건 이상이고 가격 편차 2% 이하 ±1%, 6건 이상은 가격 편차 3% 이하 ±1.5%·초과 ±2%, 5건 이하 ±2%.</li>
  <li>적정 하한가 = 적정 구간 하단, 적정 거래가(rec) = 적정 거래가, 적정 상한가 = 적정 구간 상단.</li>
  <li>역대 최고가: 국토교통부 실거래 집계(디아파트)의 면적별 최고가.</li>
- <li>판정: 적정 하단 이하 '적극 매수 검토', 적정 거래가 이하 '매수 추천', 적정 상한가 이하 '협상 후 매수', 그 초과 '매수 비추천'. 1~3층 매물은 기준을 4% 낮춰서 보고, 하단보다 2% 이상 싸면 급매 후보로 표시합니다.</li></ul>`;
+ <li>판정: 적정 하단 이하 '저가 구간', 적정 거래가 이하 '적정 구간 (낮은 쪽)', 적정 상한가 이하 '적정 구간 (높은 쪽)', 그 초과 '고가 구간'. 1~3층 매물은 기준을 4% 낮춰서 보고, 하단보다 2% 이상 싸면 급매 후보로 표시합니다.</li></ul>`;
 function renderInfo(){
  $('v-info').innerHTML=` <h3 style="margin-top:4px">데이터와 한계</h3>
  <p style="color:var(--mute);font-size:15px">실거래는 국토교통부 실거래가 공개시스템에서 2023년 12월 6일~2026년 12월 6일 계약분(해제 거래 제외)을 받아 넣었습니다. 연평균과 역대 최고가는 디아파트(dapt.kr) 집계를 함께 씁니다. 계약 후 30일 안에 신고되므로 최근 한 달은 덜 잡힙니다. 큰 결정 전에는 <a href="https://rt.molit.go.kr" style="color:var(--ink)">국토교통부 실거래가 공개시스템</a>에서 다시 확인하세요.</p>
  <p style="color:var(--mute);font-size:15px">수도권 전체 단지(단지 탭의 지역 필터)는 국토교통부 실거래가 공개 API로 받은 최근 ${HYR()}년 계약분만으로 계산합니다. 계산 방식은 같고, 최고가는 최근 ${HYR()}년 안의 최고가입니다. 전용면적이 1㎡ 안팎으로 이어지는 타입은 한 평형으로 묶고, 시점 보정 지수는 시·구별로 따로 구합니다. 매주 월요일에 갱신합니다.</p>
  <p style="color:var(--mute);font-size:15px">청솔마을주공6단지는 실거래 자료를 찾지 못해 빠졌습니다.</p>
- <p class="note">부리핑의 적정 거래가과 판정은 공개 자료로 계산한 참고 정보이며, 투자 권유나 대출 상담이 아닙니다. 매수 결정과 책임은 이용자에게 있습니다. 매도·매수 등록과 상담(중개) 의뢰로 접수된 거래는 부리핑의 공인중개사가 중개합니다.</p><p style="text-align:center;margin-top:18px"><a href="privacy.html" style="color:var(--mute);font-size:12px;margin-right:6px">개인정보처리방침</a><button data-adm style="border:0;background:none;color:var(--mute);font-size:12px;min-height:36px;padding:0 12px">관리자</button></p>`;
+ <p class="note">부리핑의 적정 거래가와 판정은 공개 자료로 계산한 참고 정보이며, 투자 권유나 대출 상담이 아닙니다. 매수 결정과 책임은 이용자에게 있습니다. 매도·매수 등록과 상담(중개) 의뢰로 접수된 거래는 부리핑의 공인중개사가 중개합니다.</p><p style="text-align:center;margin-top:18px"><a href="privacy.html" style="color:var(--mute);font-size:12px;margin-right:6px">개인정보처리방침</a><button data-adm style="border:0;background:none;color:var(--mute);font-size:12px;min-height:36px;padding:0 12px">관리자</button></p>`;
 }
 let LM=null;
 function renderMap(){
@@ -3429,7 +3429,7 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-bfall]')){st.bfAll=!st.bfAll;const y=scrollY;renderMain();scrollTo(0,y);return}
  if(ev.target.closest('[data-udall]')){st.udAll=!st.udAll;const y=scrollY;renderMain();scrollTo(0,y);return}
  const cr=ev.target.closest('[data-crm]');if(cr){st.cmp.splice(+cr.dataset.crm,1);save();renderCmp();return}
- if(ev.target.closest('#memo')&&st.det){const c=byId(st.det.id),e=eg(c.id,st.det.k);const txt=`[부리핑] ${c.name} ${PL(c.id,st.det.k)}\n적정 매수가 ${eok(e.mid)} (범위 ${eok(e.lo)}~${eok(e.hi)}, 실거래 ${e.n}건)\n`+listings(c.id,st.det.k).map((l,_,arr)=>{const j=judge(e,l,Math.min(...arr.map(x=>x.p)));return `- 호가 ${eok(l.p)} → ${j.v}, 협상 목표 ${eok(j.tgt)}`}).join('\n');navigator.clipboard?.writeText(txt).then(()=>toast('협상 메모를 복사했습니다'),()=>toast('복사가 안 되는 환경입니다'));return}
+ if(ev.target.closest('#memo')&&st.det){const c=byId(st.det.id),e=eg(c.id,st.det.k);const txt=`[부리핑] ${c.name} ${PL(c.id,st.det.k)}\n적정 거래가 ${eok(e.mid)} (범위 ${eok(e.lo)}~${eok(e.hi)}, 실거래 ${e.n}건)\n`+listings(c.id,st.det.k).map((l,_,arr)=>{const j=judge(e,l,Math.min(...arr.map(x=>x.p)));return `- 호가 ${eok(l.p)} → ${j.v}, 협상 목표 ${eok(j.tgt)}`}).join('\n');navigator.clipboard?.writeText(txt).then(()=>toast('협상 메모를 복사했습니다'),()=>toast('복사가 안 되는 환경입니다'));return}
 });
 function parseEok(s){
  s=String(s||'').replace(/[\s,원]/g,'');if(!s)return NaN;
