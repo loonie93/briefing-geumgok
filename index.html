@@ -689,7 +689,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797748332';
+const VER='1797748356';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,18);
@@ -3294,7 +3294,7 @@ function updChip(){const b=$('bchip');if(b)b.innerHTML=st.cashSet?`예산 <b cla
 function uaApply(key){uaEdit=null;const[id,k]=key.split('|'),c=byId(id);if(c&&c.t[k])E[key]=engine(c,k);renderAll()}
 loadLoan();
 fetch('data/idx/supply.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.w||!j.s||!j.s['전국'])return;SDX=j;if(st.det&&location.hash.startsWith('#d-')){if(st.sec==='trend')renderDetail()}else if(st.view==='main')renderMain()}).catch(()=>{});
-fetch('data/hit.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.n){HIT=j;if(st.view==='info')renderInfo()}}).catch(()=>{});
+fetch('data/hit.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.n3){HIT=j;if(st.view==='info')renderInfo()}}).catch(()=>{});
 fetch('data/rt/vol.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.m||!j.r||!j.r['수도권'])return;VOL=j;if(st.view==='main')renderMain()}).catch(()=>{});
 function loadWk(){fetch('data/idx/weekly.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.w||!j.s||!j.m)return;j.T=j.w.map(tOf);IDX=j;
  Object.keys(E).forEach(key=>{const[id,k]=key.split('|'),c=byId(id);if(c&&c.t[k])E[key]=engine(c,k)});renderAll()}).catch(()=>{})}
