@@ -1,7 +1,7 @@
 -- 관심 단지 소식 알림 · 우리 집 주간 리포트 (07_ask_alerts.sql 다음에 실행. 여러 번 실행해도 안전)
 -- 기기의 알림 주소와 대상(단지 또는 평형)만 저장한다. 이름·연락처·계정은 받지 않는다.
---   kind 'fav' : key = 단지ID           → 새 실거래가 나오거나 적정 기준가가 1% 이상 바뀌면 알림
---   kind 'own' : key = '단지ID|평형키'  → 매주 그 평형의 적정 기준가를 알림
+--   kind 'fav' : key = 단지ID           → 새 실거래가 나오거나 적정 거래가가 1% 이상 바뀌면 알림
+--   kind 'own' : key = '단지ID|평형키'  → 매주 그 평형의 적정 거래가를 알림
 -- 발송은 Edge Function(push)이 사이트의 watch.json과 대조해서 한다. 그 함수도 새 코드로 다시 배포해야 한다.
 create table if not exists public.watch_subs (
   endpoint   text not null,

@@ -82,18 +82,18 @@ async function runAlerts(db: any, k: any) {
   return { alerts: alerts.length, sent };
 }
 
-// 관심 단지 소식 · 우리 집 주간 리포트: 사이트가 공개하는 watch.json(단지별 평형의 적정 기준가 이번 주·지난주, 최근 실거래)과 대조
+// 관심 단지 소식 · 우리 집 주간 리포트: 사이트가 공개하는 watch.json(단지별 평형의 적정 거래가 이번 주·지난주, 최근 실거래)과 대조
 const manT = (m: number) => (m >= 10000 ? eokT(m / 10000) : m.toLocaleString("en-US") + "만 원");
 export function watchMsg(s: any, W: any) {
   const seen = s.seen && typeof s.seen === "object" && !Array.isArray(s.seen) ? s.seen : {};
-  if (s.kind === "own") {   // 매주 한 번, 그 평형의 적정 기준가
+  if (s.kind === "own") {   // 매주 한 번, 그 평형의 적정 거래가
     const [id, k] = String(s.key).split("|"), c = W.c && W.c[id], t = c && c.t && c.t[k];
     if (!t || seen.w === W.week) return null;
     const d = t.pb ? Math.round((t.b - t.pb) * 1e4) : 0;
     const chg = Math.abs(d) < 50 ? "지난주와 거의 같아요" : `지난주보다 ${d > 0 ? "+" : "-"}${manT(Math.abs(d))}`;
     return { seen: { w: W.week }, msg: { title: `우리 집 적정가 ${eokT(t.b)}`, body: `${c.nm} ${t.py}평 · ${chg} · 눌러서 매도 리포트 보기`, url: `/?d=${id}-${k}&srpt=1`, tag: "bp-own-" + s.key } };
   }
-  const c = W.c && W.c[s.key];   // 관심 단지: 새 실거래 또는 적정 기준가 1% 이상 변동
+  const c = W.c && W.c[s.key];   // 관심 단지: 새 실거래 또는 적정 거래가 1% 이상 변동
   if (!c || !c.t) return null;
   const tr0 = seen.tr || {}, tr: any = {}, news: string[] = []; let big: any = null, k1 = "";
   for (const k of Object.keys(c.t)) {
@@ -106,8 +106,8 @@ export function watchMsg(s: any, W: any) {
   }
   const ns = { w: W.week, tr };
   if (!news.length && !big) return JSON.stringify(ns) === JSON.stringify({ w: seen.w, tr: tr0 }) ? null : { seen: ns, msg: null };   // 처음 켠 주는 기준만 잡아 둔다
-  const body = [news.length ? news.slice(0, 2).join(", ") + (news.length > 2 ? ` 외 ${news.length - 2}건` : "") : "", big ? `${big.t.py}평 적정 기준가 ${eokT(big.t.b)} (${big.p > 0 ? "▲" : "▼"}${Math.abs(big.p).toFixed(1)}%)` : ""].filter(Boolean).join(" · ");
-  return { seen: ns, msg: { title: news.length ? `${c.nm} 새 실거래` : `${c.nm} 적정 기준가 변동`, body, url: `/?d=${s.key}-${k1 || big.k}`, tag: "bp-fav-" + s.key } };
+  const body = [news.length ? news.slice(0, 2).join(", ") + (news.length > 2 ? ` 외 ${news.length - 2}건` : "") : "", big ? `${big.t.py}평 적정 거래가 ${eokT(big.t.b)} (${big.p > 0 ? "▲" : "▼"}${Math.abs(big.p).toFixed(1)}%)` : ""].filter(Boolean).join(" · ");
+  return { seen: ns, msg: { title: news.length ? `${c.nm} 새 실거래` : `${c.nm} 적정 거래가 변동`, body, url: `/?d=${s.key}-${k1 || big.k}`, tag: "bp-fav-" + s.key } };
 }
 async function runWatch(db: any, k: any) {
   let subs: any[] = [];
