@@ -698,7 +698,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797783630';
+const VER='1797784556';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -1341,6 +1341,7 @@ const W3={A:.4,B:.3,C:.3};/* 적정 거래가 = ① 최근 1년 실거래(시점
 /* 층 환산 계수(6~10층=1): 수도권 최근 3개월 실거래로 구한 값(2026-12). 거래가를 이 값으로 나눠 일반층 가격으로 바꾼다 */
 const FLF=f=>f<1?1:f===1?.926:f===2?.957:f===3?.976:f<=5?.985:f<=10?1:f<=15?1.006:f<=20?1.009:f<=30?1.008:1.019;
 let IDX=null;const GCAP=.02,ASKON=false,BAND=.05;/* ASKON: 매물 최저가로 적정 거래가를 낮출지(2026-12-20 끔. 하락장에서 다시 검토). BAND: 적정 구간 폭 ±5%(실거래 채점으로 정함) */
+let CURL_=null;const CURL=()=>CURL_||(CURL_=new Set(D.map(c=>lawdOf(c))));
 function lawdOf(c){if(c.L)return c.L;if(cityOf(c)==='용인')return ['보정','마북'].includes(rgOf(c))?'41463':'41465';return '41135'}
 function gOf(c,asOf){const z={g:0,raw:null,nm:'',w:''};if(!IDX)return z;const nm=IDX.m[lawdOf(c)],v=nm&&IDX.s[nm];if(!v)return z;
  let i=-1;for(let q=IDX.w.length-1;q>=0;q--)if(IDX.T[q]<=asOf+DAY){i=q;break}
@@ -1431,7 +1432,7 @@ function engine(c,k,asOf){
  let win=365;if(!src0.some(r=>r.age<=365))win=730;
  const inW=raw.filter(r=>r.age<=win);if(!inW.length)return null;
  const nd=inW.filter(r=>!r.dr),useDr=!nd.length;
- const G=c.L?MGS[c.L]:MG;raw.forEach(r=>{const f0=tfac(r.t,asOf,G);r.fx=f0>1?1+(f0-1)*TUP:f0;r.adjT=r.adj*r.fx});/* 거래일부터 기준일까지의 변동을 그대로 반영 */
+ const G=c.L&&!CURL().has(c.L)?MGS[c.L]:MG;/* 추천 단지가 있는 시·구(분당·수지·기흥)는 지역 목록의 단지도 추천 단지와 같은 변동 지수를 써서, 같은 단지가 어느 화면에서든 같은 값이 나오게 한다 */raw.forEach(r=>{const f0=tfac(r.t,asOf,G);r.fx=f0>1?1+(f0-1)*TUP:f0;r.adjT=r.adj*r.fx});/* 거래일부터 기준일까지의 변동을 그대로 반영 */
  const m0=med((useDr?inW:nd).map(r=>r.adjT));
  raw.forEach(r=>{r.inW=r.age<=win;r.out=(!useDr&&r.dr)||r.adjT<m0*0.85||r.adjT>m0*1.2});
  if(!inW.some(r=>!r.out))raw.forEach(r=>{r.out=!useDr&&r.dr});/* 거래가 두세 건뿐이고 서로 크게 달라 전부 특수거래로 걸리면, 제외하지 않고 그대로 쓴다 */
@@ -1653,7 +1654,7 @@ function renderHome(){
  $('sort').style.visibility=st.mode==='p'?'hidden':'visible';$('bonly').style.display=st.mode==='p'?'none':'';
  const sq=st.q.trim().replace(/\s/g,'').toLowerCase();
  if(sq){/* 검색어가 있으면 필터와 상관없이 부리핑의 모든 단지에서 찾는다 */
-  const seen=new Set(),pool=[];[D,...Object.values(REG).map(x=>x.list||[])].forEach(a=>a.forEach(c=>{if(!seen.has(c.id)){seen.add(c.id);pool.push(c)}}));
+  const seen=new Set(),pool=[],dupK=new Set();/* 추천 단지와 같은 단지(rt_map.json)가 지역 목록에도 있으면 한 번만 보여 준다 */if(RTM)D.forEach(c=>(RTM[c.id]||[]).forEach(g=>dupK.add(lawdOf(c)+'|'+g)));[D,...Object.values(REG).map(x=>x.list||[])].forEach(a=>a.forEach(c=>{if(seen.has(c.id)||(c.L&&dupK.has(c.L+'|'+c.dg+'|'+c.name)))return;seen.add(c.id);pool.push(c)}));
   const nm=c=>c.name.replace(/\s/g,'').toLowerCase(),r=pool.filter(c=>nm(c).includes(sq)||(c.qn||'').replace(/\s/g,'').toLowerCase().includes(sq)||(c.road||'').replace(/\s/g,'').includes(sq)||(!c.L&&rgOf(c).includes(sq.replace(/동$/,''))&&sq.length>1));
   r.sort((a,b)=>(!!a.L-!!b.L)||(nm(a).startsWith(sq)?0:1)-(nm(b).startsWith(sq)?0:1)||a.name.localeCompare(b.name,'ko'));
   $('cnt').style.cssText='';$('cnt').textContent=`검색 결과 ${r.length}개 단지 · 필터와 상관없이 전체에서 찾았어요`;
@@ -2990,7 +2991,7 @@ function underHTML(){const L=Object.values(relAll()).filter(r=>r.d<=-.05).sort((
 /* ---------- 단지 비교 ---------- */
 function cmpPicks(q){
  q=(q||'').replace(/\s/g,'');let r;
- if(q)r=[...D,...(RK()?REG[RK()].list:[])].filter(c=>c.name.replace(/\s/g,'').includes(q)||c.road.includes(q)).slice(0,8);
+ if(q)r=[...D,...(RK()?REG[RK()].list:[]).filter(c=>!(RTM&&D.some(d=>lawdOf(d)===c.L&&(RTM[d.id]||[]).includes(c.dg+'|'+c.name))))].filter(c=>c.name.replace(/\s/g,'').includes(q)||c.road.includes(q)).slice(0,8);
  else{const f=(st.fav||[]).map(id=>byId(id)).filter(Boolean);r=f.length?f.slice(0,8):[];}
  const has=(id,k)=>st.cmp.some(x=>x.id===id&&x.k===k);
  return r.map(c=>`<div class="cpr"><div><b>${esc(short(c.name))}</b><small>${esc(c.road)}</small></div><div class="cpk">${Object.keys(c.t).map(k=>`<button data-cpick="${c.id}|${k}" ${has(c.id,k)?'disabled':''}>${Math.round(PYk(c.id+'|'+k))}평</button>`).join('')}</div></div>`).join('')||(q?'<div class="empty" style="padding:14px">검색 결과가 없어요</div>':'');
