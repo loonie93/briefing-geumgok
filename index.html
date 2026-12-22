@@ -730,7 +730,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797948399';
+const VER='1797949778';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -3819,11 +3819,11 @@ document.addEventListener('click',ev=>{if(!ADM||!ev.target.closest)return;const 
   if(rk&&!byId(id)){toast('단지를 불러오는 중이에요…');loadRg(rk).then(fin).catch(()=>toast('불러오지 못했어요'))}else fin();return}});
 /* 관리자: 전화·방문으로 받은 매도 접수를 정식 매물 신청으로 옮긴다. 옮긴 건은 ‘확인할 신청’에 들어가고, 거기서 승인해야 공개된다.
    공개 매물은 중개대상물 표시·광고에 해당하므로 중개사무소 표시 정보(명칭·소재지·등록번호·대표자·연락처)를 사이트에 넣은 뒤 true 로 바꾼다 */
-const OFFICE_READY=false;
+const OFFICE_READY=true;/* 2026-12-22 운영자 요청으로 엶. 옮긴 건은 ‘확인할 신청’에서 승인해야 공개된다 */
 function admToL(cid){const c=ADC.find(x=>String(x.id)===String(cid));if(!c)return;const d=c.data||{},cx=byId(d['단지ID']),key=d['단지ID']+'|'+d['평형키'],fl=(String(d['동·층']||'').match(/(\d+)\s*층/)||[])[1]||'',dg=(String(d['동·층']||'').match(/(\d+)\s*동/)||[])[1]||'',
   sel=(id,o)=>`<select id="${id}">${o.map(v=>`<option>${v}</option>`).join('')}</select>`;
  sheetBox(`<div class="osh"><b>정식 매물 신청으로 옮기기</b><button data-adm aria-label="돌아가기">✕</button></div>
- <p class="osn" style="margin:0 0 8px"><b style="color:var(--ink)">${esc(cx?cx.name:d['단지ID'])} ${cx&&cx.t[d['평형키']]?Math.round(PYk(key))+'평':esc(d['평형키'])}</b> · 옮긴 뒤 ‘확인할 신청’에서 승인해야 방문자에게 보여요.</p>
+ <p class="osn" style="margin:0 0 8px"><b style="color:var(--ink)">${esc(cx?cx.name:d['단지ID'])} ${cx&&cx.t[d['평형키']]?Math.round(PYk(key))+'평':esc(d['평형키'])}</b> · 옮긴 뒤 ‘확인할 신청’에서 승인해야 방문자에게 보여요. 승인(공개)은 중개사무소 정보를 사이트에 넣은 뒤에 해 주세요.</p>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">매도 희망가 (억)<input id="tl-p" inputmode="decimal" value="${esc(d['희망가(억)']||'')}"></label><label class="ofl">동<input id="tl-d" inputmode="numeric" value="${esc(dg)}" placeholder="예: 302"></label>
  <label class="ofl">층<input id="tl-f" inputmode="numeric" value="${esc(fl)}" placeholder="예: 12"></label><label class="ofl">호수 <small style="color:var(--mute)">공개 안 됨</small><input id="tl-h" inputmode="numeric" placeholder="예: 1203"></label>
  <label class="ofl">소유자 이름<input id="tl-n" value="${esc(d['이름']||'')}"></label><label class="ofl">연락처<input id="tl-t" inputmode="tel" value="${esc(d['연락처']||'')}"></label>
