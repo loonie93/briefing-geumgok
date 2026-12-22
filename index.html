@@ -730,7 +730,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797949778';
+const VER='1797950164';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -3789,33 +3789,42 @@ async function admBackup(){try{toast('접수 목록을 모으는 중이에요…
   toast(`접수 ${C.length}건 · 매물 ${L.length}건 · 매수 ${B.length}건을 저장했어요. 이름·연락처가 있으니 파일은 이 기기에만 보관하세요`)}
  catch(e){toast('내려받지 못했어요: '+(e&&e.message||'잠시 뒤 다시 눌러 주세요'))}}
 /* 관리자: 전화·방문으로 받은 의뢰를 접수 목록에 직접 넣는다 (간편 접수와 같은 형식이라 매칭 후보에도 잡힌다) */
-const ADA={kind:'s',id:'',rk:'',t:0};
-function admAdd(){ADA.id='';ADA.rk='';const K=[['s','집 내놓기'],['b','집 구하기'],['w','갈아타기'],['e','그 밖의 상담']];
+const ADA={kind:'s',ids:{},t:0};
+function admAdd(keep){const K=[['s','집 내놓기'],['b','집 구하기'],['w','갈아타기'],['e','그 밖의 상담']],old=keep?{n:($('aa-n')||{}).value||'',t:($('aa-t')||{}).value||'',m:($('aa-m')||{}).value||''}:{n:'',t:'',m:''};ADA.ids={};
+ const blk=(px,ttl,sell)=>`${ttl?`<h4 style="margin:14px 0 0;color:${sell?'#2f6fed':'#0f9f7a'}">${ttl}</h4>`:''}
+ <label class="ofl">단지 <small style="color:var(--mute)">검색해서 고르면 매칭 후보에 잡혀요</small><input id="aa-q${px}" data-aaq="${px}" autocomplete="off" placeholder="단지 이름 검색 (목록에 없으면 그대로 적기)"></label><div id="aa-r${px}"></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">평형<select id="aa-s${px}"><option value="">단지를 먼저 고르세요</option></select></label><label class="ofl">${sell?'동·층':'희망 동·층'}<input id="aa-f${px}" placeholder="${sell?'예: 302동 12층':'예: 중층 이상'}"></label>
+ <label class="ofl">희망가 (억)<input id="aa-p${px}" inputmode="decimal" placeholder="예: 17.5"></label><label class="ofl">${sell?'매도 시기':'입주 시기'}<input id="aa-w${px}" placeholder="예: 3개월 안"></label></div>`,k=ADA.kind;
  sheetBox(`<div class="osh"><b>접수 직접 추가</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 8px">전화·방문으로 받은 의뢰를 적어 두면 온라인 접수와 같은 목록에서 관리돼요.</p>
- <div class="oseg" id="aa-k">${K.map(([v,t])=>`<button type="button" data-aak="${v}" aria-pressed="${ADA.kind===v}">${t}</button>`).join('')}</div>
- <label class="ofl">단지 <small style="color:var(--mute)">검색해서 고르면 매칭 후보에 잡혀요</small><input id="aa-q" autocomplete="off" placeholder="단지 이름 검색 (목록에 없으면 그대로 적기)"></label><div id="aa-r"></div>
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">평형<select id="aa-s"><option value="">단지를 먼저 고르세요</option></select></label><label class="ofl">동·층<input id="aa-f" placeholder="예: 302동 12층"></label>
- <label class="ofl">희망가 (억)<input id="aa-p" inputmode="decimal" placeholder="예: 17.5"></label><label class="ofl">시기<input id="aa-w" placeholder="예: 3개월 안"></label>
- <label class="ofl">이름<input id="aa-n"></label><label class="ofl">연락처<input id="aa-t" inputmode="tel" placeholder="010-0000-0000"></label></div>
- <label class="ofl">메모<input id="aa-m" placeholder="통화 내용, 조건 등"></label>
+ <div class="oseg" id="aa-k">${K.map(([v,t])=>`<button type="button" data-aak="${v}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>
+ ${k==='w'?`<p class="osn" style="margin:8px 0 0">팔 집은 매도 접수로, 살 집은 매수 접수로 한 건씩 따로 들어가요. 서로 같은 고객의 갈아타기라고 적혀요.</p>`+blk('s','팔 집',true)+blk('b','살 집',false):blk(k==='b'?'b':'s','',k!=='b')}
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"><label class="ofl">이름<input id="aa-n" value="${esc(old.n)}"></label><label class="ofl">연락처<input id="aa-t" inputmode="tel" placeholder="010-0000-0000" value="${esc(old.t)}"></label></div>
+ <label class="ofl">메모<input id="aa-m" placeholder="통화 내용, 조건 등" value="${esc(old.m)}"></label>
  <label class="ldag"><input type="checkbox" id="aa-g"> <span>개인정보 수집·이용(상담 목적, 1년 보관)에 대해 본인에게 말로 동의를 받았어요</span></label>
  <p class="osn" id="aa-e" style="min-height:1.2em"></p><button class="btn" data-aasend style="width:100%">접수 목록에 추가</button>`)}
-function admAddRes(){const q=($('aa-q')||{}).value||'',el=$('aa-r');if(!el)return;const r=ADA.id?[]:wsFind(q).slice(0,6);if(!ADA.id&&!NIX&&q.trim().length>=2)setTimeout(admAddRes,700);
- el.innerHTML=r.map(x=>`<button type="button" class="wsc" data-aap="${x.id}" data-rk="${x.rk}" data-n="${esc(x.n)}" style="margin:6px 0 0;padding:10px 12px"><span><b>${esc(x.n)}</b><small>${esc(x.sub)}</small></span></button>`).join('')}
-async function admAddSend(){const v=i=>($(i).value||'').trim(),m=$('aa-e'),bad=t=>{m.innerHTML=`<span class="red">${t}</span>`},k=ADA.kind,c=ADA.id&&byId(ADA.id),sk=v('aa-s'),p=parseFloat(v('aa-p'));
+function admAddRes(px){const q=($('aa-q'+px)||{}).value||'',el=$('aa-r'+px);if(!el)return;const r=ADA.ids[px]?[]:wsFind(q).slice(0,6);if(!ADA.ids[px]&&!NIX&&q.trim().length>=2)setTimeout(()=>admAddRes(px),700);
+ el.innerHTML=r.map(x=>`<button type="button" class="wsc" data-aap="${x.id}" data-px="${px}" data-rk="${x.rk}" style="margin:6px 0 0;padding:10px 12px"><span><b>${esc(x.n)}</b><small>${esc(x.sub)}</small></span></button>`).join('')}
+async function admAddSend(){const v=i=>(($(i)||{}).value||'').trim(),m=$('aa-e'),bad=t=>{m.innerHTML=`<span class="red">${t}</span>`},k=ADA.kind;
  if(!v('aa-n'))return bad('이름을 넣어 주세요.');if(v('aa-t').replace(/\D/g,'').length<9)return bad('연락처를 확인해 주세요.');if(!$('aa-g').checked)return bad('말로 동의를 받았는지 확인해 주세요.');
- const apt=((c?c.name:v('aa-q'))+(c&&sk?` ${Math.round(PYk(c.id+'|'+sk))}평`:'')).trim(),price=p>0?eok(p):'',sell=k==='s'||k==='w',
-  data={'상담 종류':k==='s'?'간편 매도 접수':k==='b'?'간편 매수 접수':k==='w'?'갈아타기 상담':'상담','접수 경로':'관리자 직접 등록(전화·방문)','이름':v('aa-n'),'연락처':v('aa-t')};
- if(apt)data[sell?'매도 단지(평형)':'매수희망 단지(평형)']=apt;if(v('aa-f'))data['동·층']=v('aa-f');if(price){data[sell?'매도 희망가':'매수 희망가']=price;data['희망가(억)']=String(p)}
- if(v('aa-w'))data[k==='b'?'입주 희망 시기':'매도 희망 시기']=v('aa-w');if(v('aa-m'))data['접수 메모']=v('aa-m');if(c&&sk){data['단지ID']=c.id;data['평형키']=sk}data['동의']='구두 동의 확인(관리자 입력)';
- const b=document.querySelector('[data-aasend]');b.disabled=true;b.textContent='넣는 중…';
- try{await sbRpc('submit_consult',{p:data});toast('접수 목록에 추가했어요');admOpen()}catch(e){b.disabled=false;b.textContent='접수 목록에 추가';bad(esc(e&&e.message||'추가하지 못했어요. 잠시 뒤 다시 눌러 주세요.'))}}
-document.addEventListener('input',ev=>{if(ev.target.id!=='aa-q')return;ADA.id='';ADA.rk='';const s=$('aa-s');if(s)s.innerHTML='<option value="">단지를 먼저 고르세요</option>';clearTimeout(ADA.t);ADA.t=setTimeout(admAddRes,200)});
+ /* 한쪽(팔 집 또는 살 집)의 내용을 접수 한 건으로 만든다 */
+ const side=(px,kind)=>{const sell=px==='s',c=ADA.ids[px]&&byId(ADA.ids[px]),sk=v('aa-s'+px),p=parseFloat(v('aa-p'+px)),apt=((c?c.name:v('aa-q'+px))+(c&&sk?` ${Math.round(PYk(c.id+'|'+sk))}평`:'')).trim(),
+   d={'상담 종류':kind,'접수 경로':'관리자 직접 등록(전화·방문)','이름':v('aa-n'),'연락처':v('aa-t')};
+  if(apt)d[sell?'매도 단지(평형)':'매수희망 단지(평형)']=apt;if(v('aa-f'+px))d[sell?'동·층':'희망 동·층']=v('aa-f'+px);if(p>0){d[sell?'매도 희망가':'매수 희망가']=eok(p);d['희망가(억)']=String(p)}
+  if(v('aa-w'+px))d[sell?'매도 희망 시기':'입주 희망 시기']=v('aa-w'+px);if(v('aa-m'))d['접수 메모']=v('aa-m');if(c&&sk){d['단지ID']=c.id;d['평형키']=sk}d['동의']='구두 동의 확인(관리자 입력)';return{d,apt}};
+ let list;
+ if(k==='w'){const S=side('s','간편 매도 접수'),B=side('b','간편 매수 접수');if(!S.apt&&!B.apt)return bad('팔 집이나 살 집 가운데 하나는 적어 주세요.');
+  S.d['갈아타기']=`같은 고객의 갈아타기 · 살 집: ${B.apt||'아직 못 정함'}`;B.d['갈아타기']=`같은 고객의 갈아타기 · 팔 집: ${S.apt||'미입력'}`;list=[S.apt&&S.d,B.apt&&B.d].filter(Boolean);
+  if(list.length===1)list[0]['갈아타기']=S.apt?'같은 고객의 갈아타기 · 살 집은 아직 못 정함':'같은 고객의 갈아타기 · 팔 집 미입력'}
+ else list=[side(k==='b'?'b':'s',k==='s'?'간편 매도 접수':k==='b'?'간편 매수 접수':'상담').d];
+ const b=document.querySelector('[data-aasend]');b.disabled=true;b.textContent='넣는 중…';let n=0;
+ try{for(const d of list){await sbRpc('submit_consult',{p:d});n++}toast(n>1?`매도 1건, 매수 1건으로 추가했어요`:'접수 목록에 추가했어요');admOpen()}
+ catch(e){b.disabled=false;b.textContent='접수 목록에 추가';bad((n?`${n}건은 들어갔고 나머지는 실패했어요. 목록을 확인한 뒤 빠진 쪽만 다시 넣어 주세요. `:'')+esc(e&&e.message||'추가하지 못했어요. 잠시 뒤 다시 눌러 주세요.'))}}
+document.addEventListener('input',ev=>{const t=ev.target;if(!t.dataset||t.dataset.aaq==null)return;const px=t.dataset.aaq;delete ADA.ids[px];const s=$('aa-s'+px);if(s)s.innerHTML='<option value="">단지를 먼저 고르세요</option>';clearTimeout(ADA.t);ADA.t=setTimeout(()=>admAddRes(px),200)});
 document.addEventListener('click',ev=>{if(!ADM||!ev.target.closest)return;const g=a=>ev.target.closest('['+a+']');let b;
  if(g('data-admbak')){admBackup();return}if(g('data-admadd')){admAdd();return}if(g('data-aasend')){admAddSend();return}
- if(b=g('data-aak')){ADA.kind=b.dataset.aak;document.querySelectorAll('#aa-k button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
- if(b=g('data-aap')){const id=b.dataset.aap,rk=b.dataset.rk,fin=()=>{const c=byId(id);if(!c){toast('단지를 불러오지 못했어요');return}ADA.id=id;$('aa-q').value=c.name;$('aa-r').innerHTML='';const ks=Object.keys(c.t).sort((x,y)=>x-y);$('aa-s').innerHTML=ks.map(k=>`<option value="${esc(k)}">${Math.round(PYk(id+'|'+k))}평 (전용 ${esc(AR[id+'|'+k]||k)}㎡)</option>`).join('')};
+ if(b=g('data-aak')){ADA.kind=b.dataset.aak;admAdd(true);return}
+ if(b=g('data-aap')){const id=b.dataset.aap,rk=b.dataset.rk,px=b.dataset.px,fin=()=>{const c=byId(id);if(!c){toast('단지를 불러오지 못했어요');return}ADA.ids[px]=id;$('aa-q'+px).value=c.name;$('aa-r'+px).innerHTML='';const ks=Object.keys(c.t).sort((x,y)=>x-y);$('aa-s'+px).innerHTML=ks.map(k=>`<option value="${esc(k)}">${Math.round(PYk(id+'|'+k))}평 (전용 ${esc(AR[id+'|'+k]||k)}㎡)</option>`).join('')};
   if(rk&&!byId(id)){toast('단지를 불러오는 중이에요…');loadRg(rk).then(fin).catch(()=>toast('불러오지 못했어요'))}else fin();return}});
 /* 관리자: 전화·방문으로 받은 매도 접수를 정식 매물 신청으로 옮긴다. 옮긴 건은 ‘확인할 신청’에 들어가고, 거기서 승인해야 공개된다.
    공개 매물은 중개대상물 표시·광고에 해당하므로 중개사무소 표시 정보(명칭·소재지·등록번호·대표자·연락처)를 사이트에 넣은 뒤 true 로 바꾼다 */
