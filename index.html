@@ -713,7 +713,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797929394';
+const VER='1797929949';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -1533,7 +1533,11 @@ function buildRg(j){const k=j.k,nm=j.sido+' '+j.name,INF=(j.inf&&j.inf.c)||{};
 function loadRg(k){if(REG[k])return Promise.resolve(REG[k]);
  return RGP[k]=RGP[k]||Promise.all([fetch('data/rt/'+k+'.json?v='+VER).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch('data/info/'+k+'.json?v='+VER).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([j,inf])=>{j.inf=inf;return buildRg(j)}).catch(e=>{delete RGP[k];RGF[k]=1;throw e})}
 let NIX=null,NIXP=null;
-function loadNames(){return NIXP=NIXP||fetch('data/rt/names.json?v='+VER).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const a=[];j.r.forEach(g=>g.c.forEach(([i,n,u])=>a.push({k:g.k,rn:g.s+' '+g.m,id:'r'+g.k+'a'+i,n,u,z:n.replace(/\s/g,'').toLowerCase()})));return NIX=a}).catch(()=>{NIXP=null;return null})}
+/* 검색 결과 순서: 내 지역(홈에서 고른 지역·최근 본 단지·관심 단지의 시·구) → 이름이 검색어로 시작 → 실거래가 많은 단지 → 가나다 */
+const myRgs=()=>new Set([HRK,...(st.myr||[]),...(st.rv||[]).map(x=>x.rk||((byId(x.key.split('|')[0])||0)&&lawdOf(byId(x.key.split('|')[0])))),...(st.fav||[]).map(id=>{const c=byId(id);return c?lawdOf(c):/^r\d{5}a/.test(id)?id.slice(1,6):''})].filter(Boolean));
+const srank=(sq,my)=>(a,b)=>(my.has(a.g)?0:1)-(my.has(b.g)?0:1)||(a.z.startsWith(sq)?0:1)-(b.z.startsWith(sq)?0:1)||(b.w||0)-(a.w||0)||a.n.localeCompare(b.n,'ko');
+const cW=c=>Object.keys(c.t).reduce((x,k)=>x+c.t[k].length,0);
+function loadNames(){return NIXP=NIXP||fetch('data/rt/names.json?v='+VER).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const a=[];j.r.forEach(g=>g.c.forEach(([i,n,u,w])=>a.push({k:g.k,rn:g.s+' '+g.m,id:'r'+g.k+'a'+i,n,u,w:w||0,z:n.replace(/\s/g,'').toLowerCase()})));return NIX=a}).catch(()=>{NIXP=null;return null})}
 function loadIdx(){if(RGX)return Promise.resolve(RGX);
  return RGP._=RGP._||fetch('data/rt/index.json?v='+VER).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{RGX=j;if(j.hist>=60)MMAX=60;return j}).catch(e=>{delete RGP._;throw e})}
 function setRg(k){const f=FF();f.rn=k;f.rnD=false;f.dg=[];f.ct='all';st.vf=null;delete RGF[k];applyF();
@@ -1675,12 +1679,12 @@ function renderHome(){
  if(sq){/* 검색어가 있으면 필터와 상관없이 부리핑의 모든 단지에서 찾는다 */
   const seen=new Set(),pool=[],dupK=new Set();/* 추천 단지와 같은 단지(rt_map.json)가 지역 목록에도 있으면 한 번만 보여 준다 */if(RTM)D.forEach(c=>(RTM[c.id]||[]).forEach(g=>dupK.add(lawdOf(c)+'|'+g)));[D,...Object.values(REG).map(x=>x.list||[])].forEach(a=>a.forEach(c=>{if(seen.has(c.id)||(c.L&&dupK.has(c.L+'|'+c.dg+'|'+c.name)))return;seen.add(c.id);pool.push(c)}));
   const nm=c=>c.name.replace(/\s/g,'').toLowerCase(),r=pool.filter(c=>nm(c).includes(sq)||(c.qn||'').replace(/\s/g,'').toLowerCase().includes(sq)||(c.road||'').replace(/\s/g,'').includes(sq)||(!c.L&&rgOf(c).includes(sq.replace(/동$/,''))&&sq.length>1));
-  r.sort((a,b)=>(!!a.L-!!b.L)||(nm(a).startsWith(sq)?0:1)-(nm(b).startsWith(sq)?0:1)||a.name.localeCompare(b.name,'ko'));
+  {const my=myRgs(),rk=srank(sq,my),o=c=>({z:nm(c),g:lawdOf(c),w:cW(c),n:c.name});r.sort((a,b)=>rk(o(a),o(b)))}
   $('cnt').style.cssText='';$('cnt').textContent=`검색 결과 ${r.length}개 단지 · 필터와 상관없이 전체에서 찾았어요`;
   /* 아직 불러오지 않은 서울·경기 단지는 이름 목록에서 찾는다 */
   if(!NIX)loadNames().then(a=>{if(a&&st.q.trim())renderHome()});
   const cur=new Set(D.flatMap(c=>[nm(c),(c.qn||'').replace(/\s/g,'').toLowerCase()])),CUR=['41135','41465','41463'];
-  const ox=!NIX||sq.length<2?[]:NIX.filter(x=>!seen.has(x.id)&&(x.z.includes(sq)||x.u.includes(sq))&&!(CUR.includes(x.k)&&cur.has(x.z))).sort((a,b)=>(a.z.startsWith(sq)?0:1)-(b.z.startsWith(sq)?0:1)||a.n.localeCompare(b.n,'ko'));
+  const ox=!NIX||sq.length<2?[]:NIX.filter(x=>!seen.has(x.id)&&!dupK.has(x.k+'|'+x.u+'|'+x.n)&&(x.z.includes(sq)||x.u.includes(sq))&&!(CUR.includes(x.k)&&cur.has(x.z))).map(x=>(x.g=x.k,x)).sort(srank(sq,myRgs()));
   const oh=ox.length?`<h3 style="font-size:16px;margin:18px 2px 8px">다른 지역 단지 ${ox.length}곳</h3><div class="nl">${ox.slice(0,40).map(x=>`<button data-rgopen="${x.k}|${x.id}"><span><b style="font-size:16px">${esc(x.n)}</b><small>${esc(x.rn)} ${esc(x.u)}</small></span><span class="pr" style="color:var(--mute)">›</span></button>`).join('')}</div><p class="note" style="margin:8px 2px 0">${ox.length>40?`${ox.length-40}곳이 더 있어요. 검색어를 더 자세히 넣어 보세요. `:''}누르면 국토부 실거래를 불러와 적정가를 계산해요.</p>`:(!NIX&&sq.length>=2?'<p class="note" style="margin:12px 2px 0">서울·경기 다른 단지도 찾는 중…</p>':'');
   $('cnt').textContent=`검색 결과 ${r.length+ox.length}개 단지 · 필터와 상관없이 전체에서 찾았어요`;
   SRCH=true;try{$('cards').innerHTML=(r.slice(0,60).map(cardHTML).join('')+(r.length>60?`<p class="note" style="text-align:center">${r.length-60}개가 더 있어요. 검색어를 더 자세히 넣어 보세요.</p>`:'')+oh)||'<div class="empty"><b>찾는 단지가 없어요</b><br>단지 이름이나 동 이름을 다시 확인해 주세요.</div>'}finally{SRCH=false}
@@ -3117,7 +3121,11 @@ function drawCmp(its){const s=$('cmpc');if(!s)return;const W=s.clientWidth,Hh=s.
 /* ---------- 상담문의 ---------- */
 /* 상담 종류에 따라 매도·매수 입력 칸을 보여 준다. 갈아타기는 둘 다 */
 function cfKind(v){$('cf-sell').hidden=v==='매수 상담';$('cf-buy').hidden=v==='매도 상담'}
-function openAsk(kind){const d=$('dlg');if(!d)return;{const r=kind&&[...document.querySelectorAll('#cf [name="상담 종류"]')].find(x=>x.value===kind);if(r){r.checked=true;cfKind(kind)}/* 홈에서 종류를 골라 들어오면 종류 고르는 칸은 숨기고 그 항목만 보여 준다 */$('cf-kind').hidden=!!r;$('dlgt').textContent=r?`부리핑 ${kind} 의뢰`:'부리핑 상담(중개)의뢰'}const c=st.det&&byId(st.det.id);if(c){const py=Math.round(PYk(lkey(c.id,st.det.k)))+'평';[['cf-apt','cf-py'],['cf-sapt','cf-spy']].forEach(([a,b])=>{if(!$(a).value){$(a).value=c.name;$(b).value=py}})}$('cfmsg').textContent='';if(d.showModal)d.showModal();else d.setAttribute('open','')}
+function openAsk(kind){const d=$('dlg');if(!d)return;{const r=kind&&[...document.querySelectorAll('#cf [name="상담 종류"]')].find(x=>x.value===kind);if(r){r.checked=true;cfKind(kind)}/* 홈에서 종류를 골라 들어오면 종류 고르는 칸은 숨기고 그 항목만 보여 준다 */$('cf-kind').hidden=!!r;$('dlgt').textContent=r?`부리핑 ${kind} 의뢰`:'부리핑 상담(중개)의뢰'}const F4=['cf-apt','cf-py','cf-sapt','cf-spy'],put=(a,b,nm,py)=>{if(!$(a).value){$(a).value=nm;$(b).value=py;$(a).dataset.auto=nm;$(b).dataset.auto=py}};
+ /* 살 때·팔 때 화면에서 열면 구경하던 단지를 넣지 않는다. 팔 때는 알림을 켰거나 등록한 우리 집이 있을 때만 채운다 */
+ if(!document.body.classList.contains('det')&&(st.view==='buy'||st.view==='sell')){F4.forEach(i=>{const n=$(i);if(n&&n.dataset.auto&&n.value===n.dataset.auto)n.value='';if(n)delete n.dataset.auto});
+  if(st.view==='sell'){const ok=[...(st.wo||[]),...(st.mine||[]).map(m=>m.key)].find(key=>byId(key.split('|')[0]));if(ok)put('cf-sapt','cf-spy',byId(ok.split('|')[0]).name,Math.round(PYk(ok))+'평')}}
+ else{const c=st.det&&byId(st.det.id);if(c){const py=Math.round(PYk(lkey(c.id,st.det.k)))+'평';[['cf-apt','cf-py'],['cf-sapt','cf-spy']].forEach(([a,b])=>put(a,b,c.name,py))}}$('cfmsg').textContent='';if(d.showModal)d.showModal();else d.setAttribute('open','')}
 async function sendAsk(f){
  const msg=$('cfmsg'),fd=new FormData(f),o={};fd.forEach((v,k)=>{if(String(v).trim())o[k]=v});
  if(!o['이름']||!o['연락처']){msg.innerHTML='<span class="red">이름과 연락처를 넣어 주세요.</span>';return}
@@ -3563,10 +3571,10 @@ const WS={q:'',pick:null,t:0};
 function rvAdd(id,k){const c=byId(id);if(!c||!c.t[k])return;const key=id+'|'+k;st.rv=[{key,n:c.name,rk:c.L||''},...(st.rv||[]).filter(x=>x.key!==key)].slice(0,6);save()}
 function wsFind(q){const sq=q.trim().replace(/\s/g,'').toLowerCase();if(sq.length<2)return[];const seen=new Set(),out=[],dupK=new Set();if(RTM)D.forEach(c=>(RTM[c.id]||[]).forEach(g=>dupK.add(lawdOf(c)+'|'+g)));
  const nm=c=>c.name.replace(/\s/g,'').toLowerCase();
- [D,...Object.values(REG).map(x=>x.list||[])].forEach(a=>a.forEach(c=>{if(seen.has(c.id)||(c.L&&dupK.has(c.L+'|'+c.dg+'|'+c.name)))return;seen.add(c.id);if(nm(c).includes(sq)||(c.qn||'').replace(/\s/g,'').toLowerCase().includes(sq))out.push({id:c.id,n:c.name,sub:c.L?(c.qn||'').replace(c.name,'').trim():(cityOf(c)==='성남'?'성남시 분당구 ':'용인시 ')+(r=>r.endsWith('동')?r:r+'동')(rgOf(c)),rk:'',z:nm(c),cur:c.L?1:0})}));
+ [D,...Object.values(REG).map(x=>x.list||[])].forEach(a=>a.forEach(c=>{if(seen.has(c.id)||(c.L&&dupK.has(c.L+'|'+c.dg+'|'+c.name)))return;seen.add(c.id);if(nm(c).includes(sq)||(c.qn||'').replace(/\s/g,'').toLowerCase().includes(sq))out.push({id:c.id,n:c.name,sub:c.L?(c.qn||'').replace(c.name,'').trim():(cityOf(c)==='성남'?'성남시 분당구 ':'용인시 ')+(r=>r.endsWith('동')?r:r+'동')(rgOf(c)),rk:'',z:nm(c),g:lawdOf(c),w:cW(c)})}));
  if(!NIX)loadNames().then(a=>{if(a&&WS.q===q)wsRes()});
- else{const cur=new Set(D.flatMap(c=>[nm(c),(c.qn||'').replace(/\s/g,'').toLowerCase()])),CUR=['41135','41465','41463'];NIX.forEach(x=>{if(!seen.has(x.id)&&(x.z.includes(sq)||x.u.includes(sq))&&!(CUR.includes(x.k)&&cur.has(x.z)))out.push({id:x.id,n:x.n,sub:x.rn+' '+x.u,rk:x.k,z:x.z,cur:2})})}
- return out.sort((a,b)=>a.cur-b.cur||(a.z.startsWith(sq)?0:1)-(b.z.startsWith(sq)?0:1)||a.n.localeCompare(b.n,'ko')).slice(0,8)}
+ else{const cur=new Set(D.flatMap(c=>[nm(c),(c.qn||'').replace(/\s/g,'').toLowerCase()])),CUR=['41135','41465','41463'];NIX.forEach(x=>{if(!seen.has(x.id)&&!dupK.has(x.k+'|'+x.u+'|'+x.n)&&(x.z.includes(sq)||x.u.includes(sq))&&!(CUR.includes(x.k)&&cur.has(x.z)))out.push({id:x.id,n:x.n,sub:x.rn+' '+x.u,rk:x.k,z:x.z,g:x.k,w:x.w})})}
+ return out.sort(srank(sq,myRgs())).slice(0,8)}
 function wsSizes(c){return Object.keys(c.t).filter(k=>eg(c.id,k)).sort((a,b)=>a-b)}
 function wsRes(){const el=$('wsr');if(!el)return;const sell=st.view==='sell',q=WS.q;
  if(WS.pick){const c=byId(WS.pick);if(c){const ks=wsSizes(c);el.innerHTML=`<h2>${esc(c.name)} · 평형을 골라 주세요</h2><div class="wsk">${ks.map(k=>`<button type="button" data-wsk="${c.id}|${k}">${Math.round(PYk(c.id+'|'+k))}평</button>`).join('')||'<span style="color:var(--mute);font-size:13.5px">최근 실거래가 적어 계산할 수 있는 평형이 없어요</span>'}</div>`;return}}

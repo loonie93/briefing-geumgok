@@ -309,7 +309,7 @@ def write_names():
         path = os.path.join(RT, rk + '.json')
         if os.path.exists(path):
             j = json.load(open(path, encoding='utf-8'))
-            out.append({'k': rk, 's': sido, 'm': name, 'c': [[c['i'], c['n'], c['u'].split(' ')[0]] for c in j['c']]})
+            out.append({'k': rk, 's': sido, 'm': name, 'c': [[c['i'], c['n'], c['u'].split(' ')[0], sum(len(v) for v in c['t'].values())] for c in j['c']]})  # 넷째 값: 실거래 건수(검색 결과 순서에 쓴다)
     json.dump({'r': out}, open(os.path.join(RT, 'names.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     return sum(len(g['c']) for g in out)
 
