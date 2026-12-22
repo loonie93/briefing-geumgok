@@ -730,7 +730,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797950164';
+const VER='1797950323';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -3798,7 +3798,8 @@ function admAdd(keep){const K=[['s','집 내놓기'],['b','집 구하기'],['w',
  sheetBox(`<div class="osh"><b>접수 직접 추가</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 8px">전화·방문으로 받은 의뢰를 적어 두면 온라인 접수와 같은 목록에서 관리돼요.</p>
  <div class="oseg" id="aa-k">${K.map(([v,t])=>`<button type="button" data-aak="${v}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>
- ${k==='w'?`<p class="osn" style="margin:8px 0 0">팔 집은 매도 접수로, 살 집은 매수 접수로 한 건씩 따로 들어가요. 서로 같은 고객의 갈아타기라고 적혀요.</p>`+blk('s','팔 집',true)+blk('b','살 집',false):blk(k==='b'?'b':'s','',k!=='b')}
+ ${k==='w'?`<p class="osn" style="margin:8px 0 0">팔 집은 매도 접수로, 살 집은 매수 접수로 한 건씩 따로 들어가요. 서로 같은 고객의 갈아타기라고 적혀요.</p>`+blk('s','팔 집',true)+blk('b','살 집',false):k==='e'?`<label class="ofl">문의 내용<select id="aa-et">${['전세·월세','시세 문의','대출·세금','기타'].map(x=>`<option>${x}</option>`).join('')}</select></label>
+ <label class="ofl">관심 단지 <small style="color:var(--mute)">선택</small><input id="aa-qe" data-aaq="e" autocomplete="off" placeholder="단지 이름 검색 (없으면 비워 두기)"></label><div id="aa-re"></div><select id="aa-se" hidden></select>`:blk(k==='b'?'b':'s','',k!=='b')}
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"><label class="ofl">이름<input id="aa-n" value="${esc(old.n)}"></label><label class="ofl">연락처<input id="aa-t" inputmode="tel" placeholder="010-0000-0000" value="${esc(old.t)}"></label></div>
  <label class="ofl">메모<input id="aa-m" placeholder="통화 내용, 조건 등" value="${esc(old.m)}"></label>
  <label class="ldag"><input type="checkbox" id="aa-g"> <span>개인정보 수집·이용(상담 목적, 1년 보관)에 대해 본인에게 말로 동의를 받았어요</span></label>
@@ -3816,7 +3817,8 @@ async function admAddSend(){const v=i=>(($(i)||{}).value||'').trim(),m=$('aa-e')
  if(k==='w'){const S=side('s','간편 매도 접수'),B=side('b','간편 매수 접수');if(!S.apt&&!B.apt)return bad('팔 집이나 살 집 가운데 하나는 적어 주세요.');
   S.d['갈아타기']=`같은 고객의 갈아타기 · 살 집: ${B.apt||'아직 못 정함'}`;B.d['갈아타기']=`같은 고객의 갈아타기 · 팔 집: ${S.apt||'미입력'}`;list=[S.apt&&S.d,B.apt&&B.d].filter(Boolean);
   if(list.length===1)list[0]['갈아타기']=S.apt?'같은 고객의 갈아타기 · 살 집은 아직 못 정함':'같은 고객의 갈아타기 · 팔 집 미입력'}
- else list=[side(k==='b'?'b':'s',k==='s'?'간편 매도 접수':k==='b'?'간편 매수 접수':'상담').d];
+ else if(k==='e'){const c=ADA.ids.e&&byId(ADA.ids.e),d={'상담 종류':'상담','접수 경로':'관리자 직접 등록(전화·방문)','이름':v('aa-n'),'연락처':v('aa-t'),'문의 내용':v('aa-et')};const apt=c?c.name:v('aa-qe');if(apt)d['관심 단지']=apt;if(v('aa-m'))d['접수 메모']=v('aa-m');d['동의']='구두 동의 확인(관리자 입력)';list=[d]}
+ else list=[side(k==='b'?'b':'s',k==='s'?'간편 매도 접수':'간편 매수 접수').d];
  const b=document.querySelector('[data-aasend]');b.disabled=true;b.textContent='넣는 중…';let n=0;
  try{for(const d of list){await sbRpc('submit_consult',{p:d});n++}toast(n>1?`매도 1건, 매수 1건으로 추가했어요`:'접수 목록에 추가했어요');admOpen()}
  catch(e){b.disabled=false;b.textContent='접수 목록에 추가';bad((n?`${n}건은 들어갔고 나머지는 실패했어요. 목록을 확인한 뒤 빠진 쪽만 다시 넣어 주세요. `:'')+esc(e&&e.message||'추가하지 못했어요. 잠시 뒤 다시 눌러 주세요.'))}}
