@@ -10,6 +10,9 @@ on:
       probe:
         description: '시험: 3개 단지만 받고 원자료를 로그에 출력 (true/false)'
         default: 'false'
+      kapt:
+        description: '점검: K-apt 단지 코드(쉼표)의 기본정보 응답만 출력'
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -27,7 +30,7 @@ jobs:
       - name: K-apt·건축물대장에서 세대수와 공급면적 받기
         env:
           MOLIT_KEY: ${{ secrets.MOLIT_KEY }}
-        run: python3 scripts/update_info.py ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }} ${{ github.event.inputs.probe == 'true' && '--probe' || '' }}
+        run: python3 scripts/update_info.py ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }} ${{ github.event.inputs.probe == 'true' && '--probe' || '' }} ${{ github.event.inputs.kapt && format('--probe-kapt {0}', github.event.inputs.kapt) || '' }}
       - name: 커밋·푸시
         if: ${{ always() }}
         run: |

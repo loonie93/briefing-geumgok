@@ -356,6 +356,7 @@ def main():
     ap.add_argument('--hub', type=int, default=9000)
     ap.add_argument('--only', default='')
     ap.add_argument('--probe', action='store_true')
+    ap.add_argument('--probe-kapt', default='', help='K-apt 단지 코드(쉼표). 기본정보 응답 원본만 출력하고 끝낸다')
     ap.add_argument('--minutes', type=float, default=80)
     a = ap.parse_args()
     DEADLINE[0] = time.time() + a.minutes * 60
@@ -370,6 +371,11 @@ def main():
         ks = ks[:1] if a.only else ['41135']
         a.kapt = min(a.kapt, 40)
     la, ba, ha = Api(key, 400, '단지 목록'), Api(key, a.kapt, '단지 기본정보'), Api(key, a.hub, '건축물대장')
+    if a.probe_kapt:  # 세대수 항목 점검용: 저장하지 않고 응답만 보여 준다
+        for code in a.probe_kapt.split(','):
+            it, _ = ba.get('AptBasisInfoServiceV5/getAphusBassInfoV5', kaptCode=code.strip())
+            print('[probe-kapt]', code, json.dumps(it[0] if it else None, ensure_ascii=False))
+        return 0
     regs = {k: load(RT / f'{k}.json', None) for k in ks}
     regs = {k: v for k, v in regs.items() if v}
     info = {k: load(OUT / f'{k}.json', {'c': {}}) for k in regs}
