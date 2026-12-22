@@ -698,7 +698,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797803156';
+const VER='1797926973';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -1532,7 +1532,11 @@ window.__hitAll=async()=>{const j=await loadIdx(),o={asof:LAST_W,band:BAND,scope
   R.list.forEach(c=>{let any=0;Object.keys(c.t).forEach(k=>{const e=E[c.id+'|'+k];if(!e)return;e.raw.forEach(r=>{if(r.dr||r.age>92)return;let x=null;try{x=engine(c,k,r.t-DAY)}catch(_){}if(!x)return;o.n3++;any=1;if(Math.abs(r.adj/x.base-1)<=x.err)o.k3++})});o.cx+=any})}
  return o};
 window.__hit=()=>{const o={asof:LAST_W,band:BAND,cx:0,n:0,k:0,n3:0,k3:0};D.forEach(c=>{if(c.L)return;o.cx++;Object.keys(c.t).forEach(k=>{const h=hitRec(c.id+'|'+k);o.n+=h.n;o.k+=h.k;o.n3+=h.n3;o.k3+=h.k3})});return o};
-window.__seo=()=>({asof:LAST_W,today:[TODAY.getFullYear(),TODAY.getMonth()+1,TODAY.getDate()],list:D.map(c=>({id:c.id,name:c.name,road:c.road,yr:c.yr,hh:c.hh,rg:rgOf(c),city:cityOf(c),sizes:Object.keys(c.t).map(k=>{const key=c.id+'|'+k,e=E[key],L=listings(c.id,k),j=e&&L.length?judge(e,L[0],L[0].p):null;return{k,py:Math.round(PYk(key)),ar:AR[key]||k,e:e?{base:e.base,lo:e.lo,hi:e.hi,rec:e.rec,maxb:e.maxb,max:e.max,maxD:e.maxD,conf:e.conf,n1:e.raw.filter(r=>r.age<=365).length}:null,ask:L.length?[L[0].p,L[L.length-1].p,L.length]:null,v:j?j.v:null,tr:(c.t[k]||[]).slice().sort((a,b)=>a[0]<b[0]?1:-1).slice(0,8)}})}))});
+window.__seo=()=>({asof:LAST_W,today:[TODAY.getFullYear(),TODAY.getMonth()+1,TODAY.getDate()],list:D.map(c=>({id:c.id,name:c.name,road:c.road,yr:c.yr,hh:c.hh,rg:rgOf(c),city:cityOf(c),L:lawdOf(c),sizes:Object.keys(c.t).map(k=>{const key=c.id+'|'+k,e=E[key],L=listings(c.id,k),j=e&&L.length?judge(e,L[0],L[0].p):null;return{k,py:Math.round(PYk(key)),ar:AR[key]||k,e:e?{base:e.base,lo:e.lo,hi:e.hi,rec:e.rec,maxb:e.maxb,max:e.max,maxD:e.maxD,conf:e.conf,n1:e.raw.filter(r=>r.age<=365).length}:null,ask:L.length?[L[0].p,L[L.length-1].p,L.length]:null,v:j?j.v:null,tr:(c.t[k]||[]).slice().sort((a,b)=>a[0]<b[0]?1:-1).slice(0,8)}})}))});
+/* 수도권 전체 단지 페이지(/apt/)용: 지역 하나의 단지별 적정 거래가. 추천 단지와 같은 단지는 뺀다. scripts/build_seo.py가 지역마다 부른다 */
+window.__seoIdx=async()=>{for(let i=0;i<50&&!RTM;i++)await new Promise(r=>setTimeout(r,100));return (await loadIdx()).regions.map(g=>[g.k,g.sido,g.name])};
+window.__seoRg=async k=>{const R=await loadRg(k),dup=new Set();if(RTM)D.forEach(c=>{if(lawdOf(c)===k)(RTM[c.id]||[]).forEach(g=>dup.add(g))});
+ return R.list.filter(c=>!dup.has(c.dg+'|'+c.name)).map(c=>({id:c.id,name:c.name,road:c.road,yr:c.yr,hh:c.hh,dg:c.dg,sizes:Object.keys(c.t).map(k2=>{const key=c.id+'|'+k2,e=E[key];return{k:k2,py:Math.round(PYk(key)),ar:AR[key]||k2,e:e?{base:e.base,lo:e.lo,hi:e.hi,max:e.max,maxD:e.maxD,conf:e.conf,n1:e.raw.filter(r=>r.age<=365).length}:null,tr:(c.t[k2]||[]).slice(0,6)}})})).filter(c=>c.sizes.some(x=>x.e))};
 
 
 const LIMIT=p=>p<=15?6:p<=25?4:2;

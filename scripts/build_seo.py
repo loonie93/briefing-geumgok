@@ -15,16 +15,44 @@ def eok(v):
     s = f'{round(v*100)/100:.2f}'.rstrip('0').rstrip('.')
     return s + '억'
 
+import contextlib, functools, http.server, threading
+
+@contextlib.contextmanager
+def app_page():
+    """index.html 을 작은 로컬 서버로 열어 실제 앱과 같은 자료(지수·지역 파일)를 읽게 한다."""
+    h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT)); h.log_message = lambda *a: None
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), h); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(); pg = b.new_page(); pg.set_default_timeout(180000)
+            pg.route(lambda u: not u.startswith('http://127.0.0.1'), lambda r: r.abort())  # 바깥 서버(접수·지도)는 부르지 않는다
+            pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html', wait_until='domcontentloaded')
+            pg.wait_for_function('typeof window.__seoRg==="function"', timeout=30000)
+            pg.wait_for_timeout(2500)  # 주간 지수 등이 읽힐 시간
+            yield pg; b.close()
+    finally: srv.shutdown()
+
+SIDO = {'서울': '서울특별시', '경기': '경기도', '인천': '인천광역시'}
+
 def load():
-    with sync_playwright() as p:
-        b = p.chromium.launch(); pg = b.new_page()
-        pg.goto((ROOT / 'index.html').as_uri(), wait_until='domcontentloaded')
-        pg.wait_for_function('typeof window.__seo==="function"', timeout=30000)
+    """추천 단지 + 수도권 지역 파일의 모든 단지. 각 단지에 gu(시·구), dong(동), rk(지역 코드), sido 를 붙인다."""
+    with app_page() as pg:
         d = pg.evaluate('window.__seo()')
-        # 매물 호가 알림용 공개 자료: 평형별 적정 거래가격와 이번 주 매물 가격 (서버가 알림 조건과 대조)
         mk = pg.evaluate('window.__market ? window.__market() : null')
         if mk: (ROOT / 'market.json').write_text(json.dumps(mk, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
-        b.close(); return d
+        regs = pg.evaluate('window.__seoIdx()')
+        rn = {k: (sd, nm) for k, sd, nm in regs}
+        for c in d['list']:
+            c['rk'] = c['L']; c['sido'] = rn.get(c['L'], ('경기', ''))[0]; c['gu'] = rn.get(c['L'], ('', gu(c)))[1]; c['dong'] = dong(c); c['cur'] = 1
+        for k, sd, nm in regs:
+            try: rows = pg.evaluate('k=>window.__seoRg(k)', k)
+            except Exception as e: print(f'  {k} {nm}: 읽지 못함 ({str(e)[:80]})'); continue
+            for c in rows:
+                c['rk'] = k; c['sido'] = sd; c['gu'] = nm; c['dong'] = c['dg']
+                for z in c['sizes']: z['tr'] = [[f"20{str(t[0])[:2]}-{str(t[0])[2:4]}-{str(t[0])[4:6]}" if isinstance(t[0], int) else t[0], t[1], t[2]] for t in z['tr']]
+            d['list'] += rows
+        d['regs'] = regs
+        return d
 
 CSS = """*{box-sizing:border-box}body{margin:0;font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#141614;background:#fff;line-height:1.55;word-break:keep-all}
 a{color:inherit}.w{max-width:760px;margin:0 auto;padding:0 18px 56px}header{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #e6e8e6}
@@ -52,8 +80,7 @@ def page(title, desc, path, body, ld=None):
 <title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{url}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="부리핑"><meta property="og:url" content="{url}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{SITE}/og-image.png"><meta property="og:locale" content="ko_KR"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<style>{CSS}</style>{'<script type="application/ld+json">'+json.dumps(ld,ensure_ascii=False).replace('</','<\\/')+'</script>' if ld else ''}
+<link rel="stylesheet" href="/apt/a.css">{'<script type="application/ld+json">'+json.dumps(ld,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+'</script>' if ld else ''}
 </head><body><div class="w"><header><a href="/">부리핑</a><a class="b" href="/">앱 열기</a></header>
 {body}
 <p class="note">부리핑의 적정 거래가는 국토교통부 실거래가를 바탕으로 한 참고용 추정치이며, 투자 권유나 감정평가가 아닙니다. 실제 거래 전에는 현장과 등기, 대출 조건을 직접 확인하세요.</p></div></body></html>"""
@@ -63,49 +90,66 @@ def build():
     out = ROOT / 'apt'
     if out.exists(): shutil.rmtree(out)
     out.mkdir()
+    (out / 'a.css').write_text(CSS, encoding='utf-8')
     urls = ['/', '/apt/']
+    byd = {}
+    for c in L: byd.setdefault((c['rk'], c['dong']), []).append(c)
+    for v in byd.values(): v.sort(key=lambda x: (-(x.get('cur') or 0), -(x.get('hh') or 0), x['name']))
     for c in L:
         sz = [s for s in c['sizes'] if s['e']]
         main = max(sz, key=lambda s: s['e']['n1']) if sz else None
-        info = ' · '.join(x for x in [f"{gu(c)} {dong(c)}", f"{c['yr']}년 준공" if c.get('yr') else '', f"{c['hh']:,}세대" if c.get('hh') else ''] if x)
-        title = f"{c['name']} 적정 거래가·실거래가 | 부리핑"
+        loc = f"{c['gu']} {c['dong']}"
+        info = ' · '.join(x for x in [loc, f"{c['yr']}년 준공" if c.get('yr') else '', f"{c['hh']:,}세대" if c.get('hh') else ''] if x)
+        title = f"{c['name']} 적정 거래가·실거래가 - {loc} | 부리핑"
         if main:
             e = main['e']
-            desc = f"{c['name']} {main['py']}평 적정 거래가 {eok(e['base'])}(구간 {eok(e['lo'])}~{eok(e['hi'])}), 적정 거래가격 {eok(e['rec'])}" + (f", 최저 호가 {eok(main['ask'][0])}" if main['ask'] else '') + f". {asof} 기준 실거래가 확인."
-            lead = f"{asof} 기준 {c['name']} {main['py']}평(전용 {main['ar']}㎡)의 적정 거래가는 <b>{eok(e['base'])}</b>, 적정 구간은 {eok(e['lo'])}~{eok(e['hi'])}입니다." + (f" 현재 가장 싼 매물 호가는 {eok(main['ask'][0])}로, 부리핑 판정은 <b>{esc(main['v'])}</b>입니다." if main['ask'] and main['v'] else '')
+            desc = f"{loc} {c['name']} {main['py']}평 적정 거래가 {eok(e['base'])}(적정 구간 {eok(e['lo'])}~{eok(e['hi'])}). {asof} 기준 실거래가 확인."
+            lead = f"{asof} 기준 {c['name']} {main['py']}평(전용 {main['ar']}㎡)의 적정 거래가는 <b>{eok(e['base'])}</b>, 적정 구간은 {eok(e['lo'])}~{eok(e['hi'])}입니다."
         else:
             desc = f"{c['name']} 실거래가. {info}. {asof} 기준."
             lead = f"{c['name']}은 최근 실거래가 적어 적정 거래가를 계산하지 못했습니다. 실거래는 앱에서 확인할 수 있습니다."
         cards = ''
-        for s in c['sizes']:
+        skip = 0 if not sz else len(c['sizes']) - len(sz)  # 계산된 평형이 하나라도 있으면 계산 안 된 평형은 줄인다
+        for s in (sz or c['sizes']):
             e = s['e']; app = f"/#d-{c['id']}-{s['k']}"
-            head = f"<h3><span>{s['py']}평 <small>전용 {esc(s['ar'])}㎡</small></span>{f'''<span class=\"vp\">{esc(s['v'])}</span>''' if s['v'] else ''}</h3>"
+            head = f"<h3><span>{s['py']}평 <small>전용 {esc(s['ar'])}㎡</small></span></h3>"
             if e:
-                grid = f"<div class=\"g\"><div class=\"m\"><span>적정 거래가</span><b>{eok(e['base'])}</b></div><div class=\"m\"><span>적정 거래가격</span><b>{eok(e['rec'])}</b></div><div><span>적정 구간</span><b>{eok(e['lo'])}~{eok(e['hi'])}</b></div></div>"
-                rows = f"<dt>적정 구간</dt><dd>{eok(e['lo'])} ~ {eok(e['hi'])}</dd><dt>최대 매수가격</dt><dd>{eok(e['maxb'])}</dd>"
-                if s['ask']: rows += f"<dt>매물 호가</dt><dd>{eok(s['ask'][0])} ~ {eok(s['ask'][1])} ({s['ask'][2]}건)</dd>"
-                rows += f"<dt>역대 최고가</dt><dd>{eok(e['max'])} ({esc(e['maxD'])})</dd><dt>최근 1년 거래</dt><dd>{e['n1']}건 · 신뢰도 {esc(e['conf'])}</dd>"
+                grid = f"<div class=\"g\"><div><span>적정 하한가</span><b>{eok(e['lo'])}</b></div><div class=\"m\"><span>적정 거래가</span><b>{eok(e['base'])}</b></div><div><span>적정 상한가</span><b>{eok(e['hi'])}</b></div></div>"
+                rows = f"<dt>역대 최고가</dt><dd>{eok(e['max'])} ({esc(e['maxD'])})</dd><dt>최근 1년 거래</dt><dd>{e['n1']}건 · 신뢰도 {esc(e['conf'])}</dd>"
             else:
-                grid = ''; rows = (f"<dt>매물 호가</dt><dd>{eok(s['ask'][0])} ~ {eok(s['ask'][1])}</dd>" if s['ask'] else '') + '<dt>적정 거래가</dt><dd>실거래 부족으로 계산 안 됨</dd>'
+                grid = ''; rows = '<dt>적정 거래가</dt><dd>실거래 부족으로 계산 안 됨</dd>'
             cards += f"<div class=\"card\">{head}{grid}<dl>{rows}</dl><a class=\"btn\" href=\"{app}\">{s['py']}평 차트·실거래 보기</a></div>"
-        tr = sorted([(t[0], s['py'], t[1], t[2]) for s in c['sizes'] for t in s['tr']], reverse=True)[:12]
+        tr = sorted([(t[0], s['py'], t[1], t[2]) for s in c['sizes'] for t in s['tr']], reverse=True)[:10]
         trh = ('<h2>최근 실거래가</h2><table><tr><th>계약일</th><th>평형</th><th>층</th><th>거래가</th></tr>' + ''.join(f"<tr><td>{esc(a)}</td><td>{b}평</td><td>{f}층</td><td><b>{eok(p)}</b></td></tr>" for a, b, f, p in tr) + '</table>') if tr else ''
-        near = [x for x in L if x['rg'] == c['rg'] and x['id'] != c['id']][:12]
-        nh = ('<h2>' + esc(dong(c)) + ' 다른 단지</h2><ul class="l">' + ''.join(f"<li><a href=\"/apt/{x['id']}/\">{esc(x['name'])}<small>{x['yr'] or ''}{'년' if x['yr'] else ''}{' · '+format(x['hh'],',')+'세대' if x.get('hh') else ''}</small></a></li>" for x in near) + '</ul>') if near else ''
-        body = f"""<p class="bc"><a href="/">부리핑</a> › <a href="/apt/">단지 목록</a> › {esc(dong(c))}</p>
+        near = [x for x in byd[(c['rk'], c['dong'])] if x['id'] != c['id']][:12]
+        nh = ('<h2>' + esc(c['dong']) + ' 다른 단지</h2><ul class="l">' + ''.join(f"<li><a href=\"/apt/{x['id']}/\">{esc(x['name'])}<small>{x['yr'] or ''}{'년' if x['yr'] else ''}{' · '+format(x['hh'],',')+'세대' if x.get('hh') else ''}</small></a></li>" for x in near) + '</ul>') if near else ''
+        body = f"""<p class="bc"><a href="/">부리핑</a> › <a href="/apt/">단지 목록</a> › <a href="/apt/g/{c['rk']}/">{esc(c['gu'])}</a> › {esc(c['dong'])}</p>
 <h1>{esc(c['name'])} 적정 거래가</h1><p class="meta">{esc(info)}</p><p class="meta">{esc(c['road'])} · {asof} 기준</p><p class="lead">{lead}</p>
-<h2>평형별 적정 거래가</h2>{cards}{trh}
+<h2>평형별 적정 거래가</h2>{cards}{f'<p class="meta">그 밖의 평형 {skip}개는 최근 실거래가 적어 계산하지 않았습니다.</p>' if skip else ''}{trh}
 <h2>적정 거래가란</h2><p>국토교통부 실거래와 한국부동산원 주간 아파트 매매가격지수를 바탕으로 부리핑이 매주 산출하는 값입니다. 당사자끼리 신고한 직거래와 시세에서 크게 벗어난 거래는 계산에서 제외합니다.</p>{nh}"""
         ld = {'@context': 'https://schema.org', '@graph': [
-            {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': '부리핑', 'item': SITE + '/'}, {'@type': 'ListItem', 'position': 2, 'name': '단지 목록', 'item': SITE + '/apt/'}, {'@type': 'ListItem', 'position': 3, 'name': c['name'], 'item': f"{SITE}/apt/{c['id']}/"}]},
-            {'@type': 'ApartmentComplex', 'name': c['name'], 'url': f"{SITE}/apt/{c['id']}/", 'address': {'@type': 'PostalAddress', 'addressCountry': 'KR', 'addressRegion': '경기도', 'addressLocality': gu(c), 'streetAddress': c['road']}, **({'numberOfAccommodationUnits': c['hh']} if c.get('hh') else {})}]}
+            {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': '부리핑', 'item': SITE + '/'}, {'@type': 'ListItem', 'position': 2, 'name': '단지 목록', 'item': SITE + '/apt/'}, {'@type': 'ListItem', 'position': 3, 'name': c['gu'], 'item': f"{SITE}/apt/g/{c['rk']}/"}, {'@type': 'ListItem', 'position': 4, 'name': c['name'], 'item': f"{SITE}/apt/{c['id']}/"}]},
+            {'@type': 'ApartmentComplex', 'name': c['name'], 'url': f"{SITE}/apt/{c['id']}/", 'address': {'@type': 'PostalAddress', 'addressCountry': 'KR', 'addressRegion': SIDO.get(c['sido'], c['sido']), 'addressLocality': c['gu'], 'streetAddress': c['road']}, **({'numberOfAccommodationUnits': c['hh']} if c.get('hh') else {})}]}
         p = out / c['id']; p.mkdir()
         (p / 'index.html').write_text(page(title, desc, f"/apt/{c['id']}/", body, ld), encoding='utf-8')
         urls.append(f"/apt/{c['id']}/")
-    groups = {}
-    for c in L: groups.setdefault((gu(c), dong(c)), []).append(c)
-    gb = ''.join(f"<h2>{esc(g)} {esc(dn)}</h2><ul class=\"l\">" + ''.join(f"<li><a href=\"/apt/{x['id']}/\">{esc(x['name'])}<small>{' · '.join(str(s['py'])+'평' for s in x['sizes'][:5])}</small></a></li>" for x in cs) + '</ul>' for (g, dn), cs in sorted(groups.items()))
-    (out / 'index.html').write_text(page('분당·수지·기흥 아파트 적정 거래가 단지 목록 | 부리핑', f'분당구와 용인 수지·기흥 {len(L)}개 아파트 단지의 적정 거래가, 실거래가를 단지별로 확인하세요. {asof} 기준.', '/apt/', f"<h1>단지별 적정 거래가</h1><p class=\"meta\">{len(L)}개 단지 · {asof} 기준</p>{gb}"), encoding='utf-8')
+    # 시·구별 목록(/apt/g/<지역 코드>/)과 전체 목록(/apt/)
+    (out / 'g').mkdir()
+    cnt = {}
+    for k, sd, nm in d['regs']:
+        ds = sorted((dn, cs) for (rk, dn), cs in byd.items() if rk == k)
+        n = sum(len(cs) for _, cs in ds)
+        if not n: continue
+        cnt[k] = n
+        gb = ''.join(f"<h2>{esc(dn)}</h2><ul class=\"l\">" + ''.join(f"<li><a href=\"/apt/{x['id']}/\">{esc(x['name'])}<small>{' · '.join(str(s['py'])+'평' for s in x['sizes'][:5])}</small></a></li>" for x in cs) + '</ul>' for dn, cs in ds)
+        (out / 'g' / k).mkdir()
+        (out / 'g' / k / 'index.html').write_text(page(f'{nm} 아파트 적정 거래가 단지 목록 | 부리핑', f'{nm} {n}개 아파트 단지의 적정 거래가와 실거래가를 단지별로 확인하세요. {asof} 기준.', f'/apt/g/{k}/', f"<p class=\"bc\"><a href=\"/\">부리핑</a> › <a href=\"/apt/\">단지 목록</a> › {esc(nm)}</p><h1>{esc(nm)} 아파트 적정 거래가</h1><p class=\"meta\">{n}개 단지 · {asof} 기준</p>{gb}"), encoding='utf-8')
+        urls.append(f'/apt/g/{k}/')
+    ib = ''
+    for sd in ('서울', '경기', '인천'):
+        rs = [(k, nm) for k, s2, nm in d['regs'] if s2 == sd and k in cnt]
+        if rs: ib += f"<h2>{SIDO[sd]}</h2><ul class=\"l\">" + ''.join(f"<li><a href=\"/apt/g/{k}/\">{esc(nm)}<small>{cnt[k]:,}개 단지</small></a></li>" for k, nm in rs) + '</ul>'
+    (out / 'index.html').write_text(page('수도권 아파트 적정 거래가 단지 목록 | 부리핑', f'서울·경기·인천 {len(L):,}개 아파트 단지의 적정 거래가와 실거래가를 단지별로 확인하세요. {asof} 기준.', '/apt/', f"<h1>수도권 아파트 적정 거래가</h1><p class=\"meta\">{len(L):,}개 단지 · {asof} 기준</p>{ib}"), encoding='utf-8')
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f"  <url><loc>{SITE}{u}</loc><lastmod>{iso}</lastmod><changefreq>weekly</changefreq></url>\n" for u in urls) + '</urlset>\n'
     (ROOT / 'sitemap.xml').write_text(sm, encoding='utf-8')
     print(f'{len(L)}개 단지 페이지 생성, sitemap {len(urls)}개 URL')
