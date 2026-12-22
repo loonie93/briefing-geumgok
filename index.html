@@ -200,6 +200,7 @@ body.det .bnav{display:none}
 .spn{font-size:12px;color:var(--mute);line-height:1.5;margin:8px 2px 0}.spn button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;padding:0;cursor:pointer}
 .spbd{display:block;width:100%;margin-top:10px;border:1.5px solid var(--ink);border-radius:12px;padding:12px;text-align:center;font:inherit;font-weight:800;font-size:14px;background:var(--bg);color:var(--ink);cursor:pointer}
 .sp .wsgo{background:linear-gradient(90deg,#2563eb,#10a37f)}
+.splist{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;border:0;border-radius:12px;padding:13px 14px;background:#2f6fed;color:#fff;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}.splist small{font-weight:600;font-size:12.5px;opacity:.92;white-space:nowrap}
 .hswp{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;border:0;border-radius:14px;padding:14px 16px;background:linear-gradient(90deg,#2563eb,#10a37f);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.10)}.hswp b{font-size:15.5px;white-space:nowrap}
 .view{display:none}.view.on{display:block}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
@@ -731,7 +732,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797981181';
+const VER='1797983389';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -2594,6 +2595,7 @@ document.addEventListener('input',ev=>{const t=ev.target;if(!t.dataset||!t.datas
 /* 간편 매도 접수: 로그인·사진·소유 확인 없이 단지·희망가·연락처만 받는다. 상담 기록(submit_consult)에 '간편 매도 접수'로 저장되고 매물로 공개되지 않는다.
    부리핑이 전화로 확인한 뒤 정식 등록(소유 확인·사진)으로 넘긴다 */
 let LEADK=null;
+let LEADX='';/* 갈아타기 화면의 ‘먼저 내놓기’로 들어온 접수에 붙일 메모 */
 function leadForm(key,pre){LEADK=key;const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Math.round(PYk(key));
  sheetBox(`<div class="osh"><b>매도 간편 접수</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 6px;font-weight:700;color:var(--ink)">30초면 끝나요. 사진이나 서류는 나중에 받아요.</p>
@@ -2611,7 +2613,7 @@ async function leadSend(){const key=LEADK;if(!key)return;const[id,k]=key.split('
  if(!v('ld-n'))return bad('이름을 넣어 주세요.');if(v('ld-t').replace(/\D/g,'').length<9)return bad('연락처를 확인해 주세요.');if(!$('ld-a').checked)return bad('개인정보 수집·이용에 동의해 주세요.');
  const b=document.querySelector('[data-leadsend]');b.disabled=true;b.textContent='보내는 중…';
  const data={'상담 종류':'간편 매도 접수','이름':v('ld-n'),'연락처':v('ld-t'),'매도 단지(평형)':`${c?c.name:id} ${py}평`,'매도 희망가':eok(p),'희망가(억)':String(p),'매도 희망 시기':v('ld-w'),'단지ID':id,'평형키':k};
- if(v('ld-d'))data['동·층']=v('ld-d');if(e)data['접수 시점 적정 거래가']=`${eok(e.base)} (구간 ${eok(e.lo)}~${eok(e.hi)})`;
+ if(v('ld-d'))data['동·층']=v('ld-d');if(LEADX){data['갈아타기']=LEADX;LEADX=''}if(e)data['접수 시점 적정 거래가']=`${eok(e.base)} (구간 ${eok(e.lo)}~${eok(e.hi)})`;
  try{await subC(data);tkDone(data['상담 종류']||'상담');LST[key]=(LST[key]||0)+1;leadDone(key,p)}   /* 로그인 없이도 접수된다 */
  catch(err){b.disabled=false;b.textContent='접수하기';bad(err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했어요. 잠시 후 다시 시도해 주세요.')}}
 /* 접수 직후: 희망가가 적정 구간의 어디쯤인지, 최근 거래, 매수 대기를 바로 보여 준다 */
@@ -3667,7 +3669,7 @@ function spRes(){const sp=st.sp||{},o=spCalc(),el=$('spres');if(!el)return;
  if(!sp.s){el.innerHTML=`<div class="spr"><span style="color:var(--mute);font-size:13.5px">팔 집을 고르면 손에 쥐는 돈부터 계산해요.</span></div>`;return}
  if(!o){el.innerHTML=`<div class="spr"><span style="color:var(--mute);font-size:13.5px">팔 집의 매도 예상 금액을 넣어 주세요.</span></div>`;return}
  const w=o.w,d={...DSR0,...(st.dsr||{})},tier=o.cs?`<br><span style="color:var(--mute)">${eok(o.cs.at)}을 넘는 집은 대출 한도가 ${eok(o.cs.to)}으로 줄어서 ${eok(o.cs.at)}이 상한이에요.</span>`:'';let mid='',msg='';
- if(o.key){mid=`<hr><dl><dt>살 집 가격 + 취득세 등</dt><dd>${eok(o.need)}</dd><dt>받을 수 있는 대출(추정)</dt><dd>${eok(o.r.loan)}</dd></dl>`;
+ if(o.key){mid=`<hr><dl><dt>살 집 가격 + 취득세 등</dt><dd>${eok(o.need)}</dd><dt>가능한 대출(추정)</dt><dd>${eok(o.r.loan)}</dd></dl>`;
   msg=o.net<0?`<b class="r">팔아도 ${eok(-o.net)}이 모자라요.</b><br>대출·세금·중개보수가 매도 금액보다 커요.`:o.want<=0?`<b class="g">대출 없이 살 수 있어요.</b><br>사고 나서 ${eok(o.net-o.need)}이 남아요.`:o.ok?`<b class="g">대출 ${eok(o.want)}을 받으면 살 수 있어요.</b><br>대출 한도(추정) ${eok(o.r.loan)} 안이에요.`:`이 계획이면 <b class="r">${eok(o.short)}이 모자라요.</b><br>${eok(o.net)} + 대출로 살 수 있는 집은 <b>약 ${eok(o.cap)} 이하</b>예요.${tier}`}
  else msg=o.net<=0?`<b class="r">팔아도 남는 돈이 없어요.</b>`:`${eok(o.net)} + 대출로 살 수 있는 집은 <b>약 ${eok(o.cap)} 이하</b>예요.${tier}${sp.b==='x'?'':'<br>살 집을 고르면 모자라는 돈까지 계산해요.'}`;
  el.innerHTML=`<div class="spr"><dl><dt>팔아서 받는 돈</dt><dd>${eok(w.sell)}</dd><dt>− 남은 대출</dt><dd>${eok(w.debt)}</dd><dt>− 양도소득세</dt><dd>${man(w.tax)}원</dd><dt>− 매도 중개보수</dt><dd>${man(o.sfee*1e4)}원</dd></dl><hr>
@@ -3685,7 +3687,8 @@ function renderSP(){const el=$('v-swap');if(!el)return;['v-buy','v-sell'].forEac
  <h2><u style="background:#2f6fed">1</u>팔 집 <small style="color:#2f6fed">우리 집</small></h2>
  ${sp.s?`<div class="spk" style="--c:#2f6fed"><span><b>${nm(sp.s)}${sp.f>0?' · '+(+sp.f)+'층':''}</b><small>예상 거래가${sp.f>0?' (층 반영)':''} ${spEst()?eok(spEst()):'-'}</small></span><span><button type="button" data-spx="s">바꾸기</button></span></div>
  <div class="spi">${inp('f','층 (선택)',sp.f,'예: 12')}${inp('sell','매도 예상 금액 (억)',w.sell,'예: 12')}${inp('debt','남은 대출 (억)',w.debt,'없으면 0')}${inp('tax','양도소득세 (만원)',w.tax,'비과세면 0')}</div>
- <p class="spn">양도소득세를 모르면 <button type="button" data-cgopen>양도소득세 계산하기 ›</button></p>`
+ <p class="spn">양도소득세를 모르면 <button type="button" data-cgopen>양도소득세 계산하기 ›</button></p>
+ <button type="button" class="splist" data-splist><span id="splt">${w.sell>0?eok(+w.sell)+'에 ':''}먼저 내놓기</span><small>살 집은 천천히 정해도 돼요 ›</small></button>`
  :srch('우리 집 단지 이름 검색','#2f6fed')+(own.length&&!WS.q?`<p class="spn" style="margin-top:10px">바로 고르기</p>${own.map(key=>`<button type="button" class="wsc" data-wsk="${esc(key)}" style="margin-top:6px;margin-bottom:0"><span><b>${nm(key)}</b></span><em class="t" style="color:#2f6fed">›</em></button>`).join('')}`:'')}
  <h2><u style="background:#0f9f7a">2</u>살 집</h2>
  ${!sp.s?`<div class="wsc"><span><small>팔 집을 먼저 골라 주세요.</small></span></div>`
@@ -3699,12 +3702,14 @@ function renderSP(){const el=$('v-swap');if(!el)return;['v-buy','v-sell'].forEac
 document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset&&t.dataset.spd;if(!f)return;const v=parseFloat(t.value);if(f==='debt'?!(v>=0)&&t.value!=='':!(v>0))return;st.dsr={...DSR0,...(st.dsr||{}),[f]:f==='yrs'?Math.min(Math.max(Math.round(v),1),50):(v||0)};st.incSet=true;save();updChip();spRes()});
 document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset&&t.dataset.sp;if(!f)return;const v=parseFloat(t.value),sp=st.sp=st.sp||{};
  if(f==='f'){sp.f=v>0?Math.round(v):'';spAuto();const i=document.querySelector('[data-sp="sell"]');if(i&&st.swc&&st.swc.sell===sp.a)i.value=sp.a;const sm=document.querySelector('.sp .spk small');if(sm)sm.textContent=`예상 거래가${sp.f>0?' (층 반영)':''} ${spEst()?eok(spEst()):'-'}`}
- else st.swc={...(st.swc||{}),[f]:v>=0?v:0};save();spRes();wsNet()});
+ else st.swc={...(st.swc||{}),[f]:v>=0?v:0};{const b=$('splt'),sv=(st.swc||{}).sell;if(b)b.textContent=(sv>0?eok(+sv)+'에 ':'')+'먼저 내놓기'}save();spRes();wsNet()});
 document.addEventListener('click',ev=>{const g=a=>ev.target.closest&&ev.target.closest('['+a+']');let b;
  if(g('data-spgo')){go('#swap');return}
  if(b=g('data-spx')){const sp=st.sp||{};if(b.dataset.spx==='s'){sp.s='';sp.f=''}else sp.b='';WS.q='';WS.pick=null;save();renderSP();return}
  if(g('data-spnone')){(st.sp=st.sp||{}).b='x';save();renderSP();return}
  if(b=g('data-spbud')){st.cash=+b.dataset.spbud;st.cashSet=true;st.budgetOnly=true;st.vf=null;st.mode='c';save();updChip();go('#home');window.scrollTo(0,0);renderAll();toast(`손에 쥐는 돈 ${eok(st.cash)} 기준, 대출 포함 ${eok(CAP())} 이하 단지예요`);return}
+ if(g('data-splist')){const sp=st.sp||{};if(!sp.s)return;const sv=+(st.swc||{}).sell||0,bc=sp.b&&sp.b!=='x'&&byId(sp.b.split('|')[0]);TKS='sp-list';
+  LEADX='갈아타기 계획 중 · 살 집: '+(bc?`${bc.name} ${Math.round(PYk(sp.b))}평`:'아직 못 정함');leadForm(sp.s,sv>0?sv:0);if(sp.f>0&&$('ld-d'))$('ld-d').value=(+sp.f)+'층';return}
  if(g('data-spask')){spGo();return}
  if(g('data-spsend')){spSend();return}});
 /* 갈아타기 화면에서 고른 팔 집·살 집·자금 계산을 그대로 실어 접수한다. 이름·연락처만 더 받는다 */
@@ -3783,7 +3788,7 @@ function tkView(){const s=document.body.classList.contains('det')?'d:'+(st.sec||
 setTimeout(tkView,1200);setInterval(()=>{tkView();tkFlush()},3000);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')tkFlush()});addEventListener('pagehide',tkFlush);
 /* [선택자, 이름, 접수 경로로 기억할지] 위에서부터 먼저 맞는 것 하나만 */
-const TKC=[['.mcta [data-ask]','ask-bar',1],['[data-ownreg]','ownreg',1],['[data-buylead]','buylead',1],['[data-srpgo]','srpgo',1],['[data-srpt]','srpt',1],['[data-swgo]','swgo',1],['[data-spask]','sp-ask',1],['[data-spsend]','send-sp'],['[data-spgo]','home-swap'],['[data-spbud]','spbud'],['.wsgo[data-ask]','ws-ask',1],['[data-hway="b"]','home-buy'],['[data-hway="s"]','home-sell'],['[data-swbud]','swbud'],['[data-cashbud]','cashbud'],['[data-ownfull]','ownfull',1],['[data-buyreg]','buyreg',1],['[data-ask]','ask',1],['[data-leadsend]','send-lead'],['[data-buysend]','send-buy'],['[data-swsend]','send-swap'],['[data-wal]','w-bell'],['[data-wt]','w-toggle'],['[data-wfav]','w-fav'],['[data-wown]','w-own'],['[data-kk]','share-kk'],['[data-shlink]','share-link'],['[data-cgopen]','cg'],['[data-al]','al'],['#zbd>summary','zone'],['.rbrm','rbr']];
+const TKC=[['.mcta [data-ask]','ask-bar',1],['[data-ownreg]','ownreg',1],['[data-buylead]','buylead',1],['[data-srpgo]','srpgo',1],['[data-srpt]','srpt',1],['[data-swgo]','swgo',1],['[data-spask]','sp-ask',1],['[data-splist]','sp-list',1],['[data-spsend]','send-sp'],['[data-spgo]','home-swap'],['[data-spbud]','spbud'],['.wsgo[data-ask]','ws-ask',1],['[data-hway="b"]','home-buy'],['[data-hway="s"]','home-sell'],['[data-swbud]','swbud'],['[data-cashbud]','cashbud'],['[data-ownfull]','ownfull',1],['[data-buyreg]','buyreg',1],['[data-ask]','ask',1],['[data-leadsend]','send-lead'],['[data-buysend]','send-buy'],['[data-swsend]','send-swap'],['[data-wal]','w-bell'],['[data-wt]','w-toggle'],['[data-wfav]','w-fav'],['[data-wown]','w-own'],['[data-kk]','share-kk'],['[data-shlink]','share-link'],['[data-cgopen]','cg'],['[data-al]','al'],['#zbd>summary','zone'],['.rbrm','rbr']];
 document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;for(const[s,n,src]of TKC){if(t.closest(s)){tk('c',n);if(src)TKS=n;break}}},true);
 /* 접수가 시작된 화면과 버튼을 접수 내용에 함께 남긴다(관리 화면에서 어느 화면이 접수를 만드는지 보려고) */
 const srcOf=()=>{const det=document.body.classList.contains('det'),c=det&&st.det&&byId(st.det.id),scr=det?'단지 상세'+(c?`(${c.name})`:''):({main:'홈',buy:'살 때 화면',sell:'팔 때 화면',swap:'갈아타기 화면',home:'단지 목록',map:'지도',cmp:'비교',saved:'관심',info:'안내'})[st.view]||st.view||'',btn=TKS&&TKL.c[TKS];return scr+(btn?' · '+btn:'')};
@@ -3874,7 +3879,7 @@ async function admToLGo(cid){const c=ADC.find(x=>String(x.id)===String(cid));if(
 document.addEventListener('click',ev=>{if(!ADM||!ev.target.closest)return;let b;if(b=ev.target.closest('[data-admtol]')){admToL(b.dataset.admtol);return}if(b=ev.target.closest('[data-admtolgo]'))admToLGo(b.dataset.admtolgo)});
 /* 관리자: 방문 통계 화면 */
 const TKL={v:{main:'홈',home:'단지 목록',map:'지도',cmp:'비교',saved:'관심',info:'안내',budget:'예산',buy:'살 때 화면',sell:'팔 때 화면',swap:'갈아타기 화면','d:sum':'단지 · 요약','d:calc':'단지 · 산출 근거','d:loan':'단지 · 대출·갈아타기','d:trend':'단지 · 추이','d:trade':'단지 · 실거래'},
- c:{'ask-bar':'하단 상담(중개)의뢰 버튼',ask:'상담(중개)의뢰 버튼(그 외)',ownreg:'집 내놓기',buylead:'집 구하기',srpt:'매도 리포트 보기',srpgo:'매도 리포트 → 접수',swgo:'갈아타기 → 맡기기','sp-ask':'맡기기 버튼','send-sp':'갈아타기 화면 접수 창 · 보내기','home-swap':'홈 · 갈아타기',spbud:'갈아타기 화면 → 살 수 있는 단지 보기','ws-ask':'맨 아래 맡기기 버튼','home-buy':'홈 · 살 때','home-sell':'홈 · 팔 때',swbud:'갈아타기 → 예산으로 단지 보기',cashbud:'자금 계획 → 예산으로 단지 보기',ownfull:'정식 매물 등록',buyreg:'정식 매수 등록','send-lead':'매도 접수 창 · 보내기','send-buy':'매수 접수 창 · 보내기','send-swap':'갈아타기 접수 창 · 보내기',cg:'양도소득세 계산기','w-bell':'알림 받기(종 버튼)','w-toggle':'알림 창에서 켜기/끄기','w-fav':'관심 단지 알림 켜기/끄기','w-own':'우리 집 주간 알림 켜기/끄기','share-kk':'카카오톡으로 보내기','share-link':'링크 복사·다른 앱 공유',al:'알림',zone:'매수 전략 펼치기/접기',rbr:'실거래 전체 보기'}};
+ c:{'ask-bar':'하단 상담(중개)의뢰 버튼',ask:'상담(중개)의뢰 버튼(그 외)',ownreg:'집 내놓기',buylead:'집 구하기',srpt:'매도 리포트 보기',srpgo:'매도 리포트 → 접수',swgo:'갈아타기 → 맡기기','sp-ask':'맡기기 버튼','sp-list':'먼저 내놓기 버튼','send-sp':'갈아타기 화면 접수 창 · 보내기','home-swap':'홈 · 갈아타기',spbud:'갈아타기 화면 → 살 수 있는 단지 보기','ws-ask':'맨 아래 맡기기 버튼','home-buy':'홈 · 살 때','home-sell':'홈 · 팔 때',swbud:'갈아타기 → 예산으로 단지 보기',cashbud:'자금 계획 → 예산으로 단지 보기',ownfull:'정식 매물 등록',buyreg:'정식 매수 등록','send-lead':'매도 접수 창 · 보내기','send-buy':'매수 접수 창 · 보내기','send-swap':'갈아타기 접수 창 · 보내기',cg:'양도소득세 계산기','w-bell':'알림 받기(종 버튼)','w-toggle':'알림 창에서 켜기/끄기','w-fav':'관심 단지 알림 켜기/끄기','w-own':'우리 집 주간 알림 켜기/끄기','share-kk':'카카오톡으로 보내기','share-link':'링크 복사·다른 앱 공유',al:'알림',zone:'매수 전략 펼치기/접기',rbr:'실거래 전체 보기'}};
 let TKD=14;
 async function statSheet(days){if(days)TKD=days;const hd=`<div class="osh"><b>방문 통계</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 6px"><button data-adm style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">‹ 관리자 화면으로</button></p>
