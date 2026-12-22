@@ -731,7 +731,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797979685';
+const VER='1797980345';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -3618,8 +3618,8 @@ function wsPick(id,rk){const sell=st.view==='sell'||st.view==='swap',fin=()=>{co
 function wsSell(key){const[id,k]=key.split('|');st.zs='s';st.zsh=1;st.sec='sum';{const sp=st.sp=st.sp||{};sp.s=key;sp.f='';spAuto()}save();go('#d-'+id+'-'+k);srptWhen(key)}
 function wsCap(){const el=$('wscap');if(!el)return;if(!st.cashSet){el.innerHTML=`<p class="spn">보유 현금을 넣으면 대출을 더해 살 수 있는 집값을 계산해요.</p>`;return}const r=capacity(st.cash,st.first);
  const S=r.step,why={dsr:'연소득 기준 한도(DSR)',limit:`주택가격 구간 한도(${eok(LIMIT(r.p))})`,ltv:`집값의 ${Math.round(r.ltv*100)}%(LTV)`,tier:'주택가격 구간 한도'}[r.by];
- el.innerHTML=`<div class="spr" style="margin-top:8px;background:var(--bg);border:1.5px solid var(--c)"><dl><dt>보유 현금</dt><dd>${eok(st.cash)}</dd><dt>${S?'필요한 대출':'받을 수 있는 대출(추정)'}</dt><dd>${eok(r.loan)}${S?` <small style="font-weight:500;color:var(--mute)">(한도 ${eok(S.can)})</small>`:''}</dd></dl><hr><div class="sb"><span>살 수 있는 집값</span><b class="num" style="color:var(--c)">약 ${eok(r.p)} 이하</b></div>
- ${S?`<div class="spg" style="background:var(--panel)"><b>왜 ${eok(S.at)}에서 멈추나요?</b><br>${eok(S.at)}을 넘는 집은 대출 한도가 ${eok(S.from)}에서 <b class="r">${eok(S.to)}</b>으로 줄어요(주택가격 구간 규제). 대출을 ${eok(S.can)}까지 받을 수 있어도 ${eok(S.at)} 초과 주택에는 쓸 수 없어서, 보유 현금이 <b>${eok(S.cashMin)}</b>을 넘어야 그 위 가격대를 살 수 있어요.</div>`:''}</div>
+ el.innerHTML=`<div class="spr" style="margin-top:8px;background:var(--bg);border:1.5px solid var(--c)"><dl><dt>보유 현금</dt><dd>${eok(st.cash)}</dd>${S?`<dt>대출한도(LTV·DSR 기준)</dt><dd>${eok(S.can)}</dd>`:''}<dt>가능한 대출${S?'':'(추정)'}</dt><dd>${eok(r.loan)}</dd></dl><hr><div class="sb"><span>살 수 있는 집값</span><b class="num" style="color:var(--c)">약 ${eok(r.p)} 이하</b></div>
+ ${S?`<div class="spg" style="background:var(--panel)"><b>왜 ${eok(r.loan)}만 가능한가요?</b><br>${eok(S.at)}을 넘는 집은 대출 한도가 ${eok(S.from)}에서 <b class="r">${eok(S.to)}</b>으로 줄어요(주택가격 구간 규제). LTV·DSR로는 ${eok(S.can)}까지 나오지만 ${eok(S.at)} 초과 주택에는 ${eok(S.to)}까지만 쓸 수 있어서, 보유 현금 ${eok(st.cash)} + ${eok(r.loan)} = ${eok(S.at)}이 상한이에요.</div>`:''}</div>
  <p class="spn">${S?'':`지금 대출 한도를 정하는 기준은 <b style="color:var(--ink)">${why}</b>이에요. `}취득세·중개보수 등 약 ${man((r.tax+r.fee)*1e4)}원은 따로 필요해요. 대출은 넣은 연소득·금리와 현재 대출 규제로 추정한 참고용 값이에요.</p>
  <button type="button" class="wsgo" data-wsbud style="margin-top:8px;padding:12px;font-size:14px">${eok(r.p)} 이하로 살 수 있는 단지 보기 ›</button>`}
 function wsNet(){const el=$('wsnet');if(!el)return;const w={sell:0,debt:0,tax:0,...(st.swc||{})};if(!(w.sell>0)){el.innerHTML=`<p class="spn">매도 예상 금액을 넣거나 위에서 단지를 고르면 계산해요.</p>`;return}const fee=feeOf(w.sell),net=w.sell-w.debt-w.tax/1e4-fee;
