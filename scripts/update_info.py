@@ -172,7 +172,7 @@ def kapt_region(k, la, ba):
         if rows:
             c['_list'] = time.strftime('%Y-%m-%d')
         save(p, c)
-    todo = [code for code, v in c.items() if code != '_list' and v.get('v') != 2]  # v2: 단지 정보 항목 포함
+    todo = [code for code, v in c.items() if code != '_list' and v.get('v') != 3]  # v3: 세대수를 hoCnt 로 읽음 (kaptdaCnt 는 실제 세대수와 다른 단지가 많다)
 
     def one(code):
         v = {}
@@ -185,10 +185,10 @@ def kapt_region(k, la, ba):
         else:
             return code, None
         try:
-            h = int(float(v.get('kaptdaCnt') or 0))
+            h = int(float(v.get('hoCnt') or 0)) or int(float(v.get('kaptdaCnt') or 0))
         except (TypeError, ValueError):
             h = 0
-        o = {'h': h, 'a': v.get('kaptAddr') or '', 'r': v.get('doroJuso') or '', 'v': 2}
+        o = {'h': h, 'a': v.get('kaptAddr') or '', 'r': v.get('doroJuso') or '', 'v': 3}
         # 단지 정보: 사용승인일·현관구조·난방·관리사무소 전화·건설사
         for key, src in (('u', 'kaptUsedate'), ('hall', 'codeHallNm'), ('heat', 'codeHeatNm'), ('tel', 'kaptTel'), ('bc', 'kaptBcompany')):
             t = str(v.get(src) or '').strip()
@@ -231,7 +231,7 @@ def kapt_match(reg, kc):
     """실거래 단지 ↔ K-apt 단지. 도로명 주소 → 동+지번 → 동+이름 순."""
     by_road, by_jb, by_nm, dong = {}, {}, {}, {}
     for code, v in kc.items():
-        if code == '_list' or not v.get('h'):
+        if code == '_list' or not v.get('h') or v.get('v') != 3:  # 예전 방식으로 받은 세대수는 쓰지 않는다
             if code != '_list' and v.get('d') and v.get('b'):
                 dong.setdefault(v['d'], v['b'])
             continue
