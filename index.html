@@ -186,7 +186,7 @@ body.det .bnav{display:none}
 .wsbud{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px}.wsbud label{flex:1;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px;white-space:nowrap}.wsbud input{width:64px;border:1px solid var(--line);border-radius:8px;padding:7px 8px;font:inherit;font-size:16px;font-weight:800;text-align:right;background:var(--bg);color:inherit}
 .wsbud button{border:0;background:var(--c);color:#fff;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
 .wsgo{display:block;width:100%;margin-top:20px;border:0;border-radius:14px;padding:15px;text-align:center;background:var(--c);color:#fff;font:inherit;font-weight:800;font-size:15.5px;cursor:pointer}.wsgo small{display:block;font-weight:500;font-size:12px;opacity:.92;margin-top:2px}
-.hswp{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);font:inherit;font-size:14px;color:var(--mute);cursor:pointer}.hswp b{background:linear-gradient(90deg,#2563eb,#10a37f);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:14.5px;white-space:nowrap}
+.hswp{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;border:0;border-radius:14px;padding:14px 16px;background:linear-gradient(90deg,#2563eb,#10a37f);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.10)}.hswp b{font-size:15.5px;white-space:nowrap}
 .view{display:none}.view.on{display:block}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:7px 14px;min-height:38px;font-size:14px;font-weight:600}
@@ -714,7 +714,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797931121';
+const VER='1797932980';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
