@@ -20,5 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      # 한글 글꼴이 없으면 글자 폭이 달라져 실제 화면과 다르게 측정된다
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
       - run: pip install -q playwright && python -m playwright install --with-deps chromium
       - run: python scripts/check/check_ui.py
