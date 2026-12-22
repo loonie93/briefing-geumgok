@@ -198,7 +198,7 @@ body.det .bnav{display:none}
 .spr hr{border:0;border-top:1px solid var(--line);margin:10px 0}.spr .sb{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:15px}.spr .sb b{font-size:21px}
 .spg{margin-top:10px;border-radius:12px;background:var(--bg);padding:11px 12px;font-size:13.5px;line-height:1.55}.spg b.r{color:var(--hot)}.spg b.g{color:#0f9f7a}
 .spn{font-size:12px;color:var(--mute);line-height:1.5;margin:8px 2px 0}.spn button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;padding:0;cursor:pointer}
-.spb{display:block;width:100%;margin-top:10px;border:1.5px solid var(--ink);border-radius:12px;padding:12px;text-align:center;font:inherit;font-weight:800;font-size:14px;background:var(--bg);color:var(--ink);cursor:pointer}
+.spbd{display:block;width:100%;margin-top:10px;border:1.5px solid var(--ink);border-radius:12px;padding:12px;text-align:center;font:inherit;font-weight:800;font-size:14px;background:var(--bg);color:var(--ink);cursor:pointer}
 .sp .wsgo{background:linear-gradient(90deg,#2563eb,#10a37f)}
 .hswp{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;border:0;border-radius:14px;padding:14px 16px;background:linear-gradient(90deg,#2563eb,#10a37f);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.10)}.hswp b{font-size:15.5px;white-space:nowrap}
 .view{display:none}.view.on{display:block}
@@ -729,7 +729,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797942387';
+const VER='1797944373';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -3649,7 +3649,7 @@ function spRes(){const sp=st.sp||{},o=spCalc(),el=$('spres');if(!el)return;
  el.innerHTML=`<div class="spr"><dl><dt>팔아서 받는 돈</dt><dd>${eok(w.sell)}</dd><dt>− 남은 대출</dt><dd>${eok(w.debt)}</dd><dt>− 양도소득세</dt><dd>${man(w.tax)}원</dd><dt>− 매도 중개보수</dt><dd>${man(o.sfee*1e4)}원</dd></dl><hr>
  <div class="sb"><span>손에 쥐는 돈</span><b class="num">${eok(o.net)}</b></div>${mid}<div class="spg">${msg}</div></div>
  <p class="spn">참고용 추정치예요. 대출은 연소득 ${man(d.inc)}원 · 금리 ${d.rate}% · ${d.yrs}년 기준이고, 조건은 단지 상세의 ‘대출·갈아타기 › DSR·자금’에서 바꿀 수 있어요. 양도소득세는 신고 전 세무사나 홈택스에서 꼭 확인하세요.</p>
- ${o.net>0&&(!o.key||SWP&&SWP.bad)?`<button type="button" class="spb" data-spbud="${o.net.toFixed(2)}">${eok(o.cap)} 이하로 살 수 있는 단지 보기 ›</button>`:''}`}
+ ${o.net>0&&(!o.key||SWP&&SWP.bad)?`<button type="button" class="spbd" data-spbud="${o.net.toFixed(2)}">${eok(o.cap)} 이하로 살 수 있는 단지 보기 ›</button>`:''}`}
 function renderSP(){const el=$('v-swap');if(!el)return;['v-buy','v-sell'].forEach(i=>{if($(i))$(i).innerHTML=''});if(WS.side!=='swap'){WS.side='swap';WS.q='';WS.pick=null}
  const sp=st.sp=st.sp||{},w={sell:'',debt:'',tax:'',...(st.swc||{})},nm=key=>{const c=byId(key.split('|')[0]);return c?`${esc(c.name)} ${Math.round(PYk(key))}평`:''};
  if(sp.s&&!byId(sp.s.split('|')[0]))sp.s='';if(sp.b&&sp.b!=='x'&&!byId(sp.b.split('|')[0]))sp.b='';
