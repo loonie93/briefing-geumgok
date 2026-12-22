@@ -730,7 +730,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797953861';
+const VER='1797954070';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -3619,7 +3619,7 @@ function wsNet(){const el=$('wsnet');if(!el)return;const w={sell:0,debt:0,tax:0,
  el.innerHTML=`<div class="spr" style="margin-top:8px;background:var(--bg);border:1.5px solid var(--c)"><dl><dt>팔아서 받는 돈</dt><dd>${eok(w.sell)}</dd><dt>− 남은 대출</dt><dd>${eok(w.debt)}</dd><dt>− 양도소득세</dt><dd>${man(w.tax)}원</dd><dt>− 매도 중개보수</dt><dd>${man(fee*1e4)}원</dd></dl><hr><div class="sb"><span>손에 쥐는 돈</span><b class="num" style="color:${net<0?'var(--hot)':'var(--c)'}">${eok(net)}</b></div></div>
  <p class="spn">참고용 추정치예요. 중개보수는 상한 요율 기준(부가세 별도)이고, 양도소득세는 신고 전 세무사나 홈택스에서 꼭 확인하세요.</p>`}
 document.addEventListener('change',ev=>{if(ev.target.id!=='wsfirst')return;st.first=ev.target.checked;save();updChip();wsCap()});
-document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset&&t.dataset.wsc;if(!f)return;const v=parseFloat(t.value);if(f==='cash'){if(t.value===''){st.cashSet=false}else if(v>=0){st.cash=v;st.cashSet=true;st.incSet=true/* 옆 칸에 보이는 연소득·금리를 함께 적용한다 */}else return;updChip()}else{if(!(v>0))return;st.dsr={...DSR0,...(st.dsr||{}),[f]:v};st.incSet=true}save();wsCap()});
+document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset&&t.dataset.wsc;if(!f)return;const v=parseFloat(t.value);if(f==='cash'){if(t.value===''){st.cashSet=false}else if(v>=0){st.cash=v;st.cashSet=true;st.incSet=true/* 옆 칸에 보이는 연소득·금리를 함께 적용한다 */}else return;updChip()}else{if(!(v>0))return;st.dsr={...DSR0,...(st.dsr||{}),[f]:v};st.incSet=true;updChip()}save();wsCap()});
 function renderWS(){const sell=st.view==='sell',el=$(sell?'v-sell':'v-buy');if(!el)return;if(WS.side!==st.view){WS.side=st.view;WS.q='';WS.pick=null}$(sell?'v-buy':'v-sell').innerHTML='';
  const row=(x,attr,right,sub)=>{const[id,k]=x.key.split('|'),c=byId(id),e=c&&eg(id,k);return `<button type="button" class="wsc" ${attr}="${esc(x.key)}" data-rk="${esc(x.rk||'')}"><span><b>${esc(c?c.name:x.n)}${c?' '+Math.round(PYk(x.key))+'평':''}</b><small>${sub}</small></span><em${right?' class="t"':''}>${e?eok(e.rec):''}${right||''}</em></button>`};
  const rv=(st.rv||[]).slice(0,sell?3:4);
@@ -3689,7 +3689,7 @@ function renderSP(){const el=$('v-swap');if(!el)return;['v-buy','v-sell'].forEac
  ${sp.s?`<div class="spi" style="margin:0 0 8px"><label>연소득 (만원)<input data-spd="inc" inputmode="numeric" value="${dd.inc}" placeholder="예: 8000"></label><label>대출 금리 (%)<input data-spd="rate" inputmode="decimal" value="${dd.rate}" placeholder="예: 4.3"></label><label>다른 대출 연 상환액 (만원)<input data-spd="debt" inputmode="numeric" value="${dd.debt||''}" placeholder="없으면 0"></label><label>대출 기간 (년)<input data-spd="yrs" inputmode="numeric" value="${dd.yrs}" placeholder="예: 30"></label></div>`:''}<div id="spres"></div>
  <button type="button" class="wsgo" data-spask>갈아타기, 부리핑에 맡기기 ›<small>팔고 사고, 동시에 진행해 드려요</small></button></div>`;
  spRes();wsRes()}
-document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset&&t.dataset.spd;if(!f)return;const v=parseFloat(t.value);if(f==='debt'?!(v>=0)&&t.value!=='':!(v>0))return;st.dsr={...DSR0,...(st.dsr||{}),[f]:f==='yrs'?Math.min(Math.max(Math.round(v),1),50):(v||0)};st.incSet=true;save();spRes()});
+document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset&&t.dataset.spd;if(!f)return;const v=parseFloat(t.value);if(f==='debt'?!(v>=0)&&t.value!=='':!(v>0))return;st.dsr={...DSR0,...(st.dsr||{}),[f]:f==='yrs'?Math.min(Math.max(Math.round(v),1),50):(v||0)};st.incSet=true;save();updChip();spRes()});
 document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset&&t.dataset.sp;if(!f)return;const v=parseFloat(t.value),sp=st.sp=st.sp||{};
  if(f==='f'){sp.f=v>0?Math.round(v):'';spAuto();const i=document.querySelector('[data-sp="sell"]');if(i&&st.swc&&st.swc.sell===sp.a)i.value=sp.a;const sm=document.querySelector('.sp .spk small');if(sm)sm.textContent=`예상 거래가${sp.f>0?' (층 반영)':''} ${spEst()?eok(spEst()):'-'}`}
  else st.swc={...(st.swc||{}),[f]:v>=0?v:0};save();spRes();wsNet()});

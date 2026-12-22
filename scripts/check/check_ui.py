@@ -84,6 +84,10 @@ def check_screens():
         ok('살 때: 검색 결과가 나옴', N(pg, '#wsr .wsc') >= 1)
         pg.fill('#wscash', '5'); pg.wait_for_timeout(300)
         ok('살 때: 살 수 있는 집값 계산', '이하' in T(pg, '#wscap'))
+        pg.fill('[data-wsc="inc"]', '15000'); pg.wait_for_timeout(300)
+        ok('살 때: 상단 예산과 계산 결과가 같은 금액', (re.search(r'약 ([\d.]+억)', T(pg, '#wscap')) or [0, '?'])[1] in T(pg, '#bchip'), T(pg, '#bchip') + ' vs ' + T(pg, '#wscap')[:60])
+        v0 = T(pg, '#wscap'); pg.fill('#wscash', '1'); pg.wait_for_timeout(200); v1 = T(pg, '#wscap'); pg.click('#wsfirst'); pg.wait_for_timeout(300)
+        ok('살 때: 생애 최초를 바꾸면 금액이 달라짐', T(pg, '#wscap') != v1); pg.click('#wsfirst'); pg.fill('#wscash', '5'); pg.wait_for_timeout(200)
         pg.click('#wsr .wsc'); pg.wait_for_timeout(2500)
         ok('살 때: 단지를 고르면 상세가 열림', pg.evaluate('location.hash').startswith('#d-') and '억' in T(pg, '.valb'))
         for sec in ('trade', 'trend', 'loan', 'sum'):
