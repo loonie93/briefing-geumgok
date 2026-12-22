@@ -62,6 +62,7 @@ header a{font-weight:800;font-size:19px;text-decoration:none}header a.b{font-siz
 .card{border:1px solid #e6e8e6;border-radius:16px;padding:16px;margin:12px 0}.card h3{margin:0 0 10px;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.card h3 small{font-size:13px;color:#6b716c;font-weight:500}
 .vp{font-size:13px;font-weight:800;border-radius:99px;padding:4px 10px;background:#eef1ee}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g div{background:#f5f6f5;border-radius:12px;padding:10px}.g span{display:block;font-size:12.5px;color:#6b716c}.g b{font-size:18px;font-variant-numeric:tabular-nums}.g .m b{color:#1d4ed8}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0 0;font-size:14.5px}dt{color:#6b716c}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.b2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.b2 a{display:block;border-radius:14px;padding:11px 12px;color:#fff;font-weight:800;font-size:14.5px;text-decoration:none}.b2 small{display:block;font-size:11.5px;font-weight:700;opacity:.9;margin-bottom:1px}.b2 .bb{background:#0f9f7a}.b2 .bs{background:#2f6fed}
 .btn{display:block;text-align:center;background:#141614;color:#fff;font-weight:800;border-radius:14px;padding:14px;text-decoration:none;margin-top:12px}
 table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{padding:9px 6px;border-bottom:1px solid #e6e8e6;text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{font-size:12.5px;color:#6b716c;font-weight:600}
 ul.l{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}ul.l a{display:block;border:1px solid #e6e8e6;border-radius:12px;padding:10px 12px;text-decoration:none;font-weight:700;font-size:15px}ul.l small{display:block;font-weight:500;color:#6b716c;font-size:12.5px}
@@ -118,7 +119,9 @@ def build():
                 rows = f"<dt>역대 최고가</dt><dd>{eok(e['max'])} ({esc(e['maxD'])})</dd><dt>최근 1년 거래</dt><dd>{e['n1']}건 · 신뢰도 {esc(e['conf'])}</dd>"
             else:
                 grid = ''; rows = '<dt>적정 거래가</dt><dd>실거래 부족으로 계산 안 됨</dd>'
-            cards += f"<div class=\"card\">{head}{grid}<dl>{rows}</dl><a class=\"btn\" href=\"{app}\">{s['py']}평 차트·실거래 보기</a></div>"
+            q = f"/?d={c['id']}-{s['k']}"
+            btn = (f"<div class=\"b2\"><a class=\"bb\" href=\"{q}&side=b\"><small>살 때</small>적정가·매수 조언 ›</a><a class=\"bs\" href=\"{q}&srpt=1\"><small>팔 때</small>매도 리포트 ›</a></div>" if e else f"<a class=\"btn\" href=\"{app}\">{s['py']}평 실거래 보기</a>")
+            cards += f"<div class=\"card\">{head}{grid}<dl>{rows}</dl>{btn}</div>"
         tr = sorted([(t[0], s['py'], t[1], t[2]) for s in c['sizes'] for t in s['tr']], reverse=True)[:10]
         trh = ('<h2>최근 실거래가</h2><table><tr><th>계약일</th><th>평형</th><th>층</th><th>거래가</th></tr>' + ''.join(f"<tr><td>{esc(a)}</td><td>{b}평</td><td>{f}층</td><td><b>{eok(p)}</b></td></tr>" for a, b, f, p in tr) + '</table>') if tr else ''
         near = [x for x in byd[(c['rk'], c['dong'])] if x['id'] != c['id']][:12]

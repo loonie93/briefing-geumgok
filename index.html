@@ -726,11 +726,11 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
 const VWORLD_KEY='';
 /* 카카오맵 JavaScript 키 (developers.kakao.com → 내 애플리케이션 → 앱 키). 플랫폼 > Web에 https://buriping.com 등록 필요 */
 /* 카카오톡 공유 카드 주소(?d=단지-평형)를 단지 화면 주소(#d-…)로 바꾼다. 카드 링크에는 #을 쓰지 않는다 */
-try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-]+$/.test(_d)){if(_q.get('srpt'))window.__srptKey=_d.replace('-','|');history.replaceState(null,'',location.pathname+'#d-'+_d)}}catch(e){}
+try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-]+$/.test(_d)){if(_q.get('srpt'))window.__srptKey=_d.replace('-','|');window.__side=_q.get('srpt')?'s':_q.get('side');history.replaceState(null,'',location.pathname+'#d-'+_d)}}catch(e){}
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797946195';
+const VER='1797946764';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -1405,6 +1405,8 @@ const H0='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 
 let st={sec:'sum',mode:'c',view:'main',grp:'all',sort:'hi',q:'',fav:[],cash:12,first:true,reg:true,budgetOnly:false,kb:{},yrs:1,cmp:[],det:null};
 try{Object.assign(st,JSON.parse(localStorage.getItem('briefing-app')||'{}'));st.det=null;st.q='';delete st.ls;delete st.vf}catch(e){}
+/* 단지 페이지(/apt/)의 살 때·팔 때 버튼으로 들어오면 그 기준으로 연다 */
+if(window.__side==='b'||window.__side==='s'){st.zs=window.__side;if(st.zs==='s')st.zsh=1;st.sec='sum'}
 const save=()=>{try{const{det,q,budEdit,skipB,vf,exp,cq,tall,fsec,alMode,dsrP,lim,...k}=st;localStorage.setItem('briefing-app',JSON.stringify(k))}catch(e){}};
 
 /* 지도 대표 호가만 있는 평형은 1주차 매물 구간(하단=상단)으로 취급 */
