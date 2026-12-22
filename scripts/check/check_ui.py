@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""배포 전 자동 점검: 주요 화면을 실제로 열고 눌러 본다.
+
+    python3 scripts/check/check_ui.py            # 점검 (실패하면 종료 코드 1)
+    python3 scripts/check/check_ui.py --update   # 스타일 이름 기준표(css_names.json) 새로 쓰기
+
+하는 일
+ 1) 스타일 이름 겹침: 같은 이름(.abc)을 서로 다른 화면이 따로 정의하면 한쪽 모양이 깨진다.
+    지금까지 알려진 겹침은 css_names.json 에 적어 두고, 새로 생긴 겹침만 잡는다.
+ 2) 화면 점검: 로컬 서버로 index.html 을 열어 홈·단지·살 때·팔 때·갈아타기·단지 상세·관리자 화면을 누른다.
+    스크립트 오류가 하나라도 나거나, 있어야 할 것이 안 보이면 실패.
+바깥 서버(접수·지도)는 부르지 않고 빈 응답으로 흉내 낸다. 실제 접수는 만들지 않는다.
+"""
+import functools, http.server, json, re, sys, threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+BASE = Path(__file__).with_name('css_names.json')
+fails = []
+
+def ok(name, cond, detail=''):
+    print(('  ✓ ' if cond else '  ✗ ') + name + (f'  ← {detail}' if (detail and not cond) else ''))
+    if not cond: fails.append(name)
+
+# ── 1) 스타일 이름 겹침 ─────────────────────────────────────────────
+def css_dups():
+    html = (ROOT / 'index.html').read_text(encoding='utf-8')
+    css = re.sub(r'/\*.*?\*/', '', ' '.join(re.findall(r'<style[^>]*>(.*?)</style>', html, re.S)), flags=re.S)
+    cnt = {}
+    for sel in re.findall(r'(?:^|[}])\s*([^{}@]+)\{', css):
+        for one in sel.split(','):
+            m = re.fullmatch(r'\s*\.([A-Za-z][\w-]*)\s*', one)   # 다른 조건 없이 이름 하나만 쓴 정의
+            if m: cnt[m.group(1)] = cnt.get(m.group(1), 0) + 1
+    return {k: v for k, v in cnt.items() if v > 1}
+
+def check_css(update):
+    now = css_dups()
+    if update or not BASE.exists():
+        BASE.write_text(json.dumps(now, ensure_ascii=False, indent=0, sort_keys=True), encoding='utf-8'); print(f'스타일 이름 기준표를 썼어요 ({len(now)}개)'); return
+    base = json.loads(BASE.read_text(encoding='utf-8'))
+    new = sorted(k for k, v in now.items() if v > base.get(k, 1))
+    ok('스타일 이름이 새로 겹치지 않음', not new, '겹친 이름: ' + ', '.join('.' + k for k in new) + ' (의도한 것이면 --update)')
+
+# ── 2) 화면 점검 ───────────────────────────────────────────────────
+CONSULT = [{"id": 7, "created_at": "2026-01-01T01:00:00Z", "done_at": None, "stage": "new", "memo": "", "next_at": None,
+            "data": {"상담 종류": "간편 매도 접수", "이름": "점검", "연락처": "010-0000-0000", "매도 단지(평형)": "점검 단지", "희망가(억)": "17", "접수 경로": "팔 때 화면", "단지ID": "hr3", "평형키": "59"}}]
+
+def check_screens():
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    h = functools.partial(Q, directory=str(ROOT))
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), h); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    U = f'http://127.0.0.1:{srv.server_address[1]}/index.html'
+    with sync_playwright() as p:
+        b = p.chromium.launch(); errs = []; sent = []
+        def page(admin=False, dark=False, w=375):
+            ctx = b.new_context(viewport={'width': w, 'height': 812}, color_scheme='dark' if dark else 'light'); pg = ctx.new_page()
+            pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
+            def rest(r):
+                u = r.request.url
+                if 'submit_consult' in u: sent.append(json.loads(r.request.post_data)['p']); return r.fulfill(status=200, content_type='application/json', body='null')
+                if 'is_admin' in u: return r.fulfill(status=200, content_type='application/json', body='true')
+                if '/consults' in u and r.request.method == 'GET': return r.fulfill(status=200, content_type='application/json', body=json.dumps(CONSULT))
+                r.fulfill(status=200, content_type='application/json', body='[]')
+            pg.route(lambda u: not u.startswith('http://127.0.0.1'), lambda r: r.abort())
+            pg.route('**/rest/v1/**', rest); pg.route('**/version.txt*', lambda r: r.abort())
+            if admin: pg.add_init_script("localStorage.setItem('bp-adm',JSON.stringify({t:'x',r:'y',x:Date.now()+3e6,e:'check@local'}))")
+            return pg
+        T = lambda pg, sel: pg.evaluate("s=>{const e=document.querySelector(s);return e&&!e.hidden&&e.getClientRects().length?e.innerText:''}", sel)
+        N = lambda pg, sel: pg.evaluate("s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length).length", sel)
+        fit = lambda pg: pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+
+        pg = page()
+        for hsh in ('#main', '#home', '#cmp', '#saved', '#info', '#map'):
+            pg.goto(U + hsh); pg.wait_for_timeout(900)
+        pg.goto(U + '#main'); pg.wait_for_timeout(1500)
+        ok('홈: 살 때·팔 때 카드와 갈아타기 칸', N(pg, '.hway [data-hway]') == 2 and N(pg, '.hh .hswp') == 1)
+        ok('홈: 화면이 옆으로 넘치지 않음', fit(pg))
+        # 살 때
+        pg.click('[data-hway="b"]'); pg.wait_for_timeout(500)
+        ok('살 때 화면이 열림', pg.evaluate('location.hash') == '#buy' and '얼마에 사면' in T(pg, '.ws h1'))
+        pg.fill('#wsq', '한라'); pg.wait_for_timeout(1500)
+        ok('살 때: 검색 결과가 나옴', N(pg, '#wsr .wsc') >= 1)
+        pg.fill('#wscash', '5'); pg.wait_for_timeout(300)
+        ok('살 때: 살 수 있는 집값 계산', '이하' in T(pg, '#wscap'))
+        pg.click('#wsr .wsc'); pg.wait_for_timeout(2500)
+        ok('살 때: 단지를 고르면 상세가 열림', pg.evaluate('location.hash').startswith('#d-') and '억' in T(pg, '.valb'))
+        for sec in ('trade', 'trend', 'loan', 'sum'):
+            pg.evaluate("s=>{const b=document.querySelector(`[data-gosec=\"${s}\"],.dnav [data-sec=\"${s}\"]`);if(b)b.click()}", sec); pg.wait_for_timeout(400)
+        ok('단지 상세: 화면이 옆으로 넘치지 않음', fit(pg))
+        # 팔 때
+        pg.goto(U + '#sell'); pg.wait_for_timeout(1200)
+        ok('팔 때 화면이 열림', '얼마에 팔릴까' in T(pg, '.ws h1'))
+        pg.fill('[data-sp="sell"]', '17'); pg.fill('[data-sp="debt"]', '3'); pg.wait_for_timeout(300)
+        ok('팔 때: 손에 쥐는 돈 계산', '손에 쥐는 돈' in T(pg, '#wsnet'))
+        pg.fill('#wsq', '청솔마을한라'); pg.wait_for_timeout(1500); pg.click('#wsr .wsc'); pg.wait_for_timeout(700)
+        ok('팔 때: 평형 고르기가 나옴', N(pg, '#wsr .wsk button') >= 1)
+        pg.click('#wsr .wsk button'); pg.wait_for_timeout(2500)
+        ok('팔 때: 매도 리포트가 열림', '매도 리포트' in T(pg, '#ownsheet'))
+        pg.evaluate("document.querySelectorAll('[data-ownc]').forEach(b=>b.click())")
+        # 갈아타기
+        pg.goto(U + '#swap'); pg.wait_for_timeout(1200)
+        ok('갈아타기 화면이 열림', '어디로 갈 수 있을까' in T(pg, '.sp h1'))
+        if N(pg, '[data-spx="s"]'): pg.click('[data-spx="s"]'); pg.wait_for_timeout(300)
+        pg.fill('#wsq', '청솔마을한라'); pg.wait_for_timeout(1500); pg.click('#wsr .wsc'); pg.wait_for_timeout(700); pg.click('#wsr .wsk button'); pg.wait_for_timeout(500)
+        ok('갈아타기: 손에 쥐는 돈 계산', '손에 쥐는 돈' in T(pg, '#spres'))
+        ok('갈아타기: 버튼 테두리가 한쪽만 다르지 않음', pg.evaluate("(()=>{const b=document.querySelector('.spbd');if(!b)return true;const c=getComputedStyle(b);return c.borderLeftWidth===c.borderRightWidth&&c.borderLeftColor===c.borderRightColor})()"))
+        pg.click('[data-spnone]'); pg.wait_for_timeout(300); pg.click('[data-spask]'); pg.wait_for_timeout(500)
+        ok('갈아타기: 맡기기 창에 계산 내용이 실림', '손에 쥐는 돈' in T(pg, '#ownsheet') and N(pg, '#sg-n') == 1)
+        pg.fill('#sg-n', '점검'); pg.fill('#sg-t', '010-0000-0000'); pg.check('#sg-g'); pg.click('[data-spsend]'); pg.wait_for_timeout(700)
+        ok('갈아타기: 접수 내용에 경로가 적힘', bool(sent) and '갈아타기 화면' in (sent[-1].get('접수 경로') or ''))
+        ok('화면이 옆으로 넘치지 않음 (살 때·팔 때·갈아타기)', all((pg.goto(U + x), pg.wait_for_timeout(700), fit(pg))[2] for x in ('#buy', '#sell', '#swap')))
+        pg.context.close()
+        # 좁은 화면·어두운 화면·넓은 화면에서도 열리는지
+        for w, dark in ((320, False), (375, True), (1280, False)):
+            pg = page(dark=dark, w=w); bad = []
+            for x in ('#main', '#buy', '#sell', '#swap', '#home'):
+                pg.goto(U + x); pg.wait_for_timeout(900)
+                if not fit(pg): bad.append(x)
+            ok(f'폭 {w}{" 어두운 화면" if dark else ""}: 옆으로 넘치지 않음', not bad, ', '.join(bad)); pg.context.close()
+        # 상단: 로그인·관리자 버튼이 함께 떠도 잘리지 않음
+        pg = page(admin=True); pg.goto(U + '#main'); pg.wait_for_timeout(2000)
+        pg.evaluate("(()=>{const u=document.getElementById('usrbtn');u.hidden=false;u.classList.add('in');u.textContent='내 정보'})()"); pg.wait_for_timeout(200)
+        ok('상단 버튼이 화면 밖으로 나가지 않음', pg.evaluate("Math.max(...[...document.querySelectorAll('.top .row1 button')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect().right))<=innerWidth"))
+        # 관리자
+        pg.evaluate("document.getElementById('admbtn').click()"); pg.wait_for_timeout(1500)
+        ok('관리자: 접수 카드와 경로가 보임', '경로:' in T(pg, '#ownsheet') and N(pg, '[data-admadd]') == 1 and N(pg, '[data-admbak]') == 1)
+        pg.click('[data-admadd]'); pg.wait_for_timeout(300); pg.click('[data-aak="w"]'); pg.wait_for_timeout(300)
+        ok('관리자: 갈아타기는 팔 집·살 집 두 묶음', N(pg, '#aa-qs') == 1 and N(pg, '#aa-qb') == 1)
+        pg.click('[data-aak="e"]'); pg.wait_for_timeout(300)
+        ok('관리자: 그 밖의 상담은 문의 내용만', N(pg, '#aa-et') == 1 and N(pg, '#aa-ps') == 0)
+        pg.context.close()
+        # 단지 페이지(/apt/) 버튼 주소로 들어오기
+        pg = page(); pg.goto(U + '?d=hr3-59&srpt=1'); pg.wait_for_timeout(4000)
+        ok('단지 페이지의 팔 때 버튼: 매도 리포트가 열림', '매도 리포트' in T(pg, '#ownsheet'))
+        pg.context.close()
+        ok('스크립트 오류 없음', not errs, ' / '.join(sorted(set(errs))[:3]))
+        b.close()
+    srv.shutdown()
+
+if __name__ == '__main__':
+    upd = '--update' in sys.argv
+    check_css(upd)
+    if not upd: check_screens()
+    if fails: print(f'\n실패 {len(fails)}개: ' + ' · '.join(fails)); sys.exit(1)
+    print('\n모두 통과')

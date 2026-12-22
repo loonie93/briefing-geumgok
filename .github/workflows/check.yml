@@ -1,0 +1,24 @@
+name: 화면 자동 점검
+# index.html 이 바뀌어 올라올 때마다 주요 화면을 자동으로 열고 눌러 본다.
+# 실패하면 이 실행이 빨간색으로 끝나고 저장소 주인에게 GitHub 알림 메일이 간다. (배포 자체를 막지는 않는다)
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'scripts/check/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-ui
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q playwright && python -m playwright install --with-deps chromium
+      - run: python scripts/check/check_ui.py
