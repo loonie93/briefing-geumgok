@@ -731,7 +731,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797954468';
+const VER='1797979685';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -1585,7 +1585,11 @@ const feeR=p=>p<.5?.006:p<2?.005:p<9?.004:p<12?.005:p<15?.006:.007,feeCap=p=>p<.
 /* 살 수 있는 집값 = 자기자본 + 주담대. 취득세·중개보수는 빼지 않고 참고용으로만 계산해 보여 줍니다 */
 /* 살 때 화면·갈아타기 화면에서 연소득·금리를 직접 넣은 사람(st.incSet)은 소득 기준 대출 한도(DSR)도 함께 본다. 넣지 않은 사람은 예전처럼 LTV·주택가격 구간만 본다 */
 function dsrCap(){if(!st.incSet)return Infinity;try{const d={...DSR0,...(st.dsr||{})},sr=(d.rate+3*DSRT[d.type][1])/100,yrs=clamp(d.yrs,1,30),room=Math.max(d.inc*(d.sec==='b'?.4:.5)-d.debt,0)/1e4,per=pmt(1,sr,yrs)*12;return per?room/per:Infinity}catch(e){return Infinity}}
-function capacity(cash,first){const dc=dsrCap(),L=p=>Math.min(p*(first?.7:.4),LIMIT(p),dc);let lo=0,hi=60;for(let i=0;i<60;i++){const p=(lo+hi)/2;if(p-L(p)<=cash)lo=p;else hi=p}const p=lo;return{p,loan:L(p),tax:p*taxR(p),fee:feeOf(p),dsr:dc<Math.min(p*(first?.7:.4),LIMIT(p))}}
+function capacity(cash,first){const dc=dsrCap(),L=p=>Math.min(p*(first?.7:.4),LIMIT(p),dc);let lo=0,hi=60;for(let i=0;i<60;i++){const p=(lo+hi)/2;if(p-L(p)<=cash)lo=p;else hi=p}const p=lo,ltv=first?.7:.4,can=L(p),need=Math.min(can,Math.max(p-cash,0)),
+  /* step: 주택가격 구간(15억·25억)을 넘으면 대출 한도가 줄어서, 한도가 남는데도 그 경계 가격이 상한이 된 경우 */
+  edge=[15,25].find(x=>Math.abs(p-x)<.005),step=edge&&can-need>.05?{at:edge,from:LIMIT(edge),to:LIMIT(edge+.01),can,cashMin:edge-Math.min(LIMIT(edge+.01),dc,(edge+.01)*ltv)}:null,
+  by=step?'tier':dc<=Math.min(p*ltv,LIMIT(p))?'dsr':LIMIT(p)<=p*ltv?'limit':'ltv';
+ return{p,loan:need,can,tax:p*taxR(p),fee:feeOf(p),dsr:by==='dsr',by,step,ltv}}
 const CAP=()=>capacity(st.cash,st.first).p;
 
 let SRCH=false;const inG=(k,id)=>{if(SRCH||st.view==='saved')return true;/* 관심 탭은 필터·예산과 상관없이 모든 평형 */if(!passK(id,k))return false;if(st.budgetOnly&&st.mode!=='p'&&st.view!=='map'){const e=eg(id,k);return !!e&&e.mid<=CAP()}return true};/* '내 예산 안'을 켜면 예산에 드는 평형만 */
@@ -3613,8 +3617,10 @@ function wsPick(id,rk){const sell=st.view==='sell'||st.view==='swap',fin=()=>{co
  if(rk&&!byId(id)){toast('실거래를 불러오는 중이에요…');loadRg(rk).then(fin).catch(()=>toast('불러오지 못했어요. 잠시 뒤 다시 눌러 주세요'))}else fin()}
 function wsSell(key){const[id,k]=key.split('|');st.zs='s';st.zsh=1;st.sec='sum';{const sp=st.sp=st.sp||{};sp.s=key;sp.f='';spAuto()}save();go('#d-'+id+'-'+k);srptWhen(key)}
 function wsCap(){const el=$('wscap');if(!el)return;if(!st.cashSet){el.innerHTML=`<p class="spn">보유 현금을 넣으면 대출을 더해 살 수 있는 집값을 계산해요.</p>`;return}const r=capacity(st.cash,st.first);
- el.innerHTML=`<div class="spr" style="margin-top:8px;background:var(--bg);border:1.5px solid var(--c)"><dl><dt>보유 현금</dt><dd>${eok(st.cash)}</dd><dt>받을 수 있는 대출(추정)</dt><dd>${eok(r.loan)}</dd></dl><hr><div class="sb"><span>살 수 있는 집값</span><b class="num" style="color:var(--c)">약 ${eok(r.p)} 이하</b></div></div>
- <p class="spn">취득세·중개보수 등 약 ${man((r.tax+r.fee)*1e4)}원은 따로 필요해요. 대출은 넣은 연소득·금리와 현재 대출 규제로 추정한 참고용 값이에요${r.dsr?' (소득 기준 한도가 적용됐어요)':''}.</p>
+ const S=r.step,why={dsr:'연소득 기준 한도(DSR)',limit:`주택가격 구간 한도(${eok(LIMIT(r.p))})`,ltv:`집값의 ${Math.round(r.ltv*100)}%(LTV)`,tier:'주택가격 구간 한도'}[r.by];
+ el.innerHTML=`<div class="spr" style="margin-top:8px;background:var(--bg);border:1.5px solid var(--c)"><dl><dt>보유 현금</dt><dd>${eok(st.cash)}</dd><dt>${S?'필요한 대출':'받을 수 있는 대출(추정)'}</dt><dd>${eok(r.loan)}${S?` <small style="font-weight:500;color:var(--mute)">(한도 ${eok(S.can)})</small>`:''}</dd></dl><hr><div class="sb"><span>살 수 있는 집값</span><b class="num" style="color:var(--c)">약 ${eok(r.p)} 이하</b></div>
+ ${S?`<div class="spg" style="background:var(--panel)"><b>왜 ${eok(S.at)}에서 멈추나요?</b><br>${eok(S.at)}을 넘는 집은 대출 한도가 ${eok(S.from)}에서 <b class="r">${eok(S.to)}</b>으로 줄어요(주택가격 구간 규제). 대출을 ${eok(S.can)}까지 받을 수 있어도 ${eok(S.at)} 초과 주택에는 쓸 수 없어서, 보유 현금이 <b>${eok(S.cashMin)}</b>을 넘어야 그 위 가격대를 살 수 있어요.</div>`:''}</div>
+ <p class="spn">${S?'':`지금 대출 한도를 정하는 기준은 <b style="color:var(--ink)">${why}</b>이에요. `}취득세·중개보수 등 약 ${man((r.tax+r.fee)*1e4)}원은 따로 필요해요. 대출은 넣은 연소득·금리와 현재 대출 규제로 추정한 참고용 값이에요.</p>
  <button type="button" class="wsgo" data-wsbud style="margin-top:8px;padding:12px;font-size:14px">${eok(r.p)} 이하로 살 수 있는 단지 보기 ›</button>`}
 function wsNet(){const el=$('wsnet');if(!el)return;const w={sell:0,debt:0,tax:0,...(st.swc||{})};if(!(w.sell>0)){el.innerHTML=`<p class="spn">매도 예상 금액을 넣거나 위에서 단지를 고르면 계산해요.</p>`;return}const fee=feeOf(w.sell),net=w.sell-w.debt-w.tax/1e4-fee;
  el.innerHTML=`<div class="spr" style="margin-top:8px;background:var(--bg);border:1.5px solid var(--c)"><dl><dt>팔아서 받는 돈</dt><dd>${eok(w.sell)}</dd><dt>− 남은 대출</dt><dd>${eok(w.debt)}</dd><dt>− 양도소득세</dt><dd>${man(w.tax)}원</dd><dt>− 매도 중개보수</dt><dd>${man(fee*1e4)}원</dd></dl><hr><div class="sb"><span>손에 쥐는 돈</span><b class="num" style="color:${net<0?'var(--hot)':'var(--c)'}">${eok(net)}</b></div></div>
@@ -3652,7 +3658,7 @@ function spEst(){const sp=st.sp||{};if(!sp.s)return 0;const e=eg(...sp.s.split('
 function spAuto(){const sp=st.sp||{},v=spEst(),w=st.swc||{};if(v>0&&(!(w.sell>0)||w.sell===sp.a)){st.swc={...w,sell:v};sp.a=v}}
 function spSet(key){const sp=st.sp=st.sp||{};WS.q='';WS.pick=null;if(!sp.s){sp.s=key;sp.f='';spAuto()}else sp.b=key;save();renderSP()}
 function spCalc(){const sp=st.sp||{},w={sell:0,debt:0,tax:0,...(st.swc||{})};if(!(w.sell>0))return null;const sfee=feeOf(w.sell),net=w.sell-w.debt-w.tax/1e4-sfee,o={w,sfee,net};
- const oc=st.cash;st.cash=Math.max(net,0);o.cap=net>0?CAP():0;st.cash=oc;
+ const oc=st.cash;st.cash=Math.max(net,0);o.cap=net>0?CAP():0;o.cs=net>0?capacity(st.cash,st.first).step:null;st.cash=oc;
  if(sp.b&&sp.b!=='x'){const key=sp.b,e=eg(...key.split('|'));if(e){const price=(st.dsrP&&st.dsrP[key])||e.rec,c=costOf(key,price),need=price+c.tot,want=Math.max(need-net,0),r=dsrCalc(key,price),ok=want<=r.loan+1e-9,short=want-r.loan;
    Object.assign(o,{key,price,c,need,want,r,ok,short});
    SWP={key,sell:w.sell,debt:w.debt,tax:w.tax,net,price,need,want,loan:r.loan,v:net<0?`매도해도 ${eok(-net)} 모자람`:want<=0?`대출 없이 가능 (${eok(net-need)} 남음)`:ok?`대출 ${eok(want)} · 가능`:`${eok(short)} 부족`,bad:net<0||(want>0&&!ok),inc:r.d.inc,rate:r.d.rate,yrs:r.yrs}}}
@@ -3660,10 +3666,10 @@ function spCalc(){const sp=st.sp||{},w={sell:0,debt:0,tax:0,...(st.swc||{})};if(
 function spRes(){const sp=st.sp||{},o=spCalc(),el=$('spres');if(!el)return;
  if(!sp.s){el.innerHTML=`<div class="spr"><span style="color:var(--mute);font-size:13.5px">팔 집을 고르면 손에 쥐는 돈부터 계산해요.</span></div>`;return}
  if(!o){el.innerHTML=`<div class="spr"><span style="color:var(--mute);font-size:13.5px">팔 집의 매도 예상 금액을 넣어 주세요.</span></div>`;return}
- const w=o.w,d={...DSR0,...(st.dsr||{})};let mid='',msg='';
+ const w=o.w,d={...DSR0,...(st.dsr||{})},tier=o.cs?`<br><span style="color:var(--mute)">${eok(o.cs.at)}을 넘는 집은 대출 한도가 ${eok(o.cs.to)}으로 줄어서 ${eok(o.cs.at)}이 상한이에요.</span>`:'';let mid='',msg='';
  if(o.key){mid=`<hr><dl><dt>살 집 가격 + 취득세 등</dt><dd>${eok(o.need)}</dd><dt>받을 수 있는 대출(추정)</dt><dd>${eok(o.r.loan)}</dd></dl>`;
-  msg=o.net<0?`<b class="r">팔아도 ${eok(-o.net)}이 모자라요.</b><br>대출·세금·중개보수가 매도 금액보다 커요.`:o.want<=0?`<b class="g">대출 없이 살 수 있어요.</b><br>사고 나서 ${eok(o.net-o.need)}이 남아요.`:o.ok?`<b class="g">대출 ${eok(o.want)}을 받으면 살 수 있어요.</b><br>대출 한도(추정) ${eok(o.r.loan)} 안이에요.`:`이 계획이면 <b class="r">${eok(o.short)}이 모자라요.</b><br>${eok(o.net)} + 대출로 살 수 있는 집은 <b>약 ${eok(o.cap)} 이하</b>예요.`}
- else msg=o.net<=0?`<b class="r">팔아도 남는 돈이 없어요.</b>`:`${eok(o.net)} + 대출로 살 수 있는 집은 <b>약 ${eok(o.cap)} 이하</b>예요.${sp.b==='x'?'':'<br>살 집을 고르면 모자라는 돈까지 계산해요.'}`;
+  msg=o.net<0?`<b class="r">팔아도 ${eok(-o.net)}이 모자라요.</b><br>대출·세금·중개보수가 매도 금액보다 커요.`:o.want<=0?`<b class="g">대출 없이 살 수 있어요.</b><br>사고 나서 ${eok(o.net-o.need)}이 남아요.`:o.ok?`<b class="g">대출 ${eok(o.want)}을 받으면 살 수 있어요.</b><br>대출 한도(추정) ${eok(o.r.loan)} 안이에요.`:`이 계획이면 <b class="r">${eok(o.short)}이 모자라요.</b><br>${eok(o.net)} + 대출로 살 수 있는 집은 <b>약 ${eok(o.cap)} 이하</b>예요.${tier}`}
+ else msg=o.net<=0?`<b class="r">팔아도 남는 돈이 없어요.</b>`:`${eok(o.net)} + 대출로 살 수 있는 집은 <b>약 ${eok(o.cap)} 이하</b>예요.${tier}${sp.b==='x'?'':'<br>살 집을 고르면 모자라는 돈까지 계산해요.'}`;
  el.innerHTML=`<div class="spr"><dl><dt>팔아서 받는 돈</dt><dd>${eok(w.sell)}</dd><dt>− 남은 대출</dt><dd>${eok(w.debt)}</dd><dt>− 양도소득세</dt><dd>${man(w.tax)}원</dd><dt>− 매도 중개보수</dt><dd>${man(o.sfee*1e4)}원</dd></dl><hr>
  <div class="sb"><span>손에 쥐는 돈</span><b class="num">${eok(o.net)}</b></div>${mid}<div class="spg">${msg}</div></div>
  <p class="spn">참고용 추정치예요. 대출 한도는 위에 넣은 연소득·금리·기간과 현재 대출 규제(DSR·LTV·주택가격 구간)로 추정했어요. 양도소득세는 신고 전 세무사나 홈택스에서 꼭 확인하세요.</p>
