@@ -730,7 +730,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797947701';
+const VER='1797948399';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -2911,7 +2911,8 @@ async function admOpen(){if(!ADM){sheetBox(`<div class="osh"><b>관리자 로그
   <div style="display:flex;gap:6px;margin-top:8px;align-items:center"><select data-admcst="${c.id}" aria-label="진행 단계" style="flex:1;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;padding:0 8px">${CST.map(([k,l])=>`<option value="${k}"${k===sg?' selected':''}>${l}</option>`).join('')}</select><label style="flex:1;display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)">다음 연락<input type="date" data-admcnx="${c.id}" value="${esc(c.next_at||'')}" style="flex:1;min-width:0;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;padding:0 6px"></label></div>
   <textarea data-admcmm="${c.id}" rows="2" placeholder="메모 (통화 내용, 조건, 다음에 할 일)" style="width:100%;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-size:14px;padding:8px">${esc(c.memo||'')}</textarea>
   <details style="margin-top:4px"><summary class="osn" style="cursor:pointer">접수 내용 보기</summary><table class="tr dsrt" style="margin-top:6px">${Object.entries(d).filter(([k])=>k!=='이름'&&k!=='연락처').map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table></details>
-  <div class="adb"><button class="btn ghost" data-admcsave="${c.id}">메모 저장</button>${c.done_at?'':`<button class="btn" data-admcdone="${c.id}">처리 완료</button>`}<button class="btn ghost" data-admcdel="${c.id}">삭제</button></div></div>`};
+  <div class="adb"><button class="btn ghost" data-admcsave="${c.id}">메모 저장</button>${c.done_at?'':`<button class="btn" data-admcdone="${c.id}">처리 완료</button>`}<button class="btn ghost" data-admcdel="${c.id}">삭제</button></div>
+  ${d['상담 종류']==='간편 매도 접수'&&d['단지ID']&&d['평형키']&&!c.done_at?(OFFICE_READY?`<button class="btn ghost" data-admtol="${c.id}" style="width:100%;margin-top:6px">정식 매물 신청으로 옮기기</button>`:`<p class="osn" style="margin:6px 0 0">정식 매물로 올리기는 중개사무소 정보를 사이트에 넣은 뒤 열려요.</p>`):''}</div>`};
  const cqs=[...cq].sort((x,y)=>(due(y)-due(x))||(CST.findIndex(s=>s[0]===(x.stage||'new'))-CST.findIndex(s=>s[0]===(y.stage||'new')))||(x.created_at<y.created_at?1:-1)),nd=cq.filter(due).length,
   cf=ADCF==='due'?cqs.filter(due):ADCF?cqs.filter(c=>(c.stage||'new')===ADCF):cqs,
   cbar=`<div style="display:flex;gap:6px;overflow-x:auto;margin:6px 0 2px;padding-bottom:2px">${[['','전체',cq.length],['due','연락할 차례',nd],...CST.slice(0,4).map(([k,l])=>[k,l,cq.filter(c=>(c.stage||'new')===k).length])].map(([k,l,n])=>`<button type="button" class="chip${ADCF===k?' on':''}" data-admcf="${k}" aria-pressed="${ADCF===k}" style="min-height:34px;padding:5px 11px;font-size:13px">${l} ${n}</button>`).join('')}</div>`;
@@ -3816,6 +3817,32 @@ document.addEventListener('click',ev=>{if(!ADM||!ev.target.closest)return;const 
  if(b=g('data-aak')){ADA.kind=b.dataset.aak;document.querySelectorAll('#aa-k button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
  if(b=g('data-aap')){const id=b.dataset.aap,rk=b.dataset.rk,fin=()=>{const c=byId(id);if(!c){toast('단지를 불러오지 못했어요');return}ADA.id=id;$('aa-q').value=c.name;$('aa-r').innerHTML='';const ks=Object.keys(c.t).sort((x,y)=>x-y);$('aa-s').innerHTML=ks.map(k=>`<option value="${esc(k)}">${Math.round(PYk(id+'|'+k))}평 (전용 ${esc(AR[id+'|'+k]||k)}㎡)</option>`).join('')};
   if(rk&&!byId(id)){toast('단지를 불러오는 중이에요…');loadRg(rk).then(fin).catch(()=>toast('불러오지 못했어요'))}else fin();return}});
+/* 관리자: 전화·방문으로 받은 매도 접수를 정식 매물 신청으로 옮긴다. 옮긴 건은 ‘확인할 신청’에 들어가고, 거기서 승인해야 공개된다.
+   공개 매물은 중개대상물 표시·광고에 해당하므로 중개사무소 표시 정보(명칭·소재지·등록번호·대표자·연락처)를 사이트에 넣은 뒤 true 로 바꾼다 */
+const OFFICE_READY=false;
+function admToL(cid){const c=ADC.find(x=>String(x.id)===String(cid));if(!c)return;const d=c.data||{},cx=byId(d['단지ID']),key=d['단지ID']+'|'+d['평형키'],fl=(String(d['동·층']||'').match(/(\d+)\s*층/)||[])[1]||'',dg=(String(d['동·층']||'').match(/(\d+)\s*동/)||[])[1]||'',
+  sel=(id,o)=>`<select id="${id}">${o.map(v=>`<option>${v}</option>`).join('')}</select>`;
+ sheetBox(`<div class="osh"><b>정식 매물 신청으로 옮기기</b><button data-adm aria-label="돌아가기">✕</button></div>
+ <p class="osn" style="margin:0 0 8px"><b style="color:var(--ink)">${esc(cx?cx.name:d['단지ID'])} ${cx&&cx.t[d['평형키']]?Math.round(PYk(key))+'평':esc(d['평형키'])}</b> · 옮긴 뒤 ‘확인할 신청’에서 승인해야 방문자에게 보여요.</p>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">매도 희망가 (억)<input id="tl-p" inputmode="decimal" value="${esc(d['희망가(억)']||'')}"></label><label class="ofl">동<input id="tl-d" inputmode="numeric" value="${esc(dg)}" placeholder="예: 302"></label>
+ <label class="ofl">층<input id="tl-f" inputmode="numeric" value="${esc(fl)}" placeholder="예: 12"></label><label class="ofl">호수 <small style="color:var(--mute)">공개 안 됨</small><input id="tl-h" inputmode="numeric" placeholder="예: 1203"></label>
+ <label class="ofl">소유자 이름<input id="tl-n" value="${esc(d['이름']||'')}"></label><label class="ofl">연락처<input id="tl-t" inputmode="tel" value="${esc(d['연락처']||'')}"></label>
+ <label class="ofl">수리 상태${sel('tl-r',['기본','부분수리','올수리'])}</label><label class="ofl">잔금 시기${sel('tl-c',['3개월 이내','2개월 이내','6개월 이내'])}</label>
+ <label class="ofl">세안고 보증금 (억)<input id="tl-ld" inputmode="decimal" placeholder="없으면 비움"></label><label class="ofl">월세 (만원)<input id="tl-lr" inputmode="numeric" placeholder="없으면 비움"></label></div>
+ <label class="ldag"><input type="checkbox" id="tl-g"> <span>등기부등본으로 소유자를 확인했고, 매물 공개에 대해 소유자의 동의를 받았어요</span></label>
+ <p class="osn" id="tl-e" style="min-height:1.2em"></p><button class="btn" data-admtolgo="${esc(String(cid))}" style="width:100%">신청으로 옮기기</button>
+ <p class="osn" style="margin-top:8px">사진은 옮긴 뒤에는 넣을 수 없어요. 사진이 필요하면 소유자가 ‘집 내놓기 › 정식 매물 등록’으로 직접 올려야 해요.</p>`)}
+async function admToLGo(cid){const c=ADC.find(x=>String(x.id)===String(cid));if(!c||!OFFICE_READY)return;const d=c.data||{},v=i=>($(i).value||'').trim(),m=$('tl-e'),bad=t=>{m.innerHTML=`<span class="red">${t}</span>`},int=i=>/^\d+$/.test(v(i))?+v(i):NaN,p=parseFloat(v('tl-p')),ld=parseFloat(v('tl-ld')),lr=parseInt(v('tl-lr'),10);
+ if(!(p>0&&p<=300))return bad('매도 희망가를 억 단위로 넣어 주세요.');if(!v('tl-d'))return bad('동을 넣어 주세요.');if(!(int('tl-f')>=1))return bad('층을 숫자로 넣어 주세요.');if(!(int('tl-h')>=1))return bad('호수를 숫자로 넣어 주세요.');
+ if(!v('tl-n'))return bad('소유자 이름을 넣어 주세요.');if(v('tl-t').replace(/\D/g,'').length<9)return bad('연락처를 확인해 주세요.');if(!$('tl-g').checked)return bad('소유자 확인과 공개 동의를 확인해 주세요.');
+ const b=document.querySelector('[data-admtolgo]');b.disabled=true;b.textContent='옮기는 중…';let lid=null;
+ try{const r=await admReq('POST','/rest/v1/listings',{complex_id:d['단지ID'],size_key:d['평형키'],price:p,dong:v('tl-d'),floor:int('tl-f'),lease_dep:ld>0?ld:null,lease_rent:ld>0&&lr>0?lr:null,repair:v('tl-r'),closing:v('tl-c'),status:'pending'},'return=representation');
+  lid=(Array.isArray(r)?r[0]:r||{}).id;if(!lid)throw new Error('매물 번호를 받지 못했어요');
+  try{await admReq('POST','/rest/v1/listing_private',{listing_id:lid,ho:int('tl-h'),owner_name:v('tl-n'),phone:v('tl-t')},'return=minimal')}catch(e){await admReq('DELETE','/rest/v1/listings?id=eq.'+lid).catch(()=>{});throw e}
+  await admReq('PATCH','/rest/v1/consults?id=eq.'+c.id,{memo:((c.memo?c.memo+'\n':'')+`정식 매물 신청으로 옮김 (${new Date(Date.now()+9*36e5).toISOString().slice(0,10)})`).slice(0,2000)},'return=minimal').catch(()=>{});
+  toast('‘확인할 신청’으로 옮겼어요. 내용을 확인하고 승인해 주세요');admOpen()}
+ catch(e){b.disabled=false;b.textContent='신청으로 옮기기';bad(esc(e&&e.message||'옮기지 못했어요. 잠시 뒤 다시 눌러 주세요.'))}}
+document.addEventListener('click',ev=>{if(!ADM||!ev.target.closest)return;let b;if(b=ev.target.closest('[data-admtol]')){admToL(b.dataset.admtol);return}if(b=ev.target.closest('[data-admtolgo]'))admToLGo(b.dataset.admtolgo)});
 /* 관리자: 방문 통계 화면 */
 const TKL={v:{main:'홈',home:'단지 목록',map:'지도',cmp:'비교',saved:'관심',info:'안내',budget:'예산',buy:'살 때 화면',sell:'팔 때 화면',swap:'갈아타기 화면','d:sum':'단지 · 요약','d:calc':'단지 · 산출 근거','d:loan':'단지 · 대출·갈아타기','d:trend':'단지 · 추이','d:trade':'단지 · 실거래'},
  c:{'ask-bar':'하단 상담(중개)의뢰 버튼',ask:'상담(중개)의뢰 버튼(그 외)',ownreg:'집 내놓기',buylead:'집 구하기',srpt:'매도 리포트 보기',srpgo:'매도 리포트 → 접수',swgo:'갈아타기 → 맡기기','sp-ask':'맡기기 버튼','send-sp':'갈아타기 화면 접수 창 · 보내기','home-swap':'홈 · 갈아타기',spbud:'갈아타기 화면 → 살 수 있는 단지 보기','ws-ask':'맨 아래 맡기기 버튼','home-buy':'홈 · 살 때','home-sell':'홈 · 팔 때',swbud:'갈아타기 → 예산으로 단지 보기',cashbud:'자금 계획 → 예산으로 단지 보기',ownfull:'정식 매물 등록',buyreg:'정식 매수 등록','send-lead':'매도 접수 창 · 보내기','send-buy':'매수 접수 창 · 보내기','send-swap':'갈아타기 접수 창 · 보내기',cg:'양도소득세 계산기','w-bell':'알림 받기(종 버튼)','w-toggle':'알림 창에서 켜기/끄기','w-fav':'관심 단지 알림 켜기/끄기','w-own':'우리 집 주간 알림 켜기/끄기','share-kk':'카카오톡으로 보내기','share-link':'링크 복사·다른 앱 공유',al:'알림',zone:'매수 전략 펼치기/접기',rbr:'실거래 전체 보기'}};
