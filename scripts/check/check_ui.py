@@ -88,7 +88,7 @@ def check_screens():
         ok('살 때: 상단 예산과 계산 결과가 같은 금액', (re.search(r'약 ([\d.]+억)', T(pg, '#wscap')) or [0, '?'])[1] in T(pg, '#bchip'), T(pg, '#bchip') + ' vs ' + T(pg, '#wscap')[:60])
         pg.fill('[data-wsc="inc"]', '10000'); pg.fill('#wscash', '11'); pg.wait_for_timeout(250)
         if pg.evaluate("document.getElementById('wsfirst').checked"): pg.click('#wsfirst'); pg.wait_for_timeout(250)
-        ok('살 때: 15억 경계에서 대출 구간 규제 설명이 나옴', '만 가능한가요' in T(pg, '#wscap') and '대출한도(LTV·DSR 기준)' in T(pg, '#wscap'), T(pg, '#wscap')[:80])
+        ok('살 때: 15억 경계에서 대출 구간 규제 설명이 나옴', '15.0억에서 멈추나요' in T(pg, '#wscap') and '대출한도(LTV·DSR 기준)' in T(pg, '#wscap'), T(pg, '#wscap')[:80])
         pg.click('#wsfirst'); pg.fill('[data-wsc="inc"]', '15000'); pg.wait_for_timeout(200)
         v0 = T(pg, '#wscap'); pg.fill('#wscash', '1'); pg.wait_for_timeout(200); v1 = T(pg, '#wscap'); pg.click('#wsfirst'); pg.wait_for_timeout(300)
         ok('살 때: 생애 최초를 바꾸면 금액이 달라짐', T(pg, '#wscap') != v1); pg.click('#wsfirst'); pg.fill('#wscash', '5'); pg.wait_for_timeout(200)
