@@ -40,6 +40,7 @@ class Stop(Exception):
 
 
 PROBE = [False]
+KTHREADS = [6]
 DEADLINE = [0.0]  # 이 시각을 넘으면 그만 받고 저장한다 (작업 제한 시간 안에 커밋까지 끝내려고)
 
 
@@ -66,7 +67,7 @@ class Api:
         txt, last = None, None
         for i in range(3):
             try:
-                with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'buriping-info'}), timeout=40) as r:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'buriping-info'}), timeout=20) as r:
                     txt = r.read().decode('utf-8', 'replace')
                 break
             except urllib.error.HTTPError as e:
@@ -194,6 +195,8 @@ def kapt_region(k, la, ba):
             t = str(v.get(src) or '').strip()
             if t and t not in ('-', '0', 'null', 'None'):
                 o[key] = t
+        if c.get(code, {}).get('v') == 2:  # 세대수만 다시 받는 단지: 주차 등 나머지는 이미 있으므로 상세정보를 또 부르지 않는다
+            return code, o
         try:  # 주차 대수(지상 + 지하): 상세정보
             it, _ = ba.get('AptBasisInfoServiceV5/getAphusDtlInfoV5', kaptCode=code)
             d = it[0] if it else {}
@@ -211,7 +214,7 @@ def kapt_region(k, la, ba):
         return code, o
 
     stop = None
-    with cf.ThreadPoolExecutor(2) as ex:
+    with cf.ThreadPoolExecutor(KTHREADS[0]) as ex:  # 서버 응답이 한 건에 몇 초씩 걸려서 여러 개를 함께 기다린다
         for f in [ex.submit(one, code) for code in todo]:
             try:
                 code, v = f.result()
@@ -358,6 +361,7 @@ def main():
     ap.add_argument('--probe', action='store_true')
     ap.add_argument('--probe-kapt', default='', help='K-apt 단지 코드(쉼표). 기본정보 응답 원본만 출력하고 끝낸다')
     ap.add_argument('--minutes', type=float, default=80)
+    ap.add_argument('--kshare', type=float, default=0.4, help='전체 시간 가운데 K-apt 에 쓸 몫')
     a = ap.parse_args()
     DEADLINE[0] = time.time() + a.minutes * 60
     PROBE[0] = a.probe
@@ -383,7 +387,7 @@ def main():
     # A·B
     kstop = None
     hub_deadline = DEADLINE[0]
-    DEADLINE[0] = time.time() + a.minutes * 60 * 0.4
+    DEADLINE[0] = time.time() + a.minutes * 60 * a.kshare
     for k, reg in regs.items():
         try:
             kc = kapt_region(k, la, ba) if not kstop else load(OUT / '_kapt' / f'{k}.json', {})
