@@ -127,6 +127,14 @@ def check_screens():
         pg.fill('#sg-n', '점검'); pg.fill('#sg-t', '010-0000-0000'); pg.check('#sg-g'); pg.click('[data-spsend]'); pg.wait_for_timeout(700)
         ok('갈아타기: 접수 내용에 경로가 적힘', bool(sent) and '갈아타기 화면' in (sent[-1].get('접수 경로') or ''))
         ok('화면이 옆으로 넘치지 않음 (살 때·팔 때·갈아타기)', all((pg.goto(U + x), pg.wait_for_timeout(700), fit(pg))[2] for x in ('#buy', '#sell', '#swap')))
+        # 살 때·팔 때 화면의 맡기기는 간편 접수 창을 연다(긴 상담 폼이 아니라)
+        for hsh, word in (('#buy', '매수 간편 접수'), ('#sell', '매도 간편 접수')):
+            pg.goto(U + hsh); pg.wait_for_timeout(900); pg.click('.ws [data-wsq]'); pg.wait_for_timeout(400)
+            ok(f'{hsh}: 맡기기 버튼이 간편 접수 창을 엶', word in T(pg, '#ownsheet') and not pg.evaluate("document.getElementById('dlg').open"), T(pg, '#ownsheet')[:40])
+            pg.evaluate("document.querySelectorAll('[data-ownc]').forEach(b=>b.click())")
+        pg.evaluate("document.querySelector('.mcta [data-ask],[data-ask]')?.click()"); pg.wait_for_timeout(400)
+        ok('상담 폼: 동의 칸이 보내기 버튼 바로 위에 있고 소득 칸은 접혀 있음', pg.evaluate("(()=>{const d=document.getElementById('dlg');if(!d.open)return true;const c=d.querySelector('.dlf [type=checkbox]'),m=document.getElementById('cf-more');return !!c&&!!m&&!m.open})()"))
+        pg.evaluate("document.getElementById('dlg').close()")
         pg.context.close()
         # 좁은 화면·어두운 화면·넓은 화면에서도 열리는지
         for w, dark in ((320, False), (375, True), (1280, False)):
