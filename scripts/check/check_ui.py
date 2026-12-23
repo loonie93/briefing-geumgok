@@ -94,6 +94,7 @@ def check_screens():
         ok('살 때: 생애 최초를 바꾸면 금액이 달라짐', T(pg, '#wscap') != v1); pg.click('#wsfirst'); pg.fill('#wscash', '5'); pg.wait_for_timeout(200)
         pg.click('#wsr .wsc'); pg.wait_for_timeout(2500)
         ok('살 때: 단지를 고르면 상세가 열림', pg.evaluate('location.hash').startswith('#d-') and '억' in T(pg, '.valb'))
+        ok('단지 상세: 주변 지하철역이 보임', '주변 지하철역' in T(pg, '#trw') or pg.evaluate("!!document.getElementById('trw')"))
         for sec in ('trade', 'trend', 'loan', 'sum'):
             pg.evaluate("s=>{const b=document.querySelector(`[data-gosec=\"${s}\"],.dnav [data-sec=\"${s}\"]`);if(b)b.click()}", sec); pg.wait_for_timeout(400)
         ok('단지 상세: 화면이 옆으로 넘치지 않음', fit(pg))

@@ -498,7 +498,8 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .prx{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:2px 6px 0}
 .pbr{margin:8px 0 0}.pbr>div{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:15.5px}.pbr dt{color:var(--mute)}.pbr dd{margin:0;font-weight:800}
 .cinfo{margin-top:22px;border-top:8px solid var(--panel);padding-top:14px}.cinfo summary{font-size:18px;font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px}.cinfo summary::-webkit-details-marker{display:none}.cinfo summary::after{content:'';width:9px;height:9px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg);margin-right:6px;transition:transform .15s}.cinfo[open] summary::after{transform:rotate(-135deg);margin-top:6px}
-.cinfo dl{margin:4px 0 0}.cinfo dl>div{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15.5px}.cinfo dt{color:var(--mute);flex:none}.cinfo dd{margin:0;text-align:right;font-weight:600}.cinfo .mute{color:var(--mute);font-weight:500}
+.cinfo dl{margin:4px 0 0}
+.trl{display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:5px}.trl i{font-style:normal;font-size:11.5px;font-weight:700;color:#fff;border-radius:99px;padding:2px 8px;white-space:nowrap}.cinfo dl>div{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15.5px}.cinfo dt{color:var(--mute);flex:none}.cinfo dd{margin:0;text-align:right;font-weight:600}.cinfo .mute{color:var(--mute);font-weight:500}
 .yrs{display:flex;gap:6px;margin:0 0 6px}
 .ixl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ixc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:5px 10px;font-size:13.5px;font-weight:700;min-height:34px}.ixc i{width:10px;height:10px;border-radius:50%}.ixc b{font-size:13px}.ixc em{font-style:normal;font-size:11.5px;color:var(--mute);font-weight:600}.ixc button{border:0;background:none;color:var(--mute);font-size:13px;padding:0 0 0 2px;min-width:24px;min-height:28px;cursor:pointer}.ixadd{border:1px dashed var(--mute);background:none;border-radius:99px;padding:5px 12px;font-size:13.5px;font-weight:700;min-height:34px;color:var(--ink);cursor:pointer}.chip[disabled]{opacity:.55}
 .yrs button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 12px;font-weight:700;font-size:14px;min-height:36px}
@@ -732,7 +733,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1797983389';
+const VER='1798040255';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -1950,6 +1951,13 @@ const SCH={},SCHP={};
 function schKey(c){return c.L?[c.L,String(c.id).slice(('r'+c.L+'a').length)]:['cur',c.id]}
 function schBox(v,asof){const S=Array.isArray(v)?v:[v],m=S.length>1;
  return `<details class="cinfo" open><summary>배정 초등학교</summary><dl><div><dt>${m?'공동통학구역':'통학구역'}</dt><dd><b>${S.map(esc).join('</b> · <b>')}</b>${m?'<br><span class="mute">주소에 따라 이 중 한 곳으로 배정돼요</span>':''}</dd></div></dl><p class="note">단지 위치 기준 참고용이에요. 동·입주 시기에 따라 다를 수 있으니 정확한 배정은 교육지원청에서 확인하세요. <a href="https://schoolzone.emac.kr" target="_blank" rel="noopener" style="font-weight:700">학구도안내서비스에서 확인 ›</a><br>자료: 한국교육시설안전원 초등학교 통학구역${asof?` (${asof.replace('-0','.').replace('-','.')} 기준)`:''}</p></details>`}
+/* 주변 지하철역: 단지 좌표에서 직선거리로 가까운 역 최대 2곳(2km 안). scripts/build_transit.py 가 미리 계산해 둔 값 */
+const TRN={},TRNP={},LNC={'1호선':'#0052a4','2호선':'#00a84d','3호선':'#ef7c1c','4호선':'#00a5de','5호선':'#996cac','6호선':'#cd7c2f','7호선':'#747f00','8호선':'#e6186c','9호선':'#bdb092','신분당선':'#d4003b','수인분당선':'#f5a200','경의중앙선':'#77c4a3','공항철도':'#0090d2','경춘선':'#0c8e72','경강선':'#0054a6','서해선':'#8fc31f','인천1호선':'#7ca8d5','인천2호선':'#ed8b00','우이신설선':'#b0ce18','신림선':'#6789ca','에버라인':'#56ad2d','의정부경전철':'#fda600','김포골드라인':'#a17800'};
+function trBox(v,asof){const walk=m=>m<=1200?` · 걸어서 약 ${Math.max(1,Math.round(m*1.3/67))}분`:'',far=m=>m>=1000?(m/1000).toFixed(1)+'km':m+'m';
+ return `<details class="cinfo" open><summary>주변 지하철역</summary><dl>${v.map(([n,l,m])=>`<div><dt style="color:var(--ink);font-weight:800">${esc(n)}역<br><span class="trl">${l.map(x=>`<i style="background:${LNC[x]||'#6b7280'}">${esc(x)}</i>`).join('')}</span></dt><dd style="text-align:right;white-space:nowrap"><b>${far(m)}</b><span class="mute">${walk(m)}</span></dd></div>`).join('')}</dl><p class="note">단지 중심에서 역까지의 직선거리예요. 걷는 시간은 직선거리로 어림한 값이라 출입구 위치와 길에 따라 실제와 다를 수 있어요. 2km 안의 역만 보여 주고, GTX 등 일부 노선은 자료에 없어 빠져 있어요.<br>자료: 국가철도공단 전국도시철도역사정보${asof?` (${asof.replace('-0','.').replace('-','.')} 기준)`:''}</p></details>`}
+function trHTML(c){const [f,i]=schKey(c),j=TRN[f],v=j&&j.c&&j.c[i];
+ if(j===undefined&&!TRNP[f])TRNP[f]=fetch('data/transit/'+f+'.json?v='+VER).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{TRN[f]=d||null;const el=document.getElementById('trw');if(el&&el.dataset.c===c.id){const x=d&&d.c&&d.c[i];el.innerHTML=x?trBox(x,d.asof):''}});
+ return `<div id="trw" data-c="${esc(c.id)}">${v?trBox(v,j.asof):''}</div>`}
 function schHTML(c){const [f,i]=schKey(c),j=SCH[f],v=j&&j.c&&j.c[i];
  if(j===undefined&&!SCHP[f])SCHP[f]=fetch('data/school/'+f+'.json?v='+VER).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{SCH[f]=d||null;const el=document.getElementById('schw');if(el&&el.dataset.c===c.id){const x=d&&d.c&&d.c[i];el.innerHTML=x?schBox(x,d.asof):''}});
  return `<div id="schw" data-c="${esc(c.id)}">${v?schBox(v,j.asof):''}</div>`}
@@ -2023,6 +2031,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    ${drHTML(c,k)}
    ${cinfoHTML(c)}
    ${schHTML(c)}
+   ${trHTML(c)}
    <button class="btn cta" data-ask id="ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg>부리핑 상담(중개)의뢰</button></div>`;
   const wkChart=(()=>{if(!wk.length)return '';const ws=wk.slice(-12),W=340,H=170,L=42,R=10,T=18,B=26;const vs=ws.flatMap(x=>[x.lo,x.hi]).concat([e.lo,e.hi]);let y0=Math.min(...vs),y1=Math.max(...vs);const pd=Math.max((y1-y0)*.12,.1);y0-=pd;y1+=pd;
    const X=i=>L+(ws.length===1?.5:(i+.5)/ws.length)*(W-L-R),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);let h=`<rect x="${L}" y="${Y(e.hi)}" width="${W-L-R}" height="${Math.max(Y(e.lo)-Y(e.hi),2)}" fill="var(--band)" opacity=".7"/><line x1="${L}" x2="${W-R}" y1="${Y(e.base)}" y2="${Y(e.base)}" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4 3"/>`;
