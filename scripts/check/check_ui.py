@@ -77,6 +77,9 @@ def check_screens():
         pg.goto(U + '#main'); pg.wait_for_timeout(1500)
         ok('홈: 살 때·팔 때 카드와 갈아타기 칸', N(pg, '.hway [data-hway]') == 2 and N(pg, '.hh .hswp') == 1)
         ok('홈: 화면이 옆으로 넘치지 않음', fit(pg))
+        pg.goto(U + '#home'); pg.wait_for_timeout(1200)
+        ok('단지 목록 카드: 숫자가 머리글 칸과 맞음', pg.evaluate("(()=>{const h=document.querySelector('.szh'),r=document.querySelector('.szr');if(!h||!r)return true;const R=e=>Math.round(e.getBoundingClientRect().right);return [1,2].every(i=>Math.abs(R(h.children[i])-R(r.children[i]))<=1)})()"))
+        pg.goto(U + '#main'); pg.wait_for_timeout(800)
         # 살 때
         pg.click('[data-hway="b"]'); pg.wait_for_timeout(500)
         ok('살 때 화면이 열림', pg.evaluate('location.hash') == '#buy' and '얼마에 사면' in T(pg, '.ws h1'))
