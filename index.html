@@ -737,7 +737,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798041291';
+const VER='1798066848';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -1957,16 +1957,16 @@ function schBox(v,asof){const S=Array.isArray(v)?v:[v],m=S.length>1;
  return `<details class="cinfo" open><summary>배정 초등학교</summary><dl><div><dt>${m?'공동통학구역':'통학구역'}</dt><dd><b>${S.map(esc).join('</b> · <b>')}</b>${m?'<br><span class="mute">주소에 따라 이 중 한 곳으로 배정돼요</span>':''}</dd></div></dl><p class="note">단지 위치 기준 참고용이에요. 동·입주 시기에 따라 다를 수 있으니 정확한 배정은 교육지원청에서 확인하세요. <a href="https://schoolzone.emac.kr" target="_blank" rel="noopener" style="font-weight:700">학구도안내서비스에서 확인 ›</a><br>자료: 한국교육시설안전원 초등학교 통학구역${asof?` (${asof.replace('-0','.').replace('-','.')} 기준)`:''}</p></details>`}
 /* 주변 지하철역: 단지 좌표에서 직선거리로 가까운 역 최대 2곳(2km 안). scripts/build_transit.py 가 미리 계산해 둔 값 */
 const TRN={},TRNP={},LNC={'1호선':'#0052a4','2호선':'#00a84d','3호선':'#ef7c1c','4호선':'#00a5de','5호선':'#996cac','6호선':'#cd7c2f','7호선':'#747f00','8호선':'#e6186c','9호선':'#bdb092','신분당선':'#d4003b','수인분당선':'#f5a200','경의중앙선':'#77c4a3','공항철도':'#0090d2','경춘선':'#0c8e72','경강선':'#0054a6','서해선':'#8fc31f','인천1호선':'#7ca8d5','인천2호선':'#ed8b00','우이신설선':'#b0ce18','신림선':'#6789ca','에버라인':'#56ad2d','의정부경전철':'#fda600','김포골드라인':'#a17800'};
-function trBox(v,asof,bus){const walk=m=>m<=1200?` · 걸어서 약 ${Math.max(1,Math.round(m*1.3/67))}분`:'',far=m=>m>=1000?(m/1000).toFixed(1)+'km':m+'m',B=bus&&bus[1]?bus:null;if(!(v&&v.length)&&!B)return'';
+function trBox(v,asof,bus,bas){const walk=m=>m<=1200?` · 걸어서 약 ${Math.max(1,Math.round(m*1.3/67))}분`:'',far=m=>m>=1000?(m/1000).toFixed(1)+'km':m+'m',B=bus&&bus[1]?bus:null;if(!(v&&v.length)&&!B)return'';
  return `<details class="cinfo" open><summary>주변 대중교통</summary><dl>${(v||[]).map(([n,l,m])=>`<div><dt style="color:var(--ink);font-weight:800">${esc(n)}역<br><span class="trl">${l.map(x=>`<i style="background:${LNC[x]||'#6b7280'}">${esc(x)}</i>`).join('')}</span></dt><dd style="text-align:right;white-space:nowrap"><b>${far(m)}</b><span class="mute">${walk(m)}</span></dd></div>`).join('')}
  ${B?`<div><dt style="color:var(--ink);font-weight:800">버스정류장<br><span class="mute" style="font-weight:500;font-size:13px">가장 가까운 곳: ${esc(B[1])}</span></dt><dd style="text-align:right;white-space:nowrap"><b>${far(B[2])}</b><span class="mute">${walk(B[2])}</span><br><span class="mute" style="font-size:13px">300m 안 ${B[0]}곳</span></dd></div>`:''}</dl>
- <p class="note">단지 중심에서의 직선거리예요. 걷는 시간은 직선거리로 어림한 값이라 출입구 위치와 길에 따라 실제와 다를 수 있어요.${v&&v.length?' 지하철역은 2km 안만 보여 주고, GTX 등 일부 노선은 자료에 없어 빠져 있어요.':''}<br>자료: ${v&&v.length?`국가철도공단 전국도시철도역사정보${asof?` (${asof.replace('-0','.').replace('-','.')} 기준)`:''}`:''}${v&&v.length&&B?' · ':''}${B?'국토교통부 버스정류소정보':''}</p></details>`}
+ <p class="note">단지 중심에서의 직선거리예요. 걷는 시간은 직선거리로 어림한 값이라 출입구 위치와 길에 따라 실제와 다를 수 있어요.${v&&v.length?' 지하철역은 2km 안만 보여 주고, GTX 등 일부 노선은 자료에 없어 빠져 있어요.':''}<br>자료: ${v&&v.length?`국가철도공단 전국도시철도역사정보${asof?` (${asof.replace('-0','.').replace('-','.')} 기준)`:''}`:''}${v&&v.length&&B?' · ':''}${B?`국토교통부 전국 버스정류장 위치정보${bas?` (${bas.replace('-0','.').replace('-','.')} 기준)`:''}`:''}</p></details>`}
 const BUS={},BUSP={};
 function trHTML(c){const [f,i]=schKey(c),j=TRN[f],v=j&&j.c&&j.c[i],bj=BUS[f],bv=bj&&bj.c&&bj.c[i],
-  paint=()=>{const el=document.getElementById('trw');if(el&&el.dataset.c===c.id){const d=TRN[f],b=BUS[f];el.innerHTML=trBox(d&&d.c&&d.c[i],d&&d.asof,b&&b.c&&b.c[i])}},
+  paint=()=>{const el=document.getElementById('trw');if(el&&el.dataset.c===c.id){const d=TRN[f],b=BUS[f];el.innerHTML=trBox(d&&d.c&&d.c[i],d&&d.asof,b&&b.c&&b.c[i],b&&b.asof)}},
   get=(M,P,dir)=>{if(M[f]===undefined&&!P[f])P[f]=fetch(dir+f+'.json?v='+VER).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{M[f]=d||null;paint()})};
  get(TRN,TRNP,'data/transit/');get(BUS,BUSP,'data/bus/');
- return `<div id="trw" data-c="${esc(c.id)}">${trBox(v,j&&j.asof,bv)}</div>`}
+ return `<div id="trw" data-c="${esc(c.id)}">${trBox(v,j&&j.asof,bv,bj&&bj.asof)}</div>`}
 function schHTML(c){const [f,i]=schKey(c),j=SCH[f],v=j&&j.c&&j.c[i];
  if(j===undefined&&!SCHP[f])SCHP[f]=fetch('data/school/'+f+'.json?v='+VER).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{SCH[f]=d||null;const el=document.getElementById('schw');if(el&&el.dataset.c===c.id){const x=d&&d.c&&d.c[i];el.innerHTML=x?schBox(x,d.asof):''}});
  return `<div id="schw" data-c="${esc(c.id)}">${v?schBox(v,j.asof):''}</div>`}

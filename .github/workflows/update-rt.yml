@@ -62,6 +62,7 @@ jobs:
           python3 -m playwright install --with-deps chromium
           # 새로 생긴 단지에도 주변 지하철역을 붙인다(저장해 둔 역 목록 사용)
           [ -f data/transit/_stations.json ] && python3 scripts/build_transit.py || true
+          [ -f data/bus/_stops.json ] && python3 scripts/build_bus.py || true
           python3 scripts/build_seo.py
       - name: 커밋·푸시
         if: ${{ !cancelled() }}
@@ -72,6 +73,7 @@ jobs:
           [ -d data/idx ] && git add data/idx
           [ -d data/loan ] && git add data/loan
           [ -d data/transit ] && git add data/transit
+          [ -d data/bus ] && git add data/bus
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
