@@ -759,7 +759,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798097479';
+const VER='1798097933';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -2549,7 +2549,7 @@ function ownSync(){const prev=Object.keys(OWNPX);prev.forEach(k=>delete OWNPX[k]
 let OWNRAW=[];
 /* 서울·경기 전체 단지(id가 r+시군구코드로 시작)는 그 지역 파일을 불러와야 이름·평형을 안다 */
 function rgNeed(ids,cb){[...new Set(ids.filter(x=>/^r\d{5}a/.test(x||'')&&!byId(x)).map(x=>x.slice(1,6)))].forEach(k=>loadRg(k).then(cb,()=>{}))}
-function ownBuild(){OWN.length=0;OWNRAW.forEach(r=>{const c=byId(r.complex_id);if(!c||!c.t[r.size_key])return;OWN.push({oid:r.id,id:r.complex_id,k:r.size_key,p:+r.price,dong:r.dong,fl:r.floor,lease:r.lease_dep!=null?{dep:+r.lease_dep,rent:r.lease_rent||0}:null,repair:r.repair,close:r.closing,urg:!!r.urgent,date:(r.approved_at||r.created_at).slice(0,10),exp:r.expires_at});OWNP[r.id]=Object.fromEntries(Object.entries(r.photos||{}).map(([i,p])=>[i,sbPic(p)]))});}
+function ownBuild(){OWN.length=0;OWNRAW.forEach(r=>{const c=byId(r.complex_id);if(!c||!c.t[r.size_key])return;OWN.push({oid:r.id,id:r.complex_id,k:r.size_key,p:+r.price,dong:r.dong,fl:r.floor,lease:r.lease_dep!=null?{dep:+r.lease_dep,rent:r.lease_rent||0}:null,repair:r.repair,close:r.closing,urg:!!r.urgent,x:r.extra||null,date:(r.approved_at||r.created_at).slice(0,10),exp:r.expires_at});OWNP[r.id]=Object.fromEntries(Object.entries(r.photos||{}).map(([i,p])=>[i,sbPic(p)]))});}
 async function sbLoad(){try{const[ls,ov,bs]=await Promise.all([sbGet('listings?select=*&status=eq.approved&expires_at=gt.'+new Date().toISOString()),sbGet('ask_overrides?select=*&week=eq.'+LAST_W),sbRpc('buyer_stats',{}).catch(()=>[])]);
  Object.keys(BST).forEach(k=>delete BST[k]);(bs||[]).forEach(b=>{BST[b.key]={n:b.n,lo:+b.lo,hi:+b.hi}});
  sbRpc('lead_stats',{}).then(ld=>{Object.keys(LST).forEach(k=>delete LST[k]);Object.keys(LBT).forEach(k=>delete LBT[k]);(ld||[]).forEach(b=>{if(+b.n)LST[b.key]=+b.n;if(+b.b)LBT[b.key]=+b.b});renderAll()}).catch(()=>{});   /* 12_leads.sql 을 아직 안 돌렸으면 조용히 건너뛴다 */
@@ -2686,6 +2686,19 @@ function leadDone(key,p){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Mat
  <button class="btn" data-ownc style="width:100%;margin-top:6px">확인</button>
  <p class="osn" style="text-align:center;margin-top:8px"><button type="button" data-ownfull="${esc(key)}" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:6px 0;font:inherit">사진·소유 확인을 지금 바로 하기 ›</button></p>`);
  if(st.det)renderDetail()}
+/* 매물 표시·광고 필수 항목(공인중개사법 시행령 제17조의2, 표시·광고 명시사항 세부기준): 총 층수·방향·방 수·욕실 수·입주 가능일·관리비.
+   소재지·전용면적·가격·종류·거래형태는 매물 기본값에서, 사용승인일·주차대수는 단지 정보에서 가져온다. listings.extra 에 저장(18_listing_extra.sql) */
+const EXDIR=['남향','남동향','남서향','동향','서향','북동향','북서향','북향'];
+function exFields(px,x){x=x||{};const g='display:grid;grid-template-columns:1fr 1fr;gap:8px',op=(a,v)=>a.map(o=>`<option${String(o)===String(v)?' selected':''}>${o}</option>`).join('');
+ return`<div style="${g}"><label class="ofl">건물 총 층수<input id="${px}-tf" inputmode="numeric" value="${esc(x.tf||'')}" placeholder="예: 20"></label><label class="ofl">방향 (거실 기준)<select id="${px}-dir"><option value="">고르기</option>${op(EXDIR,x.dir)}</select></label>
+ <label class="ofl">방 수<select id="${px}-rm"><option value="">고르기</option>${op([1,2,3,4,5,6],x.rm)}</select></label><label class="ofl">욕실 수<select id="${px}-bt"><option value="">고르기</option>${op([1,2,3,4],x.bt)}</select></label></div>
+ <label class="ofl">입주 가능일<input id="${px}-mv" maxlength="30" value="${esc(x.mv||'')}" placeholder="예: 즉시 입주, 2027년 3월 중순"></label>
+ <div style="${g}"><label class="ofl">관리비 월 평균 (만원)<input id="${px}-mf" inputmode="decimal" value="${esc(x.mf!=null?x.mf:'')}" placeholder="예: 25"></label><label class="ofl">관리비에 포함된 항목<input id="${px}-mn" maxlength="60" value="${esc(x.mn||'')}" placeholder="예: 일반관리·청소·승강기"></label></div>${px==='of'?'':`<div style="${g}"><label class="ofl">사용승인일 <small style="color:var(--mute)">단지 정보에 없을 때</small><input id="${px}-ua" maxlength="12" value="${esc(x.ua||'')}" placeholder="예: 1995.11.30"></label><label class="ofl">총 주차대수 <small style="color:var(--mute)">단지 정보에 없을 때</small><input id="${px}-pk" inputmode="numeric" value="${esc(x.pk||'')}" placeholder="예: 768"></label></div>`}`}
+function exRead(px){const v=i=>(($(px+'-'+i)||{}).value||'').trim(),tf=parseInt(v('tf')),rm=parseInt(v('rm')),bt=parseInt(v('bt')),mf=parseFloat(v('mf'));
+ if(!(tf>=1&&tf<=90))return'건물 총 층수를 숫자로 넣어 주세요';if(!EXDIR.includes(v('dir')))return'방향을 골라 주세요';if(!(rm>=1))return'방 수를 골라 주세요';if(!(bt>=1))return'욕실 수를 골라 주세요';
+ if(!v('mv'))return'입주 가능일을 넣어 주세요 (예: 즉시 입주)';if(!(mf>=0&&mf<=300))return'관리비 월 평균을 만원 단위로 넣어 주세요';if(!v('mn'))return'관리비에 포함된 항목을 적어 주세요';
+ const o={tf,dir:v('dir'),rm,bt,mv:v('mv'),mf:+mf.toFixed(1),mn:v('mn')};if(v('ua'))o.ua=v('ua');if(parseInt(v('pk'))>0)o.pk=parseInt(v('pk'));return o}
+const exOK=x=>!!(x&&x.tf&&x.dir&&x.rm&&x.bt&&x.mv&&x.mf!=null&&x.mn);
 function ownForm(key){const[id,k]=key.split('|'),c=byId(id);Object.assign(OF,{key,lease:'x',urgent:'x',repair:'',close:'',ph:{},doc:{},busy:false});
  /* 앞 화면(간편 접수·매도 리포트)에서 넣은 값을 이어받는다: 희망가, 이름, 연락처, 층 */
  let sv={};try{sv=JSON.parse(sessionStorage.getItem('bp-ofpre')||'{}');sessionStorage.removeItem('bp-ofpre')}catch(_){}if(sv.key!==key)sv={};
@@ -2705,6 +2718,7 @@ function ownForm(key){const[id,k]=key.split('|'),c=byId(id);Object.assign(OF,{ke
  <div class="og2" id="of-lease" hidden><label class="ofl">보증금 (억)<input id="of-dep" inputmode="decimal" placeholder="예: 5"></label><label class="ofl">월세 (만원)<input id="of-rent" inputmode="numeric" placeholder="없으면 0"></label></div>
  <div class="ofl">수리 상태${seg('repair',[['기본','기본'],['부분수리','부분수리'],['올수리','올수리']])}</div>
  <div class="ofl">계약 시 잔금 기간${seg('close',[['2개월 이내','2개월 이내'],['3개월 이내','3개월 이내'],['6개월 이내','6개월 이내']])}</div>
+ <h4>매물 표시 정보 <small>매물을 공개할 때 법으로 꼭 적어야 하는 항목이에요</small></h4>${exFields('of')}
  ${swHTML('sell','of')}
  <h4>사진 <small>거실·주방·화장실1은 필수 (최소 3장)</small></h4><div class="ophs">${OPH.map((t,i)=>file(`data-ownph="${i}"`,t,OPHREQ.includes(i))).join('')}</div>
  <p class="osn" style="margin-top:6px"><em class="oreq">필수</em> 표시가 있는 거실·주방·화장실1 사진 3장은 꼭 넣어 주세요. 방과 화장실2 사진은 있으면 넣어 주세요.</p>
@@ -2712,16 +2726,23 @@ function ownForm(key){const[id,k]=key.split('|'),c=byId(id);Object.assign(OF,{ke
  <h4>소유자 인증</h4><p class="osn" style="margin-top:0">등기권리증(등기필정보) 사진으로 소유자를 확인해요. <b>보안스티커는 떼지 말고, 일련번호와 주민등록번호는 가리고</b> 찍어 주세요. 확인이 끝나면 사진은 바로 지워요.</p>
  <div class="ophs d2">${file('data-owndoc="reg"','등기권리증 사진')}</div>
  <label class="ofl">소유자 이름<input id="of-name" autocomplete="name" value="${esc(pre.n)}"></label>
- <h4>개인정보 수집·이용 동의</h4><p class="osn" style="margin-top:0">· 수집 항목: 소유자 이름, 휴대폰번호, 동·호수, 매도 희망가, 급매 여부, 세입자 조건, 수리 상태, 잔금 기간, 갈아타기 여부와 내용(매수 계약일·잔금일 또는 매수 희망 아파트·평형·희망가, 참고사항), 매물 사진, 등기권리증 사진<br>· 이용 목적: 소유자 확인, 매물 게시, 매수 문의 연결<br>· 보유 기간: 게시 종료 후 30일. 등기권리증 사진은 확인 즉시 삭제<br>· <b>호수, 이름, 휴대폰번호, 갈아타기 내용, 등기권리증 사진은 공개되지 않아요.</b><br>· 정보는 Supabase가 운영하는 대한민국(서울) 서버에 암호화 통신으로 저장돼요.<br>· 동의하지 않을 수 있으며, 그 경우 매물을 등록할 수 없어요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침 보기</a></p>
+ <h4>개인정보 수집·이용 동의</h4><p class="osn" style="margin-top:0">· 수집 항목: 소유자 이름, 휴대폰번호, 동·호수, 매도 희망가, 급매 여부, 세입자 조건, 수리 상태, 잔금 기간, 총 층수·방향·방 수·욕실 수·입주 가능일·관리비, 갈아타기 여부와 내용(매수 계약일·잔금일 또는 매수 희망 아파트·평형·희망가, 참고사항), 매물 사진, 등기권리증 사진<br>· 이용 목적: 소유자 확인, 매물 게시, 매수 문의 연결<br>· 보유 기간: 게시 종료 후 30일. 등기권리증 사진은 확인 즉시 삭제<br>· <b>호수, 이름, 휴대폰번호, 갈아타기 내용, 등기권리증 사진은 공개되지 않아요.</b><br>· 정보는 Supabase가 운영하는 대한민국(서울) 서버에 암호화 통신으로 저장돼요.<br>· 동의하지 않을 수 있으며, 그 경우 매물을 등록할 수 없어요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침 보기</a></p>
  <label class="oag"><input type="checkbox" id="of-ag">[필수] 위 개인정보 수집·이용에 동의해요.</label>
  <label class="oag"><input type="checkbox" id="of-push" ${pushOK()?'checked':'disabled'}>승인·반려·게시 만료 소식을 이 기기 알림으로 받을게요.${pushOK()?'':`<br><small>${pushWhy()}.</small>`}</label>
  <button class="btn" data-ownsub style="width:100%;margin-top:12px">등록 신청하기</button>`)}
+const EXNO='<span class="mute">확인 중 · 문의 시 안내</span>';
+function exRows(o,c,f){const x=o.x||{},i=(c&&c.inf)||{},ua=i.u||i.ua,no=EXNO,pk=x.pk||i.pk,R=c&&c.L&&REG[c.L];
+ return[['종류 · 거래형태','아파트 · 매매'],['소재지',`${R&&c.jb?esc(R.name)+' '+esc(c.dg)+' ':''}${esc(c.name)} ${esc(o.dong)}동`],['전용면적',`${esc(String(AR[o.id+'|'+o.k]||o.k).replace(/㎡.*$/,''))}㎡`],['가격',eok(o.p)],
+  ['층',`${f}층${x.tf?` / 총 ${x.tf}층`:''}`],['방향',x.dir?esc(x.dir)+' (거실 기준)':no],['방 수 · 욕실 수',x.rm&&x.bt?`${x.rm}개 · ${x.bt}개`:no],['입주 가능일',x.mv?esc(x.mv):no],
+  ['관리비',x.mf!=null&&x.mn?`월 평균 ${x.mf}만원 <small style="color:var(--mute)">(${esc(x.mn)})</small>`:no],
+  ['사용승인일',x.ua?esc(x.ua):ua&&/^\d{8}$/.test(ua)?`${+ua.slice(0,4)}. ${+ua.slice(4,6)}. ${+ua.slice(6)}.`:no],['주차대수',pk?`총 ${Number(pk).toLocaleString()}대${c&&c.hh?` (세대당 ${(pk/c.hh).toFixed(2)}대)`:''}`:no]]}
 function ownView(oid){const o=OWN.find(x=>x.oid===oid);if(!o)return;const c=byId(o.id),e=eg(o.id,o.k),n=listingsN(o.id,o.k)[0],ph=OWNP[oid]||{},f=ownFl(o);
  const r=(t,v)=>`<tr><td>${t}</td><td>${v}</td></tr>`;
  sheetBox(`<div class="osh"><b>소유자 등록 매물</b><button data-ownc aria-label="닫기">✕</button></div>
  <div class="ovh"><span>${o.urg?'<span class="urgb">급매</span>':''}<span class="vp g">소유자 인증 완료</span></span><b>${esc(c.name)}</b><small>${PL(o.id,o.k)} · ${esc(o.dong)}동 ${f}층</small><div class="big num">${eok(o.p)}</div>
  <small>${n&&n.src==='n'?`다른 매물 최저 호가 ${eok(n.p)}`:''}${e?`${n&&n.src==='n'?' · ':''}적정 거래가 ${eok(e.rec)}`:''}</small></div>
  <table class="tr dsrt" style="margin-top:10px">${r('위치',`${esc(o.dong)}동 ${f}층 <small style="color:var(--mute)">(호수는 문의 시 안내)</small>`)}${r('세안고',o.lease?`O · 보증금 ${eok(o.lease.dep)}${o.lease.rent?` / 월세 ${o.lease.rent}만원`:''}`:'X · 바로 입주 가능')}${r('수리 상태',esc(o.repair))}${r('잔금 기간','계약 후 '+esc(o.close))}${r('등록일',dOf(o.date))}</table>
+ <h4>매물 정보</h4><table class="tr dsrt">${exRows(o,c,f).map(([a,b])=>r(a,b)).join('')}</table>
  <h4>사진</h4><div class="ophs view">${OPH.map((t,i)=>`<div class="oph${ph[i]?' has':''}">${ph[i]?`<img src="${esc(ph[i])}" alt="${t}" loading="lazy">`:'<i></i>'}<span>${t}</span></div>`).join('')}</div>
  <button class="btn" data-ask style="width:100%;margin-top:14px">이 매물 문의하기</button>`)}
 function ownMy(id){const m=(st.mine||[]).find(x=>x.id===id);if(!m)return;const[cid,k]=m.key.split('|'),c=byId(cid),left=m.x?(Date.parse(m.x)-Date.now())/DAY:null;
@@ -2741,6 +2762,7 @@ async function ownSubmit(btn){if(OF.busy)return;const v=i=>($(i)||{}).value?.tri
  if(!(p>0&&p<=300))return err('매도 희망가를 억 단위로 넣어 주세요');if(!/^01\d[- ]?\d{3,4}[- ]?\d{4}$/.test(v('of-tel')))return err('휴대폰번호를 넣어 주세요');
  if(!v('of-dong')||!(ho>0))return err('동과 호수를 넣어 주세요');let lease=null;if(OF.lease==='o'){const d=parseFloat(v('of-dep'));if(!(d>0))return err('세입자 보증금을 넣어 주세요');lease={dep:d,rent:parseInt(v('of-rent'))||0}}
  if(!OF.repair)return err('수리 상태를 골라 주세요');if(!OF.close)return err('잔금 기간을 골라 주세요');{const no=OPHREQ.filter(i=>!OF.ph[i]).map(i=>OPH[i]);if(no.length)return err(`${no.join('·')} 사진을 넣어 주세요 (필수)`)}if(!OF.doc.reg)return err('등기권리증 사진을 올려 주세요');
+ const ext=exRead('of');if(typeof ext==='string')return err(ext);
  const swp=swRead('of');if(typeof swp==='string')return err(swp);
  if(!v('of-name'))return err('소유자 이름을 넣어 주세요');if(!$('of-ag').checked)return err('개인정보 수집·이용에 동의해 주세요');
  const[id,k]=OF.key.split('|'),u=uuid(),photos={};OF.busy=true;btn.disabled=true;btn.textContent='보내는 중…';
@@ -2750,10 +2772,11 @@ async function ownSubmit(btn){if(OF.busy)return;const v=i=>($(i)||{}).value?.tri
   const args={p_complex:id,p_size:k,p_price:p,p_dong:v('of-dong').replace(/동$/,''),p_ho:ho,p_lease_dep:lease?lease.dep:null,p_lease_rent:lease?lease.rent:null,p_repair:OF.repair,p_closing:OF.close,p_photos:photos,p_name:v('of-name'),p_phone:v('of-tel'),p_deed:deed,p_push:psub},urg=OF.urgent==='o';let r,urgOff=false;
   /* 급매 칸은 Supabase에 10_urgent.sql을 실행한 뒤부터 저장된다. 아직이면 일반 매물로 접수 */
   const miss=e=>{if(!/function|schema cache|find/i.test(e.message||''))throw e};let swOff=false;
-  if(swp){try{r=await uRpc('submit_listing',{...args,p_urgent:urg,p_swap:swp})}catch(e){miss(e);swOff=true}}
+  let extOff=false;try{r=await uRpc('submit_listing',{...args,p_urgent:urg,p_swap:swp||null,p_extra:ext})}catch(e){miss(e);extOff=true}   /* 18_listing_extra.sql 을 아직 안 돌렸으면 예전 방식으로 접수 */
+  if(!r&&swp){try{r=await uRpc('submit_listing',{...args,p_urgent:urg,p_swap:swp})}catch(e){miss(e);swOff=true}}
   if(!r&&urg){try{r=await uRpc('submit_listing',{...args,p_urgent:true})}catch(e){miss(e);urgOff=true}}
   if(!r)r=await uRpc('submit_listing',args);tkDone('정식 매물 등록');
-  (st.mine=st.mine||[]).push({id:r.id,tok:r.token,key:OF.key,p,d:new Date().toISOString().slice(0,10),s:'pending',push:psub?1:0,urg:urg&&!urgOff?1:0,sw:swp&&!swOff?1:0});save();toast(swOff?'접수됐어요. 갈아타기 내용은 저장되지 않아 상담 때 다시 여쭤볼게요':urgOff?'접수됐어요. 급매 표시는 준비 중이라 일반 매물로 접수됐어요':'등록 신청이 접수됐어요');renderDetail();ownMy(r.id)}
+  (st.mine=st.mine||[]).push({id:r.id,tok:r.token,key:OF.key,p,d:new Date().toISOString().slice(0,10),s:'pending',push:psub?1:0,urg:urg&&!urgOff?1:0,sw:swp&&!swOff?1:0});save();toast(extOff?'접수됐어요. 층수·입주일 같은 표시 정보는 저장되지 않아 상담 때 다시 여쭤볼게요':swOff?'접수됐어요. 갈아타기 내용은 저장되지 않아 상담 때 다시 여쭤볼게요':urgOff?'접수됐어요. 급매 표시는 준비 중이라 일반 매물로 접수됐어요':'등록 신청이 접수됐어요');renderDetail();ownMy(r.id)}
  catch(e){toast(e.message||'보내지 못했어요. 잠시 뒤 다시 눌러 주세요');btn.disabled=false;btn.textContent='등록 신청하기'}
  OF.busy=false}
 function ownImg(file,max,cb){const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(b=>cb(b),'image/jpeg',.82)};im.onerror=()=>{URL.revokeObjectURL(u);cb(null)};im.src=u}
@@ -2981,7 +3004,7 @@ async function admOpen(){if(!ADM){admBox(`<div class="osh"><b>관리자 로그�
  const head=r=>{const c=byId(r.complex_id),e=c&&c.t[r.size_key]?eg(r.complex_id,r.size_key):null;return`<b>${c?esc(c.name):esc(r.complex_id)} ${c&&c.t[r.size_key]?PL(r.complex_id,r.size_key):esc(r.size_key)}</b><div class="big num">${eok(+r.price)}</div>${e?`<small>적정 거래가 ${eok(e.rec)} · 적정 상한 ${eok(e.max)}</small>`:''}`};
  const pend=ADL.filter(r=>r.status==='pending'),live=ADL.filter(r=>r.status==='approved'&&Date.parse(r.expires_at)>now);
  const card=r=>{const p=pv(r),ph=Object.values(r.photos||{});return`<div class="adc" data-adid="${r.id}">${head(r)}
-  <table class="tr dsrt" style="margin-top:8px"><tr><td>동·호수</td><td>${esc(r.dong)}동 ${p.ho||''}호</td></tr><tr><td>소유자</td><td>${esc(p.owner_name||'')}</td></tr><tr><td>휴대폰</td><td><a href="tel:${esc(p.phone||'')}">${esc(p.phone||'')}</a></td></tr><tr><td>세안고</td><td>${r.lease_dep!=null?`O · 보증금 ${eok(+r.lease_dep)}${r.lease_rent?` / 월세 ${r.lease_rent}만원`:''}`:'X'}</td></tr><tr><td>수리·잔금</td><td>${esc(r.repair)} · ${esc(r.closing)}</td></tr><tr><td>갈아타기</td><td>${swTxt(p.swap,'sell')}</td></tr><tr><td>급매 신청</td><td>${r.urgent?'<span class="urgb">급매</span>소유자가 급매로 신청':'X'}</td></tr><tr><td>신청일</td><td>${dOf(r.created_at)}</td></tr></table>
+  <table class="tr dsrt" style="margin-top:8px"><tr><td>동·호수</td><td>${esc(r.dong)}동 ${p.ho||''}호</td></tr><tr><td>소유자</td><td>${esc(p.owner_name||'')}</td></tr><tr><td>휴대폰</td><td><a href="tel:${esc(p.phone||'')}">${esc(p.phone||'')}</a></td></tr><tr><td>세안고</td><td>${r.lease_dep!=null?`O · 보증금 ${eok(+r.lease_dep)}${r.lease_rent?` / 월세 ${r.lease_rent}만원`:''}`:'X'}</td></tr><tr><td>표시 정보</td><td>${exOK(r.extra)?`총 ${r.extra.tf}층 · ${esc(r.extra.dir)} · 방 ${r.extra.rm}/욕실 ${r.extra.bt} · ${esc(r.extra.mv)} · 관리비 ${r.extra.mf}만원`:'<b class="red">필수 항목이 비어 있어요</b>'} <button data-admex="${r.id}" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0;font:inherit">${exOK(r.extra)?'수정':'입력'}</button></td></tr><tr><td>수리·잔금</td><td>${esc(r.repair)} · ${esc(r.closing)}</td></tr><tr><td>갈아타기</td><td>${swTxt(p.swap,'sell')}</td></tr><tr><td>급매 신청</td><td>${r.urgent?'<span class="urgb">급매</span>소유자가 급매로 신청':'X'}</td></tr><tr><td>신청일</td><td>${dOf(r.created_at)}</td></tr></table>
   ${ph.length?`<div class="adph">${ph.map(x=>`<a href="${esc(sbPic(x))}" target="_blank" rel="noopener"><img src="${esc(sbPic(x))}" alt="" loading="lazy"></a>`).join('')}</div>`:'<p class="osn">매물 사진 없음</p>'}
   ${p.deed_path?`<img class="deed" data-deed="${esc(p.deed_path)}" alt="등기권리증">`:'<p class="osn">등기권리증 사진 없음</p>'}
   ${r.urgent?`<p class="osn" style="margin:10px 0 0">급매로 신청한 매물이에요. 가격을 보고 급매 표시를 붙일지 정해 주세요.</p><div class="adb"><button class="btn" data-admok="${r.id}" style="background:#dc2626;color:#fff">급매로 승인</button><button class="btn" data-admokn="${r.id}">급매 표시 없이 승인</button></div><div class="adb"><button class="btn ghost" data-admno="${r.id}">반려</button></div>`:`<div class="adb"><button class="btn" data-admok="${r.id}">승인</button><button class="btn ghost" data-admno="${r.id}">반려</button></div>`}
@@ -3025,7 +3048,7 @@ async function admOpen(){if(!ADM){admBox(`<div class="osh"><b>관리자 로그�
  cond:` ${cd.length?`<details style="margin-top:10px"><summary class="osn" style="cursor:pointer">처리한 문의 ${cd.length}건 (1년 뒤 자동 삭제)</summary>${cd.map(ccard).join('')}</details>`:''}`,
  pend:` <h4>확인할 신청 ${pend.length}건</h4>${pend.length?pend.map(card).join(''):'<p class="osn">기다리는 신청이 없어요.</p>'}`,
  bpend:` <h4>확인할 매수 등록 ${bpend.length}건</h4>${bpend.length?bpend.map(bcard).join(''):'<p class="osn">기다리는 매수 등록이 없어요.</p>'}`,
- live:` <h4>게시 중 ${live.length}건</h4>${live.length?live.map(r=>`<div class="adc">${head(r)}<p class="osn">${esc(r.dong)}동 ${pv(r).ho||''}호 · ${esc(pv(r).owner_name||'')} · ${dOf(r.expires_at)}까지</p><div class="adb"><button class="btn ghost" data-admwd="${r.id}">내리기</button></div></div>`).join(''):'<p class="osn">게시 중인 매물이 없어요.</p>'}`,
+ live:` <h4>게시 중 ${live.length}건</h4>${live.length?live.map(r=>`<div class="adc">${head(r)}<p class="osn">${esc(r.dong)}동 ${pv(r).ho||''}호 · ${esc(pv(r).owner_name||'')} · ${dOf(r.expires_at)}까지</p><div class="adb"><button class="btn ghost" data-admex="${r.id}">표시 정보 ${exOK(r.extra)?'수정':'<b class="red">입력 필요</b>'}</button><button class="btn ghost" data-admwd="${r.id}">내리기</button></div></div>`).join(''):'<p class="osn">게시 중인 매물이 없어요.</p>'}`,
  bl:` <h4>매수 대기 ${bl.length}건</h4>${bl.length?bl.map(r=>`<div class="adc">${bhead(r)}<p class="osn">${bwant(r)} · ${esc(r.move_in)} · ${esc(bpv(r).name||'')} ${telA(bpv(r).phone)} · ${dOf(r.expires_at)}까지</p><div class="adb"><button class="btn ghost" data-admbwd="${r.id}">내리기</button></div></div>`).join(''):'<p class="osn">대기 중인 매수 등록이 없어요.</p>'}`};
  ADPG={S,X:{cq,cd,nd,due,pend,bpend,pairs,live,bl}};
  const bx=admBox(ADMP()?admPage():`<div class="osh"><b>관리자</b><button data-ownc aria-label="닫기">✕</button></div>`+[S.acct,S.calc,S.push,S.bak,S.addbak,S.hist,S.stat,S.match,S.ask,S.pairs,S.con,S.cond,S.pend,S.bpend,S.live,S.bl].join('\n'));
@@ -3053,7 +3076,7 @@ async function admHist(reload){if(!ADM)return admOpen();
  <div class="ahf">${chip('s','all','전체',cnt('all'))}${chip('s','approved','승인',cnt('approved'))}${chip('s','rejected','반려',cnt('rejected'))}${chip('s','withdrawn','내림',cnt('withdrawn'))}${chip('s','expired','만료',cnt('expired'))}</div>
  ${L.length?L.map(row).join(''):'<p class="osn">해당하는 내역이 없어요.</p>'}
  <p class="osn" style="margin-top:12px">최근에 처리한 순서예요. 반려·내림·만료된 건은 개인정보 보유 기간에 따라 끝난 날부터 30일 뒤 자동으로 지워져 여기에서도 사라져요. ‘내림 · 관리자’ 구분은 오늘부터 내린 건에만 붙고, 그전에 관리자가 내린 건은 ‘내림 · 신청자’로 보여요.</p>`)}
-async function admDecide(id,ok,reason){const r=ADL.find(x=>x.id===id);if(!r)return;const p=Array.isArray(r.listing_private)?r.listing_private[0]||{}:r.listing_private||{};
+async function admDecide(id,ok,reason){const r=ADL.find(x=>x.id===id);if(!r)return;if(ok){const cx=byId(r.complex_id),miss=!exOK(r.extra)||!cx||exRows({x:r.extra,id:r.complex_id,k:r.size_key,p:+r.price,dong:r.dong},cx,r.floor).some(([,b])=>b===EXNO);if(miss){toast('공개 전에 표시 정보를 모두 채워 주세요 (층수·방향·방·욕실·입주일·관리비·사용승인일·주차대수)');admEx(id);return}}const p=Array.isArray(r.listing_private)?r.listing_private[0]||{}:r.listing_private||{};
  try{await admFresh();await sbRpc('admin_decide',{p_id:id,p_ok:ok,p_reason:reason||null},true);let del=true;if(p.deed_path){try{await admReq('DELETE','/storage/v1/object/deeds/'+p.deed_path)}catch(e){del=false}}
   toast((ok?'승인했어요':'반려했어요')+(del?'':' · 등기권리증 사진은 지우지 못했어요'));await sbLoad();admOpen()}catch(e){toast(e.message)}}
 /* 접수 관리: 진행 단계·메모·다음 연락일(scripts/supabase/15_crm.sql). 계약·종료 단계는 처리 완료로 함께 옮긴다 */
@@ -4003,6 +4026,12 @@ document.addEventListener('click',ev=>{if(!ADM||!ev.target.closest)return;const 
 /* 관리자: 전화·방문으로 받은 매도 접수를 정식 매물 신청으로 옮긴다. 옮긴 건은 ‘확인할 신청’에 들어가고, 거기서 승인해야 공개된다.
    공개 매물은 중개대상물 표시·광고에 해당하므로 중개사무소 표시 정보(명칭·소재지·등록번호·대표자·연락처)를 사이트에 넣은 뒤 true 로 바꾼다 */
 const OFFICE_READY=true;/* 2026-12-22 운영자 요청으로 엶. 옮긴 건은 ‘확인할 신청’에서 승인해야 공개된다 */
+function admEx(id){const r=ADL.find(x=>x.id===id);if(!r)return;const c=byId(r.complex_id);
+ sheetBox(`<div class="osh"><b>매물 표시 정보</b><button data-adm aria-label="돌아가기">✕</button></div><p class="osn" style="margin:0 0 8px"><b style="color:var(--ink)">${c?esc(c.name):esc(r.complex_id)} ${esc(r.dong)}동 ${r.floor}층</b> · 매물을 공개할 때 꼭 적어야 하는 항목이에요. 건축물대장·관리비 고지서로 확인한 값을 넣어 주세요.</p>
+ ${exFields('ax',r.extra)}<p class="osn" id="ax-e" style="min-height:1.2em"></p><button class="btn" data-admexgo="${r.id}" style="width:100%">저장</button>`)}
+async function admExGo(id){const x=exRead('ax'),m=$('ax-e');if(typeof x==='string'){m.innerHTML=`<span class="red">${x}</span>`;return}const b=document.querySelector('[data-admexgo]');b.disabled=true;
+ try{await admReq('PATCH','/rest/v1/listings?id=eq.'+id,{extra:x},'return=minimal');toast('표시 정보를 저장했어요');admOpen()}catch(e){b.disabled=false;m.innerHTML=`<span class="red">${/extra/.test(e&&e.message||'')?'Supabase에 scripts/supabase/18_listing_extra.sql을 먼저 실행해 주세요.':esc(e&&e.message||'저장하지 못했어요')}</span>`}}
+document.addEventListener('click',ev=>{if(!ADM||!ev.target.closest)return;let b;if(b=ev.target.closest('[data-admex]')){admEx(b.dataset.admex);return}if(b=ev.target.closest('[data-admexgo]'))admExGo(b.dataset.admexgo)});
 function admToL(cid){const c=ADC.find(x=>String(x.id)===String(cid));if(!c)return;const d=c.data||{},cx=byId(d['단지ID']),key=d['단지ID']+'|'+d['평형키'],fl=(String(d['동·층']||'').match(/(\d+)\s*층/)||[])[1]||'',dg=(String(d['동·층']||'').match(/(\d+)\s*동/)||[])[1]||'',
   sel=(id,o)=>`<select id="${id}">${o.map(v=>`<option>${v}</option>`).join('')}</select>`;
  sheetBox(`<div class="osh"><b>정식 매물 신청으로 옮기기</b><button data-adm aria-label="돌아가기">✕</button></div>
@@ -4012,19 +4041,20 @@ function admToL(cid){const c=ADC.find(x=>String(x.id)===String(cid));if(!c)retur
  <label class="ofl">소유자 이름<input id="tl-n" value="${esc(d['이름']||'')}"></label><label class="ofl">연락처<input id="tl-t" inputmode="tel" value="${esc(d['연락처']||'')}"></label>
  <label class="ofl">수리 상태${sel('tl-r',['기본','부분수리','올수리'])}</label><label class="ofl">잔금 시기${sel('tl-c',['3개월 이내','2개월 이내','6개월 이내'])}</label>
  <label class="ofl">세안고 보증금 (억)<input id="tl-ld" inputmode="decimal" placeholder="없으면 비움"></label><label class="ofl">월세 (만원)<input id="tl-lr" inputmode="numeric" placeholder="없으면 비움"></label></div>
+ <h4 style="margin:12px 0 4px">매물 표시 정보</h4>${exFields('tl')}
  <label class="ldag"><input type="checkbox" id="tl-g"> <span>등기부등본으로 소유자를 확인했고, 매물 공개에 대해 소유자의 동의를 받았어요</span></label>
  <p class="osn" id="tl-e" style="min-height:1.2em"></p><button class="btn" data-admtolgo="${esc(String(cid))}" style="width:100%">신청으로 옮기기</button>
  <p class="osn" style="margin-top:8px">사진은 옮긴 뒤에는 넣을 수 없어요. 사진이 필요하면 소유자가 ‘집 내놓기 › 정식 매물 등록’으로 직접 올려야 해요.</p>`)}
 async function admToLGo(cid){const c=ADC.find(x=>String(x.id)===String(cid));if(!c||!OFFICE_READY)return;const d=c.data||{},v=i=>($(i).value||'').trim(),m=$('tl-e'),bad=t=>{m.innerHTML=`<span class="red">${t}</span>`},int=i=>/^\d+$/.test(v(i))?+v(i):NaN,p=parseFloat(v('tl-p')),ld=parseFloat(v('tl-ld')),lr=parseInt(v('tl-lr'),10);
  if(!(p>0&&p<=300))return bad('매도 희망가를 억 단위로 넣어 주세요.');if(!v('tl-d'))return bad('동을 넣어 주세요.');if(!(int('tl-f')>=1))return bad('층을 숫자로 넣어 주세요.');if(!(int('tl-h')>=1))return bad('호수를 숫자로 넣어 주세요.');
- if(!v('tl-n'))return bad('소유자 이름을 넣어 주세요.');if(v('tl-t').replace(/\D/g,'').length<9)return bad('연락처를 확인해 주세요.');if(!$('tl-g').checked)return bad('소유자 확인과 공개 동의를 확인해 주세요.');
+ if(!v('tl-n'))return bad('소유자 이름을 넣어 주세요.');if(v('tl-t').replace(/\D/g,'').length<9)return bad('연락처를 확인해 주세요.');const ext=exRead('tl');if(typeof ext==='string')return bad(ext+'.');if(!$('tl-g').checked)return bad('소유자 확인과 공개 동의를 확인해 주세요.');
  const b=document.querySelector('[data-admtolgo]');b.disabled=true;b.textContent='옮기는 중…';let lid=null;
- try{const r=await admReq('POST','/rest/v1/listings',{complex_id:d['단지ID'],size_key:d['평형키'],price:p,dong:v('tl-d'),floor:int('tl-f'),lease_dep:ld>0?ld:null,lease_rent:ld>0&&lr>0?lr:null,repair:v('tl-r'),closing:v('tl-c'),status:'pending'},'return=representation');
+ try{const r=await admReq('POST','/rest/v1/listings',{complex_id:d['단지ID'],size_key:d['평형키'],price:p,dong:v('tl-d'),floor:int('tl-f'),lease_dep:ld>0?ld:null,lease_rent:ld>0&&lr>0?lr:null,repair:v('tl-r'),closing:v('tl-c'),extra:ext,status:'pending'},'return=representation');
   lid=(Array.isArray(r)?r[0]:r||{}).id;if(!lid)throw new Error('매물 번호를 받지 못했어요');
   try{await admReq('POST','/rest/v1/listing_private',{listing_id:lid,ho:int('tl-h'),owner_name:v('tl-n'),phone:v('tl-t')},'return=minimal')}catch(e){await admReq('DELETE','/rest/v1/listings?id=eq.'+lid).catch(()=>{});throw e}
   await admReq('PATCH','/rest/v1/consults?id=eq.'+c.id,{memo:((c.memo?c.memo+'\n':'')+`정식 매물 신청으로 옮김 (${new Date(Date.now()+9*36e5).toISOString().slice(0,10)})`).slice(0,2000)},'return=minimal').catch(()=>{});
   toast('‘확인할 신청’으로 옮겼어요. 내용을 확인하고 승인해 주세요');admOpen()}
- catch(e){b.disabled=false;b.textContent='신청으로 옮기기';bad(esc(e&&e.message||'옮기지 못했어요. 잠시 뒤 다시 눌러 주세요.'))}}
+ catch(e){b.disabled=false;b.textContent='신청으로 옮기기';bad(/extra/.test(e&&e.message||'')?'Supabase에 scripts/supabase/18_listing_extra.sql을 먼저 실행해 주세요.':esc(e&&e.message||'옮기지 못했어요. 잠시 뒤 다시 눌러 주세요.'))}}
 document.addEventListener('click',ev=>{if(!ADM||!ev.target.closest)return;let b;if(b=ev.target.closest('[data-admtol]')){admToL(b.dataset.admtol);return}if(b=ev.target.closest('[data-admtolgo]'))admToLGo(b.dataset.admtolgo)});
 /* 관리자: 방문 통계 화면 */
 const TKL={v:{main:'홈',home:'단지 목록',map:'지도',cmp:'비교',saved:'관심',info:'안내',budget:'예산',buy:'살 때 화면',sell:'팔 때 화면',swap:'갈아타기 화면','d:sum':'단지 · 요약','d:calc':'단지 · 산출 근거','d:loan':'단지 · 대출·갈아타기','d:trend':'단지 · 추이','d:trade':'단지 · 실거래'},
