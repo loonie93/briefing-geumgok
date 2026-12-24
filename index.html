@@ -377,6 +377,7 @@ body.det .bnav{display:none}
  <section class="view" id="v-buy"></section>
  <section class="view" id="v-sell"></section>
  <section class="view" id="v-swap"></section>
+ <footer class="bizf"><b>부리핑공인중개사사무소</b><br>대표 황효석 · 개설등록번호 제41135-2026-00091호<br>경기도 성남시 분당구 돌마로68, 705호 A122<br>이메일 <a href="mailto:spaceandco@naver.com">spaceandco@naver.com</a> · <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></footer>
 </div>
 <main class="pane" id="detail" aria-live="polite"></main>
 </div>
@@ -554,6 +555,7 @@ body.adm>.top,body.adm>.app,body.adm>#detail,body.adm>.bnav{display:none!importa
 .admt{display:flex;align-items:center;width:100%;text-align:left;border:0;border-radius:12px;padding:12px 14px;margin-top:8px;font:inherit;cursor:pointer;color:inherit}.admt span{flex:1;display:block}.admt b{display:block;font-size:15px}.admt small{display:block;font-size:12.5px;opacity:.85;margin-top:2px}.admt i{font-style:normal;font-size:20px}.admt.r{background:rgba(220,38,38,.1);color:#b91c1c}.admt.y{background:rgba(217,119,6,.13);color:#92400e}.admt.b{background:rgba(37,99,235,.1);color:#1d4ed8}
 .admg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.admg div{background:var(--panel);border-radius:10px;padding:9px 10px}.admg small{display:block;font-size:12px;color:var(--mute)}.admg.g2{grid-template-columns:repeat(2,1fr)}.admg.g2 b{font-size:22px}.admbar{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.admbar span{flex:1;min-width:0}.admbar i{flex:none;width:72px;height:6px;border-radius:3px;background:var(--panel);overflow:hidden}.admbar u{display:block;height:6px;background:#2563eb}.admbar b{flex:none;min-width:34px;text-align:right}.admf{border:1px solid var(--line);border-radius:10px;margin-top:6px;padding:0 12px}.admf summary{padding:11px 0;font-size:14px;font-weight:700;cursor:pointer}.admf[open]{padding-bottom:10px}.admg b{font-size:20px;font-weight:800}
 .admr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.admr em{flex:none;font-style:normal;font-size:12px;font-weight:700;border-radius:7px;padding:3px 7px}.admr em.s{background:rgba(47,111,237,.12);color:#1d4ed8}.admr em.b{background:rgba(15,159,122,.13);color:#0f7a5f}.admr em.w{background:rgba(124,58,237,.12);color:#6d28d9}.admr em.e{background:var(--panel);color:var(--mute)}.admr span{flex:1;min-width:0}.admr b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.admr small{display:block;font-size:12.5px;color:var(--mute)}.admr a{flex:none;font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:7px 12px;color:inherit;text-decoration:none}
+.bizf{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.7;color:var(--mute)}.bizf b{color:var(--ink);font-size:13px}.bizf a{color:inherit}
 .adc{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}.adc .big{font-size:22px;font-weight:800}.adc small{color:var(--mute)}.adc img.deed{display:block;width:100%;min-height:60px;border-radius:10px;margin-top:8px;background:var(--line)}.adb{display:flex;gap:8px;margin-top:10px}.adb .btn{flex:1}.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}.adph{display:flex;gap:6px;overflow-x:auto;margin-top:8px}.adph img{width:84px;height:84px;object-fit:cover;border-radius:8px;display:block}.ownb.my{background:var(--ambbg);color:var(--amb)}
 .osn{font-size:13.5px;color:var(--mute);line-height:1.55;margin:6px 0 0}.osn b{color:var(--ink)}
 .odemo{background:var(--ambbg);color:var(--amb);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;margin:10px 0 0;line-height:1.5}
@@ -757,7 +759,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798095233';
+const VER='1798096675';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -2015,7 +2017,11 @@ function cinfoHTML(c){const i=c.inf||{},R=c.L&&REG[c.L],rows=[],tel=t=>{t=String
  if(i.bc)rows.push(['건설사',esc(i.bc)]);
  if(rows.length<4)return '';
  return `<details class="cinfo" open><summary>단지 정보</summary><dl>${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="note">자료: 국토교통부 공동주택관리정보(K-apt), 건축물대장. 등록되지 않은 항목은 표시하지 않아요.</p></details>`}
-function renderDetail(){if(st.sec==='calc')st.sec='sum';
+/* 중개사무소 표시 정보: 목록 화면 아래에는 HTML로, 단지 화면 아래에는 그릴 때마다 붙인다 */
+const BIZF='<footer class="bizf"><b>부리핑공인중개사사무소</b><br>대표 황효석 · 개설등록번호 제41135-2026-00091호<br>경기도 성남시 분당구 돌마로68, 705호 A122<br>이메일 <a href="mailto:spaceandco@naver.com">spaceandco@naver.com</a> · <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></footer>';
+function bizFoot(){const d=$('detail');if(d&&d.children.length&&!d.querySelector('.bizf'))d.insertAdjacentHTML('beforeend',BIZF)}
+function renderDetail(){renderDetail0();bizFoot()}
+function renderDetail0(){if(st.sec==='calc')st.sec='sum';
  const el=$('detail');
  if(!st.det){el.innerHTML='<div class="placeholder"><div><b style="font-size:18px;color:var(--ink)">단지를 고르세요</b><br>목록에서 단지나 평형을 누르면<br>실거래로 계산한 적정 거래가를 보여 드립니다.</div></div>';return}
  const c=byId(st.det.id);if(!c){const rk=rkOf(st.det.id);if(rk&&!REG[rk]&&!RGF[rk]){el.innerHTML='<div class="placeholder"><div>단지 실거래를 불러오고 있어요…</div></div>';loadRg(rk).then(()=>{if(st.det)renderDetail()},()=>{if(st.det)renderDetail()});return}st.det=null;return renderDetail()}
