@@ -111,6 +111,7 @@ button{cursor:pointer}
 <style>
 .far .kpin{padding:0!important;width:22px;height:22px;justify-content:center;border-width:3px!important}.far .kpin span{display:none}.far .kpin i{width:10px!important;height:10px!important}
 .kmk{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:78px;padding:0;border:0;background:none;font-family:Pretendard,system-ui,sans-serif;cursor:pointer;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.kmk.dot{filter:none;pointer-events:none}.kmk.dot>*{visibility:hidden}.kmk.dot::after{content:'';position:absolute;left:50%;bottom:-2px;width:10px;height:10px;margin-left:-7px;border-radius:50%;background:#2563eb;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:auto}
 .kmk .h{display:flex;align-items:center;justify-content:center;gap:4px;color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px 8px 0 0;white-space:nowrap}.kmk .h small{font-size:11px;font-weight:600;opacity:.9;flex:none}.kmk .h em{font-style:normal;max-width:92px;overflow:hidden;text-overflow:ellipsis}
 .kmk .b{display:flex;flex-direction:column;gap:1px;background:#fff;color:#111;padding:5px 9px 6px;border-radius:0 0 8px 8px}
 .kmk .b>span{display:flex;align-items:baseline;gap:5px;white-space:nowrap}.kmk .b i{font-style:normal;font-size:11px;font-weight:600;opacity:.7}.kmk .b b{font-size:16px;font-weight:800;letter-spacing:-.02em}.kmk .b u{text-decoration:none;font-size:12px;font-weight:700;margin-left:1px}
@@ -740,7 +741,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798075002';
+const VER='1798076240';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -2019,7 +2020,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    t.push(`최근 1년 실거래 ${e.n}건으로 본 적정 구간은 <b>${eok(e.lo)}~${eok(e.hi)}</b>, 적정 거래가는 <b>${eok(e.rec)}</b>이에요.`);
    if(e.gx&&e.gx.raw!=null)t.push(`${esc(ixShort(e.gx.nm))} 아파트값은 최근 4주 <b>${pct(e.gx.raw,2)}</b> 움직였어요(한국부동산원 주간 지수).`);
    if(j0)t.push(j0.c==='g'||j0.c==='b'?`이 가격은 적정 거래가 이하라 <b>${j0.v}</b> 구간이에요.`:j0.c==='y'?`이 가격은 적정 상단 안쪽이라 <b>${eok(e.neg)}</b>부터 협상해 볼 만해요.`:`이 가격은 적정 구간을 넘어 <b>${j0.v}</b> 구간이에요. ${eok(e.maxb)} 아래로 내려오는지 지켜보세요.`);
-   return `<div class="bri"><div class="zh">부리핑 가격 브리핑</div><p>${t.join(' ')}</p><div class="brf"><span>분석 신뢰도</span><b>${e.conf} · 1년 거래 ${e.n}건</b></div></div>`})();
+   return `<div class="bri"><div class="zh">가격 부리핑</div><p>${t.join(' ')}</p><div class="brf"><span>분석 신뢰도</span><b>${e.conf} · 1년 거래 ${e.n}건</b></div></div>`})();
   const ex=x=>e.parts.find(p=>p[0]===x)?Math.round(W3[x]/e.sw*100)+'%':'제외';
   const s3t=e.s3n===2?` (${e.s3.map(r=>eok(r.p)).join(', ')})`:e.s3n===1?` (${e.s3[0].d.slice(2).replace(/-/g,'.')} ${eok(e.s3[0].p)})`:'';
   const why=`<details class="why"><summary>계산 근거 보기</summary>
@@ -3242,6 +3243,8 @@ let KM=null;
 function pickK(c){const R={g:0,b:1,y:2,n:3,r:4};let b=null;Object.keys(c.t).filter(k=>passK(c.id,k)).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(!e||!L.length)return;const j=judge(e,L[0],L[0].p),x={k,e,j,a:L[0].p,d:Math.abs(+k-84)};if(!b||R[j.c]<R[b.j.c]||(R[j.c]===R[b.j.c]&&x.d<b.d))b=x});return b}
 function bestJ(c){let best=null;const rank={g:0,b:1,y:2,n:3,r:4};Object.keys(c.t).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(!e||!L.length)return;const j=judge(e,L[0],L[0].p);if(!best||rank[j.c]<rank[best.c])best=j});return best}
 /* 지도 카드에 보여 줄 정보: p 최근 매매시세(최근 실거래·적정), c 시세 변동률(몇 달 전 대비), y 평단가(최근 실거래 3건 가운데 값 ÷ 공급 평) */
+/* 겹치지 않게 카드로 둘 것을 고른다(실거래 많은 순). it: {n,l,r,t,b} 화면 좌표. 돌려주는 값: 같은 순서의 true/false */
+function tidyPick(it,H){const used=[],keep=new Array(it.length).fill(false);it.map((x,i)=>i).sort((a,b)=>it[b].n-it[a].n).forEach(i=>{const x=it[i];if(x.l<118&&x.b>H-48)return;if(used.some(u=>!(x.r+3<u.l||x.l-3>u.r||x.b+3<u.t||x.t-3>u.b)))return;used.push(x);keep[i]=true});return keep}
 let MMAX=24;/* 변동률 비교 시점 막대의 가장 먼 달. 지역 파일이 5년치(index.json hist 60)면 60 */
 const HYR=()=>RGX&&RGX.hist>=60?5:3,YRS=()=>HYR()>=5?[1,2,3,5]:[1,2,3];
 const mmode=()=>['p','c','y','n'].includes(st.mm)?st.mm:'p',mmon=()=>st.mmm>=1&&st.mmm<=MMAX?Math.round(st.mmm):12,mAgo=m=>m%12===0?`${m/12}년 전`:m>12?`${Math.floor(m/12)}년 ${m%12}개월 전`:`${m}개월 전`,mBase=m=>{const d=new Date(+TODAY);d.setMonth(d.getMonth()-m);return `${String(d.getFullYear()).slice(2)}년 ${d.getMonth()+1}월`};
@@ -3320,12 +3323,12 @@ function initKakao(){
   {const lm=$('lmap'),dn=()=>{window.kmHold=Date.now()},up=e=>{if(e&&e.touches&&e.touches.length)return;if(!window.kmHold)return;window.kmHold=0;if(window.kmPend){const f=window.kmPend[0];window.kmPend=null;setTimeout(()=>{if(!window.kmHold)window.kmDraw(f)},150)}};
    lm.addEventListener('touchstart',dn,{capture:true,passive:true});lm.addEventListener('mousedown',dn,true);
    ['touchend','touchcancel','mouseup'].forEach(t=>window.addEventListener(t,up,{capture:true,passive:true}))}
-  window.kmDraw=(fit)=>{if(window.kmHold&&Date.now()-window.kmHold<15000){window.kmPend=[fit||(window.kmPend&&window.kmPend[0])];return}if(window.kmNoFit){if(FF().rn===window.kmNoFit){fit=false;if(REG[window.kmNoFit])window.kmNoFit=''}else window.kmNoFit=''}cl.clear();mmBtn();LPT=[];$('maprx').hidden=!MF();if(mmode()==='n'){window.kmN=0;if(window.kmZl)window.kmZl();const nt=$('mapcnt');if(nt)nt.textContent='지도만 보는 중이에요. 단지 카드는 오른쪽 아래 버튼에서 다시 켤 수 있어요';outChk();return}const ovs=[],pts=[],rn=MF(),rk=rn?RK():'';let miss=0,na=0;
+  window.kmDraw=(fit)=>{if(window.kmHold&&Date.now()-window.kmHold<15000){window.kmPend=[fit||(window.kmPend&&window.kmPend[0])];return}if(window.kmNoFit){if(FF().rn===window.kmNoFit){fit=false;if(REG[window.kmNoFit])window.kmNoFit=''}else window.kmNoFit=''}cl.clear();window.kmOvs=[];mmBtn();LPT=[];$('maprx').hidden=!MF();if(mmode()==='n'){window.kmN=0;if(window.kmZl)window.kmZl();const nt=$('mapcnt');if(nt)nt.textContent='지도만 보는 중이에요. 단지 카드는 오른쪽 아래 버튼에서 다시 켤 수 있어요';outChk();return}const ovs=[],pts=[],rn=MF(),rk=rn?RK():'';let miss=0,na=0;
    /* 서울·경기 지역: 미리 구해 둔 좌표(g)로 실거래 기반 적정가를 표시 */
    for(const c of (rk?REG[rk].list:autoList())){if(rk&&!inR(c))continue;const pk=pickR(c);if(!pk)continue;if(!c.g){miss++;continue}
     const ll=new kakao.maps.LatLng(c.g[0],c.g[1]);if(rk)pts.push(ll);else na++;
     const mc=mapCard(c,pk),el=document.createElement('button');el.type='button';el.className='kmk';el.setAttribute('aria-label',mc.aria);
-    el.innerHTML=mc.html;
+    el.innerHTML=mc.html;el._n=cW(c);
     /* 카드를 잡고도 지도를 끌 수 있게 clickable 을 쓰지 않는다(쓰면 카카오가 카드 위 끌기를 막는다). 끌다가 손을 뗀 것은 누른 것으로 치지 않는다 */
     el.addEventListener('pointerdown',e=>{el._p=[e.clientX,e.clientY]});
     el.onclick=e=>{if(el._p&&Math.hypot(e.clientX-el._p[0],e.clientY-el._p[1])>8)return;if(KM.getLevel()>=6){KM.setLevel(4,{anchor:ll,animate:true});return}go('#d-'+c.id+'-'+pk.k)};
@@ -3333,11 +3336,11 @@ function initKakao(){
    if(!rn)for(const c of D){const ll=POS[c.id];if(!ll||!inR(c))continue;
    const pk=pickR(c);if(!pk)continue;pts.push(ll);const VB='#2563eb',VC='#1d4ed8';
    const mc=mapCard(c,pk),el=document.createElement('button');el.type='button';el.className='kmk';el.setAttribute('aria-label',mc.aria);
-   el.innerHTML=mc.html;
+   el.innerHTML=mc.html;el._n=cW(c);
    el.addEventListener('pointerdown',e=>{el._p=[e.clientX,e.clientY]});
    el.onclick=e=>{if(el._p&&Math.hypot(e.clientX-el._p[0],e.clientY-el._p[1])>8)return;if(KM.getLevel()>=6){KM.setLevel(4,{anchor:ll,animate:true});return}go('#d-'+c.id+'-'+pk.k)};
    ovs.push(new kakao.maps.CustomOverlay({position:ll,content:el,yAnchor:1,zIndex:4}))}
-   cl.addMarkers(ovs);const nt=$('mapcnt');if(nt)nt.textContent=rn?(!rk?'지역 실거래를 불러오고 있어요…':ovs.length?`${REG[rk].name} · 단지 ${ovs.length}개`+(miss?` (위치를 찾지 못한 ${miss}개는 단지 탭에서 보세요)`:''):miss?'이 지역은 단지 위치 정보를 준비 중이에요. 단지 탭 목록에서 확인하세요.':'필터에 맞는 단지가 없어요'):mCount()?(ovs.length?`필터에 맞는 단지 ${ovs.length}개`:'필터에 맞는 단지가 없어요'):na?`카드는 최근 실거래가와 실거래로 계산한 적정 거래가예요`:KM.getLevel()>7?'지도를 확대하면 주변 단지의 실거래 기반 적정가가 보여요':'';
+   cl.addMarkers(ovs);window.kmOvs=ovs;requestAnimationFrame(()=>window.kmTidy&&window.kmTidy());const nt=$('mapcnt');if(nt)nt.textContent=rn?(!rk?'지역 실거래를 불러오고 있어요…':ovs.length?`${REG[rk].name} · 단지 ${ovs.length}개`+(miss?` (위치를 찾지 못한 ${miss}개는 단지 탭에서 보세요)`:''):miss?'이 지역은 단지 위치 정보를 준비 중이에요. 단지 탭 목록에서 확인하세요.':'필터에 맞는 단지가 없어요'):mCount()?(ovs.length?`필터에 맞는 단지 ${ovs.length}개`:'필터에 맞는 단지가 없어요'):na?`카드는 최근 실거래가와 실거래로 계산한 적정 거래가예요`:KM.getLevel()>7?'지도를 확대하면 주변 단지의 실거래 기반 적정가가 보여요':'';
    LPT=rk?pts:[];outChk();window.kmN=ovs.length;if(window.kmZl)window.kmZl();
    if(fit){if(!mCount()){KM.setLevel(5);KM.panTo(new kakao.maps.LatLng(37.3565,127.1105))}
     else if(pts.length===1){KM.setLevel(4);KM.panTo(pts[0])}
@@ -3346,6 +3349,13 @@ function initKakao(){
      let ct=pts[0],bd0=1e9;pts.forEach(q=>{const dd=Math.hypot(q.getLat()-my,(q.getLng()-mx)*.8);if(dd<bd0){bd0=dd;ct=q}});
      KM.setLevel(5);KM.setCenter(ct);const vb=KM.getBounds();if(pts.filter(q=>vb.contain(q)).length>30)KM.setLevel(4)}}};
   window.kmDraw();
+  /* 카드 정리: 화면 안에서 카드끼리 겹치면 실거래가 많은 단지만 카드로 두고 나머지는 점으로 줄인다. 확대하면 점이 다시 카드가 된다.
+     왼쪽 아래(축척·카카오 로고) 자리에는 카드를 두지 않는다. 6단계 이상(멀리 본 화면)은 원래 점·묶음으로 보이므로 건드리지 않는다 */
+  window.kmTidy=()=>{try{const os=window.kmOvs||[];if(!os.length)return;const node=KM.getNode(),W=node.clientWidth,H=node.clientHeight,pj=KM.getProjection(),bd=KM.getBounds();
+    if(KM.getLevel()>=6||!W||!H){os.forEach(o=>o.getContent().classList.remove('dot'));return}
+    const it=[];os.forEach(o=>{const el=o.getContent(),ll=o.getPosition();if(!bd.contain(ll)){el.classList.remove('dot');return}const p=pj.containerPointFromCoords(ll),w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;it.push({el,n:el._n||0,l:p.x-w/2,r:p.x+w/2,t:p.y-h,b:p.y})});
+    tidyPick(it,H).forEach((keep,i)=>it[i].el.classList.toggle('dot',!keep))}catch(e){}};
+  kakao.maps.event.addListener(KM,'idle',window.kmTidy);
   kakao.maps.event.addListener(KM,'idle',viewRg);kakao.maps.event.addListener(KM,'idle',outChk);window.kmView=viewRg;
   const at0=window.kmAt;window.kmAt=null;if(at0){KM.setLevel(at0.lv);KM.setCenter(new kakao.maps.LatLng(at0.la,at0.lo));setTimeout(()=>window.kmDraw(),0)}else if(MF())setTimeout(()=>window.kmDraw(true),0);
   /* 기본: 레벨 5(축척 250m), 서비스 지역 안에 있으면 내 위치 중심 */
