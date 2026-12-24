@@ -418,7 +418,7 @@ body.det .bnav{display:none}
 .wli{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:12px;padding:12px 14px;margin-top:8px;font:inherit;cursor:pointer}.wli b{display:block;font-size:15px}.wli small{display:block;margin-top:3px;font-size:13px;color:var(--mute)}
 .swgo2{background:linear-gradient(90deg,#2563eb,#10a37f)!important;color:#fff!important;border:0!important;border-radius:99px!important;font-weight:800;box-shadow:0 6px 16px rgba(37,99,235,.25)}
 .swbud{display:block;width:100%;margin-top:10px;min-height:44px;border:1.5px solid var(--selb);background:var(--selbg);color:var(--selb);border-radius:12px;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
-.bnm{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}/* 로그인·관리자 버튼이 함께 뜨면 자리가 모자라므로 로고 아래 문구를 접고 간격을 줄인다 */.top .row1:has(#usrbtn:not([hidden])) .bnm small,.top .row1:has(#admbtn:not([hidden])) .bnm small{display:none}.top .row1:has(#admbtn:not([hidden])) .gbtn{padding-left:10px;padding-right:10px}
+.bnm{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}/* 오른쪽 버튼들과 한 줄에 서면 자리가 모자라므로, 좁은 화면에서는 로고 아래 문구를 줄 밖으로 빼서 버튼 줄 아래에 한 줄로 보여 준다 */@media(max-width:899px){.top .row1:has(#usrbtn:not([hidden])){margin-bottom:19px}.top .row1:has(#usrbtn:not([hidden])) .brand{position:relative}.top .row1:has(#usrbtn:not([hidden])) .bnm small{position:absolute;left:0;top:calc(100% + 4px);white-space:nowrap;margin:0}}.top .row1:has(#admbtn:not([hidden])) .gbtn{padding-left:10px;padding-right:10px}
 .bnm small{font-size:10.5px;font-weight:600;color:var(--mute);letter-spacing:-.02em;margin-top:2px}
 .hh h1.hlead{margin:2px 0 4px;font-size:clamp(17px,5vw,20px);font-weight:700;line-height:1.45;letter-spacing:-.02em;color:var(--ink)}.hlead .hwb{color:light-dark(#0b8a69,#4fd1ad)}.hlead .hws{color:light-dark(#2563eb,#8fb4ff)}
 .hway{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 2px}.hway button{text-align:left;border:0;border-radius:16px;padding:13px 13px 12px;color:#fff;font:inherit;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.10);display:flex;flex-direction:column;justify-content:flex-start}.hway .hwb{background:#0f9f7a}.hway .hws{background:#2f6fed}.hway i{align-self:flex-start;font-style:normal;font-size:12px;font-weight:800;background:rgba(255,255,255,.22);border-radius:99px;padding:2px 9px}.hway b{font-size:clamp(12.5px,3.65vw,15.5px);line-height:1.3;margin-top:8px;white-space:nowrap;letter-spacing:-.03em}.hway span{font-size:clamp(9.5px,2.85vw,12px);opacity:.92;margin-top:5px;line-height:1.4;white-space:nowrap;letter-spacing:-.04em}
@@ -759,7 +759,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798101656';
+const VER='1798101902';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
