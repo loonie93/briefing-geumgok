@@ -759,7 +759,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798099874';
+const VER='1798101656';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -2930,7 +2930,7 @@ async function usrAct(act,btn){const v=i=>($(i)||{}).value||'',em=v('us-e').trim
 /* 로그인이 필요한 버튼: 로그인 전이면 로그인 창을 먼저 띄우고, 로그인 뒤 이어서 실행 */
 document.addEventListener('click',ev=>{if(SES()||!ev.target.closest)return;for(const a of GATE){const el=ev.target.closest(`[${a}]`);if(el){ev.preventDefault();ev.stopImmediatePropagation();intentSet({a,v:el.getAttribute(a)||'',h:location.hash});if(a==='data-ownfull'){/* 로그인하고 돌아와도 앞에서 넣은 값이 남게 */try{const q=i=>(($(i)||{}).value||'').trim();sessionStorage.setItem('bp-ofpre',JSON.stringify({key:el.getAttribute(a),'ld-p':q('ld-p')||(SRP.key===el.getAttribute(a)&&parseFloat(SRP.p)>0?String(SRP.p):''),'ld-n':q('ld-n'),'ld-t':q('ld-t')}))}catch(_){}}['fsheet','alsheet'].forEach(i=>{if($(i))$(i).hidden=true});usrSheet('login');return}}},true);
 /* ---------- 관리자: 로그인, 매물 승인·반려, 호가 수정 공유 ---------- */
-const admBtn=()=>{const b=$('admbtn');if(b)b.hidden=!ADM;if(typeof usrBtn==='function')usrBtn()};
+const admBtn=()=>{const b=$('admbtn');if(b)b.hidden=true;/* 관리 화면은 /admin/ 으로만 들어간다. 방문자 화면에는 관리자로 로그인해 있어도 버튼을 두지 않는다 */if(typeof usrBtn==='function')usrBtn()};
 const admSet=a=>{ADM=a;try{a?localStorage.setItem('bp-adm',JSON.stringify(a)):localStorage.removeItem('bp-adm')}catch(e){}admBtn()};
 const admTok=j=>({t:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in||3600)*1e3,e:(j.user&&j.user.email)||(ADM&&ADM.e)||''});
 const admPost=(q,b)=>fetch(SB+'/auth/v1/token?grant_type='+q,{method:'POST',headers:sbHd(false,'application/json'),body:JSON.stringify(b)}).then(sbJ);
