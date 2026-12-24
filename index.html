@@ -749,7 +749,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798091328';
+const VER='1798091404';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -2676,7 +2676,7 @@ function ownForm(key){const[id,k]=key.split('|'),c=byId(id);Object.assign(OF,{ke
  /* 앞 화면(간편 접수·매도 리포트)에서 넣은 값을 이어받는다: 희망가, 이름, 연락처, 층 */
  let sv={};try{sv=JSON.parse(sessionStorage.getItem('bp-ofpre')||'{}');sessionStorage.removeItem('bp-ofpre')}catch(_){}if(sv.key!==key)sv={};
  const gv=i=>(($(i)||{}).value||'').trim()||sv[i]||'',same=typeof SRP==='object'&&SRP&&SRP.key===key,R=same?srptCalc(key):null,e0=eg(id,k),
-  pre={p:gv('ld-p')||(same&&parseFloat(SRP.p)>0?String(SRP.p):'')||(R?String(+R.base.toFixed(2)):''),n:gv('ld-n'),t:gv('ld-t'),fl:same&&parseInt(SRP.fl)>=1?parseInt(SRP.fl):0},
+  mine=gv('ld-p')||(same&&parseFloat(SRP.p)>0?String(SRP.p):''),pre={p:mine||(R?String(+R.base.toFixed(2)):''),n:gv('ld-n'),t:gv('ld-t'),fl:same&&parseInt(SRP.fl)>=1?parseInt(SRP.fl):0},
   ref=R?`적정 거래가 ${eok(R.base)} (구간 ${eok(R.lo)} ~ ${eok(R.hi)}${pre.fl?`, ${pre.fl}층 기준`:''})`:e0?`적정 거래가 ${eok(e0.base)} (구간 ${eok(e0.lo)} ~ ${eok(e0.hi)})`:'';
  const seg=(f,vals)=>`<div class="oseg" data-ofs="${f}">${vals.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${OF[f]===v}">${t}</button>`).join('')}</div>`;
  const file=(attr,t,req)=>`<label class="oph"><input type="file" accept="image/*" ${attr} hidden><i></i>${req?'<em class="oreq">필수</em>':''}<span>${t}</span></label>`;
@@ -2684,7 +2684,7 @@ function ownForm(key){const[id,k]=key.split('|'),c=byId(id);Object.assign(OF,{ke
  <p class="osn" style="margin:0 0 6px;font-weight:700;color:var(--ink)">부리핑의 공인중개사가 직접 매칭된 매물을 중개합니다.</p>
  <p class="osn"><b>${esc(c.name)} ${PL(id,k)}</b><br>매도 희망 금액을 등록해주세요. 등기권리증으로 부리핑의 소유자 확인을 마친 뒤 이 평형의 “소유자 매물”로 등록돼요. 게시 기간은 승인 후 4주이고, 끝나기 5일 전부터 연장할 수 있어요.</p>
  <h4>매물 정보</h4>
- <div class="og2"><label class="ofl">매도 희망가 (억)<input id="of-p" inputmode="decimal" value="${esc(pre.p)}" placeholder="예: 12.5"></label><label class="ofl">휴대폰번호<input id="of-tel" inputmode="tel" autocomplete="tel" value="${esc(pre.t)}" placeholder="010-0000-0000"></label></div>${ref?`<p class="osn" style="margin:-2px 0 8px">${ref}${pre.p?' · 희망가는 앞에서 넣은 값이에요. 바꿔도 돼요.':''}</p>`:''}
+ <div class="og2"><label class="ofl">매도 희망가 (억)<input id="of-p" inputmode="decimal" value="${esc(pre.p)}" placeholder="예: 12.5"></label><label class="ofl">휴대폰번호<input id="of-tel" inputmode="tel" autocomplete="tel" value="${esc(pre.t)}" placeholder="010-0000-0000"></label></div>${ref?`<p class="osn" style="margin:-2px 0 8px">${ref}${mine?' · 희망가는 앞에서 넣은 값이에요. 바꿔도 돼요.':pre.p?' · 적정 거래가를 먼저 넣어 뒀어요. 바꿔도 돼요.':''}</p>`:''}
  <div class="og2"><label class="ofl">동<input id="of-dong" inputmode="numeric" placeholder="예: 103"></label><label class="ofl">호수<input id="of-ho" inputmode="numeric" placeholder="${pre.fl?`예: ${pre.fl}04 (${pre.fl}층)`:'예: 1204'}"></label></div>
  <div class="ofl">급매 (빨리 팔고 싶어요)${seg('urgent',[['x','아니에요'],['o','급매예요']])}<small style="display:block;margin-top:4px;color:var(--mute);font-weight:500">급매로 신청하면 부리핑이 가격을 확인한 뒤 매물에 빨간 “급매” 표시를 붙여요.</small></div>
  <div class="ofl">세안고 (세입자 있는 상태로 매도)${seg('lease',[['x','X 아니에요'],['o','O 세입자 있어요']])}</div>
