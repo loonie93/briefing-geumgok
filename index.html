@@ -757,7 +757,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798092256';
+const VER='1798092616';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -3469,7 +3469,8 @@ function go(h){if(location.hash===h)route();else location.hash=h}
 addEventListener('hashchange',()=>{['fsheet','alsheet','ownsheet'].forEach(i=>{const n=$(i);if(n&&!n.hidden)n.hidden=true})});
 function route(){
  const h=location.hash.slice(1);
- document.body.classList.toggle('adm',h==='admin');$('admv').hidden=h!=='admin';if(h==='admin'){document.body.classList.remove('det');$('admd').textContent=new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric'});admOpen();scrollTo(0,0);return}
+ document.body.classList.toggle('adm',h==='admin');$('admv').hidden=h!=='admin'; {const ml=document.querySelector('link[rel=manifest]'),am=h==='admin';/* 관리 화면에서 홈 화면에 추가하면 관리 화면으로 바로 열리게 */if(ml)ml.setAttribute('href',am?'admin/manifest.webmanifest':'manifest.webmanifest');let mt=document.querySelector('meta[name=apple-mobile-web-app-title]');if(am&&!mt){mt=document.createElement('meta');mt.name='apple-mobile-web-app-title';document.head.appendChild(mt)}if(mt)mt.content=am?'부리핑 관리':'부리핑';if(am){window.__ttl=window.__ttl||document.title;document.title='부리핑 관리'}else if(window.__ttl)document.title=window.__ttl}
+ if(h==='admin'){document.body.classList.remove('det');$('admd').textContent=new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric'});admOpen();scrollTo(0,0);return}
  const m=h.match(/^d-([a-z0-9]+)(?:-(\d+))?$/);
  if(m){st.det={id:m[1],k:m[2]||null};document.body.classList.add('det')}
  else{document.body.classList.remove('det');if(h==='budget'){st.budEdit=true;location.replace('#main');return}if(['main','home','map','cmp','saved','info','buy','sell','swap'].includes(h))st.view=h;else if(!h)st.view='main'}
