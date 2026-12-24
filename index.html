@@ -115,6 +115,7 @@ button{cursor:pointer}
 .kmk .h{display:flex;align-items:center;justify-content:center;gap:4px;color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px 8px 0 0;white-space:nowrap}.kmk .h small{font-size:11px;font-weight:600;opacity:.9;flex:none}.kmk .h em{font-style:normal;max-width:92px;overflow:hidden;text-overflow:ellipsis}
 .kmk .b{display:flex;flex-direction:column;gap:1px;background:#fff;color:#111;padding:5px 9px 6px;border-radius:0 0 8px 8px}
 .kmk .b>span{display:flex;align-items:baseline;gap:5px;white-space:nowrap}.kmk .b i{font-style:normal;font-size:11px;font-weight:600;opacity:.7}.kmk .b b{font-size:16px;font-weight:800;letter-spacing:-.02em}.kmk .b u{text-decoration:none;font-size:12px;font-weight:700;margin-left:1px}
+.kmk .b>.sx{color:#1d4ed8}.kmk .b>.sx b{font-size:13.5px}.kmk .b>.sx u{font-size:11px}.mid .kmk .b>span.sx{display:flex}.mid .kmk .b>.sx b{font-size:11.5px;font-weight:700}.mid .kmk .b>.sx u{font-size:10px}
 .kmk .nm{color:#fff;font-size:12px;font-weight:800;padding:4px 8px 1px;border-radius:8px 8px 0 0;text-align:center;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}.kmk .nm+.h{border-radius:0;font-size:11px;padding-top:1px}.far .kmk .nm{display:none}
 .kmk .c{display:none;color:#fff;font-size:13px;font-weight:800;padding:4px 9px;border-radius:99px;white-space:nowrap}
 .kmk .t{align-self:center;width:0;height:0;border:6px solid transparent;border-bottom:0;border-top:7px solid #fff;margin-top:-1px}
@@ -748,7 +749,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798079197';
+const VER='1798079646';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -3263,18 +3264,19 @@ function chgOf(e,m){const md=a=>{a=a.slice().sort((x,y)=>x-y);const n=a.length;r
  return now.length&&then.length?md(now)/md(then)-1:null}
 const mapNm=n=>short(n).replace(/마을/g,'').replace(/아파트$/,'').replace(/\((\d+단지)\)/g,'$1').replace(/[()]/g,' ').replace(/\s+/g,' ').trim();
 function mapCard(c,pk){const e=pk.e,mo=mmode(),py=PYk(c.id+'|'+pk.k),hd=`<span class="h" style="background:#2563eb"><em>${esc(mapNm(c.name))}</em><small>${Math.round(py)}평</small></span>`,tl='<span class="t" style="--tc:#2563eb"></span>',lt=lastT(e);
+ const sx=`<span class="sx"><i>적정</i><b>${eok(e.mid).replace('억','')}<u>억</u></b></span>`;/* 어떤 칩을 켜도 시세(적정 거래가) 한 줄은 늘 보인다 */
  if(mo==='c'){const g=chgOf(e,mmon()),tx=g==null?'-':pct(g,1),col=g==null?'#6b7280':g>0?'#dc2626':g<0?'#2563eb':'#111';
-  return{aria:`${c.name} ${PL(c.id,pk.k)} ${mAgo(mmon())} 대비 ${g==null?'비교할 거래 없음':tx}`,html:`${hd}<span class="b"><span style="color:${col}"><b>${tx}</b></span></span><span class="c" style="background:${g==null?'#6b7280':g>=0?'#dc2626':'#2563eb'}">${tx}</span>${tl}`}}
- const card=(lab,big,unit,col,chip,aria,hc)=>({aria:`${c.name} ${PL(c.id,pk.k)} ${aria}`,html:`${hc?hd.replace('#2563eb',hc):hd}<span class="b"><span style="color:${col}">${lab?`<i>${lab}</i>`:''}<b>${big}${unit?`<u>${unit}</u>`:''}</b></span></span><span class="c" style="background:${hc||'#2563eb'}">${chip}</span>${hc?tl.replace('#2563eb',hc):tl}`});
- if(mo==='b'){if(!st.cashSet)return card('적정',eok(e.mid).replace('억',''),'억','#1d4ed8',eok(e.mid),`적정 ${eok(e.mid)}`);const cap=CAP(),ok=e.mid<=cap+1e-9,gap=e.mid-cap;
-  return ok?card('가능',eok(e.mid).replace('억',''),'억','#0f7a5f',eok(e.mid),`적정 ${eok(e.mid)}, 내 예산으로 살 수 있음`,'#0f9f7a'):card('부족',(gap>=10?gap.toFixed(0):gap.toFixed(1)),'억','#6b7280','+'+gap.toFixed(1)+'억',`적정 ${eok(e.mid)}, 예산보다 ${eok(gap)} 높음`,'#8b929a')}
+  return{aria:`${c.name} ${PL(c.id,pk.k)} ${mAgo(mmon())} 대비 ${g==null?'비교할 거래 없음':tx}, 적정 ${eok(e.mid)}`,html:`${hd}<span class="b">${sx}<span style="color:${col}"><b>${tx}</b></span></span><span class="c" style="background:${g==null?'#6b7280':g>=0?'#dc2626':'#2563eb'}">${tx}</span>${tl}`}}
+ const card=(lab,big,unit,col,chip,aria,hc,nosx)=>({aria:`${c.name} ${PL(c.id,pk.k)} ${aria}${nosx?'':`, 적정 ${eok(e.mid)}`}`,html:`${hc?hd.replace('#2563eb',hc):hd}<span class="b">${nosx?'':sx}<span style="color:${col}">${lab?`<i>${lab}</i>`:''}<b>${big}${unit?`<u>${unit}</u>`:''}</b></span></span><span class="c" style="background:${hc||'#2563eb'}">${chip}</span>${hc?tl.replace('#2563eb',hc):tl}`});
+ if(mo==='b'){if(!st.cashSet)return card('적정',eok(e.mid).replace('억',''),'억','#1d4ed8',eok(e.mid),`적정 ${eok(e.mid)}`,'',1);const cap=CAP(),ok=e.mid<=cap+1e-9,gap=e.mid-cap;
+  return ok?card('가능',eok(e.mid).replace('억',''),'억','#0f7a5f',eok(e.mid),`적정 ${eok(e.mid)}, 내 예산으로 살 수 있음`,'#0f9f7a',1):card('부족',(gap>=10?gap.toFixed(0):gap.toFixed(1)),'억','#6b7280','+'+gap.toFixed(1)+'억',`적정 ${eok(e.mid)}, 예산보다 ${eok(gap)} 높음`,'#8b929a')}
  if(mo==='v')return card('1년',e.n,'건',e.n?'#1d4ed8':'#6b7280',e.n+'건',`최근 1년 거래 ${e.n}건`,e.n>=10?'#2563eb':e.n?'#5b8def':'#8b929a');
  if(mo==='h'){const r=e.raw.find(r=>!r.dr&&r.age<=92&&r.p>=e.max-.001);if(!r)return null;return card('신고가',eok(r.p).replace('억',''),'억','#dc2626',eok(r.p),`최근 3개월 안에 최고가 ${eok(r.p)} 거래`,'#dc2626')}
  if(mo==='m'){const g=e.max>0?e.mid/e.max-1:null,tx=g==null?'-':pct(g,1);return card('최고가',tx,'',g==null?'#6b7280':g>=0?'#dc2626':'#2563eb',tx,g==null?'최고가 자료 없음':`적정 거래가가 최고가 ${eok(e.max)}의 ${tx}`)}
  if(mo==='s')return card('',c.hh?Number(c.hh).toLocaleString():'-',c.hh?'세대':'',c.hh?'#1d4ed8':'#6b7280',c.hh?c.hh+'세대':'-',c.hh?`${c.hh}세대`:'세대수 확인 중',c.hh>=1000?'#2563eb':c.hh?'#5b8def':'#8b929a');
  if(mo==='t'){const [f,i]=schKey(c),j=TRN[f],v=j&&j.c&&j.c[i]&&j.c[i][0];if(j===undefined&&!TRNP[f])TRNP[f]=fetch('data/transit/'+f+'.json?v='+VER).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{TRN[f]=d||null;clearTimeout(window.kmTrT);window.kmTrT=setTimeout(()=>{if(mmode()==='t'&&window.kmDraw)window.kmDraw()},150)});
   return v?card(v[0]+'역',v[2]>=1000?(v[2]/1000).toFixed(1):v[2],v[2]>=1000?'km':'m','#1d4ed8',v[2]>=1000?(v[2]/1000).toFixed(1)+'km':v[2]+'m',`가장 가까운 지하철역 ${v[0]}역 ${v[2]}m`,v[2]<=500?'#0f9f7a':v[2]<=1000?'#2563eb':'#8b929a'):card('',j===undefined?'…':'-','','#6b7280','-',j===undefined?'지하철역 자료를 불러오는 중':'2km 안에 지하철역 없음','#8b929a')}
- if(mo==='y'){const v=(tp3(e)||lt).p/py*1e4;return{aria:`${c.name} ${PL(c.id,pk.k)} 최근 실거래 3건 기준 평당 ${man(v)}원`,html:`${hd}<span class="b"><span><i>평당</i><b>${Math.round(v).toLocaleString()}<u>만</u></b></span></span><span class="c" style="background:#2563eb">${man(v)}</span>${tl}`}}
+ if(mo==='y'){const v=(tp3(e)||lt).p/py*1e4;return{aria:`${c.name} ${PL(c.id,pk.k)} 최근 실거래 3건 기준 평당 ${man(v)}원, 적정 ${eok(e.mid)}`,html:`${hd}<span class="b">${sx}<span><i>평당</i><b>${Math.round(v).toLocaleString()}<u>만</u></b></span></span><span class="c" style="background:#2563eb">${man(v)}</span>${tl}`}}
  return{aria:`${c.name} ${PL(c.id,pk.k)} 최근 실거래 ${eok(lt.p)} 적정 ${eok(e.mid)}`,html:`${hd}<span class="b"><span><i>최근</i><b>${eok(lt.p).replace('억','')}<u>억</u></b></span><span style="color:#1d4ed8"><i>적정</i><b>${eok(e.mid).replace('억','')}<u>억</u></b></span></span><span class="c" style="background:#2563eb">${eok(e.mid)}</span>${tl}`}}
 const mmBtn=()=>mmPanel();let MMX=0,MMI=0;/* MMX: 더보기 펼침, MMI: 설명 펼침 */
 const MMD={p:'가장 최근 실거래가와 적정 거래가예요. 다른 칩이 꺼져 있으면 시세가 나와요.',b:'내 예산(보유 현금 + 가능한 대출)으로 살 수 있는 단지는 초록, 모자라는 단지는 회색에 모자라는 금액을 보여 줘요.',c:'최근 실거래 가운데 값을 고른 시점 앞뒤의 실거래와 비교해요. 거래가 없으면 ‘-’로 나와요.',v:'최근 1년 동안 그 평형이 거래된 건수예요(직거래 제외). 많을수록 사고팔기 쉬워요.',h:'최근 3개월 안에 그 평형의 최고가를 새로 쓴 단지만 보여 줘요.',m:'적정 거래가가 그 평형 최고가보다 얼마나 낮은지(높은지) 보여 줘요.',y:'최근 1년 안의 최근 실거래 3건 가운데 값을 공급면적(평)으로 나눈 값이에요.',s:'단지 전체 세대수예요. 자료를 채우는 중이라 일부 단지는 ‘-’로 나와요.',t:'단지 중심에서 가장 가까운 지하철역까지의 직선거리예요. 2km 안에 역이 없으면 ‘-’로 나와요.',n:'단지 카드를 숨기고 지도만 보여 줘요.'};
