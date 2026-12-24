@@ -377,7 +377,7 @@ body.det .bnav{display:none}
  <section class="view" id="v-buy"></section>
  <section class="view" id="v-sell"></section>
  <section class="view" id="v-swap"></section>
- <footer class="bizf"><b>부리핑공인중개사사무소</b><br>대표 황효석 · 개설등록번호 제41135-2026-00091호<br>경기도 성남시 분당구 돌마로68, 705호 A122<br>이메일 <a href="mailto:spaceandco@naver.com">spaceandco@naver.com</a> · <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></footer>
+ <footer class="bizf"><b>부리핑공인중개사사무소</b><br>대표 황효석 · 개설등록번호 제41135-2026-00091호<br>경기도 성남시 분당구 돌마로68, 705호 A122<br>전화 <a href="tel:01073558862">010-7355-8862</a> · 이메일 <a href="mailto:spaceandco@naver.com">spaceandco@naver.com</a> · <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></footer>
 </div>
 <main class="pane" id="detail" aria-live="polite"></main>
 </div>
@@ -759,7 +759,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798096675';
+const VER='1798097479';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -2018,7 +2018,7 @@ function cinfoHTML(c){const i=c.inf||{},R=c.L&&REG[c.L],rows=[],tel=t=>{t=String
  if(rows.length<4)return '';
  return `<details class="cinfo" open><summary>단지 정보</summary><dl>${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="note">자료: 국토교통부 공동주택관리정보(K-apt), 건축물대장. 등록되지 않은 항목은 표시하지 않아요.</p></details>`}
 /* 중개사무소 표시 정보: 목록 화면 아래에는 HTML로, 단지 화면 아래에는 그릴 때마다 붙인다 */
-const BIZF='<footer class="bizf"><b>부리핑공인중개사사무소</b><br>대표 황효석 · 개설등록번호 제41135-2026-00091호<br>경기도 성남시 분당구 돌마로68, 705호 A122<br>이메일 <a href="mailto:spaceandco@naver.com">spaceandco@naver.com</a> · <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></footer>';
+const BIZF='<footer class="bizf"><b>부리핑공인중개사사무소</b><br>대표 황효석 · 개설등록번호 제41135-2026-00091호<br>경기도 성남시 분당구 돌마로68, 705호 A122<br>전화 <a href="tel:01073558862">010-7355-8862</a> · 이메일 <a href="mailto:spaceandco@naver.com">spaceandco@naver.com</a> · <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></footer>';
 function bizFoot(){const d=$('detail');if(d&&d.children.length&&!d.querySelector('.bizf'))d.insertAdjacentHTML('beforeend',BIZF)}
 function renderDetail(){renderDetail0();bizFoot()}
 function renderDetail0(){if(st.sec==='calc')st.sec='sum';
