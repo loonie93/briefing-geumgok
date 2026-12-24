@@ -245,6 +245,13 @@ def months(n, today):
     return out
 
 
+def akey(a):
+    """전용면적 → 파일에 쓰는 글자. 소수 넷째 자리까지 그대로 남긴다.
+    예전에는 format(a, 'g')(유효숫자 6자리)로 써서 134.5325 가 '134.532' 로 줄었고, 다음 갱신 때 새로 받은 134.5325 와
+    같은 글자가 되어 예전 거래를 덮어썼다(100㎡ 이상·소수 넷째 자리 평형의 지난 거래가 사라지던 원인)."""
+    return ('%.4f' % a).rstrip('0').rstrip('.')
+
+
 def tkey(r):
     return (r['u'], r['j'], r['n'], r['a'], r['d'], r['f'], r['p'])
 
@@ -295,7 +302,7 @@ def build_region(rows):
         c = {'i': cid, 's': seq, 'n': last['n'], 'u': last['u'], 'j': last['j'],
              'r': next((r['r'] for r in sorted(rs, key=lambda r: r['d'], reverse=True) if r['r']), ''),
              'y': next((r['y'] for r in sorted(rs, key=lambda r: r['d'], reverse=True) if r['y']), None),
-             't': {format(a, 'g'): [[int(d[2:4] + d[5:7] + d[8:10]), f, p] + ([b, 1] if x else [b] if b else [])
+             't': {akey(a): [[int(d[2:4] + d[5:7] + d[8:10]), f, p] + ([b, 1] if x else [b] if b else [])
                                     for d, f, p, b, x in sorted(ts, reverse=True)] for a, ts in sorted(t.items())}}
         out.append(c)
     out.sort(key=lambda c: (c['u'], c['n'], c['i']))
