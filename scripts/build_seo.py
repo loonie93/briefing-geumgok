@@ -84,7 +84,8 @@ def page(title, desc, path, body, ld=None):
 <link rel="stylesheet" href="/apt/a.css">{'<script type="application/ld+json">'+json.dumps(ld,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+'</script>' if ld else ''}
 </head><body><div class="w"><header><a href="/">부리핑</a><a class="b" href="/">앱 열기</a></header>
 {body}
-<p class="note">부리핑의 적정 거래가는 국토교통부 실거래가를 바탕으로 한 참고용 추정치이며, 투자 권유나 감정평가가 아닙니다. 실제 거래 전에는 현장과 등기, 대출 조건을 직접 확인하세요.</p></div></body></html>"""
+<p class="note">부리핑의 적정 거래가는 국토교통부 실거래가를 바탕으로 한 참고용 추정치이며, 투자 권유나 감정평가가 아닙니다. 실제 거래 전에는 현장과 등기, 대출 조건을 직접 확인하세요.</p>
+<p class="note" style="margin-top:14px;padding-top:12px;border-top:1px solid #e6e8e6"><b style="color:#111412">부리핑공인중개사사무소</b><br>대표 황효석 · 개설등록번호 제41135-2026-00091호<br>경기도 성남시 분당구 돌마로68, 705호 A122<br>전화 <a href="tel:01073558862" style="color:inherit">010-7355-8862</a> · 이메일 <a href="mailto:spaceandco@naver.com" style="color:inherit">spaceandco@naver.com</a> · <a href="/privacy.html" style="color:inherit">개인정보처리방침</a></p></div></body></html>"""
 
 def build():
     d = load(); L = d['list']; y, m, dd = d['today']; asof = f'{y}년 {m}월 {dd}일'; iso = f'{y:04d}-{m:02d}-{dd:02d}'
