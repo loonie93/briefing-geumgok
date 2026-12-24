@@ -759,7 +759,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798102388';
+const VER='1798102877';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -1865,7 +1865,7 @@ function swGo(){const P=SWP;if(!P)return;const[id,k]=P.key.split('|'),c=byId(id)
  <div class="ldc swpl"><div><small>팔 집</small><b class="num">${eok(P.sell)}</b><small>순자기자본 ${eok(P.net)}</small></div><i>→</i><div><small>살 집</small><b>${esc(c?short(c.name):'')} ${py}평</b><small class="num">${eok(P.price)} · 소요자금 ${eok(P.need)}</small></div></div>
  <div class="swv ${P.bad?'red':'grn'}">${P.want>0?`조달 필요 금액 ${eok(P.want)} · `:''}${esc(P.v)}</div>
  <label class="ofl">팔 집 단지·평형<input id="sg-a" placeholder="예: 청솔마을 동아 32평"></label>
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">이름<input id="sg-n" autocomplete="name"></label><label class="ofl">연락처<input id="sg-t" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${dfHTML('sg',D&&D.sp?D.sp.f:0)}<label class="ofl">이름<input id="sg-n" autocomplete="name"></label><label class="ofl">연락처<input id="sg-t" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
  <label class="ldag"><input type="checkbox" id="sg-g"> <span>개인정보 수집·이용에 동의해요 (이름·연락처·갈아타기 계산 내용, 상담 목적, 1년 보관) <a href="privacy.html" target="_blank" rel="noopener">자세히</a></span></label>
  <p class="osn" id="sg-m" style="min-height:1.2em"></p>
  <button class="btn" data-swsend style="width:100%">맡기기</button>
@@ -1873,12 +1873,12 @@ function swGo(){const P=SWP;if(!P)return;const[id,k]=P.key.split('|'),c=byId(id)
 async function swSend(){const P=SWP;if(!P)return;const[id,k]=P.key.split('|'),c=byId(id),py=Math.round(PYk(P.key)),m=$('sg-m'),v=i=>($(i).value||'').trim(),bad=t=>{m.innerHTML=`<span class="red">${t}</span>`};
  if(!v('sg-a'))return bad('팔 집 단지와 평형을 적어 주세요.');if(!v('sg-n'))return bad('이름을 넣어 주세요.');if(v('sg-t').replace(/\D/g,'').length<9)return bad('연락처를 확인해 주세요.');if(!$('sg-g').checked)return bad('개인정보 수집·이용에 동의해 주세요.');
  const b=document.querySelector('[data-swsend]');b.disabled=true;b.textContent='보내는 중…';
- const data={'상담 종류':'갈아타기 상담','접수 경로':'갈아타기 계산기','이름':v('sg-n'),'연락처':v('sg-t'),'매도 단지(평형)':v('sg-a'),'매도 예상 금액':eok(P.sell),'기존 대출':eok(P.debt),'양도소득세':man(P.tax)+'원','매도 후 순자기자본':eok(P.net),
+ const data={'상담 종류':'갈아타기 상담','접수 경로':'갈아타기 계산기','이름':v('sg-n'),'연락처':v('sg-t'),'매도 단지(평형)':v('sg-a'),...(dfRead('sg')?{'동·층':dfRead('sg')}:{}),'매도 예상 금액':eok(P.sell),'기존 대출':eok(P.debt),'양도소득세':man(P.tax)+'원','매도 후 순자기자본':eok(P.net),
   '매수희망 단지(평형)':`${c?c.name:id} ${py}평`,'매수 예정 금액':eok(P.price),'매수 소요자금':eok(P.need),'조달 필요 금액':eok(P.want),'대출 한도(원리금균등)':eok(P.loan),'계산 결과':P.v,'계산 조건':`연소득 ${man(P.inc)}원 · 금리 ${P.rate}% · ${P.yrs}년`};
  try{await subC(data);tkDone(data['상담 종류']||'상담');
   sheetBox(`<div class="osh"><b>접수됐어요</b><button data-ownc aria-label="닫기">✕</button></div>
   <p class="osn" style="margin:0 0 8px">갈아타기 계획을 받았어요. 남겨 주신 번호로 부리핑 공인중개사가 연락드릴게요.</p>
-  <ol class="ldst"><li><b>전화 확인</b> 팔 집·살 집 조건을 여쭤봐요</li><li><b>매도·매수 접수</b> 팔 집은 매도로, 살 집은 매수로 나눠 진행해요</li><li><b>일정 맞추기</b> 매도 잔금과 매수 잔금 날짜를 함께 조율해요</li></ol>
+  <ol class="ldst"><li><b>전화 확인</b> 팔 집·살 집 조건을 여쭤봐요</li><li><b>매도·매수 접수</b> 팔 집은 매도로, 살 집은 매수로 나눠 진행해요</li><li><b>일정 맞추기</b> 매도 잔금과 매수 잔금 날짜를 함께 조율해요</li></ol>${/동/.test(data['동·층']||'')?'':DFTIP}
   <button class="btn" data-ownc style="width:100%;margin-top:6px">확인</button>`)}
  catch(err){b.disabled=false;b.textContent='맡기기';bad(err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했어요. 잠시 후 다시 시도해 주세요.')}}
 document.addEventListener('click',ev=>{if(!ev.target.closest)return;if(ev.target.closest('[data-swgo]')){swGo();return}if(ev.target.closest('[data-swsend]'))swSend()});
@@ -2658,13 +2658,18 @@ document.addEventListener('input',ev=>{const t=ev.target;if(!t.dataset||!t.datas
    부리핑이 전화로 확인한 뒤 정식 등록(소유 확인·사진)으로 넘긴다 */
 let LEADK=null;
 let LEADX='';/* 갈아타기 화면의 ‘먼저 내놓기’로 들어온 접수에 붙일 메모 */
+/* 매도 접수의 동·층: 매물을 공개할 때 동은 꼭 적어야 하므로 접수 때부터 물어본다. 필수는 아니고, 비어 있으면 관리 화면에 '동 확인 필요'로 뜬다 */
+const dfHTML=(px,fl)=>`<label class="ofl">동 (선택)<input id="${px}-dg" inputmode="numeric" maxlength="8" placeholder="예: 302"></label><label class="ofl">층 (선택)<input id="${px}-fl" inputmode="numeric" maxlength="4" value="${fl>0?+fl:''}" placeholder="예: 12"></label>`;
+const dfRead=px=>{const g=(($(px+'-dg')||{}).value||'').trim().replace(/\s*동$/,''),f=(($(px+'-fl')||{}).value||'').trim().replace(/\s*층$/,'');return[g?g+'동':'',f?f+'층':''].filter(Boolean).join(' ')};
+const DFTIP='<p class="osn" style="margin:8px 0 0">동·층을 아직 안 적으셨다면 통화 때 알려 주세요. 동·층에 따라 더 정확한 매도가를 안내해 드려요.</p>';
 function leadForm(key,pre){LEADK=key;const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Math.round(PYk(key));
  sheetBox(`<div class="osh"><b>매도 간편 접수</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 6px;font-weight:700;color:var(--ink)">30초면 끝나요. 사진이나 서류는 나중에 받아요.</p>
  <div class="ldc"><b>${esc(c?c.name:'')} ${py}평</b><small>전용 ${AR[key]||k}㎡${e?` · 적정 거래가 ${eok(e.base)}`:''}</small></div>
  <label class="ofl">희망 매도가 (억)<input id="ld-p" inputmode="decimal" value="${pre>0?pre:''}" placeholder="${e?`예: ${(Math.round(e.base*10)/10)}`:'예: 12.5'}"></label>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">이름<input id="ld-n" autocomplete="name"></label><label class="ofl">연락처<input id="ld-t" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">동·층 (선택)<input id="ld-d" placeholder="예: 302동 12층"></label><label class="ofl">매도 희망 시기<select id="ld-w"><option>정하지 않음</option><option>바로</option><option>3개월 안</option><option>6개월 안</option><option>1년 안</option></select></label></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${dfHTML('ld')}</div>
+ <div><label class="ofl">매도 희망 시기<select id="ld-w"><option>정하지 않음</option><option>바로</option><option>3개월 안</option><option>6개월 안</option><option>1년 안</option></select></label></div>
  <label class="ldag"><input type="checkbox" id="ld-a"> <span>개인정보 수집·이용에 동의해요 (이름·연락처·매도 희망 내용, 상담 목적, 1년 보관) <a href="privacy.html" target="_blank" rel="noopener">자세히</a></span></label>
  <p class="osn" id="ld-m" style="min-height:1.2em"></p>
  <button class="btn" data-leadsend style="width:100%">접수하기</button>
@@ -2675,8 +2680,8 @@ async function leadSend(){const key=LEADK;if(!key)return;const[id,k]=key.split('
  if(!v('ld-n'))return bad('이름을 넣어 주세요.');if(v('ld-t').replace(/\D/g,'').length<9)return bad('연락처를 확인해 주세요.');if(!$('ld-a').checked)return bad('개인정보 수집·이용에 동의해 주세요.');
  const b=document.querySelector('[data-leadsend]');b.disabled=true;b.textContent='보내는 중…';
  const data={'상담 종류':'간편 매도 접수','이름':v('ld-n'),'연락처':v('ld-t'),'매도 단지(평형)':`${c?c.name:id} ${py}평`,'매도 희망가':eok(p),'희망가(억)':String(p),'매도 희망 시기':v('ld-w'),'단지ID':id,'평형키':k};
- if(v('ld-d'))data['동·층']=v('ld-d');if(LEADX){data['갈아타기']=LEADX;LEADX=''}if(e)data['접수 시점 적정 거래가']=`${eok(e.base)} (구간 ${eok(e.lo)}~${eok(e.hi)})`;
- try{await subC(data);tkDone(data['상담 종류']||'상담');LST[key]=(LST[key]||0)+1;leadDone(key,p)}   /* 로그인 없이도 접수된다 */
+ const df=dfRead('ld');if(df)data['동·층']=df;if(LEADX){data['갈아타기']=LEADX;LEADX=''}if(e)data['접수 시점 적정 거래가']=`${eok(e.base)} (구간 ${eok(e.lo)}~${eok(e.hi)})`;
+ try{await subC(data);tkDone(data['상담 종류']||'상담');LST[key]=(LST[key]||0)+1;window.__ldNoDong=!/동/.test(df);leadDone(key,p)}   /* 로그인 없이도 접수된다 */
  catch(err){b.disabled=false;b.textContent='접수하기';bad(err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했어요. 잠시 후 다시 시도해 주세요.')}}
 /* 접수 직후: 희망가가 적정 구간의 어디쯤인지, 최근 거래, 매수 대기를 바로 보여 준다 */
 function leadDone(key,p){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Math.round(PYk(key));let pos='';
@@ -2688,7 +2693,7 @@ function leadDone(key,p){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Mat
    <table class="tr" style="margin-top:14px"><tr><td>적정 거래가</td><td class="num"><b>${eok(e.base)}</b></td></tr><tr><td>최근 3개월 같은 평형 거래</td><td class="num">${t3.length?`<b>${t3.length}건</b> · 가운데 값 ${eok(md)}`:'없음'}</td></tr>${buyN(key)?`<tr><td>이 평형 매수 대기</td><td class="num">${buyN(key)?`<b>${buyN(key)}명</b>`:''}</td></tr>`:''}</table></div>`}
  sheetBox(`<div class="osh"><b>접수됐어요</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 8px"><b>${esc(c?c.name:'')} ${py}평</b> 매도 간편 접수를 받았어요. 남겨 주신 번호로 부리핑 공인중개사가 연락드릴게요.</p>${pos}
- <ol class="ldst"><li><b>전화 확인</b> 희망 조건을 여쭤봐요</li><li><b>소유 확인·사진</b> 상담하면서 받아요</li><li><b>매물 공개</b> 확인이 끝나면 부리핑에 올라가요</li></ol>
+ <ol class="ldst"><li><b>전화 확인</b> 희망 조건을 여쭤봐요</li><li><b>소유 확인·사진</b> 상담하면서 받아요</li><li><b>매물 공개</b> 확인이 끝나면 부리핑에 올라가요</li></ol>${window.__ldNoDong?DFTIP:''}
  <button class="btn" data-ownc style="width:100%;margin-top:6px">확인</button>
  <p class="osn" style="text-align:center;margin-top:8px"><button type="button" data-ownfull="${esc(key)}" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:6px 0;font:inherit">사진·소유 확인을 지금 바로 하기 ›</button></p>`);
  if(st.det)renderDetail()}
@@ -2709,7 +2714,7 @@ function ownForm(key){const[id,k]=key.split('|'),c=byId(id);Object.assign(OF,{ke
  /* 앞 화면(간편 접수·매도 리포트)에서 넣은 값을 이어받는다: 희망가, 이름, 연락처, 층 */
  let sv={};try{sv=JSON.parse(sessionStorage.getItem('bp-ofpre')||'{}');sessionStorage.removeItem('bp-ofpre')}catch(_){}if(sv.key!==key)sv={};
  const gv=i=>(($(i)||{}).value||'').trim()||sv[i]||'',same=typeof SRP==='object'&&SRP&&SRP.key===key,R=same?srptCalc(key):null,e0=eg(id,k),
-  mine=gv('ld-p')||(same&&parseFloat(SRP.p)>0?String(SRP.p):''),pre={p:mine||(R?String(+R.base.toFixed(2)):''),n:gv('ld-n'),t:gv('ld-t'),fl:same&&parseInt(SRP.fl)>=1?parseInt(SRP.fl):0},
+  mine=gv('ld-p')||(same&&parseFloat(SRP.p)>0?String(SRP.p):''),pre={p:mine||(R?String(+R.base.toFixed(2)):''),n:gv('ld-n'),t:gv('ld-t'),dg:gv('ld-dg'),fl:same&&parseInt(SRP.fl)>=1?parseInt(SRP.fl):0},
   ref=R?`적정 거래가 ${eok(R.base)} (구간 ${eok(R.lo)} ~ ${eok(R.hi)}${pre.fl?`, ${pre.fl}층 기준`:''})`:e0?`적정 거래가 ${eok(e0.base)} (구간 ${eok(e0.lo)} ~ ${eok(e0.hi)})`:'';
  const seg=(f,vals)=>`<div class="oseg" data-ofs="${f}">${vals.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${OF[f]===v}">${t}</button>`).join('')}</div>`;
  const file=(attr,t,req)=>`<label class="oph"><input type="file" accept="image/*" ${attr} hidden><i></i>${req?'<em class="oreq">필수</em>':''}<span>${t}</span></label>`;
@@ -2718,7 +2723,7 @@ function ownForm(key){const[id,k]=key.split('|'),c=byId(id);Object.assign(OF,{ke
  <p class="osn"><b>${esc(c.name)} ${PL(id,k)}</b><br>매도 희망 금액을 등록해주세요. 등기권리증으로 부리핑의 소유자 확인을 마친 뒤 이 평형의 “소유자 매물”로 등록돼요. 게시 기간은 승인 후 4주이고, 끝나기 5일 전부터 연장할 수 있어요.</p>
  <h4>매물 정보</h4>
  <div class="og2"><label class="ofl">매도 희망가 (억)<input id="of-p" inputmode="decimal" value="${esc(pre.p)}" placeholder="예: 12.5"></label><label class="ofl">휴대폰번호<input id="of-tel" inputmode="tel" autocomplete="tel" value="${esc(pre.t)}" placeholder="010-0000-0000"></label></div>${ref?`<p class="osn" style="margin:-2px 0 8px">${ref}${mine?' · 희망가는 앞에서 넣은 값이에요. 바꿔도 돼요.':pre.p?' · 적정 거래가를 먼저 넣어 뒀어요. 바꿔도 돼요.':''}</p>`:''}
- <div class="og2"><label class="ofl">동<input id="of-dong" inputmode="numeric" placeholder="예: 103"></label><label class="ofl">호수<input id="of-ho" inputmode="numeric" placeholder="${pre.fl?`예: ${pre.fl}04 (${pre.fl}층)`:'예: 1204'}"></label></div>
+ <div class="og2"><label class="ofl">동<input id="of-dong" inputmode="numeric" value="${esc(pre.dg||'')}" placeholder="예: 103"></label><label class="ofl">호수<input id="of-ho" inputmode="numeric" placeholder="${pre.fl?`예: ${pre.fl}04 (${pre.fl}층)`:'예: 1204'}"></label></div>
  <div class="ofl">급매 (빨리 팔고 싶어요)${seg('urgent',[['x','아니에요'],['o','급매예요']])}<small style="display:block;margin-top:4px;color:var(--mute);font-weight:500">급매로 신청하면 부리핑이 가격을 확인한 뒤 매물에 빨간 “급매” 표시를 붙여요.</small></div>
  <div class="ofl">세안고 (세입자 있는 상태로 매도)${seg('lease',[['x','X 아니에요'],['o','O 세입자 있어요']])}</div>
  <div class="og2" id="of-lease" hidden><label class="ofl">보증금 (억)<input id="of-dep" inputmode="decimal" placeholder="예: 5"></label><label class="ofl">월세 (만원)<input id="of-rent" inputmode="numeric" placeholder="없으면 0"></label></div>
@@ -2928,7 +2933,7 @@ async function usrAct(act,btn){const v=i=>($(i)||{}).value||'',em=v('us-e').trim
   if(act==='delgo'){busy(true);await uRpc('delete_my_account',{});usrSet(null);admSet(null);st.mine=[];st.buys=[];st.alSrv=0;save();$('ownsheet').hidden=true;toast('탈퇴했어요. 이용해 주셔서 감사합니다');renderAll();return}
  }catch(e){busy(false);toast(authMsg(e))}}
 /* 로그인이 필요한 버튼: 로그인 전이면 로그인 창을 먼저 띄우고, 로그인 뒤 이어서 실행 */
-document.addEventListener('click',ev=>{if(SES()||!ev.target.closest)return;for(const a of GATE){const el=ev.target.closest(`[${a}]`);if(el){ev.preventDefault();ev.stopImmediatePropagation();intentSet({a,v:el.getAttribute(a)||'',h:location.hash});if(a==='data-ownfull'){/* 로그인하고 돌아와도 앞에서 넣은 값이 남게 */try{const q=i=>(($(i)||{}).value||'').trim();sessionStorage.setItem('bp-ofpre',JSON.stringify({key:el.getAttribute(a),'ld-p':q('ld-p')||(SRP.key===el.getAttribute(a)&&parseFloat(SRP.p)>0?String(SRP.p):''),'ld-n':q('ld-n'),'ld-t':q('ld-t')}))}catch(_){}}['fsheet','alsheet'].forEach(i=>{if($(i))$(i).hidden=true});usrSheet('login');return}}},true);
+document.addEventListener('click',ev=>{if(SES()||!ev.target.closest)return;for(const a of GATE){const el=ev.target.closest(`[${a}]`);if(el){ev.preventDefault();ev.stopImmediatePropagation();intentSet({a,v:el.getAttribute(a)||'',h:location.hash});if(a==='data-ownfull'){/* 로그인하고 돌아와도 앞에서 넣은 값이 남게 */try{const q=i=>(($(i)||{}).value||'').trim();sessionStorage.setItem('bp-ofpre',JSON.stringify({key:el.getAttribute(a),'ld-p':q('ld-p')||(SRP.key===el.getAttribute(a)&&parseFloat(SRP.p)>0?String(SRP.p):''),'ld-n':q('ld-n'),'ld-t':q('ld-t'),'ld-dg':q('ld-dg')}))}catch(_){}}['fsheet','alsheet'].forEach(i=>{if($(i))$(i).hidden=true});usrSheet('login');return}}},true);
 /* ---------- 관리자: 로그인, 매물 승인·반려, 호가 수정 공유 ---------- */
 const admBtn=()=>{const b=$('admbtn');if(b)b.hidden=true;/* 관리 화면은 /admin/ 으로만 들어간다. 방문자 화면에는 관리자로 로그인해 있어도 버튼을 두지 않는다 */if(typeof usrBtn==='function')usrBtn()};
 const admSet=a=>{ADM=a;try{a?localStorage.setItem('bp-adm',JSON.stringify(a)):localStorage.removeItem('bp-adm')}catch(e){}admBtn()};
@@ -3028,7 +3033,7 @@ async function admOpen(){if(!ADM){admBox(`<div class="osh"><b>관리자 로그�
  const cq=ADC.filter(c=>!c.done_at),cd=ADC.filter(c=>c.done_at);
  const tdy=new Date(Date.now()+9*36e5).toISOString().slice(0,10),due=c=>!c.done_at&&c.next_at&&c.next_at<=tdy,
   ccard=c=>{const d=c.data||{},tel=String(d['연락처']||''),sg=c.stage||'new',late=due(c)?Math.round((Date.parse(tdy)-Date.parse(c.next_at))/864e5):-1;
-  return`<div class="adc"${late>=0?' style="border-color:var(--red,#dc2626)"':''}><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><span><b>${esc(d['이름']||'')}</b> <a href="tel:${esc(tel)}">${esc(tel)}</a></span><small class="mts">${esc(d['상담 종류']||'')}</small></div>
+  return`<div class="adc"${late>=0?' style="border-color:var(--red,#dc2626)"':''}><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><span><b>${esc(d['이름']||'')}</b> <a href="tel:${esc(tel)}">${esc(tel)}</a></span><small class="mts">${esc(d['상담 종류']||'')}</small></div>${!c.done_at&&/매도|갈아타기/.test(d['상담 종류']||'')&&!/\d\s*동/.test(d['동·층']||'')?'<small><b class="red">동 확인 필요</b> · 매물 공개 전에 동을 받아 주세요</small><br>':''}
   <small>${dOf(c.created_at)} 접수${c.done_at?` · ${dOf(c.done_at)} 처리`:''}${late>=0?` · <b class="red">${late?late+'일 지남':'오늘 연락'}</b>`:''}${d['접수 경로']?`<br>경로: ${esc(d['접수 경로'])}`:''}</small>
   <div style="display:flex;gap:6px;margin-top:8px;align-items:center"><select data-admcst="${c.id}" aria-label="진행 단계" style="flex:1;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;padding:0 8px">${CST.map(([k,l])=>`<option value="${k}"${k===sg?' selected':''}>${l}</option>`).join('')}</select><label style="flex:1;display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)">다음 연락<input type="date" data-admcnx="${c.id}" value="${esc(c.next_at||'')}" style="flex:1;min-width:0;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;padding:0 6px"></label></div>
   <textarea data-admcmm="${c.id}" rows="2" placeholder="메모 (통화 내용, 조건, 다음에 할 일)" style="width:100%;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-size:14px;padding:8px">${esc(c.memo||'')}</textarea>
@@ -3861,7 +3866,7 @@ document.addEventListener('click',ev=>{const g=a=>ev.target.closest&&ev.target.c
  if(g('data-spnone')){(st.sp=st.sp||{}).b='x';save();renderSP();return}
  if(b=g('data-spbud')){st.cash=+b.dataset.spbud;st.cashSet=true;st.budgetOnly=true;st.vf=null;st.mode='c';save();updChip();go('#home');window.scrollTo(0,0);renderAll();toast(`손에 쥐는 돈 ${eok(st.cash)} 기준, 대출 포함 ${eok(CAP())} 이하 단지예요`);return}
  if(g('data-splist')){const sp=st.sp||{};if(!sp.s)return;const sv=+(st.swc||{}).sell||0,bc=sp.b&&sp.b!=='x'&&byId(sp.b.split('|')[0]);TKS='sp-list';
-  LEADX='갈아타기 계획 중 · 살 집: '+(bc?`${bc.name} ${Math.round(PYk(sp.b))}평`:'아직 못 정함');leadForm(sp.s,sv>0?sv:0);if(sp.f>0&&$('ld-d'))$('ld-d').value=(+sp.f)+'층';return}
+  LEADX='갈아타기 계획 중 · 살 집: '+(bc?`${bc.name} ${Math.round(PYk(sp.b))}평`:'아직 못 정함');leadForm(sp.s,sv>0?sv:0);if(sp.f>0&&$('ld-fl'))$('ld-fl').value=+sp.f;return}
  if(g('data-spask')){spGo();return}
  if(g('data-spsend')){spSend();return}});
 /* 갈아타기 화면에서 고른 팔 집·살 집·자금 계산을 그대로 실어 접수한다. 이름·연락처만 더 받는다 */
@@ -3873,7 +3878,7 @@ function spGo(){const D=spData();if(!D){toast('팔 집을 먼저 고르면 계�
  <p class="osn" style="margin:0 0 6px;font-weight:700;color:var(--ink)">계산한 내용을 그대로 보내요. 다시 입력할 필요 없어요.</p>
  <div class="ldc swpl"><div><small>팔 집</small><b>${esc(D.sell)}</b><small class="num">${eok(o.w.sell)} · 손에 쥐는 돈 ${eok(o.net)}</small></div><i>→</i><div><small>살 집</small><b>${esc(D.buy||'아직 안 고름')}</b><small class="num">${o.key?`${eok(o.price)} · 소요자금 ${eok(o.need)}`:'상담하며 함께 찾아요'}</small></div></div>
  <div class="swv ${(o.key?SWP.bad:o.net<=0)?'red':'grn'}">${o.key&&o.want>0?`조달 필요 금액 ${eok(o.want)} · `:''}${esc(D.v)}</div>
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">이름<input id="sg-n" autocomplete="name"></label><label class="ofl">연락처<input id="sg-t" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${dfHTML('sg',D&&D.sp?D.sp.f:0)}<label class="ofl">이름<input id="sg-n" autocomplete="name"></label><label class="ofl">연락처<input id="sg-t" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
  <label class="ldag"><input type="checkbox" id="sg-g"> <span>개인정보 수집·이용에 동의해요 (이름·연락처·갈아타기 계산 내용, 상담 목적, 1년 보관) <a href="privacy.html" target="_blank" rel="noopener">자세히</a></span></label>
  <p class="osn" id="sg-m" style="min-height:1.2em"></p>
  <button class="btn" data-spsend style="width:100%">맡기기</button>
@@ -3881,12 +3886,12 @@ function spGo(){const D=spData();if(!D){toast('팔 집을 먼저 고르면 계�
 async function spSend(){const D=spData();if(!D)return;const o=D.o,m=$('sg-m'),v=i=>($(i).value||'').trim(),bad=t=>{m.innerHTML=`<span class="red">${t}</span>`};
  if(!v('sg-n'))return bad('이름을 넣어 주세요.');if(v('sg-t').replace(/\D/g,'').length<9)return bad('연락처를 확인해 주세요.');if(!$('sg-g').checked)return bad('개인정보 수집·이용에 동의해 주세요.');
  const b=document.querySelector('[data-spsend]');b.disabled=true;b.textContent='보내는 중…';const d={...DSR0,...(st.dsr||{})};
- const data={'상담 종류':'갈아타기 상담','접수 경로':'갈아타기 화면','이름':v('sg-n'),'연락처':v('sg-t'),'매도 단지(평형)':D.sell,'매도 예상 금액':eok(o.w.sell),'기존 대출':eok(o.w.debt),'양도소득세':man(o.w.tax)+'원','매도 후 순자기자본':eok(o.net),
+ const data={'상담 종류':'갈아타기 상담','접수 경로':'갈아타기 화면','이름':v('sg-n'),'연락처':v('sg-t'),'매도 단지(평형)':D.sell,...(dfRead('sg')?{'동·층':dfRead('sg')}:{}),'매도 예상 금액':eok(o.w.sell),'기존 대출':eok(o.w.debt),'양도소득세':man(o.w.tax)+'원','매도 후 순자기자본':eok(o.net),
   '매수희망 단지(평형)':D.buy||'미입력',...(o.key?{'매수 예정 금액':eok(o.price),'매수 소요자금':eok(o.need),'조달 필요 금액':eok(o.want),'대출 한도(원리금균등)':eok(o.r.loan)}:{'매수 가능 금액(추정)':eok(o.cap)}),'계산 결과':D.v,'계산 조건':`연소득 ${man(d.inc)}원 · 금리 ${d.rate}% · ${d.yrs}년`};
  try{await subC(data);tkDone('갈아타기 상담');
   sheetBox(`<div class="osh"><b>접수됐어요</b><button data-ownc aria-label="닫기">✕</button></div>
   <p class="osn" style="margin:0 0 8px">갈아타기 계획을 받았어요. 남겨 주신 번호로 부리핑 공인중개사가 연락드릴게요.</p>
-  <ol class="ldst"><li><b>전화 확인</b> 팔 집·살 집 조건을 여쭤봐요</li><li><b>매도·매수 접수</b> 팔 집은 매도로, 살 집은 매수로 나눠 진행해요</li><li><b>일정 맞추기</b> 매도 잔금과 매수 잔금 날짜를 함께 조율해요</li></ol>
+  <ol class="ldst"><li><b>전화 확인</b> 팔 집·살 집 조건을 여쭤봐요</li><li><b>매도·매수 접수</b> 팔 집은 매도로, 살 집은 매수로 나눠 진행해요</li><li><b>일정 맞추기</b> 매도 잔금과 매수 잔금 날짜를 함께 조율해요</li></ol>${/동/.test(data['동·층']||'')?'':DFTIP}
   <button class="btn" data-ownc style="width:100%;margin-top:6px">확인</button>`)}
  catch(err){b.disabled=false;b.textContent='맡기기';bad(err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했어요. 잠시 후 다시 시도해 주세요.')}}
 /* 살 때·팔 때 화면의 ‘맡기기’: 단지를 고르지 않아도 되는 30초 간편 접수. 자세한 상담 폼은 아래 보조 링크로만 연다 */
@@ -3897,6 +3902,7 @@ function quickLead(side){const sell=side==='s',sp=st.sp||{},own=sell&&[sp.s,...(
  <p class="osn" style="margin:0 0 6px;font-weight:700;color:var(--ink)">30초면 끝나요. ${sell?'사진이나 서류는 나중에 받아요.':'조건에 맞는 매물이 나오면 먼저 연락드려요.'}</p>
  <label class="ofl">${sell?'우리 집 단지·평형':'원하는 지역·단지'}<input id="ql-a" placeholder="${sell?'예: 청솔마을한라3단지 24평':'예: 분당 금곡동, 한라3단지 24평'}"></label>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">${sell?'희망 매도가':'예산'} (억)<input id="ql-p" inputmode="decimal" value="${pv}" placeholder="${sell?'예: 17':'예: 9'}"></label><label class="ofl">${sell?'매도':'입주'} 희망 시기<select id="ql-w"><option>정하지 않음</option><option>바로</option><option>3개월 안</option><option>6개월 안</option><option>1년 안</option></select></label>
+ ${sell?dfHTML('ql'):''}
  <label class="ofl">이름<input id="ql-n" autocomplete="name"></label><label class="ofl">연락처<input id="ql-t" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
  <label class="ldag"><input type="checkbox" id="ql-g"> <span>개인정보 수집·이용에 동의해요 (이름·연락처·${sell?'매도':'매수'} 희망 내용, 상담 목적, 1년 보관) <a href="privacy.html" target="_blank" rel="noopener">자세히</a></span></label>
  <p class="osn" id="ql-m" style="min-height:1.2em"></p>
@@ -3906,10 +3912,10 @@ async function quickSend(side){const sell=side==='s',v=i=>($(i).value||'').trim(
  if(!v('ql-n'))return bad('이름을 넣어 주세요.');if(v('ql-t').replace(/\D/g,'').length<9)return bad('연락처를 확인해 주세요.');if(!$('ql-g').checked)return bad('개인정보 수집·이용에 동의해 주세요.');
  const b=document.querySelector('[data-qlsend]');b.disabled=true;b.textContent='보내는 중…';
  const data={'상담 종류':sell?'간편 매도 접수':'간편 매수 접수','이름':v('ql-n'),'연락처':v('ql-t')};if(v('ql-a'))data[sell?'매도 단지(평형)':'매수희망 단지(평형)']=v('ql-a');
- if(p>0){data[sell?'매도 희망가':'매수 희망가']=eok(p);data['희망가(억)']=String(p)}data[sell?'매도 희망 시기':'입주 희망 시기']=v('ql-w');
+ if(p>0){data[sell?'매도 희망가':'매수 희망가']=eok(p);data['희망가(억)']=String(p)}data[sell?'매도 희망 시기':'입주 희망 시기']=v('ql-w');const qdf=sell?dfRead('ql'):'';if(qdf)data['동·층']=qdf;
  try{await subC(data);tkDone(data['상담 종류']);
   sheetBox(`<div class="osh"><b>접수됐어요</b><button data-ownc aria-label="닫기">✕</button></div><p class="osn" style="margin:0 0 8px">남겨 주신 번호로 부리핑 공인중개사가 연락드릴게요.</p>
-  <ol class="ldst"><li><b>전화 확인</b> ${sell?'집 상태와 희망 조건을 여쭤봐요':'원하는 조건을 자세히 여쭤봐요'}</li><li><b>${sell?'매도 전략':'매물 안내'}</b> ${sell?'적정 거래가 기준으로 내놓을 가격을 함께 정해요':'조건에 맞는 매물을 찾아 알려 드려요'}</li><li><b>집 보기·계약</b> 일정 조율부터 계약까지 함께해요</li></ol>
+  <ol class="ldst"><li><b>전화 확인</b> ${sell?'집 상태와 희망 조건을 여쭤봐요':'원하는 조건을 자세히 여쭤봐요'}</li><li><b>${sell?'매도 전략':'매물 안내'}</b> ${sell?'적정 거래가 기준으로 내놓을 가격을 함께 정해요':'조건에 맞는 매물을 찾아 알려 드려요'}</li><li><b>집 보기·계약</b> 일정 조율부터 계약까지 함께해요</li></ol>${sell&&!/동/.test(qdf)?DFTIP:''}
   <button class="btn" data-ownc style="width:100%;margin-top:6px">확인</button>`)}
  catch(err){b.disabled=false;b.textContent='접수하기';bad(err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했어요. 잠시 후 다시 시도해 주세요.')}}
 document.addEventListener('click',ev=>{const g=a=>ev.target.closest&&ev.target.closest('['+a+']');let b;
