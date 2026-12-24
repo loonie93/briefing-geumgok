@@ -203,6 +203,7 @@ body.det .bnav{display:none}
 .sp .wsgo{background:linear-gradient(90deg,#2563eb,#10a37f)}
 .splist{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;border:0;border-radius:12px;padding:13px 14px;background:#2f6fed;color:#fff;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}.splist small{font-weight:600;font-size:12.5px;opacity:.92;white-space:nowrap}
 .hswp{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;border:0;border-radius:14px;padding:14px 16px;background:linear-gradient(90deg,#2563eb,#10a37f);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.10)}.hswp b{font-size:15.5px;white-space:nowrap}
+/* 주간 지수를 읽기 전의 값이 잠깐 보였다가 바뀌는 깜빡임 방지 */.wk0 .num{visibility:hidden}
 .view{display:none}.view.on{display:block}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:7px 14px;min-height:38px;font-size:14px;font-weight:600}
@@ -739,7 +740,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798068132';
+const VER='1798075002';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -2038,7 +2039,7 @@ function renderDetail(){if(st.sec==='calc')st.sec='sum';
    <div class="sum sumk">${rowsS.slice(0,1).map(([a,b,c2])=>`<div class="srow"><span class="lab">${a}</span><span class="val">${b}</span><span class="sub">${c2}</span></div>`).join('')}</div>
    ${bri}
    <div class="fig" id="bandw"><svg id="band" role="img" aria-label="적정 구간, 실거래, 매수 포기 구간 금액 비교"></svg></div>
-   <div class="cc" style="margin-top:14px"><div class="ct">적정 거래가 주간 추이</div><div id="fhc" class="fhc"></div><div class="fig" style="height:170px"><svg id="fh" role="img" aria-label="최근 12주 적정 거래가 변화"></svg></div><p>매주 토요일 기준으로, 그 시점까지의 실거래로 다시 계산한 값이에요.</p></div>
+   <div class="cc" style="margin-top:14px"><div class="ct">적정 거래가 주간 추이</div><div id="fhc" class="fhc"></div><div class="fig" style="height:170px"><svg id="fh" role="img" aria-label="최근 12주 적정 거래가 변화"></svg></div><p>자료는 매주 월요일에 갱신해요. 그래프의 각 점은 그 주 토요일까지의 실거래로 다시 계산한 값이에요.</p></div>
    ${drHTML(c,k)}
    ${cinfoHTML(c)}
    ${schHTML(c)}
@@ -2571,7 +2572,7 @@ function buyLeadDone(key,p){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=
   pos=`<div class="ldr"><div class="ldrt">희망가 <b class="num">${eok(p)}</b>은 ${d}</div>
    <div class="ldbar"><i style="left:${X(e.lo)}%;width:${(X(e.hi)-X(e.lo)).toFixed(1)}%"></i><em style="left:${X(p)}%"></em></div>
    <div class="ldbl"><span style="left:${X(e.lo)}%">${eok(e.lo)}</span><span style="left:${X(e.hi)}%">${eok(e.hi)}</span></div>
-   <table class="tr" style="margin-top:14px"><tr><td>적정 거래가</td><td class="num"><b>${eok(e.base)}</b></td></tr><tr><td>최근 3개월 같은 평형 거래</td><td class="num">${t3.length?`<b>${t3.length}건</b> · 가운데 값 ${eok(md)}`:'없음'}</td></tr><tr><td>이 평형 매도 검토 중</td><td class="num">${LST[key]?`<b>${LST[key]}건</b>`:'아직 없음'}</td></tr></table></div>`}
+   <table class="tr" style="margin-top:14px"><tr><td>적정 거래가</td><td class="num"><b>${eok(e.base)}</b></td></tr><tr><td>최근 3개월 같은 평형 거래</td><td class="num">${t3.length?`<b>${t3.length}건</b> · 가운데 값 ${eok(md)}`:'없음'}</td></tr>${LST[key]?`<tr><td>이 평형 매도 검토 중</td><td class="num">${LST[key]?`<b>${LST[key]}건</b>`:''}</td></tr>`:''}</table></div>`}
  sheetBox(`<div class="osh"><b>접수됐어요</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 8px"><b>${esc(c?c.name:'')} ${py}평</b> 매수 간편 접수를 받았어요. 남겨 주신 번호로 부리핑 공인중개사가 연락드릴게요.</p>${pos}
  <ol class="ldst"><li><b>전화 확인</b> 희망 조건과 자금 계획을 여쭤봐요</li><li><b>매물 안내</b> 조건에 맞는 매물이 나오면 먼저 알려 드려요</li><li><b>집 보기·계약</b> 부리핑 공인중개사가 함께해요</li></ol>
@@ -2643,7 +2644,7 @@ function leadDone(key,p){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Mat
   pos=`<div class="ldr"><div class="ldrt">희망가 <b class="num">${eok(p)}</b>은 ${d}</div>
    <div class="ldbar"><i style="left:${X(e.lo)}%;width:${(X(e.hi)-X(e.lo)).toFixed(1)}%"></i><em style="left:${X(p)}%"></em></div>
    <div class="ldbl"><span style="left:${X(e.lo)}%">${eok(e.lo)}</span><span style="left:${X(e.hi)}%">${eok(e.hi)}</span></div>
-   <table class="tr" style="margin-top:14px"><tr><td>적정 거래가</td><td class="num"><b>${eok(e.base)}</b></td></tr><tr><td>최근 3개월 같은 평형 거래</td><td class="num">${t3.length?`<b>${t3.length}건</b> · 가운데 값 ${eok(md)}`:'없음'}</td></tr><tr><td>이 평형 매수 대기</td><td class="num">${buyN(key)?`<b>${buyN(key)}명</b>`:'아직 없음'}</td></tr></table></div>`}
+   <table class="tr" style="margin-top:14px"><tr><td>적정 거래가</td><td class="num"><b>${eok(e.base)}</b></td></tr><tr><td>최근 3개월 같은 평형 거래</td><td class="num">${t3.length?`<b>${t3.length}건</b> · 가운데 값 ${eok(md)}`:'없음'}</td></tr>${buyN(key)?`<tr><td>이 평형 매수 대기</td><td class="num">${buyN(key)?`<b>${buyN(key)}명</b>`:''}</td></tr>`:''}</table></div>`}
  sheetBox(`<div class="osh"><b>접수됐어요</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 8px"><b>${esc(c?c.name:'')} ${py}평</b> 매도 간편 접수를 받았어요. 남겨 주신 번호로 부리핑 공인중개사가 연락드릴게요.</p>${pos}
  <ol class="ldst"><li><b>전화 확인</b> 희망 조건을 여쭤봐요</li><li><b>소유 확인·사진</b> 상담하면서 받아요</li><li><b>매물 공개</b> 확인이 끝나면 부리핑에 올라가요</li></ol>
@@ -3214,9 +3215,11 @@ const calcInfoHTML=()=>`<h3 style="margin-top:4px">이렇게 계산합니다</h3
  <li>적정 하한가 = 적정 구간 하단, 적정 거래가(rec) = 적정 거래가, 적정 상한가 = 적정 구간 상단.</li>
  <li>역대 최고가: 국토교통부 실거래 집계(디아파트)의 면적별 최고가.</li>
  <li>판정: 적정 하단 이하 '저가 구간', 적정 거래가 이하 '적정 구간 (낮은 쪽)', 적정 상한가 이하 '적정 구간 (높은 쪽)', 그 초과 '고가 구간'. 매물은 층에 따라 기준을 조정해서 보고(1층 −7.4%, 2층 −4.3%, 3층 −2.4%, 4~5층 −1.5%, 11층 이상 +0.6~1.9%), 하단보다 2% 이상 싸면 급매 후보로 표시합니다.</li></ul>`;
+/* 추천 단지 실거래의 실제 기간(가장 이른 계약일~가장 늦은 계약일) */
+let DSP=null;const DSPAN=()=>{if(!DSP){let a='9',b='0';D.forEach(c=>Object.values(c.t).forEach(v=>v.forEach(r=>{if(r[0]<a)a=r[0];if(r[0]>b)b=r[0]})));const f=d=>{const[y,m,x]=d.split('-');return `${y}년 ${+m}월 ${+x}일`};DSP=b>a?`${f(a)}~${f(b)}`:'최근 3년'}return DSP};
 function renderInfo(){
  $('v-info').innerHTML=`${HITON()&&HIT&&HIT.n3>=30?`<h3 style="margin-top:4px">적정 거래가 적중 기록 <small style="font-weight:400;color:var(--mute)">(관리자에게만 보임)</small></h3><div class="hrs" style="margin:0 0 18px"><div class="hrt"><b>최근 3개월 실거래</b><span class="num">${HIT.k3.toLocaleString()}/${HIT.n3.toLocaleString()}건 · ${Math.round(HIT.k3/HIT.n3*100)}%</span></div><div class="hrb"><i style="width:${(HIT.k3/HIT.n3*100).toFixed(0)}%"></i></div><p>${HIT.scope==='수도권'?`수도권 ${HIT.cx.toLocaleString()}개 단지`:`분당·수지·기흥 ${HIT.cx}개 단지`}의 최근 3개월 실거래마다, 그 시점 기준으로 다시 계산한 적정 구간(±${Math.round(HIT.band*100)}%) 안에서 거래됐는지 채점했어요(${HIT.asof.slice(5).replace('-','/')} 주 기준, 매주 갱신). 직거래는 빼고 1~3층 거래는 일반층 가격으로 환산했어요. 가격이 빠르게 오르거나 내리는 시기에는 적중률이 낮아질 수 있어요.</p></div>`:''} <h3 style="margin-top:4px">데이터와 한계</h3>
- <p style="color:var(--mute);font-size:15px">실거래는 국토교통부 실거래가 공개시스템에서 2023년 12월 6일~2026년 12월 6일 계약분(해제 거래 제외)을 받아 넣었습니다. 연평균과 역대 최고가는 디아파트(dapt.kr) 집계를 함께 씁니다. 계약 후 30일 안에 신고되므로 최근 한 달은 덜 잡힙니다. 큰 결정 전에는 <a href="https://rt.molit.go.kr" style="color:var(--ink)">국토교통부 실거래가 공개시스템</a>에서 다시 확인하세요.</p>
+ <p style="color:var(--mute);font-size:15px">실거래는 국토교통부 실거래가 공개시스템에서 ${DSPAN()} 계약분(해제 거래 제외)을 받아 넣었습니다. 자료는 매주 월요일에 갱신합니다. 연평균과 역대 최고가는 디아파트(dapt.kr) 집계를 함께 씁니다. 계약 후 30일 안에 신고되므로 최근 한 달은 덜 잡힙니다. 큰 결정 전에는 <a href="https://rt.molit.go.kr" style="color:var(--ink)">국토교통부 실거래가 공개시스템</a>에서 다시 확인하세요.</p>
  <p style="color:var(--mute);font-size:15px">수도권 전체 단지(단지 탭의 지역 필터)는 국토교통부 실거래가 공개 API로 받은 최근 ${HYR()}년 계약분만으로 계산합니다. 계산 방식은 같고, 최고가는 최근 ${HYR()}년 안의 최고가입니다. 전용면적이 1㎡ 안팎으로 이어지는 타입은 한 평형으로 묶습니다. 매주 월요일에 갱신합니다.</p>
  <p style="color:var(--mute);font-size:15px">청솔마을주공6단지는 실거래 자료를 찾지 못해 빠졌습니다.</p>
  <p class="note">부리핑의 적정 거래가와 판정은 공개 자료로 계산한 참고 정보이며, 투자 권유나 대출 상담이 아닙니다. 매수 결정과 책임은 이용자에게 있습니다. 매도·매수 등록과 상담(중개) 의뢰로 접수된 거래는 부리핑의 공인중개사가 중개합니다.</p>
@@ -3397,8 +3400,9 @@ loadLoan();
 fetch('data/idx/supply.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.w||!j.s||!j.s['전국'])return;SDX=j;if(st.det&&location.hash.startsWith('#d-')){if(st.sec==='trend')renderDetail()}else if(st.view==='main')renderMain()}).catch(()=>{});
 fetch('data/hit.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.n3){HIT=j;if(st.view==='info')renderInfo()}}).catch(()=>{});
 fetch('data/rt/vol.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.m||!j.r||!j.r['수도권'])return;VOL=j;if(st.view==='main')renderMain()}).catch(()=>{});
+const wkShow=()=>document.documentElement.classList.remove('wk0');document.documentElement.classList.add('wk0');setTimeout(wkShow,2500);
 function loadWk(){fetch('data/idx/weekly.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.w||!j.s||!j.m)return;j.T=j.w.map(tOf);IDX=j;
- Object.keys(E).forEach(key=>{const[id,k]=key.split('|'),c=byId(id);if(c&&c.t[k])E[key]=engine(c,k)});renderAll()}).catch(()=>{})}
+ Object.keys(E).forEach(key=>{const[id,k]=key.split('|'),c=byId(id);if(c&&c.t[k])E[key]=engine(c,k)});renderAll()}).catch(()=>{}).then(wkShow)}
 function renderAll(){updChip();renderMain();renderHome();renderCmp();renderSaved();renderBudget();renderInfo();renderDetail();if(st.view==='map')requestAnimationFrame(renderMap);save()}
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1600)};
 
