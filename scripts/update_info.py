@@ -40,7 +40,7 @@ class Stop(Exception):
 
 
 PROBE = [False]
-KTHREADS = [6]
+KTHREADS = [2]  # 6개로 늘렸더니 서버가 한꺼번에 못 받아 전부 시간 초과가 났다(2026-12-24). 2개가 한계
 DEADLINE = [0.0]  # 이 시각을 넘으면 그만 받고 저장한다 (작업 제한 시간 안에 커밋까지 끝내려고)
 
 
@@ -67,7 +67,7 @@ class Api:
         txt, last = None, None
         for i in range(3):
             try:
-                with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'buriping-info'}), timeout=20) as r:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'buriping-info'}), timeout=40) as r:
                     txt = r.read().decode('utf-8', 'replace')
                 break
             except urllib.error.HTTPError as e:
