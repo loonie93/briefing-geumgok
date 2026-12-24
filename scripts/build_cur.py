@@ -45,7 +45,7 @@ def main():
             (ka[best[1]] if best and best[0] <= 1.0 else extra).append(a)
         for k in c['t']:
             n1 = sum(1 for t in c['t'][k] if t[0] >= '2022-01-01')
-            n2 = sum(len(rc['t'].get('%g' % a, [])) for _, rc in hit for a in ka[k])
+            n2 = sum(len(ts) for _, rc in hit for x, ts in rc['t'].items() if float(x) in ka[k])
             rep['거래 수 같음' if n1 == n2 else '거래 수 다름'] += 1
             if n1 != n2:
                 notes.append(f"{c['id']} {c['name']} {k}: 지금 {n1}건 → 지역 파일 {n2}건 (전용 {ka[k]})")
