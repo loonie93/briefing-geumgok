@@ -760,7 +760,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798104357';
+const VER='1798104504';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -1866,7 +1866,7 @@ function swGo(){const P=SWP;if(!P)return;const[id,k]=P.key.split('|'),c=byId(id)
  <div class="ldc swpl"><div><small>팔 집</small><b class="num">${eok(P.sell)}</b><small>순자기자본 ${eok(P.net)}</small></div><i>→</i><div><small>살 집</small><b>${esc(c?short(c.name):'')} ${py}평</b><small class="num">${eok(P.price)} · 소요자금 ${eok(P.need)}</small></div></div>
  <div class="swv ${P.bad?'red':'grn'}">${P.want>0?`조달 필요 금액 ${eok(P.want)} · `:''}${esc(P.v)}</div>
  <label class="ofl">팔 집 단지·평형<input id="sg-a" placeholder="예: 청솔마을 동아 32평"></label>
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${dfHTML('sg',D&&D.sp?D.sp.f:0)}<label class="ofl">이름<input id="sg-n" autocomplete="name"></label><label class="ofl">연락처<input id="sg-t" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${dfHTML('sg',D&&D.sp?D.sp.f:0,D&&D.sp?D.sp.dg:'')}<label class="ofl">이름<input id="sg-n" autocomplete="name"></label><label class="ofl">연락처<input id="sg-t" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
  <label class="ldag"><input type="checkbox" id="sg-g"> <span>개인정보 수집·이용에 동의해요 (이름·연락처·갈아타기 계산 내용, 상담 목적, 1년 보관) <a href="privacy.html" target="_blank" rel="noopener">자세히</a></span></label>
  <p class="osn" id="sg-m" style="min-height:1.2em"></p>
  <button class="btn" data-swsend style="width:100%">맡기기</button>
@@ -2661,7 +2661,7 @@ document.addEventListener('input',ev=>{const t=ev.target;if(!t.dataset||!t.datas
 let LEADK=null;
 let LEADX='';/* 갈아타기 화면의 ‘먼저 내놓기’로 들어온 접수에 붙일 메모 */
 /* 매도 접수의 동·층: 매물을 공개할 때 동은 꼭 적어야 하므로 접수 때부터 물어본다. 필수는 아니고, 비어 있으면 관리 화면에 '동 확인 필요'로 뜬다 */
-const dfHTML=(px,fl)=>`<label class="ofl">동 (선택)<input id="${px}-dg" inputmode="numeric" maxlength="8" placeholder="예: 302"></label><label class="ofl">층 (선택)<input id="${px}-fl" inputmode="numeric" maxlength="4" value="${fl>0?+fl:''}" placeholder="예: 12"></label>`;
+const dfHTML=(px,fl,dg)=>`<label class="ofl">동 (선택)<input id="${px}-dg" inputmode="numeric" maxlength="8" value="${esc(dg||'')}" placeholder="예: 302"></label><label class="ofl">층 (선택)<input id="${px}-fl" inputmode="numeric" maxlength="4" value="${fl>0?+fl:''}" placeholder="예: 12"></label>`;
 const dfRead=px=>{const g=(($(px+'-dg')||{}).value||'').trim().replace(/\s*동$/,''),f=(($(px+'-fl')||{}).value||'').trim().replace(/\s*층$/,'');return[g?g+'동':'',f?f+'층':''].filter(Boolean).join(' ')};
 const DFTIP='<p class="osn" style="margin:8px 0 0">동·층을 아직 안 적으셨다면 통화 때 알려 주세요. 동·층에 따라 더 정확한 매도가를 안내해 드려요.</p>';
 function leadForm(key,pre){LEADK=key;const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Math.round(PYk(key));
@@ -3818,7 +3818,7 @@ document.addEventListener('click',ev=>{const g=a=>ev.target.closest&&ev.target.c
 /* 갈아타기 화면(#swap): 팔 집 → 살 집 → 자금 계산. 계산은 단지 상세의 갈아타기 계산기(st.swc, dsrCalc, costOf)와 같은 값을 쓴다 */
 function spEst(){const sp=st.sp||{};if(!sp.s)return 0;const e=eg(...sp.s.split('|'));return e?+(e.rec*(sp.f>0?FLF(+sp.f):1)).toFixed(2):0}
 function spAuto(){const sp=st.sp||{},v=spEst(),w=st.swc||{};if(v>0&&(!(w.sell>0)||w.sell===sp.a)){st.swc={...w,sell:v};sp.a=v}}
-function spSet(key){const sp=st.sp=st.sp||{};WS.q='';WS.pick=null;if(!sp.s){sp.s=key;sp.f='';spAuto()}else sp.b=key;save();renderSP()}
+function spSet(key){const sp=st.sp=st.sp||{};WS.q='';WS.pick=null;if(!sp.s){sp.s=key;sp.f='';sp.dg='';spAuto()}else sp.b=key;save();renderSP()}
 function spCalc(){const sp=st.sp||{},w={sell:0,debt:0,tax:0,...(st.swc||{})};if(!(w.sell>0))return null;const sfee=feeOf(w.sell),net=w.sell-w.debt-w.tax/1e4-sfee,o={w,sfee,net};
  const oc=st.cash;st.cash=Math.max(net,0);o.cap=net>0?CAP():0;o.cs=net>0?capacity(st.cash,st.first).step:null;st.cash=oc;
  if(sp.b&&sp.b!=='x'){const key=sp.b,e=eg(...key.split('|'));if(e){const price=(st.dsrP&&st.dsrP[key])||e.rec,c=costOf(key,price),need=price+c.tot,want=Math.max(need-net,0),r=dsrCalc(key,price),ok=want<=r.loan+1e-9,short=want-r.loan;
@@ -3846,7 +3846,7 @@ function renderSP(){const el=$('v-swap');if(!el)return;['v-buy','v-sell'].forEac
  <div class="wsh"><i>갈아타기</i><h1>지금 집 팔고, 어디로 갈 수 있을까?</h1><p>팔 집과 살 집을 고르면<br>손에 쥐는 돈과 모자라는 돈을 계산해 드려요.</p><div class="wsst"><div>① 팔 집</div><div>② 살 집</div><div>③ 자금 계산</div></div></div>
  <h2><u style="background:#2f6fed">1</u>팔 집 <small style="color:#2f6fed">우리 집</small></h2>
  ${sp.s?`<div class="spk" style="--c:#2f6fed"><span><b>${nm(sp.s)}${sp.f>0?' · '+(+sp.f)+'층':''}</b><small>예상 거래가${sp.f>0?' (층 반영)':''} ${spEst()?eok(spEst()):'-'}</small></span><span><button type="button" data-spx="s">바꾸기</button></span></div>
- <div class="spi">${inp('f','층 (선택)',sp.f,'예: 12')}${inp('sell','매도 예상 금액 (억)',w.sell,'예: 12')}${inp('debt','남은 대출 (억)',w.debt,'없으면 0')}${inp('tax','양도소득세 (만원)',w.tax,'비과세면 0')}</div>
+ <div class="spi">${inp('dg','동 (선택)',sp.dg,'예: 302')}${inp('f','층 (선택)',sp.f,'예: 12')}${inp('sell','매도 예상 금액 (억)',w.sell,'예: 12')}${inp('debt','남은 대출 (억)',w.debt,'없으면 0')}${inp('tax','양도소득세 (만원)',w.tax,'비과세면 0')}</div>
  <p class="spn">양도소득세를 모르면 <button type="button" data-cgopen>양도소득세 계산하기 ›</button></p>
  <button type="button" class="splist" data-splist><span id="splt">${w.sell>0?eok(+w.sell)+'에 ':''}먼저 내놓기</span><small>살 집은 천천히 정해도 돼요 ›</small></button>`
  :srch('우리 집 단지 이름 검색','#2f6fed')+(own.length&&!WS.q?`<p class="spn" style="margin-top:10px">바로 고르기</p>${own.map(key=>`<button type="button" class="wsc" data-wsk="${esc(key)}" style="margin-top:6px;margin-bottom:0"><span><b>${nm(key)}</b></span><em class="t" style="color:#2f6fed">›</em></button>`).join('')}`:'')}
@@ -3861,6 +3861,7 @@ function renderSP(){const el=$('v-swap');if(!el)return;['v-buy','v-sell'].forEac
  spRes();wsRes()}
 document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset&&t.dataset.spd;if(!f)return;const v=parseFloat(t.value);if(f==='debt'?!(v>=0)&&t.value!=='':!(v>0))return;st.dsr={...DSR0,...(st.dsr||{}),[f]:f==='yrs'?Math.min(Math.max(Math.round(v),1),50):(v||0)};st.incSet=true;save();updChip();spRes()});
 document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset&&t.dataset.sp;if(!f)return;const v=parseFloat(t.value),sp=st.sp=st.sp||{};
+ if(f==='dg'){sp.dg=String(t.value||'').trim().replace(/\s*동$/,'').slice(0,8);save();return}   /* 동은 계산에 쓰지 않고 접수할 때 이어 준다 */
  if(f==='f'){sp.f=v>0?Math.round(v):'';spAuto();const i=document.querySelector('[data-sp="sell"]');if(i&&st.swc&&st.swc.sell===sp.a)i.value=sp.a;const sm=document.querySelector('.sp .spk small');if(sm)sm.textContent=`예상 거래가${sp.f>0?' (층 반영)':''} ${spEst()?eok(spEst()):'-'}`}
  else st.swc={...(st.swc||{}),[f]:v>=0?v:0};{const b=$('splt'),sv=(st.swc||{}).sell;if(b)b.textContent=(sv>0?eok(+sv)+'에 ':'')+'먼저 내놓기'}save();spRes();wsNet()});
 document.addEventListener('click',ev=>{const g=a=>ev.target.closest&&ev.target.closest('['+a+']');let b;
@@ -3869,7 +3870,7 @@ document.addEventListener('click',ev=>{const g=a=>ev.target.closest&&ev.target.c
  if(g('data-spnone')){(st.sp=st.sp||{}).b='x';save();renderSP();return}
  if(b=g('data-spbud')){st.cash=+b.dataset.spbud;st.cashSet=true;st.budgetOnly=true;st.vf=null;st.mode='c';save();updChip();go('#home');window.scrollTo(0,0);renderAll();toast(`손에 쥐는 돈 ${eok(st.cash)} 기준, 대출 포함 ${eok(CAP())} 이하 단지예요`);return}
  if(g('data-splist')){const sp=st.sp||{};if(!sp.s)return;const sv=+(st.swc||{}).sell||0,bc=sp.b&&sp.b!=='x'&&byId(sp.b.split('|')[0]);TKS='sp-list';
-  LEADX='갈아타기 계획 중 · 살 집: '+(bc?`${bc.name} ${Math.round(PYk(sp.b))}평`:'아직 못 정함');leadForm(sp.s,sv>0?sv:0);if(sp.f>0&&$('ld-fl'))$('ld-fl').value=+sp.f;return}
+  LEADX='갈아타기 계획 중 · 살 집: '+(bc?`${bc.name} ${Math.round(PYk(sp.b))}평`:'아직 못 정함');leadForm(sp.s,sv>0?sv:0);if(sp.f>0&&$('ld-fl'))$('ld-fl').value=+sp.f;if(sp.dg&&$('ld-dg'))$('ld-dg').value=sp.dg;return}
  if(g('data-spask')){spGo();return}
  if(g('data-spsend')){spSend();return}});
 /* 갈아타기 화면에서 고른 팔 집·살 집·자금 계산을 그대로 실어 접수한다. 이름·연락처만 더 받는다 */
@@ -3881,7 +3882,7 @@ function spGo(){const D=spData();if(!D){toast('팔 집을 먼저 고르면 계�
  <p class="osn" style="margin:0 0 6px;font-weight:700;color:var(--ink)">계산한 내용을 그대로 보내요. 다시 입력할 필요 없어요.</p>
  <div class="ldc swpl"><div><small>팔 집</small><b>${esc(D.sell)}</b><small class="num">${eok(o.w.sell)} · 손에 쥐는 돈 ${eok(o.net)}</small></div><i>→</i><div><small>살 집</small><b>${esc(D.buy||'아직 안 고름')}</b><small class="num">${o.key?`${eok(o.price)} · 소요자금 ${eok(o.need)}`:'상담하며 함께 찾아요'}</small></div></div>
  <div class="swv ${(o.key?SWP.bad:o.net<=0)?'red':'grn'}">${o.key&&o.want>0?`조달 필요 금액 ${eok(o.want)} · `:''}${esc(D.v)}</div>
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${dfHTML('sg',D&&D.sp?D.sp.f:0)}<label class="ofl">이름<input id="sg-n" autocomplete="name"></label><label class="ofl">연락처<input id="sg-t" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${dfHTML('sg',D&&D.sp?D.sp.f:0,D&&D.sp?D.sp.dg:'')}<label class="ofl">이름<input id="sg-n" autocomplete="name"></label><label class="ofl">연락처<input id="sg-t" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
  <label class="ldag"><input type="checkbox" id="sg-g"> <span>개인정보 수집·이용에 동의해요 (이름·연락처·갈아타기 계산 내용, 상담 목적, 1년 보관) <a href="privacy.html" target="_blank" rel="noopener">자세히</a></span></label>
  <p class="osn" id="sg-m" style="min-height:1.2em"></p>
  <button class="btn" data-spsend style="width:100%">맡기기</button>
