@@ -761,7 +761,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798104734';
+const VER='1798114236';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -2087,7 +2087,7 @@ function renderDetail0(){if(st.sec==='calc')st.sec='sum';
    ${cinfoHTML(c)}
    ${schHTML(c)}
    ${trHTML(c)}
-   <button class="btn cta" data-ask id="ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg>부리핑 상담(중개)의뢰</button></div>`;
+   </div>`;   /* 단지 화면의 '부리핑 상담(중개)의뢰' 버튼은 없앴다: 요약의 맡기기·매도 리포트, 대출·갈아타기의 맡기기와 겹쳐서 */
   const wkChart=(()=>{if(!wk.length)return '';const ws=wk.slice(-12),W=340,H=170,L=42,R=10,T=18,B=26;const vs=ws.flatMap(x=>[x.lo,x.hi]).concat([e.lo,e.hi]);let y0=Math.min(...vs),y1=Math.max(...vs);const pd=Math.max((y1-y0)*.12,.1);y0-=pd;y1+=pd;
    const X=i=>L+(ws.length===1?.5:(i+.5)/ws.length)*(W-L-R),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);let h=`<rect x="${L}" y="${Y(e.hi)}" width="${W-L-R}" height="${Math.max(Y(e.lo)-Y(e.hi),2)}" fill="var(--band)" opacity=".7"/><line x1="${L}" x2="${W-R}" y1="${Y(e.base)}" y2="${Y(e.base)}" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4 3"/>`;
    [y0+pd,(y0+y1)/2,y1-pd].forEach(v=>{h+=`<text x="${L-5}" y="${Y(v)+4}" text-anchor="end" style="font-size:11px;fill:var(--mute)">${eok(v)}</text>`});
@@ -2139,7 +2139,7 @@ function renderDetail0(){if(st.sec==='calc')st.sec='sum';
  <div class="dnav"><div class="seg" role="group" aria-label="평형">${ks.map(x=>`<button class="szb" data-k="${x}" aria-pressed="${x===k}"><b>${Math.round(PYk(c.id+'|'+x))}평</b><small>${AR[c.id+'|'+x]||x}㎡</small></button>`).join('')}</div>
  ${e?`<div class="stabs" role="tablist" aria-label="보기">${SECS.filter(x=>x[0]!=='calc').map(([a,b])=>`<button role="tab" data-sec-t="${a}" aria-selected="${st.sec===a}">${b}</button>`).join('')}</div>`:''}</div>
  <div class="dbody" data-cur="${st.sec}">${body}</div>
- ${e?'<div class="mcta"><button class="btn" data-ask>부리핑 상담(중개)의뢰</button></div>':''}`;
+`;
  if(e)requestAnimationFrame(drawDetail);
 }
 
