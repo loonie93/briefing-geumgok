@@ -177,7 +177,7 @@ def check_screens():
         ok('상단 버튼이 화면 밖으로 나가지 않음', pg.evaluate("Math.max(...[...document.querySelectorAll('.top .row1 button')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect().right))<=innerWidth"))
         # 관리자
         pg.evaluate("document.getElementById('admbtn').click()"); pg.wait_for_timeout(4000)
-        ok('관리자: 관리 버튼이 전용 화면을 열고 오늘 할 일이 보임', pg.evaluate("location.pathname") == '/admin/' and '오늘 할 일' in T(pg, '#admc') and N(pg, '#admn [data-admtab]') == 5)
+        ok('관리자: 관리 버튼이 전용 화면을 열고 오늘 할 일이 보임', pg.evaluate("location.pathname") == '/admin/' and '오늘 할 일' in T(pg, '#admc') and N(pg, '#admn [data-admtab]') == 6)
         pg.click('[data-admtab="con"]'); pg.wait_for_timeout(300)
         ok('관리자: 접수 메뉴에 접수 카드와 경로가 보임', '경로:' in T(pg, '#admc') and N(pg, '[data-admadd]') == 1 and N(pg, '[data-admbak]') == 1)
         for t, w in (('lst', '확인할 신청'), ('set', '로그아웃')):
