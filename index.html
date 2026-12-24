@@ -242,8 +242,8 @@ body.det .bnav{display:none}
 .mmb{position:absolute;right:10px;bottom:62px;z-index:20;border:0;border-radius:99px;background:#111;color:#fff;font-weight:700;font-size:13.5px;min-height:40px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
 .mvb{position:absolute;left:0;right:0;top:0;z-index:21;padding:8px 10px;pointer-events:none}.mvb>*{pointer-events:auto}
 .mvr{display:flex;gap:6px;align-items:center}.mvc{flex:none;border:0;border-radius:99px;padding:8px 12px;font:inherit;font-size:13.5px;font-weight:700;white-space:nowrap;background:rgba(255,255,255,.95);color:#111412;box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;min-height:36px}
-.mvc[aria-pressed=true]{background:#111412;color:#fff}.mvm{margin-left:auto}
-@media(max-width:370px){.mvr{gap:4px}.mvr .mvc{padding:8px 9px;font-size:12.5px}}
+.mvc[aria-pressed=true]{background:#111412;color:#fff}.mvm{margin-left:auto}.mvz.on{background:#2563eb;color:#fff}.mvd{flex:none;width:1px;height:20px;background:rgba(0,0,0,.25)}
+@media(max-width:370px){#mmp{padding:8px 6px}#mmp .mvr{gap:3px}.mvr .mvc{padding:8px 7px;font-size:12px;letter-spacing:-.03em}.mvr .mvd{display:none}}
 .mvx{margin-top:6px;background:rgba(255,255,255,.97);border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.2);padding:12px;color:#111412}.mvxh{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#646b66;margin-bottom:8px}.mvxh button{border:0;background:none;color:#646b66;font:inherit;text-decoration:underline;cursor:pointer;padding:4px 0}
 .mvg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mvo{border:0;border-radius:10px;padding:10px 4px;font:inherit;font-size:13px;font-weight:700;background:#f4f6f5;color:#111412;cursor:pointer}.mvo[aria-pressed=true]{background:#111412;color:#fff}.mvx .mmn{color:#646b66}
 .mvs{margin-top:6px;background:rgba(255,255,255,.96);border-radius:12px;box-shadow:0 1px 5px rgba(0,0,0,.18);padding:6px 12px;display:flex;align-items:center;gap:10px;font-size:12.5px;color:#646b66}.mvs b{color:#111412;white-space:nowrap;font-size:12.5px}.mvs input{flex:1;min-width:0;height:32px;margin:0;accent-color:#111412}.mvs span{white-space:nowrap}.mvgo{border:0;border-radius:99px;background:#0f9f7a;color:#fff;font:inherit;font-size:12.5px;font-weight:800;padding:7px 12px;cursor:pointer}
@@ -748,7 +748,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798078784';
+const VER='1798079197';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -1657,7 +1657,7 @@ function renderFbar(){const f=FF();const lab=(arr,src,all)=>!arr.length?all:arr.
  const rg=f.rn?rN+(f.dg.length?' '+(f.dg.length===1?f.dg[0]:`${f.dg[0]} 외 ${f.dg.length-1}`):''):f.dg.length?(f.dg.length===1?f.dg[0]+'동'.replace('분당동동','분당동'):`${f.dg[0]} 외 ${f.dg.length-1}`):f.ct==='all'?'지역':f.ct==='성남'?'성남 분당':'용인 수지·기흥';
  const b=(k,t,on)=>`<button class="fb${on?' on':''}" data-fo="${k}">${t}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`;
  const h=b('rg',rg.replace('분당동동','분당동'),f.ct!=='all'||f.dg.length||f.rn)+b('sz',lab(f.sz,FSZ,'평형'),f.sz.length)+b('pr',prLab(f),prOn(f))+(fCount()?'<button class="fb rs" data-fr>초기화</button>':'');
- document.querySelectorAll('[data-fbar]').forEach(el=>el.innerHTML=h)}
+ document.querySelectorAll('[data-fbar]').forEach(el=>el.innerHTML=h);if(typeof mmPanel==='function')mmPanel()}
 function fsheetHTML(sec){const f=FF();const chip=(grp,v,t,on,n)=>`<button class="chip" data-fs="${grp}|${v}" aria-pressed="${!!on}">${t}${n!=null?` <small style="opacity:.6">${n}</small>`:''}</button>`;let h='',ti='';
  if(sec==='rg'){ti='지역';const cnt={};D.forEach(c=>{const r=rgOf(c);cnt[r]=(cnt[r]||0)+1});const nc=x=>D.filter(c=>cityOf(c)===x).length;
   const rgx=RGX?RGX.regions:[],cur=rgx.find(x=>x.k===f.rn),sd=cur?cur.sido:f.sd;
@@ -3277,10 +3277,10 @@ function mapCard(c,pk){const e=pk.e,mo=mmode(),py=PYk(c.id+'|'+pk.k),hd=`<span c
  if(mo==='y'){const v=(tp3(e)||lt).p/py*1e4;return{aria:`${c.name} ${PL(c.id,pk.k)} 최근 실거래 3건 기준 평당 ${man(v)}원`,html:`${hd}<span class="b"><span><i>평당</i><b>${Math.round(v).toLocaleString()}<u>만</u></b></span></span><span class="c" style="background:#2563eb">${man(v)}</span>${tl}`}}
  return{aria:`${c.name} ${PL(c.id,pk.k)} 최근 실거래 ${eok(lt.p)} 적정 ${eok(e.mid)}`,html:`${hd}<span class="b"><span><i>최근</i><b>${eok(lt.p).replace('억','')}<u>억</u></b></span><span style="color:#1d4ed8"><i>적정</i><b>${eok(e.mid).replace('억','')}<u>억</u></b></span></span><span class="c" style="background:#2563eb">${eok(e.mid)}</span>${tl}`}}
 const mmBtn=()=>mmPanel();let MMX=0,MMI=0;/* MMX: 더보기 펼침, MMI: 설명 펼침 */
-const MMD={p:'가장 최근 실거래가와 적정 거래가예요.',b:'내 예산(보유 현금 + 가능한 대출)으로 살 수 있는 단지는 초록, 모자라는 단지는 회색에 모자라는 금액을 보여 줘요.',c:'최근 실거래 가운데 값을 고른 시점 앞뒤의 실거래와 비교해요. 거래가 없으면 ‘-’로 나와요.',v:'최근 1년 동안 그 평형이 거래된 건수예요(직거래 제외). 많을수록 사고팔기 쉬워요.',h:'최근 3개월 안에 그 평형의 최고가를 새로 쓴 단지만 보여 줘요.',m:'적정 거래가가 그 평형 최고가보다 얼마나 낮은지(높은지) 보여 줘요.',y:'최근 1년 안의 최근 실거래 3건 가운데 값을 공급면적(평)으로 나눈 값이에요.',s:'단지 전체 세대수예요. 자료를 채우는 중이라 일부 단지는 ‘-’로 나와요.',t:'단지 중심에서 가장 가까운 지하철역까지의 직선거리예요. 2km 안에 역이 없으면 ‘-’로 나와요.',n:'단지 카드를 숨기고 지도만 보여 줘요.'};
+const MMD={p:'가장 최근 실거래가와 적정 거래가예요. 다른 칩이 꺼져 있으면 시세가 나와요.',b:'내 예산(보유 현금 + 가능한 대출)으로 살 수 있는 단지는 초록, 모자라는 단지는 회색에 모자라는 금액을 보여 줘요.',c:'최근 실거래 가운데 값을 고른 시점 앞뒤의 실거래와 비교해요. 거래가 없으면 ‘-’로 나와요.',v:'최근 1년 동안 그 평형이 거래된 건수예요(직거래 제외). 많을수록 사고팔기 쉬워요.',h:'최근 3개월 안에 그 평형의 최고가를 새로 쓴 단지만 보여 줘요.',m:'적정 거래가가 그 평형 최고가보다 얼마나 낮은지(높은지) 보여 줘요.',y:'최근 1년 안의 최근 실거래 3건 가운데 값을 공급면적(평)으로 나눈 값이에요.',s:'단지 전체 세대수예요. 자료를 채우는 중이라 일부 단지는 ‘-’로 나와요.',t:'단지 중심에서 가장 가까운 지하철역까지의 직선거리예요. 2km 안에 역이 없으면 ‘-’로 나와요.',n:'단지 카드를 숨기고 지도만 보여 줘요.'};
 function mmPanel(){const p=$('mmp');if(!p)return;const mo=mmode(),m=mmon(),tk=[...new Set([MMAX,...[48,36,24,12,6].filter(x=>x<MMAX),1])],
-  head=MMS.slice(0,4).map(x=>x[0]),bar=head.includes(mo)?head:[...head.slice(0,3),mo],nm=k=>MMS.find(x=>x[0]===k)[1],chip=(k,cls)=>`<button type="button" class="${cls}" data-mm="${k}" aria-pressed="${mo===k}">${nm(k)}</button>`;
- p.innerHTML=`<div class="mvr">${bar.map(k=>chip(k,'mvc')).join('')}<button type="button" class="mvc mvm" data-mmopen aria-expanded="${!!MMX}">더보기 ${MMX?'▴':'▾'}</button></div>
+  head=['b','c','v'],bar=head.includes(mo)||mo==='p'?head:['b','c',mo],fz=FF().sz,zl=fz.length?(fz.length===1?FSZ.find(z=>z[0]===fz[0])[1].replace(' 이하','↓').replace(' 이상','↑'):`평형 ${fz.length}개`):'평형',nm=k=>MMS.find(x=>x[0]===k)[1],chip=(k,cls)=>`<button type="button" class="${cls}" data-mm="${k}" aria-pressed="${mo===k}">${nm(k)}</button>`;
+ p.innerHTML=`<div class="mvr"><button type="button" class="mvc mvz${fz.length?' on':''}" data-fo="sz" aria-label="평형 고르기">${zl} ▾</button><i class="mvd"></i>${bar.map(k=>chip(k,'mvc')).join('')}<button type="button" class="mvc mvm" data-mmopen aria-expanded="${!!MMX}">더보기 ${MMX?'▴':'▾'}</button></div>
   ${MMX?`<div class="mvx"><div class="mvxh"><span>지도에 보여 줄 정보</span><button type="button" data-mminfo aria-pressed="${!!MMI}">설명 ${MMI?'접기':'보기'}</button></div><div class="mvg">${MMS.map(x=>chip(x[0],'mvo')).join('')}</div>${MMI?`<p class="mmn">${MMD[mo]}</p>`:''}</div>`:''}
   ${mo==='c'&&!MMX?`<div class="mvs"><b id="mmv">${mAgo(m)} 대비</b><input type="range" min="0" max="${MMAX-1}" step="1" value="${MMAX-m}" data-mmc aria-label="비교 시점 (1개월 단위)"><span>${mAgo(MMAX).replace(' 전','')} ↔ 1개월</span></div>`:''}
   ${mo==='b'&&!st.cashSet&&!MMX?`<div class="mvs"><span style="flex:1;color:var(--ink)">예산을 넣으면 살 수 있는 단지를 초록으로 보여 줘요</span><button type="button" class="mvgo" data-hbud>예산 넣기</button></div>`:''}
@@ -3453,7 +3453,7 @@ document.addEventListener('click',ev=>{
  {const t=ev.target.closest('[data-mmopen],[data-mminfo],[data-mm]');if(t){
   if(t.hasAttribute('data-mmopen')){MMX=MMX?0:1;mmPanel();return}
   if(t.hasAttribute('data-mminfo')){MMI=MMI?0:1;mmPanel();return}
-  st.mm=t.dataset.mm;MMX=0;save();mmPanel();if(window.kmDraw)window.kmDraw();return}}
+  st.mm=t.classList.contains('mvc')&&mmode()===t.dataset.mm?'p':t.dataset.mm;/* 켜진 칩을 다시 누르면 시세로 */MMX=0;save();mmPanel();if(window.kmDraw)window.kmDraw();return}}
  if(ev.target.closest('[data-hmloc]')){hmLocate(true);return}
  if(ev.target.closest('[data-gomap]')){hmGo();return}
  if(ev.target.closest('[data-hbud]')){budSheet();return}

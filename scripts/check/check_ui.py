@@ -133,12 +133,21 @@ def check_screens():
         # 지도 탭: 보기 방식 줄
         for w in (375, 320):
             pg.set_viewport_size({'width': w, 'height': 812}); pg.goto(U + '#map'); pg.wait_for_timeout(1200)
-            ok(f'지도(폭 {w}): 보기 방식 칩 4개와 더보기가 지도 안에 다 보임', pg.evaluate("(()=>{const m=document.getElementById('mapwrap').getBoundingClientRect(),b=[...document.querySelectorAll('#mmp .mvc')];return b.length===5&&b.every(x=>{const r=x.getBoundingClientRect();return r.left>=m.left&&r.right<=m.right+.5})})()"))
+            ok(f'지도(폭 {w}): 보기 방식 칩이 지도 안에 다 보임', pg.evaluate("(()=>{const m=document.getElementById('mapwrap').getBoundingClientRect(),b=[...document.querySelectorAll('#mmp .mvc')];return b.length===5&&b.every(x=>{const r=x.getBoundingClientRect();return r.left>=m.left&&r.right<=m.right+.5})})()"))
         pg.set_viewport_size({'width': 375, 'height': 812}); pg.click('[data-mmopen]'); pg.wait_for_timeout(200)
         ok('지도: 더보기에 보기 방식 10가지', N(pg, '#mmp .mvo') == 10)
         pg.click('.mvo[data-mm="m"]'); pg.wait_for_timeout(300)
         ok('지도: 더보기에서 고른 항목이 바깥 칩으로 올라옴', '최고가 대비' in T(pg, '#mmp .mvr') and N(pg, '#mmp .mvx') == 0)
-        pg.click('.mvc[data-mm="p"]'); pg.wait_for_timeout(200)
+        pg.click('.mvc[data-mm="m"]'); pg.wait_for_timeout(200)
+        ok('지도: 켜진 칩을 다시 누르면 시세(아무 칩도 안 켜짐)', N(pg, '#mmp .mvr [aria-pressed=true]') == 0)
+        pg.click('#mmp [data-fo="sz"]'); pg.wait_for_timeout(200)
+        ok('지도: 평형 칩이 평형 고르기 창을 연다', pg.evaluate("!document.getElementById('fsheet').hidden") and '평형' in T(pg, '#fsheet'))
+        pg.click('#fsheet [data-fs="sz|30"]'); pg.wait_for_timeout(200); pg.click('#fsheet .cta'); pg.wait_for_timeout(200)
+        ok('지도: 고른 평형이 칩에 나옴', '30평대' in T(pg, '#mmp .mvz'))
+        pg.click('#mmp .mvc[data-mm="c"]'); pg.wait_for_timeout(200)
+        ok('지도: 변동률을 눌러도 평형은 그대로', '30평대' in T(pg, '#mmp .mvz'))
+        pg.evaluate("document.querySelector('[data-fr]').click()"); pg.click('#mmp .mvc[data-mm="c"]'); pg.wait_for_timeout(200)
+
         # 살 때·팔 때 화면의 맡기기는 간편 접수 창을 연다(긴 상담 폼이 아니라)
         for hsh, word in (('#buy', '매수 간편 접수'), ('#sell', '매도 간편 접수')):
             pg.goto(U + hsh); pg.wait_for_timeout(900); pg.click('.ws [data-wsq]'); pg.wait_for_timeout(400)
