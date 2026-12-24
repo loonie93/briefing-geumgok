@@ -741,7 +741,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798076240';
+const VER='1798076891';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -3353,8 +3353,9 @@ function initKakao(){
      왼쪽 아래(축척·카카오 로고) 자리에는 카드를 두지 않는다. 6단계 이상(멀리 본 화면)은 원래 점·묶음으로 보이므로 건드리지 않는다 */
   window.kmTidy=()=>{try{const os=window.kmOvs||[];if(!os.length)return;const node=KM.getNode(),W=node.clientWidth,H=node.clientHeight,pj=KM.getProjection(),bd=KM.getBounds();
     if(KM.getLevel()>=6||!W||!H){os.forEach(o=>o.getContent().classList.remove('dot'));return}
-    const it=[];os.forEach(o=>{const el=o.getContent(),ll=o.getPosition();if(!bd.contain(ll)){el.classList.remove('dot');return}const p=pj.containerPointFromCoords(ll),w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;it.push({el,n:el._n||0,l:p.x-w/2,r:p.x+w/2,t:p.y-h,b:p.y})});
-    tidyPick(it,H).forEach((keep,i)=>it[i].el.classList.toggle('dot',!keep))}catch(e){}};
+    const it=[];os.forEach(o=>{const el=o.getContent(),ll=o.getPosition();if(!bd.contain(ll)){el.classList.remove('dot');return}const p=pj.containerPointFromCoords(ll),w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;it.push({el,o,n:el._n||0,l:p.x-w/2,r:p.x+w/2,t:p.y-h,b:p.y})});
+    /* 점은 카드 아래에 깔리게 한다(카드 글자를 점이 가리지 않게) */
+    tidyPick(it,H).forEach((keep,i)=>{it[i].el.classList.toggle('dot',!keep);try{it[i].o.setZIndex(keep?3:1)}catch(e){}})}catch(e){}};
   kakao.maps.event.addListener(KM,'idle',window.kmTidy);
   kakao.maps.event.addListener(KM,'idle',viewRg);kakao.maps.event.addListener(KM,'idle',outChk);window.kmView=viewRg;
   const at0=window.kmAt;window.kmAt=null;if(at0){KM.setLevel(at0.lv);KM.setCenter(new kakao.maps.LatLng(at0.la,at0.lo));setTimeout(()=>window.kmDraw(),0)}else if(MF())setTimeout(()=>window.kmDraw(true),0);
