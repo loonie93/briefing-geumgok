@@ -130,6 +130,15 @@ def check_screens():
         pg.fill('#sg-n', '점검'); pg.fill('#sg-t', '010-0000-0000'); pg.check('#sg-g'); pg.click('[data-spsend]'); pg.wait_for_timeout(700)
         ok('갈아타기: 접수 내용에 경로가 적힘', bool(sent) and '갈아타기 화면' in (sent[-1].get('접수 경로') or ''))
         ok('화면이 옆으로 넘치지 않음 (살 때·팔 때·갈아타기)', all((pg.goto(U + x), pg.wait_for_timeout(700), fit(pg))[2] for x in ('#buy', '#sell', '#swap')))
+        # 지도 탭: 보기 방식 줄
+        for w in (375, 320):
+            pg.set_viewport_size({'width': w, 'height': 812}); pg.goto(U + '#map'); pg.wait_for_timeout(1200)
+            ok(f'지도(폭 {w}): 보기 방식 칩 4개와 더보기가 지도 안에 다 보임', pg.evaluate("(()=>{const m=document.getElementById('mapwrap').getBoundingClientRect(),b=[...document.querySelectorAll('#mmp .mvc')];return b.length===5&&b.every(x=>{const r=x.getBoundingClientRect();return r.left>=m.left&&r.right<=m.right+.5})})()"))
+        pg.set_viewport_size({'width': 375, 'height': 812}); pg.click('[data-mmopen]'); pg.wait_for_timeout(200)
+        ok('지도: 더보기에 보기 방식 10가지', N(pg, '#mmp .mvo') == 10)
+        pg.click('.mvo[data-mm="m"]'); pg.wait_for_timeout(300)
+        ok('지도: 더보기에서 고른 항목이 바깥 칩으로 올라옴', '최고가 대비' in T(pg, '#mmp .mvr') and N(pg, '#mmp .mvx') == 0)
+        pg.click('.mvc[data-mm="p"]'); pg.wait_for_timeout(200)
         # 살 때·팔 때 화면의 맡기기는 간편 접수 창을 연다(긴 상담 폼이 아니라)
         for hsh, word in (('#buy', '매수 간편 접수'), ('#sell', '매도 간편 접수')):
             pg.goto(U + hsh); pg.wait_for_timeout(900); pg.click('.ws [data-wsq]'); pg.wait_for_timeout(400)
