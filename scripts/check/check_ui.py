@@ -190,6 +190,11 @@ def check_screens():
         pg.click('[data-aak="e"]'); pg.wait_for_timeout(300)
         ok('관리자: 그 밖의 상담은 문의 내용만', N(pg, '#aa-et') == 1 and N(pg, '#aa-ps') == 0)
         pg.context.close()
+        # 단지 화면: 단지 정보·학교·대중교통까지 불러온 뒤에도 옆으로 넘치지 않음 (넘치면 아이폰이 화면을 줄이고 글자를 키운다)
+        for w in (393, 375, 320):
+            pg = page(w=w) if 'w' in page.__code__.co_varnames else page(); pg.set_viewport_size({'width': w, 'height': 800}); pg.goto(U + '#d-hr3-59'); pg.wait_for_timeout(3500)
+            over = pg.evaluate("(()=>{const W=innerWidth,b=[];document.querySelectorAll('#detail *').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.right>W+1&&getComputedStyle(e).position!=='fixed')b.push((e.innerText||e.tagName).slice(0,20).replace(/\\n/g,' '))});return [document.documentElement.scrollWidth>W+1,b.slice(0,3)]})()")
+            ok(f'단지 화면(폭 {w}): 옆으로 넘치는 글자 없음', not over[0] and not over[1], ' / '.join(over[1])); pg.context.close()
         # 단지 페이지(/apt/) 버튼 주소로 들어오기
         pg = page(); pg.goto(U + '?d=hr3-59&srpt=1'); pg.wait_for_timeout(4000)
         ok('단지 페이지의 팔 때 버튼: 매도 리포트가 열림', '매도 리포트' in T(pg, '#ownsheet'))
