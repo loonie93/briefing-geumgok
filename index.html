@@ -749,7 +749,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798081167';
+const VER='1798086047';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -2578,7 +2578,7 @@ function buyLead(key){BLK=key;const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),p
  <label class="ldag"><input type="checkbox" id="bl-a"> <span>개인정보 수집·이용에 동의해요 (이름·연락처·매수 희망 내용, 상담 목적, 1년 보관) <a href="privacy.html" target="_blank" rel="noopener">자세히</a></span></label>
  <p class="osn" id="bl-m" style="min-height:1.2em"></p>
  <button class="btn" data-buysend style="width:100%">접수하기</button>
- <p class="osn" style="text-align:center;margin-top:10px">접수 내용은 공개되지 않아요. 부리핑 공인중개사가 연락드린 뒤 진행해요.<br>이 평형에 매물이 나오면 알려 드리는 <b>매물 알림</b>은 적정 거래가 옆 '알림 받기'에서 켤 수 있어요.</p>`)}
+ <p class="osn" style="text-align:center;margin-top:10px">접수 내용은 공개되지 않아요. 부리핑 공인중개사가 연락드린 뒤 진행해요.<br>이 평형에 매물이 나오면 알려 드리는 <b>매물 알림</b>은 적정 거래가 옆 '알림 받기'에서 켤 수 있어요.<br><button type="button" data-buyreg="${key}" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:6px 0;font:inherit">매수 대기로 정식 등록하기 (로그인 · 4주 유지) ›</button></p>`)}
 async function buyLeadSend(){const key=BLK;if(!key)return;const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Math.round(PYk(key)),m=$('bl-m'),v=i=>($(i).value||'').trim(),p=parseFloat(v('bl-p')),bad=t=>{m.innerHTML=`<span class="red">${t}</span>`};
  if(!(p>0&&p<500))return bad('희망 매수가를 억 단위 숫자로 넣어 주세요. 예: 12.5');
  if(!v('bl-n'))return bad('이름을 넣어 주세요.');if(v('bl-t').replace(/\D/g,'').length<9)return bad('연락처를 확인해 주세요.');if(!$('bl-a').checked)return bad('개인정보 수집·이용에 동의해 주세요.');
@@ -2855,7 +2855,7 @@ function usrSheet(mode,msg){const hd=t=>`<div class="osh"><b>${t}</b><button dat
   <button class="btn" data-usrjoin style="width:100%;margin-top:12px">가입하기</button>
   <button data-usr style="${lk};display:block;margin:10px auto 0">이미 계정이 있어요 · 로그인</button>`);return}
  if(mode==='find'){sheetBox(`${hd('비밀번호 다시 정하기')}<p class="osn">가입한 이메일을 넣으면 비밀번호를 새로 정하는 링크를 보내 드려요.</p><label class="ofl">이메일<input id="us-e" type="email" autocomplete="username" autocapitalize="off" inputmode="email"></label><button class="btn" data-usrfind style="width:100%;margin-top:14px">메일 보내기</button><button data-usr style="${lk};display:block;margin:10px auto 0">로그인으로 돌아가기</button>`);return}
- sheetBox(`${hd('로그인')}${note||'<p class="osn">매물·매수 등록, 매물 호가 수정과 알림, 상담(중개)의뢰는 로그인한 뒤 이용할 수 있어요.</p>'}
+ sheetBox(`${hd('로그인')}${note||'<p class="osn">정식 매물·매수 등록과 알림 설정은 로그인한 뒤 이용할 수 있어요. 상담과 간편 접수는 로그인 없이도 돼요.</p>'}
   <button class="btn" data-usrkakao style="width:100%;margin-top:10px;background:#FEE500;color:#191600;font-weight:800">카카오로 시작하기</button>
   <p class="osn" style="font-size:12.5px">처음이면 카카오 계정으로 바로 가입돼요. 계속하면 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하고 만 14세 이상임을 확인한 것으로 봐요.</p>
   <div style="display:flex;align-items:center;gap:10px;margin:16px 0 4px;color:var(--mute);font-size:12.5px"><span style="flex:1;height:1px;background:var(--line)"></span>또는 이메일로<span style="flex:1;height:1px;background:var(--line)"></span></div>
