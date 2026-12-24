@@ -130,6 +130,11 @@ def check_screens():
         pg.fill('#sg-n', '점검'); pg.fill('#sg-t', '010-0000-0000'); pg.check('#sg-g'); pg.click('[data-spsend]'); pg.wait_for_timeout(700)
         ok('갈아타기: 접수 내용에 경로가 적힘', bool(sent) and '갈아타기 화면' in (sent[-1].get('접수 경로') or ''))
         ok('화면이 옆으로 넘치지 않음 (살 때·팔 때·갈아타기)', all((pg.goto(U + x), pg.wait_for_timeout(700), fit(pg))[2] for x in ('#buy', '#sell', '#swap')))
+        # 관리자 전용 화면: 로그인 전에는 로그인 칸만, 방문자 화면은 가려짐
+        pg.goto(U + '#admin'); pg.wait_for_timeout(700)
+        ok('관리 화면: 로그인 칸이 나오고 방문자 머리말·메뉴는 숨김', pg.evaluate("!!document.querySelector('#admc #ad-e')&&getComputedStyle(document.querySelector('.top')).display==='none'&&getComputedStyle(document.querySelector('.bnav')).display==='none'&&document.getElementById('admn').hidden"))
+        pg.goto(U + '#main'); pg.wait_for_timeout(500)
+        ok('관리 화면에서 나오면 방문자 화면이 돌아옴', pg.evaluate("document.getElementById('admv').hidden&&getComputedStyle(document.querySelector('.top')).display!=='none'"))
         # 지도 탭: 보기 방식 줄
         for w in (375, 320):
             pg.set_viewport_size({'width': w, 'height': 812}); pg.goto(U + '#map'); pg.wait_for_timeout(1200)
@@ -171,7 +176,13 @@ def check_screens():
         ok('상단 버튼이 화면 밖으로 나가지 않음', pg.evaluate("Math.max(...[...document.querySelectorAll('.top .row1 button')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect().right))<=innerWidth"))
         # 관리자
         pg.evaluate("document.getElementById('admbtn').click()"); pg.wait_for_timeout(1500)
-        ok('관리자: 접수 카드와 경로가 보임', '경로:' in T(pg, '#ownsheet') and N(pg, '[data-admadd]') == 1 and N(pg, '[data-admbak]') == 1)
+        ok('관리자: 관리 버튼이 전용 화면을 열고 오늘 할 일이 보임', pg.evaluate("location.hash") == '#admin' and '오늘 할 일' in T(pg, '#admc') and N(pg, '#admn [data-admtab]') == 5)
+        pg.click('[data-admtab="con"]'); pg.wait_for_timeout(300)
+        ok('관리자: 접수 메뉴에 접수 카드와 경로가 보임', '경로:' in T(pg, '#admc') and N(pg, '[data-admadd]') == 1 and N(pg, '[data-admbak]') == 1)
+        for t, w in (('lst', '확인할 신청'), ('set', '로그아웃')):
+            pg.click(f'[data-admtab="{t}"]'); pg.wait_for_timeout(250)
+            ok(f'관리자: {t} 메뉴 내용', w in T(pg, '#admc'))
+        pg.click('[data-admtab="con"]'); pg.wait_for_timeout(300)
         pg.click('[data-admadd]'); pg.wait_for_timeout(300); pg.click('[data-aak="w"]'); pg.wait_for_timeout(300)
         ok('관리자: 갈아타기는 팔 집·살 집 두 묶음', N(pg, '#aa-qs') == 1 and N(pg, '#aa-qb') == 1)
         pg.click('[data-aak="e"]'); pg.wait_for_timeout(300)

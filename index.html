@@ -548,6 +548,12 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .ownb{display:block;margin-top:6px;padding:6px 10px;border-radius:10px;border:0;background:var(--mint);color:var(--mintk);font-size:13px;font-weight:800;cursor:pointer;text-align:left}
 .osh{display:flex;justify-content:space-between;align-items:center;font-size:18px}.osh button{border:0;background:none;font-size:18px;color:var(--mute);min-width:40px;min-height:40px;cursor:pointer}
 #ownsheet h4{margin:18px 0 8px;font-size:15px}#ownsheet h4 small{font-weight:500;color:var(--mute);font-size:12.5px}
+body.adm>.top,body.adm>.app,body.adm>#detail,body.adm>.bnav{display:none!important}
+#admv{max-width:760px;margin:0 auto;padding:0 16px calc(86px + env(safe-area-inset-bottom))}.admh{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:baseline;gap:8px;padding:14px 0 10px;border-bottom:1px solid var(--line)}.admh b{font-size:18px;font-weight:800}.admh span{font-size:13px;color:var(--mute);flex:1}.admh a{font-size:13px;color:var(--mute)}
+.admn{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}.admn button{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;font-weight:700;padding:11px 0;border-radius:10px;cursor:pointer}.admn button[aria-current=page]{color:#2563eb;background:rgba(37,99,235,.1)}
+.admt{display:flex;align-items:center;width:100%;text-align:left;border:0;border-radius:12px;padding:12px 14px;margin-top:8px;font:inherit;cursor:pointer;color:inherit}.admt span{flex:1;display:block}.admt b{display:block;font-size:15px}.admt small{display:block;font-size:12.5px;opacity:.85;margin-top:2px}.admt i{font-style:normal;font-size:20px}.admt.r{background:rgba(220,38,38,.1);color:#b91c1c}.admt.y{background:rgba(217,119,6,.13);color:#92400e}.admt.b{background:rgba(37,99,235,.1);color:#1d4ed8}
+.admg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.admg div{background:var(--panel);border-radius:10px;padding:9px 10px}.admg small{display:block;font-size:12px;color:var(--mute)}.admg b{font-size:20px;font-weight:800}
+.admr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.admr em{flex:none;font-style:normal;font-size:12px;font-weight:700;border-radius:7px;padding:3px 7px}.admr em.s{background:rgba(47,111,237,.12);color:#1d4ed8}.admr em.b{background:rgba(15,159,122,.13);color:#0f7a5f}.admr em.w{background:rgba(124,58,237,.12);color:#6d28d9}.admr em.e{background:var(--panel);color:var(--mute)}.admr span{flex:1;min-width:0}.admr b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.admr small{display:block;font-size:12.5px;color:var(--mute)}.admr a{flex:none;font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:7px 12px;color:inherit;text-decoration:none}
 .adc{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}.adc .big{font-size:22px;font-weight:800}.adc small{color:var(--mute)}.adc img.deed{display:block;width:100%;min-height:60px;border-radius:10px;margin-top:8px;background:var(--line)}.adb{display:flex;gap:8px;margin-top:10px}.adb .btn{flex:1}.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}.adph{display:flex;gap:6px;overflow-x:auto;margin-top:8px}.adph img{width:84px;height:84px;object-fit:cover;border-radius:8px;display:block}.ownb.my{background:var(--ambbg);color:var(--amb)}
 .osn{font-size:13.5px;color:var(--mute);line-height:1.55;margin:6px 0 0}.osn b{color:var(--ink)}
 .odemo{background:var(--ambbg);color:var(--amb);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;margin:10px 0 0;line-height:1.5}
@@ -691,6 +697,8 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
  <button data-v="cmp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.8" y="10" width="4.4" height="10.5" rx="1.3"/><rect x="9.8" y="3.5" width="4.4" height="17" rx="1.3"/><rect x="15.8" y="13" width="4.4" height="7.5" rx="1.3"/></svg>비교</button>
  <button data-v="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3s-7.5-4.5-7.5-10.4A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.7c0 5.9-7.5 10.4-7.5 10.4z"/></svg>관심</button>
 </nav>
+<div id="admv" hidden><div class="admh"><b>부리핑 관리</b><span id="admd"></span><a href="#main">방문자 화면 ›</a></div><div id="admc"></div>
+<nav id="admn" class="admn" aria-label="관리 메뉴" hidden><button type="button" data-admtab="today">오늘</button><button type="button" data-admtab="con">접수</button><button type="button" data-admtab="lst">매물</button><button type="button" data-admtab="match">매칭</button><button type="button" data-admtab="set">설정</button></nav></div>
 <div class="toast" id="toast" role="status"></div>
 <div id="fsheet" class="sheet" hidden><div class="sbd" data-fc></div><div class="fsb"></div></div>
 <div id="ownsheet" class="sheet" hidden><div class="sbd" data-ownc></div><div class="fsb"></div></div>
@@ -749,7 +757,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798091404';
+const VER='1798092256';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -2935,12 +2943,32 @@ function askSheet(){const L=askList(),row=x=>{const [id,k]=x.key.split('|'),c=by
  <p class="osn" style="margin:0 0 6px"><button data-adm style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">‹ 관리자 화면으로</button></p>
  <p class="osn" style="margin:0 0 4px">${L.length?`${L[0].e.ask.w.slice(5).replace('-','/')} 주 매물 기준 · ${L.length}개 평형. 최저 호가가 적정 거래가보다 낮은 곳이에요. 적정 거래가에는 반영하지 않고, 매수 상담 때 참고하세요. 누르면 그 단지로 가요.`:'이번 주에 해당하는 평형이 없어요.'}</p>${L.map(row).join('')}`)}
 document.addEventListener('click',ev=>{if(!ADM)return;if(ev.target.closest('[data-admask]')){askSheet();return}const b=ev.target.closest('[data-askgo]');if(b){const [id,k]=b.dataset.askgo.split('|');$('ownsheet').hidden=true;go('#d-'+id+'-'+k)}});
-async function admOpen(){if(!ADM){sheetBox(`<div class="osh"><b>관리자 로그인</b><button data-ownc aria-label="닫기">✕</button></div>
+/* ---------- 관리자 전용 화면(#admin): 방문자 화면을 가리고 관리 기능만 다섯 메뉴로 보여 준다. 시트로 열던 예전 방식도 같은 내용을 쓴다 ---------- */
+const ADMP=()=>document.body.classList.contains('adm');let ADT='today',ADPG=null;
+function admBox(h){if(!ADMP())return sheetBox(h);$('ownsheet').hidden=true;const bx=$('admc');bx.innerHTML=h.replace(/^<div class="osh">[\s\S]*?<\/div>/,'');document.querySelectorAll('#admv [data-admtab]').forEach(b=>b.setAttribute('aria-current',b.dataset.admtab===ADT?'page':'false'));$('admn').hidden=!ADM;return bx}
+function admPage(){const{S,X}=ADPG,{cq,nd,pend,bpend,pairs}=X,now=Date.now(),nw=cq.filter(c=>(c.stage||'new')==='new'),old=nw.length?Math.max(...nw.map(c=>now-Date.parse(c.created_at))):0,
+  ago=ms=>ms<36e5?'방금':ms<864e5?Math.floor(ms/36e5)+'시간 전':Math.floor(ms/864e5)+'일 전',M=matchList(),mn=M.filter(x=>x.ok||x.own.length).length+pairs.length,ap=pend.length+bpend.length,
+  task=(go,cls,t,sub)=>`<button type="button" class="admt ${cls}" data-admgo="${go}"><span><b>${t}</b><small>${sub}</small></span><i>›</i></button>`,
+  wk=[...cq,...X.cd].filter(c=>now-Date.parse(c.created_at)<7*864e5),kd=c=>String((c.data||{})['상담 종류']||''),cnt=re=>wk.filter(c=>re.test(kd(c))).length,
+  what=d=>d['매도 단지(평형)']||d['매수 단지(평형)']||d['원하는 지역·단지']||d['우리 집 단지·평형']||d['단지']||d['문의 내용']||'',
+  row=c=>{const d=c.data||{},k=kd(c),cls=/갈아타기/.test(k)?'w':/매도/.test(k)?'s':/매수/.test(k)?'b':'e';return`<div class="admr"><em class="${cls}">${cls==='w'?'갈아타기':cls==='s'?'매도':cls==='b'?'매수':'상담'}</em><span><b>${esc(String(what(d)).slice(0,40))||esc(k)}</b><small>${esc(d['이름']||'')} · ${ago(now-Date.parse(c.created_at))} · ${(CST.find(x=>x[0]===(c.stage||'new'))||['',''])[1]}</small></span><a href="tel:${esc(d['연락처']||'')}" aria-label="전화 걸기">전화</a></div>`};
+ if(ADT==='con')return S.bak+S.addbak+S.con+S.cond;
+ if(ADT==='lst')return S.pend+S.bpend+S.live+S.bl+S.hist;
+ if(ADT==='match')return(S.pairs+S.match+S.ask)||'<p class="osn" style="margin-top:16px">지금은 맞는 매수·매도가 없어요. 매수 접수와 매물이 쌓이면 여기에 후보가 나와요.</p>';
+ if(ADT==='set')return S.acct+S.push+S.calc+S.stat+'<a class="btn ghost" href="#main" style="display:block;text-align:center;margin-top:8px;text-decoration:none">방문자 화면 보기</a>';
+ const tasks=(nw.length?task('con|new','r',`새 접수 ${nw.length}건 · 아직 연락 전`,`가장 오래된 건 ${ago(old)}`):'')+(nd?task('con|due','r',`연락할 차례 ${nd}건`,'다음 연락일이 오늘이거나 지났어요'):'')+(ap?task('lst','y',`승인 대기 ${ap}건`,`매도 등록 ${pend.length} · 매수 등록 ${bpend.length}`):'')+(mn?task('match','b',`매칭 후보 ${mn}건`,'맞는 매수·매도가 있어요'):'');
+ return`<h4 style="margin-top:14px">오늘 할 일</h4>${tasks||'<p class="osn">지금 급한 일이 없어요.</p>'}
+ <h4>최근 7일 접수</h4><div class="admg"><div><small>전체</small><b class="num">${wk.length}</b></div><div><small>매도</small><b class="num">${cnt(/매도/)}</b></div><div><small>매수</small><b class="num">${cnt(/매수/)}</b></div><div><small>갈아타기</small><b class="num">${cnt(/갈아타기/)}</b></div></div>
+ <p class="osn" style="margin-top:6px">최근 100건 안에서 센 값이에요. 방문 수와 버튼별 전환은 설정 → 방문 통계에서 봐요.</p>
+ <h4>최근 접수</h4>${cq.length?[...cq].sort((a,b)=>a.created_at<b.created_at?1:-1).slice(0,5).map(row).join('')+`<button class="btn ghost" data-admgo="con|" style="width:100%;margin-top:10px">접수 ${cq.length}건 모두 보기</button>`:'<p class="osn">새 상담·접수가 없어요.</p>'}`}
+document.addEventListener('click',ev=>{if(!ev.target.closest)return;let b=ev.target.closest('[data-admtab]');if(b){ADT=b.dataset.admtab;if(ADPG&&ADM){admDeeds(admBox(admPage()));scrollTo(0,0)}else admOpen();return}
+ b=ev.target.closest('[data-admgo]');if(b){const[t,f]=b.dataset.admgo.split('|');ADT=t;const ch=f!==undefined&&f!==ADCF;if(ch)ADCF=f;if(ADPG&&ADM&&!ch){admDeeds(admBox(admPage()));scrollTo(0,0)}else admOpen().then(()=>scrollTo(0,0))}});/* 단계 필터가 바뀌면 목록을 다시 만든다 */
+async function admOpen(){if(!ADM){admBox(`<div class="osh"><b>관리자 로그인</b><button data-ownc aria-label="닫기">✕</button></div>
   <label class="ofl">이메일<input id="ad-e" type="email" autocomplete="username" autocapitalize="off"></label><label class="ofl">비밀번호<input id="ad-p" type="password" autocomplete="current-password"></label>
   <button class="btn" data-admlogin style="width:100%;margin-top:14px">로그인</button>`);return}
- sheetBox(`<div class="osh"><b>관리자</b><button data-ownc aria-label="닫기">✕</button></div><p class="osn">불러오는 중이에요…</p>`);
- try{await admFresh();[ADL,ADB,ADC]=await Promise.all([sbGet('listings?select=*,listing_private(*)&status=in.(pending,approved)&order=created_at.asc',true),sbGet('buyers?select=*,buyer_private(*)&status=in.(pending,approved)&order=created_at.asc',true).catch(()=>[]),sbGet('consults?select=*&order=created_at.desc&limit=100',true).catch(()=>[])])}catch(e){if(!ADM)return admOpen();sheetBox(`<div class="osh"><b>관리자</b><button data-ownc aria-label="닫기">✕</button></div><p class="osn">${esc(e.message)}</p><button class="btn" data-adm style="width:100%;margin-top:12px">다시 불러오기</button>`);return}
- rgNeed([...ADL,...ADB].map(r=>r.complex_id),()=>{if(!$('ownsheet').hidden&&$('ownsheet').querySelector('.adc,.adb'))admOpen()});
+ admBox(`<div class="osh"><b>관리자</b><button data-ownc aria-label="닫기">✕</button></div><p class="osn">불러오는 중이에요…</p>`);
+ try{await admFresh();[ADL,ADB,ADC]=await Promise.all([sbGet('listings?select=*,listing_private(*)&status=in.(pending,approved)&order=created_at.asc',true),sbGet('buyers?select=*,buyer_private(*)&status=in.(pending,approved)&order=created_at.asc',true).catch(()=>[]),sbGet('consults?select=*&order=created_at.desc&limit=100',true).catch(()=>[])])}catch(e){if(!ADM)return admOpen();admBox(`<div class="osh"><b>관리자</b><button data-ownc aria-label="닫기">✕</button></div><p class="osn">${esc(e.message)}</p><button class="btn" data-adm style="width:100%;margin-top:12px">다시 불러오기</button>`);return}
+ rgNeed([...ADL,...ADB].map(r=>r.complex_id),()=>{if(ADMP()?$('ownsheet').hidden:(!$('ownsheet').hidden&&$('ownsheet').querySelector('.adc,.adb')))admOpen()});
  const pv=r=>Array.isArray(r.listing_private)?r.listing_private[0]||{}:r.listing_private||{},now=Date.now();
  const head=r=>{const c=byId(r.complex_id),e=c&&c.t[r.size_key]?eg(r.complex_id,r.size_key):null;return`<b>${c?esc(c.name):esc(r.complex_id)} ${c&&c.t[r.size_key]?PL(r.complex_id,r.size_key):esc(r.size_key)}</b><div class="big num">${eok(+r.price)}</div>${e?`<small>적정 거래가 ${eok(e.rec)} · 적정 상한 ${eok(e.max)}</small>`:''}`};
  const pend=ADL.filter(r=>r.status==='pending'),live=ADL.filter(r=>r.status==='approved'&&Date.parse(r.expires_at)>now);
@@ -2973,26 +3001,28 @@ async function admOpen(){if(!ADM){sheetBox(`<div class="osh"><b>관리자 로그
  const cqs=[...cq].sort((x,y)=>(due(y)-due(x))||(CST.findIndex(s=>s[0]===(x.stage||'new'))-CST.findIndex(s=>s[0]===(y.stage||'new')))||(x.created_at<y.created_at?1:-1)),nd=cq.filter(due).length,
   cf=ADCF==='due'?cqs.filter(due):ADCF?cqs.filter(c=>(c.stage||'new')===ADCF):cqs,
   cbar=`<div style="display:flex;gap:6px;overflow-x:auto;margin:6px 0 2px;padding-bottom:2px">${[['','전체',cq.length],['due','연락할 차례',nd],...CST.slice(0,4).map(([k,l])=>[k,l,cq.filter(c=>(c.stage||'new')===k).length])].map(([k,l,n])=>`<button type="button" class="chip${ADCF===k?' on':''}" data-admcf="${k}" aria-pressed="${ADCF===k}" style="min-height:34px;padding:5px 11px;font-size:13px">${l} ${n}</button>`).join('')}</div>`;
- const bx=sheetBox(`<div class="osh"><b>관리자</b><button data-ownc aria-label="닫기">✕</button></div>
- <p class="osn">${esc(ADM.e)} · <button data-admout style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">로그아웃</button><br>로그인한 동안 ‘매물 호가 수정’으로 저장한 값은 모든 이용자에게 적용돼요.</p>
- <h4>산출 근거 · 계산 기준</h4><p class="osn" style="margin-top:0">이용자 화면에는 나오지 않고 여기에서만 볼 수 있어요.</p>
+ const S={acct:` <p class="osn">${esc(ADM.e)} · <button data-admout style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">로그아웃</button><br>로그인한 동안 ‘매물 호가 수정’으로 저장한 값은 모든 이용자에게 적용돼요.</p>`,
+ calc:` <h4>산출 근거 · 계산 기준</h4><p class="osn" style="margin-top:0">이용자 화면에는 나오지 않고 여기에서만 볼 수 있어요.</p>
  <div class="adb" style="margin-top:6px">${CALCH&&byId(CALCH.key.split('|')[0])?`<button class="btn ghost" data-admcalc>${esc(byId(CALCH.key.split('|')[0]).name)} ${Math.round(PYk(CALCH.key))}평 산출 근거</button>`:''}${CALCH&&byId(CALCH.key.split('|')[0])?`<button class="btn ghost" data-admwk>${esc(byId(CALCH.key.split('|')[0]).name)} 주별 매물 호가</button>`:''}<button class="btn ghost" data-adminfo>이렇게 계산합니다</button></div>
- ${CALCH?'':'<p class="osn">단지 화면을 연 뒤 들어오면 그 평형의 산출 근거·계산 근거를 볼 수 있어요.</p>'}
- ${admPushOn()?'<p class="osn">새 신청이 오면 이 기기로 알림을 보내요. <button data-admpush="1" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">시험 알림 다시 보내기</button> · <button data-admpush="0" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">끄기</button></p>':pushOK()?'<button class="btn" data-admpush="1" style="width:100%;margin-top:10px">승인 알림 받기</button>':`<p class="osn">${pushWhy()}.</p>`}
- ${bakWarn(cq.length+cd.length+ADL.length+ADB.length)}
- <div class="adb" style="margin-top:10px"><button class="btn" data-admadd>+ 접수 직접 추가</button><button class="btn ghost" data-admbak>접수 목록 내려받기</button></div>
- <button class="btn ghost" data-admhist="1" style="width:100%;margin-top:10px">처리 내역 보기 (승인·반려·내림)</button>
- <button class="btn ghost" data-admstat="0" style="width:100%;margin-top:8px">방문 통계 (화면·버튼·접수)</button>
- ${(()=>{const M=matchList(),n=M.filter(x=>x.ok||x.own.length).length;return M.length?`<button class="btn ghost" data-admmatch style="width:100%;margin-top:8px">매수자 매칭 후보 (매수 ${M.length}명${n?` · <b class="red">맞는 매물 있음 ${n}</b>`:''})</button>`:''})()}
- ${(()=>{const L=askList(),n=L.filter(x=>x.e.ask.cap).length;return L.length?`<button class="btn ghost" data-admask style="width:100%;margin-top:8px">적정 거래가보다 싼 매물 (${L.length}개 평형)</button>`:''})()}
- ${pairs.length?`<h4>가격이 맞는 매수·매도 ${pairs.length}건</h4>${pairs.map(pcard).join('')}`:''}
- <h4 id="admch">상담·접수 ${cq.length}건${nd?` · <b class="red">연락할 차례 ${nd}</b>`:''}</h4>${cq.length?cbar+(cf.length?cf.map(ccard).join(''):'<p class="osn">이 단계에 해당하는 건이 없어요.</p>'):'<p class="osn">새 상담·접수가 없어요.</p>'}
- ${cd.length?`<details style="margin-top:10px"><summary class="osn" style="cursor:pointer">처리한 문의 ${cd.length}건 (1년 뒤 자동 삭제)</summary>${cd.map(ccard).join('')}</details>`:''}
- <h4>확인할 신청 ${pend.length}건</h4>${pend.length?pend.map(card).join(''):'<p class="osn">기다리는 신청이 없어요.</p>'}
- <h4>확인할 매수 등록 ${bpend.length}건</h4>${bpend.length?bpend.map(bcard).join(''):'<p class="osn">기다리는 매수 등록이 없어요.</p>'}
- <h4>게시 중 ${live.length}건</h4>${live.length?live.map(r=>`<div class="adc">${head(r)}<p class="osn">${esc(r.dong)}동 ${pv(r).ho||''}호 · ${esc(pv(r).owner_name||'')} · ${dOf(r.expires_at)}까지</p><div class="adb"><button class="btn ghost" data-admwd="${r.id}">내리기</button></div></div>`).join(''):'<p class="osn">게시 중인 매물이 없어요.</p>'}
- <h4>매수 대기 ${bl.length}건</h4>${bl.length?bl.map(r=>`<div class="adc">${bhead(r)}<p class="osn">${bwant(r)} · ${esc(r.move_in)} · ${esc(bpv(r).name||'')} ${telA(bpv(r).phone)} · ${dOf(r.expires_at)}까지</p><div class="adb"><button class="btn ghost" data-admbwd="${r.id}">내리기</button></div></div>`).join(''):'<p class="osn">대기 중인 매수 등록이 없어요.</p>'}`);
- bx.querySelectorAll('img[data-deed]').forEach(async im=>{try{const r=await fetch(`${SB}/storage/v1/object/authenticated/deeds/${im.dataset.deed}`,{headers:sbHd(true)});if(!r.ok)throw 0;im.src=URL.createObjectURL(await r.blob())}catch(e){im.alt='등기권리증 사진을 불러오지 못했어요'}})}
+ ${CALCH?'':'<p class="osn">단지 화면을 연 뒤 들어오면 그 평형의 산출 근거·계산 근거를 볼 수 있어요.</p>'}`,
+ push:` ${admPushOn()?'<p class="osn">새 신청이 오면 이 기기로 알림을 보내요. <button data-admpush="1" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">시험 알림 다시 보내기</button> · <button data-admpush="0" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">끄기</button></p>':pushOK()?'<button class="btn" data-admpush="1" style="width:100%;margin-top:10px">승인 알림 받기</button>':`<p class="osn">${pushWhy()}.</p>`}`,
+ bak:` ${bakWarn(cq.length+cd.length+ADL.length+ADB.length)}`,
+ addbak:` <div class="adb" style="margin-top:10px"><button class="btn" data-admadd>+ 접수 직접 추가</button><button class="btn ghost" data-admbak>접수 목록 내려받기</button></div>`,
+ hist:` <button class="btn ghost" data-admhist="1" style="width:100%;margin-top:10px">처리 내역 보기 (승인·반려·내림)</button>`,
+ stat:` <button class="btn ghost" data-admstat="0" style="width:100%;margin-top:8px">방문 통계 (화면·버튼·접수)</button>`,
+ match:` ${(()=>{const M=matchList(),n=M.filter(x=>x.ok||x.own.length).length;return M.length?`<button class="btn ghost" data-admmatch style="width:100%;margin-top:8px">매수자 매칭 후보 (매수 ${M.length}명${n?` · <b class="red">맞는 매물 있음 ${n}</b>`:''})</button>`:''})()}`,
+ ask:` ${(()=>{const L=askList(),n=L.filter(x=>x.e.ask.cap).length;return L.length?`<button class="btn ghost" data-admask style="width:100%;margin-top:8px">적정 거래가보다 싼 매물 (${L.length}개 평형)</button>`:''})()}`,
+ pairs:` ${pairs.length?`<h4>가격이 맞는 매수·매도 ${pairs.length}건</h4>${pairs.map(pcard).join('')}`:''}`,
+ con:` <h4 id="admch">상담·접수 ${cq.length}건${nd?` · <b class="red">연락할 차례 ${nd}</b>`:''}</h4>${cq.length?cbar+(cf.length?cf.map(ccard).join(''):'<p class="osn">이 단계에 해당하는 건이 없어요.</p>'):'<p class="osn">새 상담·접수가 없어요.</p>'}`,
+ cond:` ${cd.length?`<details style="margin-top:10px"><summary class="osn" style="cursor:pointer">처리한 문의 ${cd.length}건 (1년 뒤 자동 삭제)</summary>${cd.map(ccard).join('')}</details>`:''}`,
+ pend:` <h4>확인할 신청 ${pend.length}건</h4>${pend.length?pend.map(card).join(''):'<p class="osn">기다리는 신청이 없어요.</p>'}`,
+ bpend:` <h4>확인할 매수 등록 ${bpend.length}건</h4>${bpend.length?bpend.map(bcard).join(''):'<p class="osn">기다리는 매수 등록이 없어요.</p>'}`,
+ live:` <h4>게시 중 ${live.length}건</h4>${live.length?live.map(r=>`<div class="adc">${head(r)}<p class="osn">${esc(r.dong)}동 ${pv(r).ho||''}호 · ${esc(pv(r).owner_name||'')} · ${dOf(r.expires_at)}까지</p><div class="adb"><button class="btn ghost" data-admwd="${r.id}">내리기</button></div></div>`).join(''):'<p class="osn">게시 중인 매물이 없어요.</p>'}`,
+ bl:` <h4>매수 대기 ${bl.length}건</h4>${bl.length?bl.map(r=>`<div class="adc">${bhead(r)}<p class="osn">${bwant(r)} · ${esc(r.move_in)} · ${esc(bpv(r).name||'')} ${telA(bpv(r).phone)} · ${dOf(r.expires_at)}까지</p><div class="adb"><button class="btn ghost" data-admbwd="${r.id}">내리기</button></div></div>`).join(''):'<p class="osn">대기 중인 매수 등록이 없어요.</p>'}`};
+ ADPG={S,X:{cq,cd,nd,due,pend,bpend,pairs,live,bl}};
+ const bx=admBox(ADMP()?admPage():`<div class="osh"><b>관리자</b><button data-ownc aria-label="닫기">✕</button></div>`+[S.acct,S.calc,S.push,S.bak,S.addbak,S.hist,S.stat,S.match,S.ask,S.pairs,S.con,S.cond,S.pend,S.bpend,S.live,S.bl].join('\n'));
+ admDeeds(bx)}
+function admDeeds(bx){bx.querySelectorAll('img[data-deed]').forEach(async im=>{try{const r=await fetch(`${SB}/storage/v1/object/authenticated/deeds/${im.dataset.deed}`,{headers:sbHd(true)});if(!r.ok)throw 0;im.src=URL.createObjectURL(await r.blob())}catch(e){im.alt='등기권리증 사진을 불러오지 못했어요'}})}
 /* 처리 내역: 승인·반려·내림·만료된 매도/매수 등록을 한 화면에서 본다. 끝난 건은 30일 뒤 서버에서 지워진다 */
 const ADMWD='관리자가 내림',AH={t:'all',s:'all',d:null};
 async function admHist(reload){if(!ADM)return admOpen();
@@ -3020,7 +3050,7 @@ async function admDecide(id,ok,reason){const r=ADL.find(x=>x.id===id);if(!r)retu
   toast((ok?'승인했어요':'반려했어요')+(del?'':' · 등기권리증 사진은 지우지 못했어요'));await sbLoad();admOpen()}catch(e){toast(e.message)}}
 /* 접수 관리: 진행 단계·메모·다음 연락일(scripts/supabase/15_crm.sql). 계약·종료 단계는 처리 완료로 함께 옮긴다 */
 const CST=[['new','신규'],['called','연락함'],['talk','상담 중'],['match','매칭 중'],['deal','계약'],['end','종료']];let ADCF='';
-async function admKeep(){const bx=$('ownsheet').querySelector('.fsb'),y=bx?bx.scrollTop:0;await admOpen();const b2=$('ownsheet').querySelector('.fsb');if(b2)b2.scrollTop=y}
+async function admKeep(){if(ADMP()){const y=scrollY;await admOpen();scrollTo(0,y);return}const bx=$('ownsheet').querySelector('.fsb'),y=bx?bx.scrollTop:0;await admOpen();const b2=$('ownsheet').querySelector('.fsb');if(b2)b2.scrollTop=y}
 async function admConSet(id,patch,msg,redraw){try{await admFresh();await admReq('PATCH','/rest/v1/consults?id=eq.'+id,patch,'return=minimal');const c=ADC.find(x=>x.id===id);if(c)Object.assign(c,patch);toast(msg);if(redraw)await admKeep()}catch(e){toast(/column|schema cache/i.test(e.message||'')?'Supabase에 15_crm.sql을 먼저 실행해 주세요':e.message)}}
 document.addEventListener('change',ev=>{if(!ADM)return;const t=ev.target,d=t&&t.dataset;if(!d)return;
  if(d.admcst!=null){const v=t.value,fin=v==='deal'||v==='end',c=ADC.find(x=>x.id===d.admcst);admConSet(d.admcst,{stage:v,done_at:fin?(c&&c.done_at)||new Date().toISOString():null},'단계를 바꿨어요',true)}
@@ -3439,6 +3469,7 @@ function go(h){if(location.hash===h)route();else location.hash=h}
 addEventListener('hashchange',()=>{['fsheet','alsheet','ownsheet'].forEach(i=>{const n=$(i);if(n&&!n.hidden)n.hidden=true})});
 function route(){
  const h=location.hash.slice(1);
+ document.body.classList.toggle('adm',h==='admin');$('admv').hidden=h!=='admin';if(h==='admin'){document.body.classList.remove('det');$('admd').textContent=new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric'});admOpen();scrollTo(0,0);return}
  const m=h.match(/^d-([a-z0-9]+)(?:-(\d+))?$/);
  if(m){st.det={id:m[1],k:m[2]||null};document.body.classList.add('det')}
  else{document.body.classList.remove('det');if(h==='budget'){st.budEdit=true;location.replace('#main');return}if(['main','home','map','cmp','saved','info','buy','sell','swap'].includes(h))st.view=h;else if(!h)st.view='main'}
@@ -3516,7 +3547,7 @@ document.addEventListener('click',ev=>{
   if(g('data-usrout')!=null){usrAct('out');return}if(g('data-usrdel')!=null){usrSheet('del');return}if(g('data-usrdelgo')!=null){usrAct('delgo',T.closest('button'));return}
   if(g('data-admhist')!=null){admHist(true);return}
   if((x=g('data-ahf'))!=null){const[k,v]=x.split('|');AH[k]=v;admHist();return}
-  if(g('data-adm')!=null){admOpen();return}
+  if(g('data-adm')!=null){location.hash='admin';return}
   if(g('data-admlogin')!=null){const b=T.closest('[data-admlogin]'),em=$('ad-e').value.trim(),pw=$('ad-p').value;if(!em||!pw){toast('이메일과 비밀번호를 넣어 주세요');return}b.disabled=true;admLogin(em,pw).then(()=>{toast('관리자로 로그인했어요');renderAll();admOpen()},er=>{toast(er.message);b.disabled=false});return}
   if(g('data-adminfo')!=null){sheetBox(`<div class="osh"><b>이렇게 계산합니다</b><button data-ownc aria-label="닫기">✕</button></div><button class="btn ghost" data-adm style="margin:4px 0 8px">‹ 관리자 화면</button>${calcInfoHTML()}`);return}
   if(g('data-admwk')!=null&&CALCH){const c=byId(CALCH.key.split('|')[0]);if(!c)return;const dd=(a,b)=>b==null?'<span class="mute">-</span>':a===b?'<span class="mute">같음</span>':`<span class="${a>b?'red':'grn'}">${a>b?'▲':'▼'} ${eok(Math.abs(a-b))}</span>`;
@@ -3526,7 +3557,7 @@ document.addEventListener('click',ev=>{
     <p class="osn" style="margin-top:0"><b>${esc(c.name)}</b> · 평형별 주간 기록</p>${secs||'<p class="note">이 단지는 주별 매물 호가 기록이 없어요.</p>'}
     <p class="note">줄을 누르면 그 평형으로 이동하고, 추이 탭 아래에서 주별 그래프를 볼 수 있어요. 관리자에게만 보여요. 그 주 최저 호가가 실거래 계산값보다 낮으면 적정 거래가를 낮추는 데 써요.</p>`);return}
   if(g('data-admcalc')!=null&&CALCH){const c=byId(CALCH.key.split('|')[0]);sheetBox(`<div class="osh"><b>산출 근거 · 계산 근거</b><button data-ownc aria-label="닫기">✕</button></div><button class="btn ghost" data-adm style="margin:4px 0 8px">‹ 관리자 화면</button><p class="osn" style="margin-top:0"><b>${c?esc(c.name):''} ${Math.round(PYk(CALCH.key))}평</b></p><div class="dsec">${CALCH.calc}${CALCH.why.replace('<details class="why">','<details class="why" open>')}</div>`);{const[ci,ck]=CALCH.key.split('|'),ce=eg(ci,ck);if(ce)requestAnimationFrame(()=>{drawC1(ce);drawC2(ce,ck);drawC3(ce,ck);drawC4(ce)})}return}
-  if(g('data-admout')!=null){admSet(null);$('ownsheet').hidden=true;toast('로그아웃했어요');renderAll();return}
+  if(g('data-admout')!=null){admSet(null);ADPG=null;$('ownsheet').hidden=true;toast('로그아웃했어요');renderAll();if(ADMP())admOpen();return}
   if((x=g('data-admokn'))!=null){const bt=T.closest('button');bt.disabled=true;(async()=>{try{await admFresh();await sbRpc('set_listing_urgent',{p_id:x,p_urgent:false},true);const r=ADL.find(q=>q.id===x);if(r)r.urgent=false;admDecide(x,true)}catch(e){bt.disabled=false;toast(e.message)}})();return}
   if((x=g('data-admok'))!=null){T.closest('button').disabled=true;admDecide(x,true);return}
   if((x=g('data-admno'))!=null){const r=T.closest('.adc').querySelector('.adr');r.hidden=!r.hidden;if(!r.hidden)r.querySelector('input').focus();return}
