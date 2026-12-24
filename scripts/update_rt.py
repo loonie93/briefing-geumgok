@@ -444,6 +444,16 @@ def update_curated(key, n, today, fixture, cache):
     """index.html 의 추천 단지 실거래(D) 갱신."""
     yms = months(n, today)
     s = open(HTML, encoding='utf-8').read()
+    if 'const D=[{' not in s:
+        # 처음 넣은 100곳의 거래 내역은 이제 지역 파일에서 읽는다(index.html 에는 번호·이름 대응만 남음). 기준일과 판 번호만 올린다.
+        s, n1 = re.subn(r'const TODAY=new Date\(\d+,\d+,\d+\);', f'const TODAY=new Date({today.year},{today.month - 1},{today.day});', s, count=1)
+        v = str(int(time.time()))
+        s, n2 = re.subn(r"const VER='\d+';", f"const VER='{v}';", s, count=1)
+        assert n1 == 1 and n2 == 1
+        open(HTML, 'w', encoding='utf-8').write(s)
+        open(os.path.join(ROOT, 'version.txt'), 'w').write(v)
+        print('index.html 기준일 갱신', today)
+        return
     a = s.index('const D=[') + 8; b = s.index('\n', a)
     D = json.loads(s[a:b].rstrip().rstrip(';'))
     a2 = s.index('const AR={') + 9; b2 = s.index('\n', a2)
