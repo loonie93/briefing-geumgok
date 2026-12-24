@@ -196,7 +196,7 @@ body.det .bnav{display:none}
 .spk button{border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:99px;padding:5px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;margin-left:8px}
 .spq{display:block;width:100%;border:1.5px solid var(--c);border-radius:12px;padding:13px 12px;font:inherit;font-size:16px;background:var(--bg);color:inherit}
 .spi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.spi label{background:var(--panel);border-radius:12px;padding:9px 12px;font-size:12px;color:var(--mute);display:block}.spi input{display:block;width:100%;border:0;background:none;font:inherit;font-size:16px;font-weight:800;color:var(--ink);padding:2px 0 0;outline:0}
-.spo{display:flex;gap:8px;margin-top:8px}.spo button{flex:1;border:1px dashed var(--mute);border-radius:12px;padding:10px;background:none;font:inherit;font-size:13px;color:var(--mute);font-weight:700;cursor:pointer}
+.spl.on{border:2px solid var(--c);padding:12px}.spl small{font-size:12px}.spbn .g{color:#0f9f7a;font-weight:700}.spbn .r{color:#c2410c;font-weight:700}.spo{display:flex;gap:8px;margin-top:8px}.spo button{flex:1;border:1px dashed var(--mute);border-radius:12px;padding:10px;background:none;font:inherit;font-size:13px;color:var(--mute);font-weight:700;cursor:pointer}
 .spr{border-radius:16px;background:var(--panel);padding:14px}.spr dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:7px 10px;font-size:13.5px}.spr dt{color:var(--mute)}.spr dd{margin:0;font-weight:700;text-align:right}
 .spr hr{border:0;border-top:1px solid var(--line);margin:10px 0}.spr .sb{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:15px}.spr .sb b{font-size:21px}
 .spg{margin-top:10px;border-radius:12px;background:var(--bg);padding:11px 12px;font-size:13.5px;line-height:1.55}.spg b.r{color:var(--hot)}.spg b.g{color:#0f9f7a}
@@ -766,7 +766,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798135685';
+const VER='1798136919';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,24);
@@ -3866,10 +3866,15 @@ document.addEventListener('click',ev=>{const g=a=>ev.target.closest&&ev.target.c
 /* 갈아타기 화면(#swap): 팔 집 → 살 집 → 자금 계산. 계산은 단지 상세의 갈아타기 계산기(st.swc, dsrCalc, costOf)와 같은 값을 쓴다 */
 function spEst(){const sp=st.sp||{};if(!sp.s)return 0;const e=eg(...sp.s.split('|'));return e?+(e.rec*(sp.f>0?FLF(+sp.f):1)).toFixed(2):0}
 function spAuto(){const sp=st.sp||{},v=spEst(),w=st.swc||{};if(v>0&&(!(w.sell>0)||w.sell===sp.a)){st.swc={...w,sell:v};sp.a=v}}
-function spSet(key){const sp=st.sp=st.sp||{};WS.q='';WS.pick=null;if(!sp.s){sp.s=key;sp.f='';sp.dg='';spAuto()}else sp.b=key;save();renderSP()}
+function spSet(key){const sp=st.sp=st.sp||{};WS.q='';WS.pick=null;if(!sp.s){sp.s=key;sp.f='';sp.dg='';spAuto()}else{sp.b=key;sp.bl=''}save();renderSP()}
+function spOwn(){const sp=st.sp||{};return sp.b&&sp.b!=='x'?OWN.filter(o=>lkey(o.id,o.k)===sp.b).sort((a,b)=>a.p-b.p):[]}
+function spPick(){const sp=st.sp||{};return sp.bl?spOwn().find(o=>o.oid===sp.bl)||null:null}
+function spBP(key,e){const p=spPick();return p?p.p:(st.dsrP&&st.dsrP[key])||e.rec}   /* 살 집 매수 금액: 고른 부리핑 매물 → 직접 넣은 금액 → 적정 거래가 */
+function spBN(){const sp=st.sp||{},e=sp.b&&sp.b!=='x'?eg(...sp.b.split('|')):null;if(!e)return'';const v=spBP(sp.b,e),d=(v/e.rec-1)*100,inr=v>=e.lo-1e-9&&v<=e.hi+1e-9;
+ return Math.abs(d)<0.05?'<span class="g">적정 거래가와 같아요</span>':`<span class="${inr?'g':'r'}">적정 거래가보다 ${Math.abs(d).toFixed(1)}% ${d>0?'높아요':'낮아요'} · 적정 구간 ${inr?'안':'밖'}</span> <button type="button" data-spbr>적정가로</button>`}
 function spCalc(){const sp=st.sp||{},w={sell:0,debt:0,tax:0,...(st.swc||{})};if(!(w.sell>0))return null;const sfee=feeOf(w.sell),net=w.sell-w.debt-w.tax/1e4-sfee,o={w,sfee,net};
  const oc=st.cash;st.cash=Math.max(net,0);o.cap=net>0?CAP():0;o.cs=net>0?capacity(st.cash,st.first).step:null;st.cash=oc;
- if(sp.b&&sp.b!=='x'){const key=sp.b,e=eg(...key.split('|'));if(e){const price=(st.dsrP&&st.dsrP[key])||e.rec,c=costOf(key,price),need=price+c.tot,want=Math.max(need-net,0),r=dsrCalc(key,price),ok=want<=r.loan+1e-9,short=want-r.loan;
+ if(sp.b&&sp.b!=='x'){const key=sp.b,e=eg(...key.split('|'));if(e){const price=spBP(key,e),c=costOf(key,price),need=price+c.tot,want=Math.max(need-net,0),r=dsrCalc(key,price),ok=want<=r.loan+1e-9,short=want-r.loan;
    Object.assign(o,{key,price,c,need,want,r,ok,short});
    SWP={key,sell:w.sell,debt:w.debt,tax:w.tax,net,price,need,want,loan:r.loan,v:net<0?`매도해도 ${eok(-net)} 모자람`:want<=0?`대출 없이 가능 (${eok(net-need)} 남음)`:ok?`대출 ${eok(want)} · 가능`:`${eok(short)} 부족`,bad:net<0||(want>0&&!ok),inc:r.d.inc,rate:r.d.rate,yrs:r.yrs}}}
  return o}
@@ -3889,7 +3894,7 @@ function renderSP(){const el=$('v-swap');if(!el)return;['v-buy','v-sell'].forEac
  if(sp.s&&!byId(sp.s.split('|')[0]))sp.s='';if(sp.b&&sp.b!=='x'&&!byId(sp.b.split('|')[0]))sp.b='';
  const dd={...DSR0,...(st.dsr||{})},slot=!sp.s?'s':!sp.b?'b':'',srch=(ph,c)=>`<div style="--c:${c}"><input id="wsq" class="spq" type="search" enterkeyhint="search" autocomplete="off" placeholder="${ph}" aria-label="단지 검색" value="${esc(WS.q)}"><div id="wsr"></div></div>`;
  const own=[...new Set([...(st.wo||[]),...(st.mine||[]).map(m=>m.key),...(st.rv||[]).map(x=>x.key)])].filter(key=>byId(key.split('|')[0])&&eg(...key.split('|'))).slice(0,3);
- const e2=sp.b&&sp.b!=='x'?eg(...sp.b.split('|')):null,inp=(f,t,v,ph)=>`<label>${t}<input data-sp="${f}" inputmode="decimal" value="${v===0||v===''||v==null?'':v}" placeholder="${ph}"></label>`;
+ if(sp.bl&&!spPick())sp.bl='';const bo=spOwn(),e2=sp.b&&sp.b!=='x'?eg(...sp.b.split('|')):null,inp=(f,t,v,ph)=>`<label>${t}<input data-sp="${f}" inputmode="decimal" value="${v===0||v===''||v==null?'':v}" placeholder="${ph}"></label>`;
  el.innerHTML=`<div class="ws sp"><button type="button" class="wsb" data-wsback aria-label="홈으로">‹ 갈아타기</button>
  <div class="wsh"><i>갈아타기</i><h1>지금 집 팔고, 어디로 갈 수 있을까?</h1><p>팔 집과 살 집을 고르면<br>손에 쥐는 돈과 모자라는 돈을 계산해 드려요.</p><div class="wsst"><div>① 팔 집</div><div>② 살 집</div><div>③ 자금 계산</div></div></div>
  <h2><u style="background:#2f6fed">1</u>팔 집 <small style="color:#2f6fed">우리 집</small></h2>
@@ -3901,20 +3906,25 @@ function renderSP(){const el=$('v-swap');if(!el)return;['v-buy','v-sell'].forEac
  <h2><u style="background:#0f9f7a">2</u>살 집</h2>
  ${!sp.s?`<div class="wsc"><span><small>팔 집을 먼저 골라 주세요.</small></span></div>`
  :sp.b==='x'?`<div class="spk" style="--c:#0f9f7a"><span><b>아직 못 정했어요</b><small>손에 쥐는 돈으로 살 수 있는 가격만 계산해요</small></span><span><button type="button" data-spx="b">단지 고르기</button></span></div>`
- :sp.b?`<div class="spk" style="--c:#0f9f7a"><span><b>${nm(sp.b)}</b><small>적정 거래가</small></span><span><em>${e2?eok((st.dsrP&&st.dsrP[sp.b])||e2.rec):''}</em><button type="button" data-spx="b">바꾸기</button></span></div>`
+ :sp.b?`<div class="spk" style="--c:#0f9f7a"><span><b>${nm(sp.b)}</b><small>${e2?`적정 거래가 ${eok(e2.rec)} · 적정 구간 ${eok(e2.lo)}~${eok(e2.hi)}`:'적정 거래가 계산 안 함'}</small></span><span><button type="button" data-spx="b">바꾸기</button></span></div>${e2?`
+ <div class="spi" style="grid-template-columns:1fr"><label>매수 금액 (억)<input data-sp="bp" inputmode="decimal" value="${Math.round(spBP(sp.b,e2)*100)/100}" placeholder="예: ${Math.round(e2.rec*10)/10}"></label></div><p class="spn spbn" id="spbn">${spBN()}</p>
+ ${bo.length?`<p class="spn" style="margin-top:14px;font-weight:700;color:var(--ink)">이 평형의 부리핑 매물 ${bo.length}건</p>${bo.map(o=>{const x=o.x||{},d=(o.p/e2.rec-1)*100,on=sp.bl===o.oid;return`<button type="button" class="wsc spl${on?' on':''}" data-spl="${o.oid}" aria-pressed="${on}" style="--c:#0f9f7a;margin:6px 0 0"><span><b>${o.urg?'<span class="urgb">급매</span>':''}${o.dong?esc(String(o.dong).replace(/\s*동$/,''))+'동 ':''}${ownFl(o)}층</b><small>${[x.dir,x.rm>0&&x.bt>0?`방 ${+x.rm} 욕실 ${+x.bt}`:'',x.mv].filter(Boolean).map(t=>esc(String(t))).join(' · ')||'부리핑 확인 매물'}</small></span><span style="text-align:right"><em class="t">${eok(o.p)}</em><small>적정가 ${d>0?'+':''}${d.toFixed(1)}%</small></span></button>`}).join('')}<p class="spn">매물을 고르면 그 가격으로 계산해요. 다시 누르면 풀려요.</p>`:`<p class="spn">이 평형에 나온 부리핑 매물은 아직 없어요. <button type="button" data-buyreg="${esc(sp.b)}">매물 나오면 알림 받기 ›</button></p>`}`:''}`
  :srch('가고 싶은 단지 이름 검색','#0f9f7a')+`<div class="spo"><button type="button" data-spnone>아직 못 정했어요</button></div>`}
  <h2><u style="background:linear-gradient(90deg,#2563eb,#10a37f)">3</u>자금 계산</h2>
  ${sp.s?`<div class="spi" style="margin:0 0 8px"><label>연소득 (만원)<input data-spd="inc" inputmode="numeric" value="${dd.inc}" placeholder="예: 8000"></label><label>대출 금리 (%)<input data-spd="rate" inputmode="decimal" value="${dd.rate}" placeholder="예: 4.3"></label><label>다른 대출 연 상환액 (만원)<input data-spd="debt" inputmode="numeric" value="${dd.debt||''}" placeholder="없으면 0"></label><label>대출 기간 (년)<input data-spd="yrs" inputmode="numeric" value="${dd.yrs}" placeholder="예: 30"></label></div>`:''}<div id="spres"></div>
- <button type="button" class="wsgo" data-spask>갈아타기, 부리핑에 맡기기 ›<small>팔고 사고, 동시에 진행해 드려요</small></button></div>`;
+ <button type="button" class="wsgo" data-spask>${spPick()?'이 매물로 갈아타기':'갈아타기'}, 부리핑에 맡기기 ›<small>팔고 사고, 동시에 진행해 드려요</small></button></div>`;
  spRes();wsRes()}
 document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset&&t.dataset.spd;if(!f)return;const v=parseFloat(t.value);if(f==='debt'?!(v>=0)&&t.value!=='':!(v>0))return;st.dsr={...DSR0,...(st.dsr||{}),[f]:f==='yrs'?Math.min(Math.max(Math.round(v),1),50):(v||0)};st.incSet=true;save();updChip();spRes()});
 document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset&&t.dataset.sp;if(!f)return;const v=parseFloat(t.value),sp=st.sp=st.sp||{};
+ if(f==='bp'){if(!sp.b||sp.b==='x')return;st.dsrP=st.dsrP||{};if(v>0)st.dsrP[sp.b]=v;else delete st.dsrP[sp.b];if(sp.bl){sp.bl='';document.querySelectorAll('.spl.on').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')});const g=document.querySelector('[data-spask]');if(g&&g.firstChild)g.firstChild.nodeValue='갈아타기, 부리핑에 맡기기 ›'}const n=$('spbn');if(n)n.innerHTML=spBN();save();spRes();return}
  if(f==='dg'){sp.dg=String(t.value||'').trim().replace(/\s*동$/,'').slice(0,8);save();return}   /* 동은 계산에 쓰지 않고 접수할 때 이어 준다 */
  if(f==='f'){sp.f=v>0?Math.round(v):'';spAuto();const i=document.querySelector('[data-sp="sell"]');if(i&&st.swc&&st.swc.sell===sp.a)i.value=sp.a;const sm=document.querySelector('.sp .spk small');if(sm)sm.textContent=`예상 거래가${sp.f>0?' (층 반영)':''} ${spEst()?eok(spEst()):'-'}`}
  else st.swc={...(st.swc||{}),[f]:v>=0?v:0};{const b=$('splt'),sv=(st.swc||{}).sell;if(b)b.textContent=(sv>0?eok(+sv)+'에 ':'')+'먼저 내놓기'}save();spRes();wsNet()});
 document.addEventListener('click',ev=>{const g=a=>ev.target.closest&&ev.target.closest('['+a+']');let b;
  if(g('data-spgo')){go('#swap');return}
- if(b=g('data-spx')){const sp=st.sp||{};if(b.dataset.spx==='s'){sp.s='';sp.f=''}else sp.b='';WS.q='';WS.pick=null;save();renderSP();return}
+ if(b=g('data-spx')){const sp=st.sp||{};if(b.dataset.spx==='s'){sp.s='';sp.f=''}else{sp.b='';sp.bl=''}WS.q='';WS.pick=null;save();renderSP();return}
+ if(b=g('data-spl')){const sp=st.sp=st.sp||{};sp.bl=sp.bl===b.dataset.spl?'':b.dataset.spl;if(st.dsrP)delete st.dsrP[sp.b];save();renderSP();return}
+ if(g('data-spbr')){const sp=st.sp||{};sp.bl='';if(st.dsrP)delete st.dsrP[sp.b];save();renderSP();return}
  if(g('data-spnone')){(st.sp=st.sp||{}).b='x';save();renderSP();return}
  if(b=g('data-spbud')){st.cash=+b.dataset.spbud;st.cashSet=true;st.budgetOnly=true;st.vf=null;st.mode='c';save();updChip();go('#home');window.scrollTo(0,0);renderAll();toast(`손에 쥐는 돈 ${eok(st.cash)} 기준, 대출 포함 ${eok(CAP())} 이하 단지예요`);return}
  if(g('data-splist')){const sp=st.sp||{};if(!sp.s)return;const sv=+(st.swc||{}).sell||0,bc=sp.b&&sp.b!=='x'&&byId(sp.b.split('|')[0]);TKS='sp-list';
@@ -3923,7 +3933,7 @@ document.addEventListener('click',ev=>{const g=a=>ev.target.closest&&ev.target.c
  if(g('data-spsend')){spSend();return}});
 /* 갈아타기 화면에서 고른 팔 집·살 집·자금 계산을 그대로 실어 접수한다. 이름·연락처만 더 받는다 */
 function spData(){const sp=st.sp||{},o=spCalc(),nm=(key,f)=>{const c=byId(key.split('|')[0]);return c?`${c.name} ${Math.round(PYk(key))}평${f>0?' '+(+f)+'층':''}`:''};if(!sp.s||!o)return null;
- const buy=o.key?nm(o.key):sp.b==='x'?'아직 못 정함':'',v=o.key?SWP.v:o.net>0?`살 수 있는 집 약 ${eok(o.cap)} 이하`:'매도해도 남는 돈 없음';
+ const pk=spPick(),buy=o.key?nm(o.key)+(pk?` · 부리핑 매물 ${pk.dong?String(pk.dong).replace(/\s*동$/,'')+'동 ':''}${ownFl(pk)}층 ${eok(pk.p)}`:''):sp.b==='x'?'아직 못 정함':'',v=o.key?SWP.v:o.net>0?`살 수 있는 집 약 ${eok(o.cap)} 이하`:'매도해도 남는 돈 없음';
  return{sp,o,sell:nm(sp.s,sp.f),buy,v}}
 function spGo(){const D=spData();if(!D){toast('팔 집을 먼저 고르면 계산한 내용을 그대로 보낼 수 있어요');const q=$('wsq');if(q){window.scrollTo(0,0);q.focus()}return}const o=D.o;
  sheetBox(`<div class="osh"><b>갈아타기 맡기기</b><button data-ownc aria-label="닫기">✕</button></div>
