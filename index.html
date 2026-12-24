@@ -766,7 +766,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798119330';
+const VER='1798119863';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -1905,7 +1905,7 @@ function swcResult(key){const w={sell:0,debt:0,tax:0,...(st.swc||{})},e=eg(...ke
  <div style="font-size:12.5px;color:var(--mute);margin-top:6px">적용한 조건: 연소득 ${man(d.inc)}원 · 금리 ${d.rate}% · ${r.yrs}년 · 원리금균등 상환 · ${DSRT[d.type][0]} · ${d.sec==='b'?'은행':'2금융권'}</div>
  <button type="button" class="btn swgo2" data-swgo>${SWP.bad?'부족한 자금, 부리핑과 상담하기':'이 계획으로 부리핑과 상담하기'} ›</button>
  <table class="tr dsrt" style="margin-top:6px">
- ${row('매도(예상) 금액',eok(w.sell))}${row('기존 대출 상환',`−${eok(w.debt)}`)}${row('양도소득세',`−${man(w.tax)}원`,w.tax?'':'1세대 1주택 비과세면 0원')}${row('매도 중개보수',`−${man(sfee*1e4)}원`,`${feeTx(w.sell)} · 부가세 별도, 협의 가능`)}
+ ${row('매도(예상) 금액',eok(w.sell))}${row('기존 대출 상환',`−${eok(w.debt)}`)}${row('양도소득세',`−${man(w.tax)}원`,w.tax?'':'1세대 1주택 비과세면 0원')}${row('매도 중개보수',`−${man(sfee*1e4)}원`,`${feeTx(w.sell)} · 협의 가능`)}
  ${row('<b>① 매도 후 순자기자본</b>',`<b>${eok(net)}</b>`,'','bd')}
  ${row('② 매수(예정) 금액',eok(price))}
  ${row('취득세 등',man((c.acq+c.edu+c.agr-(c.cut||0))*1e4)+'원',`취득세율 ${(c.tr*100).toFixed(2)}% + 지방교육세${c.big?' + 농어촌특별세':''} · 1주택 기준`)}
@@ -1915,7 +1915,7 @@ function swcResult(key){const w={sell:0,debt:0,tax:0,...(st.swc||{})},e=eg(...ke
  ${want>0?`<tr><td colspan="2" style="padding-bottom:2px;border-bottom:0">대출 한도 (원리금균등 · 원금균등)<small>LTV ${eok(r.byLtv)} · 구간 ${eok(r.byCap)} · DSR 중 가장 작은 값</small></td></tr>`+row('　원리금균등',eok(r.loan),`　DSR ${eok(r.byDsr)} · ${BN[r.bind]} 적용`)+row('　원금균등',eok(r.loan2),`　DSR ${eok(r.byDsr2)} · ${BN[r.bind2]} 적용`):''}
  ${want>0?`<tr><td colspan="2" style="padding-bottom:2px;border-bottom:0">내 DSR (원리금균등 · 원금균등)<small>조달 필요 금액 기준 · 한도 ${Math.round(r.lim*100)}% · 심사 금리 ${(r.sr*100).toFixed(2)}%</small></td></tr>`+row('　원리금균등',`${(myDsr*100).toFixed(1)}%`,'　대출 한도를 계산한 방식')+row('　원금균등',`${(myDsrE*100).toFixed(1)}%`,'　전체 기간 연평균 원리금 기준'):''}
  ${want>0?`<tr><td colspan="2" style="padding-bottom:2px;border-bottom:0">월 상환액 (원리금균등 · 원금균등)<small>금리 ${d.rate}%, ${r.yrs}년</small></td></tr>`+row('　원리금균등',man(mon)+'원','　매달 같은 금액')+row('　원금균등',`첫 달 ${man(eq1)}원`,`　매달 줄어 마지막 달 ${man(eqN)}원`):''}</table>
- <p class="note" style="margin-top:8px">양도소득세는 보유·거주 기간과 취득가에 따라 크게 달라 직접 넣도록 했어요. 취득세는 살던 집을 먼저 팔아 1주택이 되는 경우 기준이에요. 중개보수는 상한 요율로 계산했고(부가세 별도), 이사·수리비는 빠져 있어요. 정확한 세액은 세무사에게 확인하세요.</p></div>`}
+ <p class="note" style="margin-top:8px">양도소득세는 보유·거주 기간과 취득가에 따라 크게 달라 직접 넣도록 했어요. 취득세는 살던 집을 먼저 팔아 1주택이 되는 경우 기준이에요. 중개보수는 상한 요율로 계산했고, 이사·수리비는 빠져 있어요. 정확한 세액은 세무사에게 확인하세요.</p></div>`}
 /* 양도소득세 계산기 (갈아타기용) — 2026.12 기준 현행 규정. 1세대 1주택·일시적 2주택 비과세, 고가주택(12억 초과분), 장기보유특별공제, 단기·다주택 중과 세율, 지방소득세 */
 const CG0={buy:'',exp:'',hold:'',live:'',kind:'1',t1:'y',gap:'',adj2:'n',adjA:'n',adjN:'n',joint:'n'};
 const CGB=[[1400,.06,0],[5000,.15,126],[8800,.24,576],[15000,.35,1544],[30000,.38,1994],[50000,.4,2594],[100000,.42,3594],[Infinity,.45,6594]];/* 만원: 과세표준 상한, 세율, 누진공제 */
@@ -2049,7 +2049,7 @@ function renderDetail0(){if(st.sec==='calc')st.sec='sum';
   const askLine=(!L.length?'':`<b class="num red">${eok(lo)}${hi>lo?' ~ '+eok(hi):''}</b>`)+mineOf(key).map(m=>`<button class="ownb my" data-ownmy="${m.id}">내 등록 매물 · ${MST[m.s]} ›</button>`).join('')+(LST[key]?`<span class="byb sel">매도 검토 중 ${LST[key]}건</span>`:'')+(buyN(key)?`<span class="byb">매수 대기 ${buyN(key)}명${BST[key]&&BST[key].n>=2?` · 희망가 ${eok(BST[key].lo)}${BST[key].hi>BST[key].lo?' ~ '+eok(BST[key].hi):''}`:''}</span>`:'')+buysOf(key).map(m=>`<button class="ownb my" data-buymy="${m.id}">내 매수 등록 · ${m.s==='approved'?'대기 중':MST[m.s]} ›</button>`).join('')+L.filter(l=>l.own).map(l=>`<button class="ownb" data-ownv="${l.own.oid}">${l.own.urg?'<span class="urgb">급매</span>':''}소유자 등록 매물 · ${eok(l.p)} ›</button>`).join('');
   const AW=askW(key),uaOn=uaEdit===key;
   const TW=ADM?wk[wk.length-1]:null;
-  const askSub=`<div class="akb">${OREG?`<button class="ownreg buy" data-buylead="${key}">집 구하기</button><button class="ownreg" data-ownreg="${key}">집 내놓기</button>`:''}<button type="button" class="srpb" data-srpt="${key}">집주인이라면 <b>매도 리포트 보기 ›</b></button></div><p class="akf">접수는 무료 · 중개보수는 계약 때만, 적정 거래가 기준 상한 약 <b class="num">${man(feeOf(e.base)*1e4)}원</b> (${(feeR(e.base)*100).toFixed(1)}%, 부가세 별도) 안에서 협의 <button type="button" data-guide>자세히 ›</button></p>`;
+  const askSub=`<div class="akb">${OREG?`<button class="ownreg buy" data-buylead="${key}">집 구하기</button><button class="ownreg" data-ownreg="${key}">집 내놓기</button>`:''}<button type="button" class="srpb" data-srpt="${key}">집주인이라면 <b>매도 리포트 보기 ›</b></button></div><p class="akf">접수는 무료 · 중개보수는 계약 때만, 적정 거래가 기준 상한 약 <b class="num">${man(feeOf(e.base)*1e4)}원</b> (${(feeR(e.base)*100).toFixed(1)}%) 안에서 협의 <button type="button" data-guide>자세히 ›</button></p>`;
   /* 판정은 최저가, 중위값에 가장 가까운 매물, 최고가 세 가지만 */
   const vsel=(()=>{const n=L.length;if(n<=1)return L.map(l=>[l,l.own?'소유자 매물':'본 가격']);if(n===2)return[[L[0],'최저'],[L[1],'최고']];const ps=L.map(l=>l.p).slice().sort((x,y)=>x-y),m=n%2?ps[(n-1)/2]:(ps[n/2-1]+ps[n/2])/2;let bi=1;for(let i=1;i<n-1;i++)if(Math.abs(L[i].p-m)<Math.abs(L[bi].p-m))bi=i;return[[L[0],'최저'],[L[bi],'중위'],[L[n-1],'최고']]})();
   const verdict=L.length?`<div class="vline">`+vsel.map(([l,t])=>{const j=judge(e,l,lo);return `<span><span class="vp ${j.c}">${j.v}</span> ${t} <b class="num red">${eok(l.p)}</b></span>`}).join('<span style="color:var(--line)">|</span>')+`</div>${L.length>3?`<p class="note" style="margin:4px 0 0">매물 ${L.length}개 중 최저가, 중위값에 가장 가까운 가격, 최고가만 판정했어요.</p>`:''}`:'';
@@ -2647,7 +2647,7 @@ function srptBody(key){const R=srptCalc(key);if(!R)return '<p class="note">이 �
  <h4 class="srh">3. 시장 분위기와 대기 수요</h4>
  <table class="tr dsrt">${R.sup?row('매수·매도 우위',`<b class="${R.sup.j[2]}">${R.sup.j[0]}</b> ${R.sup.v.toFixed(1)}`,`${esc(R.sup.nm)} · 100보다 높으면 살 사람이 많아요`):''}${e.gx&&e.gx.nm&&e.gx.raw!=null?row('아파트값 4주 변화',`<b class="${up(e.gx.raw)}">${pct(e.gx.raw,2)}</b>`,`${esc(ixShort(e.gx.nm))} · 한국부동산원`):''}${!buyN(key)?'':row('이 평형 매수 대기',buyN(key)?`<b>${buyN(key)}명</b>${BST[key]&&BST[key].n>=2?` · 희망가 ${eok(BST[key].lo)}${BST[key].hi>BST[key].lo?' ~ '+eok(BST[key].hi):''}`:''}`:'아직 없음','부리핑에 매수 등록·접수한 사람')}${LST[key]?row('매도 검토 중',`${LST[key]}건`,'같은 평형 간편 접수'):''}</table>
  <h4 class="srh">4. 팔면 손에 남는 돈 <small>${R.hasP?'희망가':'적정 거래가'} ${eok(R.p)} 기준</small></h4>
- <table class="tr dsrt">${row('매도 금액',eok(R.p))}${row('매도 중개보수',`−${man(R.fee*1e4)}원`,`${feeTx(R.p)} · 부가세 별도, 협의 가능`)}${row('<b>남는 금액</b>',`<b>${eok(R.left)}</b>`,'대출 상환·양도소득세 빼기 전')}</table>
+ <table class="tr dsrt">${row('매도 금액',eok(R.p))}${row('매도 중개보수',`−${man(R.fee*1e4)}원`,`${feeTx(R.p)} · 협의 가능`)}${row('<b>남는 금액</b>',`<b>${eok(R.left)}</b>`,'대출 상환·양도소득세 빼기 전')}</table>
  <p class="note" style="margin:6px 0 0">양도소득세는 보유·거주 기간에 따라 달라요. 대출·갈아타기 탭의 양도소득세 계산기로 따로 확인하세요.</p>`}
 function srpt(key){SRP={key,fl:'',p:'',dg:''};const[id,k]=key.split('|'),c=byId(id),py=Math.round(PYk(key));
  sheetBox(`<div class="osh"><b>매도 리포트</b><button data-ownc aria-label="닫기">✕</button></div>
@@ -3124,7 +3124,7 @@ function fundHTML(key,price,loan){const c=costOf(key,price),need=price+c.tot,own
  ${r('취득세',man(c.acq*1e4)+'원',`세율 ${(c.tr*100).toFixed(2)}% · 1주택 기준`)}
  ${r(c.big?'지방교육세 + 농어촌특별세':'지방교육세',man((c.edu+c.agr)*1e4)+'원',c.big?'취득세의 10% + 매수가의 0.2% (전용 85㎡ 초과)':'취득세의 10%')}
  ${c.cut?r('생애최초 감면','−'+man(c.cut*1e4)+'원','12억 이하 주택, 200만원 한도'):''}
- ${r('중개보수',man(c.fee*1e4)+'원',`${feeTx(price)} · 부가세 별도, 협의 가능`)}
+ ${r('중개보수',man(c.fee*1e4)+'원',`${feeTx(price)} · 협의 가능`)}
  ${r('등기·법무사 등',man(c.etc*1e4)+'원','추정값 · 위에서 바꿀 수 있어요')}
  ${r('<b>총 필요 자금</b>',`<b>${eok(need)}</b>`,`부대비용 ${man(c.tot*1e4)}원 포함`,'bd')}
  ${r('대출',`−${eok(loan)}`,'위 DSR 계산 결과')}
@@ -3327,14 +3327,14 @@ const calcInfoHTML=()=>`<h3 style="margin-top:4px">이렇게 계산합니다</h3
 let DSP=null;const DSPAN=()=>{if(!DSP){let a='9',b='0';D.forEach(c=>Object.values(c.t).forEach(v=>v.forEach(r=>{if(r[0]<a)a=r[0];if(r[0]>b)b=r[0]})));const f=d=>{const[y,m,x]=d.split('-');return `${y}년 ${+m}월 ${+x}일`};DSP=b>a?`${f(a)}~${f(b)}`:'최근 3년'}return DSP};
 /* 안내 탭 맨 위: 이용 절차, 중개보수(요율표·계산기), 자주 묻는 질문. 보수 원칙·응답 시간·상담 시간은 운영자가 정한 값 */
 const FEET=[['5천만원 미만','0.6%','25만원'],['5천만원 이상 ~ 2억원 미만','0.5%','80만원'],['2억원 이상 ~ 9억원 미만','0.4%','-'],['9억원 이상 ~ 12억원 미만','0.5%','-'],['12억원 이상 ~ 15억원 미만','0.6%','-'],['15억원 이상','0.7%','-']];
-function feeOut(v){const p=parseFloat(v);return p>0?`<b class="num">${man(feeOf(p)*1e4)}원</b> 이하 <span class="mute">· ${feeTx(p)} · 부가세 별도</span>`:'<span class="mute">거래 금액을 넣으면 상한을 계산해요.</span>'}
+function feeOut(v){const p=parseFloat(v);return p>0?`<b class="num">${man(feeOf(p)*1e4)}원</b> 이하 <span class="mute">· ${feeTx(p)}</span>`:'<span class="mute">거래 금액을 넣으면 상한을 계산해요.</span>'}
 function guideHTML(){const q=(a,b)=>`<details class="gfq"><summary>${a}</summary><p>${b}</p></details>`,pv=(st.det&&E[st.det.id+'|'+st.det.k]||{}).base||'';
  return`<section id="guide" class="gd"><h3 style="margin-top:4px">이용 절차</h3>
  <ol class="gst"><li><b>접수</b><span>30초면 끝나요. 접수는 무료이고 내용은 공개되지 않아요.</span></li><li><b>전화 상담</b><span>다음 영업일까지 부리핑 공인중개사가 연락드려요. 상담은 평일 9~18시, 주말에도 가능해요.</span></li><li><b>팔 때는 매물 공개, 살 때는 매물 안내</b><span>팔 때는 사진과 소유 확인을 거쳐 매물을 올리고, 살 때는 조건에 맞는 매물을 찾아 안내해요.</span></li><li><b>집 보기 · 가격 조율</b><span>일정을 맞추고, 적정 거래가를 근거로 가격을 조율해요.</span></li><li><b>계약 · 잔금</b><span>계약서 작성부터 잔금까지 함께해요. 중개보수는 이때 내요.</span></li></ol>
  <h3>중개보수</h3><p class="gp">접수와 상담은 무료예요. 중개보수는 <b>계약이 성사됐을 때만</b> 내고, 금액은 법이 정한 상한 안에서 협의해요.</p>
  <div class="gfc"><label>거래 금액 (억)<input id="fee-in" inputmode="decimal" value="${pv?(+pv).toFixed(2):''}" placeholder="예: 12.5"></label><div id="fee-out">${feeOut(pv)}</div></div>
  <table class="tr gft"><tr><th>거래 금액 (주택 매매)</th><th>상한 요율</th><th>한도</th></tr>${FEET.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join('')}</table>
- <p class="note">공인중개사법 시행규칙과 시·도 조례의 주택 매매 상한 요율이에요. 상한은 받을 수 있는 최대치이고 실제 보수는 협의해 정해요. 부가가치세는 따로 붙을 수 있어요. 매도인과 매수인이 각각 내요.</p>
+ <p class="note">공인중개사법 시행규칙과 시·도 조례의 주택 매매 상한 요율이에요. 상한은 받을 수 있는 최대치이고 실제 보수는 협의해 정해요.  매도인과 매수인이 각각 내요.</p>
  <h3>자주 묻는 질문</h3>
  ${q('접수하면 비용이 드나요?','아니요. 접수와 상담은 무료예요. 중개보수는 계약이 성사됐을 때만 내요.')}
  ${q('언제 연락이 오나요?','접수한 다음 영업일까지 연락드려요. 상담은 평일 9~18시에 하고, 주말 상담도 가능해요.')}
@@ -3813,7 +3813,7 @@ function wsCap(){const el=$('wscap');if(!el)return;if(!st.cashSet){el.innerHTML=
  <button type="button" class="wsgo" data-wsbud style="margin-top:8px;padding:12px;font-size:14px">${eok(r.p)} 이하로 살 수 있는 단지 보기 ›</button>`}
 function wsNet(){const el=$('wsnet');if(!el)return;const w={sell:0,debt:0,tax:0,...(st.swc||{})};if(!(w.sell>0)){el.innerHTML=`<p class="spn">매도 예상 금액을 넣거나 위에서 단지를 고르면 계산해요.</p>`;return}const fee=feeOf(w.sell),net=w.sell-w.debt-w.tax/1e4-fee;
  el.innerHTML=`<div class="spr" style="margin-top:8px;background:var(--bg);border:1.5px solid var(--c)"><dl><dt>팔아서 받는 돈</dt><dd>${eok(w.sell)}</dd><dt>− 남은 대출</dt><dd>${eok(w.debt)}</dd><dt>− 양도소득세</dt><dd>${man(w.tax)}원</dd><dt>− 매도 중개보수</dt><dd>${man(fee*1e4)}원</dd></dl><hr><div class="sb"><span>손에 쥐는 돈</span><b class="num" style="color:${net<0?'var(--hot)':'var(--c)'}">${eok(net)}</b></div></div>
- <p class="spn">참고용 추정치예요. 중개보수는 상한 요율 기준(부가세 별도)이고, 양도소득세는 신고 전 세무사나 홈택스에서 꼭 확인하세요.</p>`}
+ <p class="spn">참고용 추정치예요. 중개보수는 상한 요율 기준이고, 양도소득세는 신고 전 세무사나 홈택스에서 꼭 확인하세요.</p>`}
 document.addEventListener('change',ev=>{if(ev.target.id!=='wsfirst')return;st.first=ev.target.checked;save();updChip();wsCap()});
 document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset&&t.dataset.wsc;if(!f)return;const v=parseFloat(t.value);if(f==='cash'){if(t.value===''){st.cashSet=false}else if(v>=0){st.cash=v;st.cashSet=true;st.incSet=true/* 옆 칸에 보이는 연소득·금리를 함께 적용한다 */}else return;updChip()}else{if(!(v>0))return;st.dsr={...DSR0,...(st.dsr||{}),[f]:v};st.incSet=true;updChip()}save();wsCap()});
 function renderWS(){const sell=st.view==='sell',el=$(sell?'v-sell':'v-buy');if(!el)return;if(WS.side!==st.view){WS.side=st.view;WS.q='';WS.pick=null}$(sell?'v-buy':'v-sell').innerHTML='';
