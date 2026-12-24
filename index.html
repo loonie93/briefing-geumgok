@@ -760,7 +760,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798103263';
+const VER='1798104357';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -2643,17 +2643,18 @@ function srptBody(key){const R=srptCalc(key);if(!R)return '<p class="note">이 �
  <h4 class="srh">4. 팔면 손에 남는 돈 <small>${R.hasP?'희망가':'적정 거래가'} ${eok(R.p)} 기준</small></h4>
  <table class="tr dsrt">${row('매도 금액',eok(R.p))}${row('매도 중개보수',`−${man(R.fee*1e4)}원`,`${feeTx(R.p)} · 부가세 별도, 협의 가능`)}${row('<b>남는 금액</b>',`<b>${eok(R.left)}</b>`,'대출 상환·양도소득세 빼기 전')}</table>
  <p class="note" style="margin:6px 0 0">양도소득세는 보유·거주 기간에 따라 달라요. 대출·갈아타기 탭의 양도소득세 계산기로 따로 확인하세요.</p>`}
-function srpt(key){SRP={key,fl:'',p:''};const[id,k]=key.split('|'),c=byId(id),py=Math.round(PYk(key));
+function srpt(key){SRP={key,fl:'',p:'',dg:''};const[id,k]=key.split('|'),c=byId(id),py=Math.round(PYk(key));
  sheetBox(`<div class="osh"><b>매도 리포트</b><button data-ownc aria-label="닫기">✕</button></div>
  <div class="ldc"><b>${esc(c?c.name:'')} ${py}평</b><small>전용 ${AR[key]||k}㎡ · ${new Date(T0).getMonth()+1}/${new Date(T0).getDate()} 기준</small></div>
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">내 집 층 (선택)<input data-srp="fl" inputmode="numeric" placeholder="예: 12"></label><label class="ofl">희망 매도가 (억, 선택)<input data-srp="p" inputmode="decimal" placeholder="예: 20.5"></label></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px"><label class="ofl">내 집 동<input data-srp="dg" inputmode="numeric" maxlength="8" placeholder="예: 302"></label><label class="ofl">층<input data-srp="fl" inputmode="numeric" placeholder="예: 12"></label><label class="ofl">희망 매도가 (억)<input data-srp="p" inputmode="decimal" placeholder="예: 20.5"></label></div>
+ <p class="osn" style="margin:4px 0 0">세 칸 모두 선택이에요. 층을 넣으면 층에 맞춘 가격으로, 동을 넣으면 접수할 때 그대로 이어져요.</p>
  <div id="srpb">${srptBody(key)}</div>
  <button class="btn" data-srpgo style="width:100%;margin-top:14px">이 가격대로 간편 매도 접수 ›</button><p class="osn" style="text-align:center;margin-top:8px"><button type="button" data-ownfull="${esc(key)}" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:6px 0;font:inherit">이 가격·층 그대로 사진·소유 확인까지 등록하기 ›</button></p>
  <button class="btn ghost" data-ask="매도 상담" style="width:100%;margin-top:8px">매도 상담 의뢰</button>
  <button class="btn ghost" data-wown="${esc(key)}" style="width:100%;margin-top:8px">${(st.wo||[]).includes(key)?'매주 받아보는 중 · 끄기':'매주 우리 집 적정가 알림 받기'}</button>
  <button class="btn ghost" data-kk="${esc(key)}" data-kkr="1" style="width:100%;margin-top:8px">카카오톡으로 공유</button>
  <p class="note" style="margin-top:10px">실거래와 공개 통계로 계산한 참고용 자료예요. 매도 시점이나 가격을 권유하는 것이 아니에요.</p>`)}
-document.addEventListener('click',ev=>{if(!ev.target.closest)return;const b=ev.target.closest('[data-srpt]');if(b){srpt(b.dataset.srpt);return}if(ev.target.closest('[data-srpgo]')&&SRP.key){const R=srptCalc(SRP.key);leadForm(SRP.key,parseFloat(SRP.p)>0?parseFloat(SRP.p):R?Math.round(R.base*100)/100:0)}});
+document.addEventListener('click',ev=>{if(!ev.target.closest)return;const b=ev.target.closest('[data-srpt]');if(b){srpt(b.dataset.srpt);return}if(ev.target.closest('[data-srpgo]')&&SRP.key){const R=srptCalc(SRP.key);const sdg=String(SRP.dg||'').trim().replace(/\s*동$/,''),sfl=parseInt(SRP.fl);leadForm(SRP.key,parseFloat(SRP.p)>0?parseFloat(SRP.p):R?Math.round(R.base*100)/100:0);if(sdg&&$('ld-dg'))$('ld-dg').value=sdg;if(sfl>=1&&$('ld-fl'))$('ld-fl').value=sfl}});   /* 리포트에 넣은 동·층을 접수 칸에 이어 준다 */
 document.addEventListener('input',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.srp||!SRP.key)return;SRP[t.dataset.srp]=t.value;if($('srpb'))$('srpb').innerHTML=srptBody(SRP.key)});
 /* 간편 매도 접수: 로그인·사진·소유 확인 없이 단지·희망가·연락처만 받는다. 상담 기록(submit_consult)에 '간편 매도 접수'로 저장되고 매물로 공개되지 않는다.
    부리핑이 전화로 확인한 뒤 정식 등록(소유 확인·사진)으로 넘긴다 */
@@ -2715,7 +2716,7 @@ function ownForm(key){const[id,k]=key.split('|'),c=byId(id);Object.assign(OF,{ke
  /* 앞 화면(간편 접수·매도 리포트)에서 넣은 값을 이어받는다: 희망가, 이름, 연락처, 층 */
  let sv={};try{sv=JSON.parse(sessionStorage.getItem('bp-ofpre')||'{}');sessionStorage.removeItem('bp-ofpre')}catch(_){}if(sv.key!==key)sv={};
  const gv=i=>(($(i)||{}).value||'').trim()||sv[i]||'',same=typeof SRP==='object'&&SRP&&SRP.key===key,R=same?srptCalc(key):null,e0=eg(id,k),
-  mine=gv('ld-p')||(same&&parseFloat(SRP.p)>0?String(SRP.p):''),pre={p:mine||(R?String(+R.base.toFixed(2)):''),n:gv('ld-n'),t:gv('ld-t'),dg:gv('ld-dg'),fl:same&&parseInt(SRP.fl)>=1?parseInt(SRP.fl):0},
+  mine=gv('ld-p')||(same&&parseFloat(SRP.p)>0?String(SRP.p):''),pre={p:mine||(R?String(+R.base.toFixed(2)):''),n:gv('ld-n'),t:gv('ld-t'),dg:gv('ld-dg')||(same?String(SRP.dg||'').trim().replace(/\s*동$/,''):''),fl:same&&parseInt(SRP.fl)>=1?parseInt(SRP.fl):0},
   ref=R?`적정 거래가 ${eok(R.base)} (구간 ${eok(R.lo)} ~ ${eok(R.hi)}${pre.fl?`, ${pre.fl}층 기준`:''})`:e0?`적정 거래가 ${eok(e0.base)} (구간 ${eok(e0.lo)} ~ ${eok(e0.hi)})`:'';
  const seg=(f,vals)=>`<div class="oseg" data-ofs="${f}">${vals.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${OF[f]===v}">${t}</button>`).join('')}</div>`;
  const file=(attr,t,req)=>`<label class="oph"><input type="file" accept="image/*" ${attr} hidden><i></i>${req?'<em class="oreq">필수</em>':''}<span>${t}</span></label>`;
@@ -2934,7 +2935,7 @@ async function usrAct(act,btn){const v=i=>($(i)||{}).value||'',em=v('us-e').trim
   if(act==='delgo'){busy(true);await uRpc('delete_my_account',{});usrSet(null);admSet(null);st.mine=[];st.buys=[];st.alSrv=0;save();$('ownsheet').hidden=true;toast('탈퇴했어요. 이용해 주셔서 감사합니다');renderAll();return}
  }catch(e){busy(false);toast(authMsg(e))}}
 /* 로그인이 필요한 버튼: 로그인 전이면 로그인 창을 먼저 띄우고, 로그인 뒤 이어서 실행 */
-document.addEventListener('click',ev=>{if(SES()||!ev.target.closest)return;for(const a of GATE){const el=ev.target.closest(`[${a}]`);if(el){ev.preventDefault();ev.stopImmediatePropagation();intentSet({a,v:el.getAttribute(a)||'',h:location.hash});if(a==='data-ownfull'){/* 로그인하고 돌아와도 앞에서 넣은 값이 남게 */try{const q=i=>(($(i)||{}).value||'').trim();sessionStorage.setItem('bp-ofpre',JSON.stringify({key:el.getAttribute(a),'ld-p':q('ld-p')||(SRP.key===el.getAttribute(a)&&parseFloat(SRP.p)>0?String(SRP.p):''),'ld-n':q('ld-n'),'ld-t':q('ld-t'),'ld-dg':q('ld-dg')}))}catch(_){}}['fsheet','alsheet'].forEach(i=>{if($(i))$(i).hidden=true});usrSheet('login');return}}},true);
+document.addEventListener('click',ev=>{if(SES()||!ev.target.closest)return;for(const a of GATE){const el=ev.target.closest(`[${a}]`);if(el){ev.preventDefault();ev.stopImmediatePropagation();intentSet({a,v:el.getAttribute(a)||'',h:location.hash});if(a==='data-ownfull'){/* 로그인하고 돌아와도 앞에서 넣은 값이 남게 */try{const q=i=>(($(i)||{}).value||'').trim();sessionStorage.setItem('bp-ofpre',JSON.stringify({key:el.getAttribute(a),'ld-p':q('ld-p')||(SRP.key===el.getAttribute(a)&&parseFloat(SRP.p)>0?String(SRP.p):''),'ld-n':q('ld-n'),'ld-t':q('ld-t'),'ld-dg':q('ld-dg')||(SRP.key===el.getAttribute(a)?String(SRP.dg||'').trim():'')}))}catch(_){}}['fsheet','alsheet'].forEach(i=>{if($(i))$(i).hidden=true});usrSheet('login');return}}},true);
 /* ---------- 관리자: 로그인, 매물 승인·반려, 호가 수정 공유 ---------- */
 const admBtn=()=>{const b=$('admbtn');if(b)b.hidden=true;/* 관리 화면은 /admin/ 으로만 들어간다. 방문자 화면에는 관리자로 로그인해 있어도 버튼을 두지 않는다 */if(typeof usrBtn==='function')usrBtn()};
 const admSet=a=>{ADM=a;try{a?localStorage.setItem('bp-adm',JSON.stringify(a)):localStorage.removeItem('bp-adm')}catch(e){}admBtn()};
