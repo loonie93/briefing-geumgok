@@ -115,7 +115,7 @@ button{cursor:pointer}
 .kmk .h{display:flex;align-items:center;justify-content:center;gap:4px;color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px 8px 0 0;white-space:nowrap}.kmk .h small{font-size:11px;font-weight:600;opacity:.9;flex:none}.kmk .h em{font-style:normal;max-width:92px;overflow:hidden;text-overflow:ellipsis}
 .kmk .b{display:flex;flex-direction:column;gap:1px;background:#fff;color:#111;padding:5px 9px 6px;border-radius:0 0 8px 8px}
 .kmk .b>span{display:flex;align-items:baseline;gap:5px;white-space:nowrap}.kmk .b i{font-style:normal;font-size:11px;font-weight:600;opacity:.7}.kmk .b b{font-size:16px;font-weight:800;letter-spacing:-.02em}.kmk .b u{text-decoration:none;font-size:12px;font-weight:700;margin-left:1px}
-.kmk .b>.sx{color:#1d4ed8}.kmk .b>.sx b{font-size:13.5px}.kmk .b>.sx u{font-size:11px}.mid .kmk .b>span.sx{display:flex}.mid .kmk .b>.sx b{font-size:11.5px;font-weight:700}.mid .kmk .b>.sx u{font-size:10px}
+.kmk .b>.sx{color:#1d4ed8}.kmk .b>.sx b{font-size:13.5px}.kmk .b>.sx u{font-size:11px}#lmap .kmk .b>span.sx,.mid .kmk .b>span.sx.sx{display:flex}.mid .kmk .b>.sx b{font-size:11.5px;font-weight:700}.mid .kmk .b>.sx u{font-size:10px}
 .kmk .nm{color:#fff;font-size:12px;font-weight:800;padding:4px 8px 1px;border-radius:8px 8px 0 0;text-align:center;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}.kmk .nm+.h{border-radius:0;font-size:11px;padding-top:1px}.far .kmk .nm{display:none}
 .kmk .c{display:none;color:#fff;font-size:13px;font-weight:800;padding:4px 9px;border-radius:99px;white-space:nowrap}
 .kmk .t{align-self:center;width:0;height:0;border:6px solid transparent;border-bottom:0;border-top:7px solid #fff;margin-top:-1px}
@@ -749,7 +749,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798079779';
+const VER='1798080062';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -3252,7 +3252,7 @@ function pickK(c){const R={g:0,b:1,y:2,n:3,r:4};let b=null;Object.keys(c.t).filt
 function bestJ(c){let best=null;const rank={g:0,b:1,y:2,n:3,r:4};Object.keys(c.t).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(!e||!L.length)return;const j=judge(e,L[0],L[0].p);if(!best||rank[j.c]<rank[best.c])best=j});return best}
 /* 지도 카드에 보여 줄 정보: p 최근 매매시세(최근 실거래·적정), c 시세 변동률(몇 달 전 대비), y 평단가(최근 실거래 3건 가운데 값 ÷ 공급 평) */
 /* 겹치지 않게 카드로 둘 것을 고른다(실거래 많은 순). it: {n,l,r,t,b} 화면 좌표. 돌려주는 값: 같은 순서의 true/false */
-function tidyPick(it,H){const used=[],keep=new Array(it.length).fill(false);it.map((x,i)=>i).sort((a,b)=>it[b].n-it[a].n).forEach(i=>{const x=it[i];if(x.l<118&&x.b>H-48)return;if(x.t<(H>300?52:0))return;/* 맨 위 보기 방식 줄 자리 */if(used.some(u=>!(x.r+3<u.l||x.l-3>u.r||x.b+3<u.t||x.t-3>u.b)))return;used.push(x);keep[i]=true});return keep}
+function tidyPick(it,H){const used=[],keep=new Array(it.length).fill(false);it.map((x,i)=>i).sort((a,b)=>it[b].n-it[a].n).forEach(i=>{const x=it[i];if(x.l<118&&x.b>H-48)return;if(x.t<(H>300?(document.querySelector('#mmp .mvs')?104:52):0))return;/* 맨 위 보기 방식 줄 자리 */if(used.some(u=>!(x.r+3<u.l||x.l-3>u.r||x.b+3<u.t||x.t-3>u.b)))return;used.push(x);keep[i]=true});return keep}
 let MMAX=24;/* 변동률 비교 시점 막대의 가장 먼 달. 지역 파일이 5년치(index.json hist 60)면 60 */
 const HYR=()=>RGX&&RGX.hist>=60?5:3,YRS=()=>HYR()>=5?[1,2,3,5]:[1,2,3];
 /* 지도 보기 방식. 앞의 4개는 지도 위에 늘 보이고 나머지는 '더보기' 안에 있다 */
