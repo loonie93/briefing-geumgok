@@ -759,7 +759,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798098767';
+const VER='1798099874';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -1564,7 +1564,7 @@ const RK=()=>{const k=FF().rn;return k&&REG[k]?k:''};
 const RLOAD=()=>{const k=FF().rn;return !!(k&&!REG[k])};
 const LIST=()=>{const k=RK();return k?REG[k].list:D};
 const dstr=d=>{const x=String(d).padStart(6,'0');return '20'+x.slice(0,2)+'-'+x.slice(2,4)+'-'+x.slice(4)};
-function buildRg(j){const k=j.k,nm=j.sido+' '+j.name,INF=(j.inf&&j.inf.c)||{};
+function buildRg(j){const k=j.k,nm=j.sido+' '+j.name,INF=(j.inf&&j.inf.c)||{};if(j.inf&&j.inf.mfa)MGC.asof=MGC.asof||j.inf.mfa;
  const list=j.c.map(c=>{const inf=INF[c.i]||{},id='r'+k+'a'+c.i,as=Object.keys(c.t).map(Number).sort((a,b)=>a-b),cl=[],t={},used={};
   /* 전용면적이 1㎡ 안팎으로 이어지는 타입은 한 평형으로 묶는다 */
   as.forEach(a=>{const g=cl[cl.length-1];if(g&&a-g[g.length-1]<=1&&a-g[0]<=2.5)g.push(a);else cl.push([a])});
@@ -1574,7 +1574,7 @@ function buildRg(j){const k=j.k,nm=j.sido+' '+j.name,INF=(j.inf&&j.inf.c)||{};
    /* 건축물대장에서 받은 공급면적(전용 + 주거공용)이 있으면 그 평형으로 */
    if(inf.s){let sn=0,ss=0;g.forEach(a=>{const v=inf.s[String(a)],m=c.t[a].length;if(v>0){sn+=m;ss+=v*m}});if(sn){const sup=ss/sn,ex=g.reduce((p,a)=>p+a*c.t[a].length,0)/g.reduce((p,a)=>p+c.t[a].length,0);/* 대장에 공용면적이 일부만 올라 공급/전용이 1.2에 못 미치면 믿지 않고 전용×1.3으로 추정 */SUP[id+'|'+key]=(sup/ex>=1.2?sup:ex*1.3)/3.3058}}});
   const dg=c.u.split(' ')[0];
-  return CID[id]={id,g:c.g||null,name:c.n,road:(c.u+' '+(c.r||c.j||'')).trim(),dg,hh:inf.h||null,yr:c.y||null,t,L:k,jb:c.j||'',inf:(inf.i||inf.f)?{...(inf.f||{}),...(inf.i||{})}:null,qn:nm+' '+dg+' '+c.n}});
+  return CID[id]={id,g:c.g||null,name:c.n,road:(c.u+' '+(c.r||c.j||'')).trim(),dg,hh:inf.h||null,yr:c.y||null,t,L:k,jb:c.j||'',mf:inf.mf||null,inf:(inf.i||inf.f)?{...(inf.f||{}),...(inf.i||{})}:null,qn:nm+' '+dg+' '+c.n}});
  MGS[k]=mkMG(list);
  list.forEach(c=>Object.keys(c.t).forEach(x=>{E[c.id+'|'+x]=engine(c,x)}));
  return REG[k]={k,name:nm,short:j.name,list,asof:j.asof,from:j.from}}
@@ -1990,6 +1990,11 @@ function schKey(c){return c.L?[c.L,String(c.id).slice(('r'+c.L+'a').length)]:['c
 function schBox(v,asof){const S=Array.isArray(v)?v:[v],m=S.length>1;
  return `<details class="cinfo" open><summary>배정 초등학교</summary><dl><div><dt>${m?'공동통학구역':'통학구역'}</dt><dd><b>${S.map(esc).join('</b> · <b>')}</b>${m?'<br><span class="mute">주소에 따라 이 중 한 곳으로 배정돼요</span>':''}</dd></div></dl><p class="note">단지 위치 기준 참고용이에요. 동·입주 시기에 따라 다를 수 있으니 정확한 배정은 교육지원청에서 확인하세요. <a href="https://schoolzone.emac.kr" target="_blank" rel="noopener" style="font-weight:700">학구도안내서비스에서 확인 ›</a><br>자료: 한국교육시설안전원 초등학교 통학구역${asof?` (${asof.replace('-0','.').replace('-','.')} 기준)`:''}</p></details>`}
 /* 주변 지하철역: 단지 좌표에서 직선거리로 가까운 역 최대 2곳(2km 안). scripts/build_transit.py 가 미리 계산해 둔 값 */
+/* 관리비: K-apt 공개 파일의 단지 합계를 세대수·평균 면적으로 나눈 ㎡당 월 평균 [공용, 개별사용료, 장기수선충당금](원). 평형 전용면적을 곱해 보여 준다. scripts/build_mgmt.py */
+const MGC={asof:'',c:{}};fetch('data/info/mgmt_cur.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(j){MGC.c=j.c||{};MGC.asof=j.asof||MGC.asof;if(st.det&&typeof renderDetail==='function')renderDetail()}}).catch(()=>{});
+const MFN='공용관리비·개별사용료(전기·수도·난방 등)·장기수선충당금';
+function mgmtOf(id,k){const c=byId(id),m=c&&(c.mf||MGC.c[id]);if(!m)return null;const a=parseFloat(AR[id+'|'+k])||+k;if(!(a>0))return null;const w=x=>x*a/1e4;return{t:Math.round(w(m[0]+m[1]+m[2])),c:w(m[0]),i:w(m[1]),j:w(m[2]),a}}
+const exPre=(key,x)=>{const[id,k]=key.split('|'),g=mgmtOf(id,k);return g&&!(x&&x.mf!=null)?{...(x||{}),mf:g.t,mn:(x&&x.mn)||MFN}:x};   /* 매물 표시 정보의 관리비 칸을 단지 값으로 미리 채운다 */
 const TRN={},TRNP={},LNC={'1호선':'#0052a4','2호선':'#00a84d','3호선':'#ef7c1c','4호선':'#00a5de','5호선':'#996cac','6호선':'#cd7c2f','7호선':'#747f00','8호선':'#e6186c','9호선':'#bdb092','신분당선':'#d4003b','수인분당선':'#f5a200','경의중앙선':'#77c4a3','공항철도':'#0090d2','경춘선':'#0c8e72','경강선':'#0054a6','서해선':'#8fc31f','인천1호선':'#7ca8d5','인천2호선':'#ed8b00','우이신설선':'#b0ce18','신림선':'#6789ca','에버라인':'#56ad2d','의정부경전철':'#fda600','김포골드라인':'#a17800'};
 function trBox(v,asof,bus,bas){const walk=m=>m<=1200?` · 걸어서 약 ${Math.max(1,Math.round(m*1.3/67))}분`:'',far=m=>m>=1000?(m/1000).toFixed(1)+'km':m+'m',B=bus&&bus[1]?bus:null;if(!(v&&v.length)&&!B)return'';
  return `<details class="cinfo" open><summary>주변 대중교통</summary><dl>${(v||[]).map(([n,l,m])=>`<div><dt style="color:var(--ink);font-weight:800">${esc(n)}역<br><span class="trl">${l.map(x=>`<i style="background:${LNC[x]||'#6b7280'}">${esc(x)}</i>`).join('')}</span></dt><dd style="text-align:right;white-space:nowrap"><b>${far(m)}</b><span class="mute">${walk(m)}</span></dd></div>`).join('')}
@@ -2009,6 +2014,7 @@ function cinfoHTML(c){const i=c.inf||{},R=c.L&&REG[c.L],rows=[],tel=t=>{t=String
  rows.push(['건축물용도','공동주택 (아파트)']);
  const ua=i.u||i.ua;if(ua&&/^\d{8}$/.test(ua)){const y=+ua.slice(0,4);rows.push(['사용승인일',`${y}. ${+ua.slice(4,6)}. ${+ua.slice(6)}. <span class="mute">(${TODAY.getFullYear()-y+1}년차)</span>`])}else if(c.yr)rows.push(['준공',`${c.yr}년 <span class="mute">(${TODAY.getFullYear()-c.yr+1}년차)</span>`]);
  if(c.hh)rows.push(['세대수',`${c.hh.toLocaleString()}세대`]);
+ {const k=st.det&&st.det.id===c.id&&st.det.k,g=k&&mgmtOf(c.id,k);if(g)rows.push(['관리비',`${PL(c.id,k)} 월 평균 약 <b>${g.t}만원</b> <span class="mute">(공용 ${g.c.toFixed(1)} · 개별사용료 ${g.i.toFixed(1)} · 장기수선 ${g.j.toFixed(1)})</span><br><small class="mute">K-apt 공개 자료${MGC.asof?' · '+MGC.asof:''} · 단지 평균을 면적으로 나눈 값이라 세대마다 달라요</small>`])}
  if(i.hall)rows.push(['현관구조',esc(i.hall)]);
  if(i.heat)rows.push(['난방',esc(i.heat)]);
  const pk=i.pk||i.pkb;if(pk)rows.push(['주차',`${pk.toLocaleString()}대${c.hh?` <span class="mute">(세대당 ${(pk/c.hh).toFixed(2)}대)</span>`:''}`]);
@@ -2718,7 +2724,7 @@ function ownForm(key){const[id,k]=key.split('|'),c=byId(id);Object.assign(OF,{ke
  <div class="og2" id="of-lease" hidden><label class="ofl">보증금 (억)<input id="of-dep" inputmode="decimal" placeholder="예: 5"></label><label class="ofl">월세 (만원)<input id="of-rent" inputmode="numeric" placeholder="없으면 0"></label></div>
  <div class="ofl">수리 상태${seg('repair',[['기본','기본'],['부분수리','부분수리'],['올수리','올수리']])}</div>
  <div class="ofl">계약 시 잔금 기간${seg('close',[['2개월 이내','2개월 이내'],['3개월 이내','3개월 이내'],['6개월 이내','6개월 이내']])}</div>
- <h4>매물 표시 정보 <small>매물을 공개할 때 법으로 꼭 적어야 하는 항목이에요</small></h4>${exFields('of')}
+ <h4>매물 표시 정보 <small>매물을 공개할 때 법으로 꼭 적어야 하는 항목이에요</small></h4>${exFields('of',exPre(key))}
  ${swHTML('sell','of')}
  <h4>사진 <small>거실·주방·화장실1은 필수 (최소 3장)</small></h4><div class="ophs">${OPH.map((t,i)=>file(`data-ownph="${i}"`,t,OPHREQ.includes(i))).join('')}</div>
  <p class="osn" style="margin-top:6px"><em class="oreq">필수</em> 표시가 있는 거실·주방·화장실1 사진 3장은 꼭 넣어 주세요. 방과 화장실2 사진은 있으면 넣어 주세요.</p>
@@ -4028,7 +4034,7 @@ document.addEventListener('click',ev=>{if(!ADM||!ev.target.closest)return;const 
 const OFFICE_READY=true;/* 2026-12-22 운영자 요청으로 엶. 옮긴 건은 ‘확인할 신청’에서 승인해야 공개된다 */
 function admEx(id){const r=ADL.find(x=>x.id===id);if(!r)return;const c=byId(r.complex_id);
  sheetBox(`<div class="osh"><b>매물 표시 정보</b><button data-adm aria-label="돌아가기">✕</button></div><p class="osn" style="margin:0 0 8px"><b style="color:var(--ink)">${c?esc(c.name):esc(r.complex_id)} ${esc(r.dong)}동 ${r.floor}층</b> · 매물을 공개할 때 꼭 적어야 하는 항목이에요. 건축물대장·관리비 고지서로 확인한 값을 넣어 주세요.</p>
- ${exFields('ax',r.extra)}<p class="osn" id="ax-e" style="min-height:1.2em"></p><button class="btn" data-admexgo="${r.id}" style="width:100%">저장</button>`)}
+ ${exFields('ax',exPre(r.complex_id+'|'+r.size_key,r.extra))}<p class="osn" id="ax-e" style="min-height:1.2em"></p><button class="btn" data-admexgo="${r.id}" style="width:100%">저장</button>`)}
 async function admExGo(id){const x=exRead('ax'),m=$('ax-e');if(typeof x==='string'){m.innerHTML=`<span class="red">${x}</span>`;return}const b=document.querySelector('[data-admexgo]');b.disabled=true;
  try{await admReq('PATCH','/rest/v1/listings?id=eq.'+id,{extra:x},'return=minimal');toast('표시 정보를 저장했어요');admOpen()}catch(e){b.disabled=false;m.innerHTML=`<span class="red">${/extra/.test(e&&e.message||'')?'Supabase에 scripts/supabase/18_listing_extra.sql을 먼저 실행해 주세요.':esc(e&&e.message||'저장하지 못했어요')}</span>`}}
 document.addEventListener('click',ev=>{if(!ADM||!ev.target.closest)return;let b;if(b=ev.target.closest('[data-admex]')){admEx(b.dataset.admex);return}if(b=ev.target.closest('[data-admexgo]'))admExGo(b.dataset.admexgo)});
@@ -4041,7 +4047,7 @@ function admToL(cid){const c=ADC.find(x=>String(x.id)===String(cid));if(!c)retur
  <label class="ofl">소유자 이름<input id="tl-n" value="${esc(d['이름']||'')}"></label><label class="ofl">연락처<input id="tl-t" inputmode="tel" value="${esc(d['연락처']||'')}"></label>
  <label class="ofl">수리 상태${sel('tl-r',['기본','부분수리','올수리'])}</label><label class="ofl">잔금 시기${sel('tl-c',['3개월 이내','2개월 이내','6개월 이내'])}</label>
  <label class="ofl">세안고 보증금 (억)<input id="tl-ld" inputmode="decimal" placeholder="없으면 비움"></label><label class="ofl">월세 (만원)<input id="tl-lr" inputmode="numeric" placeholder="없으면 비움"></label></div>
- <h4 style="margin:12px 0 4px">매물 표시 정보</h4>${exFields('tl')}
+ <h4 style="margin:12px 0 4px">매물 표시 정보</h4>${exFields('tl',exPre(key))}
  <label class="ldag"><input type="checkbox" id="tl-g"> <span>등기부등본으로 소유자를 확인했고, 매물 공개에 대해 소유자의 동의를 받았어요</span></label>
  <p class="osn" id="tl-e" style="min-height:1.2em"></p><button class="btn" data-admtolgo="${esc(String(cid))}" style="width:100%">신청으로 옮기기</button>
  <p class="osn" style="margin-top:8px">사진은 옮긴 뒤에는 넣을 수 없어요. 사진이 필요하면 소유자가 ‘집 내놓기 › 정식 매물 등록’으로 직접 올려야 해요.</p>`)}

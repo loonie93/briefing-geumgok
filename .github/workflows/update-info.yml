@@ -38,6 +38,7 @@ jobs:
         if: ${{ always() }}
         run: |
           [ -d data/info ] || { echo "받은 자료 없음"; exit 0; }
+          [ -f data/info/_mgmt.json ] && python3 scripts/build_mgmt.py || true   # 새로 연결된 단지에 관리비(지난번 파일 값) 붙이기
           git add data/info
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git config user.name "github-actions[bot]"
