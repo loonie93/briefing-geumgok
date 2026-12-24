@@ -757,7 +757,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798092861';
+const VER='1798093799';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,21);
@@ -3468,7 +3468,9 @@ function go(h){if(location.hash===h)route();else location.hash=h}
 /* 화면을 옮기면(뒤로 가기 포함) 열려 있던 아래 시트를 닫는다 */
 addEventListener('hashchange',()=>{['fsheet','alsheet','ownsheet'].forEach(i=>{const n=$(i);if(n&&!n.hidden)n.hidden=true})});
 function route(){
- const h=location.hash.slice(1);
+ let h=location.hash.slice(1);
+ /* 관리 화면은 /admin/ 주소에서만 연다(홈 화면에 따로 추가할 수 있게). 그 안에서 다른 화면으로 가면 방문자 사이트로 나간다 */
+ if(window.__ADMIN){if(h&&h!=='admin'){location.replace('/#'+h);return}h='admin'}else if(h==='admin'){location.replace('/admin/');return}
  document.body.classList.toggle('adm',h==='admin');$('admv').hidden=h!=='admin'; {const ml=document.querySelector('link[rel=manifest]'),am=h==='admin';/* 관리 화면에서 홈 화면에 추가하면 관리 화면으로 바로 열리게 */if(ml)ml.setAttribute('href',am?'admin/manifest.webmanifest':'manifest.webmanifest');const ai=document.querySelector('link[rel=apple-touch-icon]');if(ai)ai.setAttribute('href',am?'admin/icon-180.png':'icon-180.png');let mt=document.querySelector('meta[name=apple-mobile-web-app-title]');if(am&&!mt){mt=document.createElement('meta');mt.name='apple-mobile-web-app-title';document.head.appendChild(mt)}if(mt)mt.content=am?'부리핑 관리':'부리핑';if(am){window.__ttl=window.__ttl||document.title;document.title='부리핑 관리'}else if(window.__ttl)document.title=window.__ttl}
  if(h==='admin'){document.body.classList.remove('det');$('admd').textContent=new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric'});admOpen();scrollTo(0,0);return}
  const m=h.match(/^d-([a-z0-9]+)(?:-(\d+))?$/);
@@ -3548,7 +3550,7 @@ document.addEventListener('click',ev=>{
   if(g('data-usrout')!=null){usrAct('out');return}if(g('data-usrdel')!=null){usrSheet('del');return}if(g('data-usrdelgo')!=null){usrAct('delgo',T.closest('button'));return}
   if(g('data-admhist')!=null){admHist(true);return}
   if((x=g('data-ahf'))!=null){const[k,v]=x.split('|');AH[k]=v;admHist();return}
-  if(g('data-adm')!=null){location.hash='admin';return}
+  if(g('data-adm')!=null){location.href='/admin/';return}
   if(g('data-admlogin')!=null){const b=T.closest('[data-admlogin]'),em=$('ad-e').value.trim(),pw=$('ad-p').value;if(!em||!pw){toast('이메일과 비밀번호를 넣어 주세요');return}b.disabled=true;admLogin(em,pw).then(()=>{toast('관리자로 로그인했어요');renderAll();admOpen()},er=>{toast(er.message);b.disabled=false});return}
   if(g('data-adminfo')!=null){sheetBox(`<div class="osh"><b>이렇게 계산합니다</b><button data-ownc aria-label="닫기">✕</button></div><button class="btn ghost" data-adm style="margin:4px 0 8px">‹ 관리자 화면</button>${calcInfoHTML()}`);return}
   if(g('data-admwk')!=null&&CALCH){const c=byId(CALCH.key.split('|')[0]);if(!c)return;const dd=(a,b)=>b==null?'<span class="mute">-</span>':a===b?'<span class="mute">같음</span>':`<span class="${a>b?'red':'grn'}">${a>b?'▲':'▼'} ${eok(Math.abs(a-b))}</span>`;
