@@ -53,7 +53,7 @@ button{cursor:pointer}
  @keyframes slin{from{transform:translateX(28px);opacity:.3}}
  body:not(.vs) .search{display:none}
  .row1 .bchip{display:inline-flex}
- #mapwrap{height:calc(100dvh - 250px)!important;min-height:420px}
+ #mapwrap{height:calc(100dvh - 340px - env(safe-area-inset-bottom))!important;min-height:340px}
  .top{padding-top:max(10px,env(safe-area-inset-top))}
  .dh{position:sticky;top:0;z-index:25;margin:-14px -16px 0;padding:max(6px,env(safe-area-inset-top)) 12px 6px 6px;gap:2px;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
  .dt{display:block;font-weight:800;font-size:17px;letter-spacing:-.02em;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px 0 0;min-width:0}
@@ -768,7 +768,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798202075';
+const VER='1798202450';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,24);
@@ -1713,7 +1713,7 @@ function fsheetHTML(sec){if(sec==='all')return fallHTML();const f=FF();const chi
   const rgx=RGX?RGX.regions:[],cur=rgx.find(x=>x.k===f.rn),sd=cur?cur.sido:f.sd;
   if(rgx.length)h=`<div class="fsl">범위</div><div class="chips">${[...new Set(rgx.map(y=>y.sido))].map(x=>chip('sd',x,x,sd===x)).join('')}</div>`;
   if(sd){const k=RK(),dc={};if(k)REG[k].list.forEach(c=>{dc[c.dg]=(dc[c.dg]||0)+1});
-   h+=`<div class="fsl">${sd==='경기'?'시·구':'구·군'} <small>하나를 고르세요</small></div><div class="chips">${rgx.filter(x=>x.sido===sd).map(x=>chip('rn',x.k,x.name,f.rn===x.k,x.n)).join('')}</div>`+(k?`<div class="fsl">동 <small>여러 개 선택 가능</small></div><div class="chips">${Object.keys(dc).sort((x,y)=>x.localeCompare(y,'ko')).map(r=>chip('dg',r,r,f.dg.includes(r),dc[r])).join('')}</div>`:RLOAD()?'<p class="note">실거래를 불러오고 있어요…</p>':'')+`<p class="note">서울·경기 전체 단지는 국토교통부 실거래(최근 3년)만으로 적정가를 계산해요. </p>`}
+   h+=`<div class="fsl">${sd==='경기'?'시·구':'구·군'} <small>하나를 고르세요</small></div><div class="chips">${rgx.filter(x=>x.sido===sd).map(x=>chip('rn',x.k,x.name,f.rn===x.k,x.n)).join('')}</div>`+(k?`<div class="fsl">동 <small>여러 개 선택 가능</small></div><div class="chips">${Object.keys(dc).sort((x,y)=>x.localeCompare(y,'ko')).map(r=>chip('dg',r,r,f.dg.includes(r),dc[r])).join('')}</div>`:RLOAD()?'<p class="note">실거래를 불러오고 있어요…</p>':'')+`<p class="note">서울·경기 전체 단지는 국토교통부 실거래(최근 ${HYR()}년)만으로 적정가를 계산해요. </p>`}
   else h+='<p class="note">서울이나 경기를 고르면 구와 동을 선택할 수 있어요.</p>'}
  if(sec==='sz'){ti='면적 (전용면적 기준)';const pc=v=>((v-AMIN)/(AMAX-AMIN)*100).toFixed(2);
   h=`<div class="prv" id="azv">${azOn(f)?azLab(f):'전체 면적'}</div>
@@ -1796,7 +1796,7 @@ function renderHome(){
  $('cnt').style.cssText='';
  const r=filtered(),rk=RK(),lim=rk?(st.lim||60):1/0;
  $('cnt').textContent=(rk?REG[rk].name+' · ':'')+`${r.length}개 단지`+(st.budgetOnly?` · ${eok(CAP())} 이하`:'');
- $('cards').innerHTML=(rk?`<p class="note" style="margin:0 2px 10px">${esc(REG[rk].name)} 단지는 국토교통부 실거래(최근 ${HYR()}년, ${REG[rk].asof} 기준)만으로 적정가를 계산했어요. 세대수와 정확한 평형은 국토부 자료로 순서대로 채우고 있어요.</p>`:'')+(r.slice(0,lim).map(cardHTML).join('')+(r.length>lim?`<button class="mall" data-more>단지 ${r.length-lim}개 더 보기</button>`:'')||'<div class="empty">조건에 맞는 단지가 없습니다.</div>');
+ $('cards').innerHTML=(rk?`<p class="note" style="margin:0 2px 10px">${esc(REG[rk].name)} 단지는 국토교통부 실거래(최근 ${HYR()}년, ${REG[rk].asof} 기준)만으로 적정가를 계산했어요.</p>`:'')+(r.slice(0,lim).map(cardHTML).join('')+(r.length>lim?`<button class="mall" data-more>단지 ${r.length-lim}개 더 보기</button>`:'')||'<div class="empty">조건에 맞는 단지가 없습니다.</div>');
  $('bonly').setAttribute('aria-pressed',st.budgetOnly);$('sort').value=st.sort;
 }
 function renderSaved(){
@@ -2083,7 +2083,7 @@ function renderDetail0(){if(st.sec==='calc')st.sec='sum';
   const vsel=(()=>{const n=L.length;if(n<=1)return L.map(l=>[l,l.own?'소유자 매물':'본 가격']);if(n===2)return[[L[0],'최저'],[L[1],'최고']];const ps=L.map(l=>l.p).slice().sort((x,y)=>x-y),m=n%2?ps[(n-1)/2]:(ps[n/2-1]+ps[n/2])/2;let bi=1;for(let i=1;i<n-1;i++)if(Math.abs(L[i].p-m)<Math.abs(L[bi].p-m))bi=i;return[[L[0],'최저'],[L[bi],'중위'],[L[n-1],'최고']]})();
   const verdict=L.length?`<div class="vline">`+vsel.map(([l,t])=>{const j=judge(e,l,lo);return `<span><span class="vp ${j.c}">${j.v}</span> ${t} <b class="num red">${eok(l.p)}</b></span>`}).join('<span style="color:var(--line)">|</span>')+`</div>${L.length>3?`<p class="note" style="margin:4px 0 0">매물 ${L.length}개 중 최저가, 중위값에 가장 가까운 가격, 최고가만 판정했어요.</p>`:''}`:'';
   const j0=L.length?judge(e,L[0],lo):null;
-  const rowsS=[[`부리핑에 맡기기`,askLine,askSub],['적정 거래가',`<span class="valb"><b class="num grn">${eok(e.base)}</b><button type="button" class="albtn${wOn(key)?' on':''}" data-wal="${key}" aria-label="이 평형 알림 설정"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${wOn(key)?'알림 켜짐':'알림 받기'}</button></span>`,`${e.stale?'<span class="stl">최근 6개월 거래 없음 · 참고용</span>':''}<span class="srx" style="margin-top:0">${(()=>{const r=lastT(e),top=c.L?'3년 내 최고':'역대 최고',dt=x=>x.slice(2).replace(/-/g,'.'),mo=Math.floor((Date.now()-new Date(r.d))/2629800000),ago=mo>=6?`, ${mo>=12?Math.floor(mo/12)+'년'+(mo%12?' '+mo%12+'개월':''):mo+'개월'} 전`:'';return r.p>=e.max-.001?`최근 실거래 <b class="num">${eok(r.p)}</b> (${dt(r.d)}${ago}, ${top})`:`최근 실거래 <b class="num">${eok(r.p)}</b> (${dt(r.d)}${ago}) · ${top} <b class="num">${eok(e.max)}</b>`})()}</span>`],[c.L?'3년 내 최고가':'역대 최고가',`<b class="num">${eok(e.max)}</b>`,`${e.maxD.slice(2).replace(/-/g,'.')}`]];
+  const rowsS=[[`부리핑에 맡기기`,askLine,askSub],['적정 거래가',`<span class="valb"><b class="num grn">${eok(e.base)}</b><button type="button" class="albtn${wOn(key)?' on':''}" data-wal="${key}" aria-label="이 평형 알림 설정"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${wOn(key)?'알림 켜짐':'알림 받기'}</button></span>`,`${e.stale?'<span class="stl">최근 6개월 거래 없음 · 참고용</span>':''}<span class="srx" style="margin-top:0">${(()=>{const r=lastT(e),top=c.L?HYR()+'년 내 최고':'역대 최고',dt=x=>x.slice(2).replace(/-/g,'.'),mo=Math.floor((Date.now()-new Date(r.d))/2629800000),ago=mo>=6?`, ${mo>=12?Math.floor(mo/12)+'년'+(mo%12?' '+mo%12+'개월':''):mo+'개월'} 전`:'';return r.p>=e.max-.001?`최근 실거래 <b class="num">${eok(r.p)}</b> (${dt(r.d)}${ago}, ${top})`:`최근 실거래 <b class="num">${eok(r.p)}</b> (${dt(r.d)}${ago}) · ${top} <b class="num">${eok(e.max)}</b>`})()}</span>`],[c.L?HYR()+'년 내 최고가':'역대 최고가',`<b class="num">${eok(e.max)}</b>`,`${e.maxD.slice(2).replace(/-/g,'.')}`]];
   const guide=`<div class="pg3"><div><small>적정 하한가</small><b class="num">${eok(e.lo)}</b></div><div class="on"><small><span aria-hidden="true" style="font-size:inherit;color:var(--mintk)">★</span> 적정 거래가</small><b class="num">${eok(e.rec)}</b></div><div><small>적정 상한가</small><b class="num">${eok(e.maxb)}</b></div></div>`;
   const urg=j0&&j0.urg?`<div class="urg"><b>급매 후보</b> ${L[0].own?'소유자 등록 매물':'넣은 가격'} ${eok(lo)}가 ${L[0].fl==='low'?'저층 보정한 ':''}적정 하단 ${eok(j0.lo)}보다 <b>${eok(j0.gap)}</b> (${(j0.gap/j0.lo*100).toFixed(1)}%) 낮아요. 적정 하단보다 2% 이상 낮은 매물을 급매 후보로 표시해요.</div>`:'';
   const conf=`<details class="conf ${({높음:'h',보통:'m',낮음:'l'})[e.conf]}"><summary>표본 신뢰도 <b>${e.conf}</b></summary><p>${e.confWhy.join(' · ')}</p></details>`;
@@ -2488,7 +2488,7 @@ function budSheet(){const hasB=st.cashSet,r=capacity(st.cash,st.first),bx=$('own
   <section class="hb" style="margin:0" aria-label="내 예산 입력"><div class="hb-r"><label class="hb-in"><span>내 돈</span><input id="hcash" type="number" inputmode="decimal" min="0" step="0.1" placeholder="예: 8" value="${hasB?st.cash:''}" aria-label="자기자본 (억 원)"><span>억</span></label><button class="hb-go" data-hgo>예산 적용</button></div>
   <div class="hb-c" role="group" aria-label="빠른 입력">${[3,5,8,10,15].map(v=>`<button data-hc="${v}" aria-pressed="${hasB&&st.cash===v}">${v}억</button>`).join('')}<label><input id="hfirst" type="checkbox"${st.first?' checked':''}>생애최초</label></div>
   <div class="hb-p" id="hpv">${hasB?`대출 포함 <b class="num">${eok(r.p)}</b>까지 살 수 있어요`:'금액을 넣으면 살 수 있는 집값을 바로 계산해요'}</div></section>
-  <p class="note" style="margin-top:10px">자기자본과 주택담보대출만으로 계산해요. 취득세·중개보수는 따로 준비하세요. 예산은 단지 탭의 '내 예산 안'과 대출 계산에 쓰여요.</p>${hasB?'<button class="mall" data-hclear style="margin-top:8px;background:var(--panel);color:var(--ink)">예산 지우기</button>':''}`;
+  <p class="note" style="margin-top:10px">자기자본과 주택담보대출만으로 계산해요. 취득세·중개보수는 따로 준비하세요. 예산은 지도 탭 목록의 '내 예산 안'과 대출 계산에 쓰여요.</p>${hasB?'<button class="mall" data-hclear style="margin-top:8px;background:var(--panel);color:var(--ink)">예산 지우기</button>':''}`;
  $('ownsheet').hidden=false;bx.scrollTop=0;setTimeout(()=>$('hcash')?.focus(),80)}
 /* ---------- 홈 브리핑: 지도에 보이는 시·구 전체 단지 기준 ---------- */
 if(!st.bfv){st.bfv=1;st.bf=null}   /* 브리핑 기본 칩을 신고가로 바꾸면서 한 번 초기화 */
@@ -2670,7 +2670,7 @@ function srptBody(key){const R=srptCalc(key);if(!R)return '<p class="note">이 �
  <h4 class="srh">1. 적정 구간${R.lowF?` <small>${R.lowF.fl}층은 일반층보다 ${Math.abs(R.lowF.d*100).toFixed(1)}% ${R.lowF.d<0?'낮게':'높게'} 봐요 (수도권 실거래 평균. 단지 구조에 따라 다를 수 있어요)</small>`:''}</h4>
  <div class="ldr" style="margin:4px 0 0">${pos?`<div class="ldrt">${pos}</div>`:''}<div class="ldbar"${pos?'':' style="margin-top:4px"'}><i style="left:${X(R.lo)}%;width:${(X(R.hi)-X(R.lo)).toFixed(1)}%"></i>${R.hasP?`<em style="left:${X(R.p)}%"></em>`:''}</div>
   <div class="ldbl"><span style="left:${X(R.lo)}%">${eok(R.lo)}</span><span style="left:${X(R.hi)}%">${eok(R.hi)}</span></div>
-  <table class="tr dsrt" style="margin-top:12px">${row('적정 거래가',`<b>${eok(R.base)}</b>`)}${row('최근 실거래',`<b>${eok(lastT(e).p)}</b>`,`${lastT(e).d.slice(2).replace(/-/g,'.')} · ${lastT(e).f}층`)}${row(R.c&&R.c.L?'3년 내 최고가':'역대 최고가',eok(e.max),e.maxD.slice(2).replace(/-/g,'.'))}</table></div>
+  <table class="tr dsrt" style="margin-top:12px">${row('적정 거래가',`<b>${eok(R.base)}</b>`)}${row('최근 실거래',`<b>${eok(lastT(e).p)}</b>`,`${lastT(e).d.slice(2).replace(/-/g,'.')} · ${lastT(e).f}층`)}${row(R.c&&R.c.L?HYR()+'년 내 최고가':'역대 최고가',eok(e.max),e.maxD.slice(2).replace(/-/g,'.'))}</table></div>
  <h4 class="srh">2. 최근 거래 흐름</h4>
  <table class="tr dsrt">${row('최근 6개월',`<b>${R.r6.length}건</b>${R.m6?` · 가운데 값 ${eok(R.m6)}`:''}`,'같은 평형, 층 보정가 기준')}${row('직전 6개월',R.p6.length?`${R.p6.length}건 · 가운데 값 ${eok(R.mp)}`:'거래 없음')}${R.m6&&R.mp?row('가격 변화',`<b class="${up(R.m6/R.mp-1)}">${pct(R.m6/R.mp-1,1)}</b>`,'직전 6개월 → 최근 6개월'):''}</table>
  <h4 class="srh">3. 시장 분위기와 대기 수요</h4>
@@ -2916,7 +2916,7 @@ const uRpc=async(f,b)=>{await usrFresh();return fetch(SB+'/rest/v1/rpc/'+f,{meth
 const AUTH_ERR={'Invalid login credentials':'이메일이나 비밀번호가 맞지 않아요','Email not confirmed':'메일로 보낸 확인 링크를 먼저 눌러 주세요','User already registered':'이미 가입된 이메일이에요. 로그인해 주세요','Email rate limit exceeded':'확인 메일을 너무 자주 요청했어요. 잠시 뒤 다시 시도해 주세요'};
 const authMsg=e=>{const m=e&&e.message||'';for(const k in AUTH_ERR)if(m.toLowerCase().includes(k.toLowerCase()))return AUTH_ERR[k];return /password/i.test(m)?'비밀번호는 8자 이상으로 정해 주세요':/rate limit|security purposes/i.test(m)?'잠시 뒤 다시 시도해 주세요':m||'잠시 뒤 다시 시도해 주세요'};
 /* 로그인 뒤 이어서 할 일(누르려던 버튼)을 기억해 둔다. 카카오 로그인은 페이지를 떠났다 돌아오므로 sessionStorage 에 둔다 */
-const GATE=['data-ownfull','data-buyreg','data-al'];   /* 상담(중개)의뢰(data-ask)도 로그인 없이 받는다(2026-12-20) */   /* 매도 등록 버튼(data-ownreg)은 로그인 없이 간편 접수로 연다. 사진·소유 확인까지 하는 정식 등록(data-ownfull)만 로그인이 필요하다 */
+const GATE=['data-ownfull','data-buyreg'];   /* 상담(중개)의뢰(data-ask)도 로그인 없이 받는다(2026-12-20) */   /* 매도 등록 버튼(data-ownreg)은 로그인 없이 간편 접수로 연다. 사진·소유 확인까지 하는 정식 등록(data-ownfull)만 로그인이 필요하다 */
 const intentSet=o=>{try{o?sessionStorage.setItem('bp-intent',JSON.stringify(o)):sessionStorage.removeItem('bp-intent')}catch(e){}};
 function intentRun(){let o=null;try{o=JSON.parse(sessionStorage.getItem('bp-intent')||'null')}catch(e){}intentSet(null);if(!o||!SES())return;
  const fire=()=>{if(o.a==='data-ownfull'&&o.v){ownForm(o.v);return}if(o.a==='data-buyreg'&&o.v){buyForm(o.v);return}const el=document.querySelector(`[${o.a}${o.v?`="${o.v}"`:''}]`)||document.querySelector(`[${o.a}]`);if(el)el.click()};
@@ -2952,7 +2952,7 @@ function usrSheet(mode,msg){const hd=t=>`<div class="osh"><b>${t}</b><button dat
   <button class="btn" data-usrjoin style="width:100%;margin-top:12px">가입하기</button>
   <button data-usr style="${lk};display:block;margin:10px auto 0">이미 계정이 있어요 · 로그인</button>`);return}
  if(mode==='find'){sheetBox(`${hd('비밀번호 다시 정하기')}<p class="osn">가입한 이메일을 넣으면 비밀번호를 새로 정하는 링크를 보내 드려요.</p><label class="ofl">이메일<input id="us-e" type="email" autocomplete="username" autocapitalize="off" inputmode="email"></label><button class="btn" data-usrfind style="width:100%;margin-top:14px">메일 보내기</button><button data-usr style="${lk};display:block;margin:10px auto 0">로그인으로 돌아가기</button>`);return}
- sheetBox(`${hd('로그인')}${note||'<p class="osn">정식 매물·매수 등록과 알림 설정은 로그인한 뒤 이용할 수 있어요. 상담과 간편 접수는 로그인 없이도 돼요.</p>'}
+ sheetBox(`${hd('로그인')}${note||'<p class="osn">정식 매물·매수 등록은 로그인한 뒤 이용할 수 있어요. 상담과 간편 접수는 로그인 없이도 돼요.</p>'}
   <button class="btn" data-usrkakao style="width:100%;margin-top:10px;background:#FEE500;color:#191600;font-weight:800">카카오로 시작하기</button>
   <p class="osn" style="font-size:12.5px">처음이면 카카오 계정으로 바로 가입돼요. 계속하면 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하고 만 14세 이상임을 확인한 것으로 봐요.</p>
   <div style="display:flex;align-items:center;gap:10px;margin:16px 0 4px;color:var(--mute);font-size:12.5px"><span style="flex:1;height:1px;background:var(--line)"></span>또는 이메일로<span style="flex:1;height:1px;background:var(--line)"></span></div>
@@ -3386,7 +3386,7 @@ document.addEventListener('click',ev=>{if(!ev.target.closest||!ev.target.closest
 function renderInfo(){
  $('v-info').innerHTML=`${guideHTML()}<h3 style="margin-top:28px">자료와 계산 기준</h3>${HITON()&&HIT&&HIT.n3>=30?`<h3 style="margin-top:4px">적정 거래가 적중 기록 <small style="font-weight:400;color:var(--mute)">(관리자에게만 보임)</small></h3><div class="hrs" style="margin:0 0 18px"><div class="hrt"><b>최근 3개월 실거래</b><span class="num">${HIT.k3.toLocaleString()}/${HIT.n3.toLocaleString()}건 · ${Math.round(HIT.k3/HIT.n3*100)}%</span></div><div class="hrb"><i style="width:${(HIT.k3/HIT.n3*100).toFixed(0)}%"></i></div><p>${HIT.scope==='수도권'?`수도권 ${HIT.cx.toLocaleString()}개 단지`:`분당·수지·기흥 ${HIT.cx}개 단지`}의 최근 3개월 실거래마다, 그 시점 기준으로 다시 계산한 적정 구간(±${Math.round(HIT.band*100)}%) 안에서 거래됐는지 채점했어요(${HIT.asof.slice(5).replace('-','/')} 주 기준, 매주 갱신). 직거래는 빼고 1~3층 거래는 일반층 가격으로 환산했어요. 가격이 빠르게 오르거나 내리는 시기에는 적중률이 낮아질 수 있어요.</p></div>`:''} <h3 style="margin-top:4px">데이터와 한계</h3>
  <p style="color:var(--mute);font-size:15px">실거래는 국토교통부 실거래가 공개시스템에서 ${DSPAN()} 계약분(해제 거래 제외)을 받아 넣었습니다. 자료는 매주 월요일에 갱신합니다. 연평균과 역대 최고가는 디아파트(dapt.kr) 집계를 함께 씁니다. 계약 후 30일 안에 신고되므로 최근 한 달은 덜 잡힙니다. 큰 결정 전에는 <a href="https://rt.molit.go.kr" style="color:var(--ink)">국토교통부 실거래가 공개시스템</a>에서 다시 확인하세요.</p>
- <p style="color:var(--mute);font-size:15px">수도권 전체 단지(단지 탭의 지역 필터)는 국토교통부 실거래가 공개 API로 받은 최근 ${HYR()}년 계약분만으로 계산합니다. 계산 방식은 같고, 최고가는 최근 ${HYR()}년 안의 최고가입니다. 전용면적이 1㎡ 안팎으로 이어지는 타입은 한 평형으로 묶습니다. 매주 월요일에 갱신합니다.</p>
+ <p style="color:var(--mute);font-size:15px">수도권 전체 단지(지도 탭의 지역 필터)는 국토교통부 실거래가 공개 API로 받은 최근 ${HYR()}년 계약분만으로 계산합니다. 계산 방식은 같고, 최고가는 최근 ${HYR()}년 안의 최고가입니다. 전용면적이 1㎡ 안팎으로 이어지는 타입은 한 평형으로 묶습니다. 매주 월요일에 갱신합니다.</p>
  <p style="color:var(--mute);font-size:15px">청솔마을주공6단지는 실거래 자료를 찾지 못해 빠졌습니다.</p>
  <p class="note">부리핑의 적정 거래가와 판정은 공개 자료로 계산한 참고 정보이며, 투자 권유나 대출 상담이 아닙니다. 매수 결정과 책임은 이용자에게 있습니다. 매도·매수 등록과 상담(중개) 의뢰로 접수된 거래는 부리핑의 공인중개사가 중개합니다.</p>
  ${SES()?'':`<p class="osn" style="text-align:center;margin-top:18px"><button type="button" data-usr style="border:0;background:none;color:var(--mute);text-decoration:underline;font:inherit;padding:8px">로그인 (정식으로 등록한 매물 관리)</button></p>`}<p style="text-align:center;margin-top:18px"><a href="privacy.html" style="color:var(--mute);font-size:12px;margin-right:6px">개인정보처리방침</a><button data-adm style="border:0;background:none;color:var(--mute);font-size:12px;min-height:36px;padding:0 12px">관리자</button></p>`;
@@ -3524,7 +3524,7 @@ function initKakao(){
    el.addEventListener('pointerdown',e=>{el._p=[e.clientX,e.clientY]});
    el.onclick=e=>{if(el._p&&Math.hypot(e.clientX-el._p[0],e.clientY-el._p[1])>8)return;if(KM.getLevel()>=6){KM.setLevel(4,{anchor:ll,animate:true});return}go('#d-'+c.id+'-'+pk.k)};
    ovs.push(new kakao.maps.CustomOverlay({position:ll,content:el,yAnchor:1,zIndex:4}))}
-   cl.addMarkers(ovs);window.kmOvs=ovs;requestAnimationFrame(()=>window.kmTidy&&window.kmTidy());const nt=$('mapcnt');if(nt)nt.textContent=rn?(!rk?'지역 실거래를 불러오고 있어요…':ovs.length?`${REG[rk].name} · 단지 ${ovs.length}개`+(miss?` (위치를 찾지 못한 ${miss}개는 단지 탭에서 보세요)`:''):miss?'이 지역은 단지 위치 정보를 준비 중이에요. 단지 탭 목록에서 확인하세요.':'필터에 맞는 단지가 없어요'):mCount()?(ovs.length?`필터에 맞는 단지 ${ovs.length}개`:'필터에 맞는 단지가 없어요'):na?`카드는 최근 실거래가와 실거래로 계산한 적정 거래가예요`:KM.getLevel()>7?'지도를 확대하면 주변 단지의 실거래 기반 적정가가 보여요':'';
+   cl.addMarkers(ovs);window.kmOvs=ovs;requestAnimationFrame(()=>window.kmTidy&&window.kmTidy());const nt=$('mapcnt');if(nt)nt.textContent=rn?(!rk?'지역 실거래를 불러오고 있어요…':ovs.length?`${REG[rk].name} · 단지 ${ovs.length}개`+(miss?` (위치를 찾지 못한 ${miss}개는 목록에서 보세요)`:''):miss?'이 지역은 단지 위치 정보를 준비 중이에요. 목록에서 확인하세요.':'필터에 맞는 단지가 없어요'):mCount()?(ovs.length?`필터에 맞는 단지 ${ovs.length}개`:'필터에 맞는 단지가 없어요'):na?`카드는 최근 실거래가와 실거래로 계산한 적정 거래가예요`:KM.getLevel()>7?'지도를 확대하면 주변 단지의 실거래 기반 적정가가 보여요':'';
    LPT=rk?pts:[];outChk();window.kmN=ovs.length;if(window.kmZl)window.kmZl();
    if(fit){if(!mCount()){KM.setLevel(5);KM.panTo(new kakao.maps.LatLng(37.3565,127.1105))}
     else if(pts.length===1){KM.setLevel(4);KM.panTo(pts[0])}
@@ -3586,8 +3586,7 @@ function route(){
  if(m){st.det={id:m[1],k:m[2]||null};document.body.classList.add('det')}
  else{document.body.classList.remove('det');if(h==='budget'){st.budEdit=true;location.replace('#main');return}if(['main','home','map','cmp','saved','info','buy','sell','swap'].includes(h))st.view=h;else if(!h)st.view='main'}
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+st.view));document.body.classList.toggle('vh',st.view==='home');document.body.classList.toggle('vs',['main','home','map'].includes(st.view));
- if(st.view==='map'||st.view==='home')st.mv=st.view;/* 지도 탭은 마지막에 본 방식(지도·목록)으로 연다 */
- {const cur=['buy','sell','swap'].includes(st.view)?'main':st.view;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v===cur||(cur==='home'&&b.dataset.v==='map'&&!b.closest('.mvt'))?'page':'false'))}
+  {const cur=['buy','sell','swap'].includes(st.view)?'main':st.view;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v===cur||(cur==='home'&&b.dataset.v==='map'&&!b.closest('.mvt'))?'page':'false'))}
  renderAll();
  if(m)window.scrollTo(0,0);
  if(m&&st.det&&st.det.k)rvAdd(st.det.id,st.det.k);
@@ -3684,7 +3683,7 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-ownc]')){$('ownsheet').hidden=true;return}
  if(ev.target.closest('[data-hloan]')){let t=null;for(const id of st.fav||[]){const c=byId(id);if(c){const k=Object.keys(c.t).find(k=>eg(c.id,k));if(k){t=[c.id,k];break}}}if(!t){let best=null;D.forEach(c=>Object.keys(c.t).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(e&&L.length&&judge(e,L[0],L[0].p).c==='g'&&(!best||e.n>best[2]))best=[c.id,k,e.n]}));t=best||(D[0]?[D[0].id,Object.keys(D[0].t)[0]]:null)}if(!t){toast('단지를 먼저 골라 주세요');return}st.sec='loan';save();go('#d-'+t[0]+'-'+t[1]);toast('이 단지 기준으로 계산해요. 다른 단지도 대출·갈아타기 탭에서 쓸 수 있어요');setTimeout(()=>{lsSel('dsr');const n=document.querySelector('.dsec[data-sec="loan"] .lchips');if(n)n.scrollIntoView({block:'start'})},500);return}
  if(ev.target.closest('[data-brand]')){st.vf=null;st.view='main';go('#main');window.scrollTo(0,0);const m=$('v-main');if(m&&m.parentElement)m.parentElement.scrollTop=0;return}
- const v=ev.target.closest('[data-v]');if(v){st.vf=null;st.view=v.dataset.v==='map'&&st.mv==='home'&&!v.closest('.mvt')?'home':v.dataset.v;go('#'+st.view);return}
+ const v=ev.target.closest('[data-v]');if(v){st.vf=null;st.view=v.dataset.v;go('#'+st.view);return}
  if(ev.target.closest('#m-c')){st.mode='c';st.vf=null;renderAll();return}if(ev.target.closest('#m-p')){st.mode='p';renderAll();return}
  const rgb=ev.target.closest('[data-rg]');if(rgb){st.rg=rgb.dataset.rg;renderAll();return}
  if(ev.target.closest('[data-uaedit]')&&st.det){uaEdit=lkey(st.det.id,st.det.k);renderDetail();return}
