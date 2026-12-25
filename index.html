@@ -766,7 +766,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798173311';
+const VER='1798176950';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,24);
@@ -2520,9 +2520,9 @@ function homeData(k){if(HDC[k])return HDC[k];const R=REG[k];if(!R)return null;co
 function renderMain(){
  const el=$('v-main');if(!el)return;
  const r=capacity(st.cash,st.first),cap=r.p,hasB=st.cashSet;let rg='';/* 동 선택은 없앴다: 지도에 보이는 시·구 전체 기준 */
- const HR=REG[HRK];if(!HR){const k0=HRK;loadRg(k0).then(()=>{if(HRK===k0)renderMain()},()=>{})}
+ const HR=REG[HRK],HF=!HR&&!!RGF[HRK];if(!HR&&!HF){const k0=HRK;loadRg(k0).then(()=>{if(HRK===k0)renderMain()},()=>{if(HRK===k0)renderMain()})}
  const HD=HR?homeData(HRK):null;if(rg&&!(HD&&HD.dgs.includes(rg)))rg='';
- const lab=x=>x===''?(HR?HR.short+' 전체':'불러오는 중'):/(동|가|리|읍|면|로)$/.test(x)?x:x+'동';
+ const lab=x=>x===''?(HR?HR.short+' 전체':HF?'불러오지 못함':'불러오는 중'):/(동|가|리|읍|면|로)$/.test(x)?x:x+'동';
  const nPy=D.reduce((s,c)=>s+Object.keys(c.t).length,0);
  const b=HD||{from:new Date(T0-13*DAY),to:new Date(T0),nw:[],hi:[],dn:[]},S=HD?HD.stat(rg):{n:0},inBr=x=>!rg||rg===x.rg,B={nw:b.nw.filter(inBr),hi:b.hi.filter(inBr),dn:b.dn.filter(inBr)},f=d=>`${d.getMonth()+1}/${d.getDate()}`;
  const rgs=HD?HD.dgs:[];
@@ -2537,7 +2537,7 @@ function renderMain(){
  const tile=(k,t,n,cls,attr)=>`<button ${attr} class="${bf===k?'on':''}"><span>${t}</span><b class="num ${cls}">${n}</b></button>`;
  const brow=x=>`<button data-open="${x.c.id}" data-k="${x.k}"><span><b style="font-size:16px">${esc(x.c.name)}</b><small>${PL(x.c.id,x.k)} · ${x.d.slice(5).replace('-','/')} · ${x.f}층</small></span><span class="pr"><b class="num">${eok(x.p)}</b>${bf==='hi'?`<span style="color:var(--hot)">▲ ${eok(x.up)} 신고가</span>`:bf==='dn'?`<span style="color:var(--mintk)">▼ ${eok(-x.dn)}</span>`:x.up?'<span style="color:var(--hot)">신고가</span>':''}</span></button>`;
  const BL=B[bf]||null,bsh=BL?(st.bfAll?BL:BL.slice(0,5)):[];
- const sumT=S.n?`최근 3개월 실거래 <b>${S.n}건</b>, 평당가 <b>${man(S.ppy)}원</b>${S.chg==null?'':` <b class="${S.chg>0?'red':'grn'}">(${pct(S.chg)})</b>`}`:'최근 3개월 실거래가 없어요';
+ const sumT=S.n?`최근 3개월 실거래 <b>${S.n}건</b>, 평당가 <b>${man(S.ppy)}원</b>${S.chg==null?'':` <b class="${S.chg>0?'red':'grn'}">(${pct(S.chg)})</b>`}`:HR?'최근 3개월 실거래가 없어요':HF?'실거래를 불러오지 못했어요':'실거래를 불러오고 있어요…';
  const ico={loan:'<path d="M4 7h16v12H4z"/><path d="M4 11h16M8 15h3"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',ask:'<path d="M4 5h16v11H8l-4 4z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'};
  const sc=(attr,i,t)=>`<button ${attr}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[i]}</svg><span>${t}</span></button>`;
  el.innerHTML=`<div class="hh"><h1 class="hlead">적정 거래가를 확인하고,<br><b class="hwb">사고</b><b class="hws">파는</b> 일은 부리핑에 맡기세요!</h1><p>${(d=>`${+d.slice(5,7)}월 ${+d.slice(8,10)}일 갱신`)((RGX&&RGX.asof)||LAST_W)} · ${RGX&&RGX.regions.length?`${RGX.regions.some(r=>r.sido==='인천')?'수도권':'서울·경기'} ${RGX.regions.reduce((x,r)=>x+(r.n||0),0).toLocaleString()}개 단지 · 실거래 ${Math.round(RGX.regions.reduce((x,r)=>x+(r.nt||0),0)/1e4)}만 건`:`${D.length}개 단지 · ${nPy}개 평형`}</p>
@@ -2547,7 +2547,7 @@ function renderMain(){
   <div class="brc" role="group" aria-label="내 지역">${[...new Set([...(st.myr||[]),HRK])].map(k=>`<button data-myrgo="${k}" aria-pressed="${k===HRK}">${esc(rgNm(k)||'…')}</button>`).join('')}<button data-myr style="border-style:dashed">${(st.myr||[]).length?'+ 지역':'지역 바꾸기 ▾'}</button></div>
   <div class="hsum"><b>${HR?HR.short+' 전체':'불러오는 중'}</b> ${HR?sumT:'실거래를 불러오고 있어요…'}</div>
   <div class="htl" style="grid-template-columns:repeat(3,minmax(0,1fr))">${tile('nw','신규 실거래',B.nw.length,'','data-bf="nw"')}${tile('hi','신고가',B.hi.length,'red','data-bf="hi"')}${tile('dn','하락 거래',B.dn.length,'grn','data-bf="dn"')}</div>
-  ${BL?(BL.length?`<div class="nl">${bsh.map(brow).join('')}</div>${BL.length>5?`<button class="mall" data-bfall style="margin-top:0">${st.bfAll?'접기':`${BL.length}건 모두 보기`}</button>`:''}`:'<div class="empty" style="padding:14px">이 기간에 해당하는 거래가 없어요</div>'):''}
+  ${BL?(BL.length?`<div class="nl">${bsh.map(brow).join('')}</div>${BL.length>5?`<button class="mall" data-bfall style="margin-top:0">${st.bfAll?'접기':`${BL.length}건 모두 보기`}</button>`:''}`:`<div class="empty" style="padding:14px">${HR?'이 기간에 해당하는 거래가 없어요':HF?'실거래를 불러오지 못했어요. <button type="button" data-hretry style="border:0;background:none;font:inherit;color:inherit;text-decoration:underline;cursor:pointer">다시 시도</button>':'실거래를 불러오고 있어요…'}</div>`):''}
   <div class="hnote">${HR?HR.short+' 전체 단지 · ':''}${f(b.from)}~${f(b.to)} 계약분 · 누르면 목록이 펼쳐져요</div></section>
  <div class="hask"><div class="hask-f"><button type="button" class="hask-i" data-v="info"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico.info}</svg>이용 안내</button></div></div>
  ${favs.length?`<section class="msec hsec"><div class="hsh"><h2>관심 단지</h2><button class="hmore" data-v="saved">전체 ›</button></div><div class="hfl">${(st.favAll?favs:favs.slice(0,5)).map(x=>`<button type="button" data-open="${x.c.id}" data-k="${x.k}"><span class="nm"><b>${esc(short(x.c.name))}</b><small>${Math.round(PYk(x.c.id+'|'+x.k))}평 · ${lab(rgOf(x.c))} · 1년 ${x.e.n}건 거래</small></span><span class="pr"><b class="num">${eok(x.e.mid)}</b><small>최근 실거래 ${eok(lastT(x.e).p)}</small></span></button>`).join('')}</div>${favs.length>5?`<button type="button" class="hflm" data-favall aria-expanded="${!!st.favAll}">${st.favAll?'접기 ▴':`${favs.length}곳 모두 보기 ▾`}</button>`:''}<p class="hnote">큰 숫자는 적정 거래가예요.</p></section>`:''}
@@ -2742,7 +2742,7 @@ function ownForm(key){const[id,k]=key.split('|'),c=byId(id);Object.assign(OF,{ke
  /* 앞 화면(간편 접수·매도 리포트)에서 넣은 값을 이어받는다: 희망가, 이름, 연락처, 층 */
  let sv={};try{sv=JSON.parse(sessionStorage.getItem('bp-ofpre')||'{}');sessionStorage.removeItem('bp-ofpre')}catch(_){}if(sv.key!==key)sv={};
  const gv=i=>(($(i)||{}).value||'').trim()||sv[i]||'',same=typeof SRP==='object'&&SRP&&SRP.key===key,R=same?srptCalc(key):null,e0=eg(id,k),
-  mine=gv('ld-p')||(same&&parseFloat(SRP.p)>0?String(SRP.p):''),pre={p:mine||(R?String(+R.base.toFixed(2)):''),n:gv('ld-n'),t:gv('ld-t'),dg:gv('ld-dg')||(same?String(SRP.dg||'').trim().replace(/\s*동$/,''):''),fl:same&&parseInt(SRP.fl)>=1?parseInt(SRP.fl):0},
+  mine=gv('ld-p')||(same&&parseFloat(SRP.p)>0?String(SRP.p):''),pre={p:mine||(R?String(+R.base.toFixed(2)):''),n:gv('ld-n'),t:gv('ld-t'),dg:gv('ld-dg')||(same?String(SRP.dg||'').trim().replace(/\s*동$/,''):''),fl:parseInt(gv('ld-fl'))>=1?parseInt(gv('ld-fl')):same&&parseInt(SRP.fl)>=1?parseInt(SRP.fl):0},
   ref=R?`적정 거래가 ${eok(R.base)} (구간 ${eok(R.lo)} ~ ${eok(R.hi)}${pre.fl?`, ${pre.fl}층 기준`:''})`:e0?`적정 거래가 ${eok(e0.base)} (구간 ${eok(e0.lo)} ~ ${eok(e0.hi)})`:'';
  const seg=(f,vals)=>`<div class="oseg" data-ofs="${f}">${vals.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${OF[f]===v}">${t}</button>`).join('')}</div>`;
  const file=(attr,t,req)=>`<label class="oph"><input type="file" accept="image/*" ${attr} hidden><i></i>${req?'<em class="oreq">필수</em>':''}<span>${t}</span></label>`;
@@ -2771,7 +2771,7 @@ function ownForm(key){const[id,k]=key.split('|'),c=byId(id);Object.assign(OF,{ke
  <button class="btn" data-ownsub style="width:100%;margin-top:12px">등록 신청하기</button>`)}
 const EXNO='<span class="mute">확인 중 · 문의 시 안내</span>';
 function exRows(o,c,f){const x=o.x||{},i=(c&&c.inf)||{},ua=i.u||i.ua,no=EXNO,pk=x.pk||i.pk,R=c&&c.L&&REG[c.L];
- return[['종류 · 거래형태','아파트 · 매매'],['소재지',`${R&&c.jb?esc(R.name)+' '+esc(c.dg)+' ':''}${esc(c.name)} ${esc(o.dong)}동`],['전용면적',`${esc(String(AR[o.id+'|'+o.k]||o.k).replace(/㎡.*$/,''))}㎡`],['가격',eok(o.p)],
+ return[['종류 · 거래형태','아파트 · 매매'],['소재지',`${R&&c.jb?esc(R.name)+' '+esc(c.dg)+' '+esc(c.jb)+' ':c.road?esc(c.road)+' ':''}${esc(c.name)} ${esc(o.dong)}동`],['전용면적',`${esc(String(AR[o.id+'|'+o.k]||o.k).replace(/㎡.*$/,''))}㎡`],['가격',eok(o.p)],
   ['층',`${f}층${x.tf?` / 총 ${x.tf}층`:''}`],['방향',x.dir?esc(x.dir)+' (거실 기준)':no],['방 수 · 욕실 수',x.rm&&x.bt?`${x.rm}개 · ${x.bt}개`:no],['입주 가능일',x.mv?esc(x.mv):no],
   ['관리비',x.mf!=null&&x.mn?`월 평균 ${x.mf}만원 <small style="color:var(--mute)">(${esc(x.mn)})</small>`:no],
   ['사용승인일',x.ua?esc(x.ua):ua&&/^\d{8}$/.test(ua)?`${+ua.slice(0,4)}. ${+ua.slice(4,6)}. ${+ua.slice(6)}.`:no],['주차대수',pk?`총 ${Number(pk).toLocaleString()}대${c&&c.hh?` (세대당 ${(pk/c.hh).toFixed(2)}대)`:''}`:no]]}
@@ -2783,7 +2783,8 @@ function ownView(oid){const o=OWN.find(x=>x.oid===oid);if(!o)return;const c=byId
  <table class="tr dsrt" style="margin-top:10px">${r('위치',`${esc(o.dong)}동 ${f}층 <small style="color:var(--mute)">(호수는 문의 시 안내)</small>`)}${r('세안고',o.lease?`O · 보증금 ${eok(o.lease.dep)}${o.lease.rent?` / 월세 ${o.lease.rent}만원`:''}`:'X · 바로 입주 가능')}${r('수리 상태',esc(o.repair))}${r('잔금 기간','계약 후 '+esc(o.close))}${r('등록일',dOf(o.date))}</table>
  <h4>매물 정보</h4><table class="tr dsrt">${exRows(o,c,f).map(([a,b])=>r(a,b)).join('')}</table>
  <h4>사진</h4><div class="ophs view">${OPH.map((t,i)=>`<div class="oph${ph[i]?' has':''}">${ph[i]?`<img src="${esc(ph[i])}" alt="${t}" loading="lazy">`:'<i></i>'}<span>${t}</span></div>`).join('')}</div>
- <button class="btn" data-ask style="width:100%;margin-top:14px">이 매물 문의하기</button>`)}
+ <button class="btn" data-ask style="width:100%;margin-top:14px">이 매물 문의하기</button>
+ <p class="osn" style="font-size:12px;line-height:1.6;margin-top:12px"><b>중개사무소</b> 부리핑공인중개사사무소 · 대표 황효석<br>개설등록번호 제41135-2026-00091호<br>경기도 성남시 분당구 돌마로68, 705호 A122 · 전화 <a href="tel:01073558862" style="color:inherit">010-7355-8862</a></p>`)}
 function ownMy(id){const m=(st.mine||[]).find(x=>x.id===id);if(!m)return;const[cid,k]=m.key.split('|'),c=byId(cid),left=m.x?(Date.parse(m.x)-Date.now())/DAY:null;
  const canExt=(m.s==='approved'&&left!=null&&left<=5)||(m.s==='expired'&&left!=null&&left>=-14);
  const msg=m.s==='pending'?'소유자 확인을 기다리고 있어요. 확인이 끝나면 게시돼요.':m.s==='approved'?`게시 중이에요. <b>${dOf(m.x)}</b>까지 보여요.${canExt?'':' 끝나기 5일 전부터 연장할 수 있어요.'}`:m.s==='rejected'?`등록이 반려됐어요.${m.rr?`<br>사유: <b>${esc(m.rr)}</b>`:''}`:'게시 기간이 끝나 매물이 내려갔어요.';
@@ -2829,7 +2830,12 @@ const LBT={};   /* key → 간편 매수 접수 건수. 매수 대기 인원에 
 const buyN=key=>(BST[key]?BST[key].n:0)+(LBT[key]||0);
 const buysOf=key=>(st.buys||[]).filter(m=>m.key===key&&MST[m.s]);
 const BF={};
-function buyForm(key){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);Object.assign(BF,{key,move:'',busy:false});
+/* 간편 접수 창에서 적은 희망가·이름·연락처·희망 동·입주 시기를 정식 매수 등록으로 이어 준다(로그인하고 돌아와도 남는다) */
+const bfGrab=key=>{const q=i=>(($(i)||{}).value||'').trim();return BLK===key&&$('bl-p')?{key,p:q('bl-p'),n:q('bl-n'),t:q('bl-t'),d:q('bl-d'),w:q('bl-w')}:null};
+function buyForm(key){let sv=bfGrab(key);if(!sv){try{sv=JSON.parse(sessionStorage.getItem('bp-bfpre')||'null')}catch(_){}}try{sessionStorage.removeItem('bp-bfpre')}catch(_){}
+ buyForm0(key);if(!sv||sv.key!==key)return;const set=(i,v)=>{if(v&&$(i))$(i).value=v};set('bf-p',parseFloat(sv.p)>0?sv.p:'');set('bf-name',sv.n);set('bf-tel',sv.t);set('bf-dong',sv.d);
+ const mv={'바로':'1개월 이내','3개월 안':'3개월 이내','6개월 안':'6개월 이내'}[sv.w],b=mv&&document.querySelector(`[data-bfs="move"] button[data-v="${mv}"]`);if(b){BF.move=mv;b.setAttribute('aria-pressed','true')}}
+function buyForm0(key){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);Object.assign(BF,{key,move:'',busy:false});
  sheetBox(`<div class="osh"><b>매수 등록</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 6px;font-weight:700;color:var(--ink)">부리핑의 공인중개사가 직접 매칭된 매물을 중개합니다.</p>
  <p class="osn"><b>${esc(c.name)} ${PL(id,k)}</b><br>매수 희망 금액을 등록해주세요. 부리핑이 확인한 뒤 “매수 대기”로 등록돼요. 조건에 맞는 매도 매물 등록시 매칭 알림을 드리고, 부리핑이 중개를 위해 연락드립니다. 등록 기간은 반영 후 4주이고, 끝나기 5일 전부터 연장할 수 있어요.</p>
@@ -2961,7 +2967,7 @@ async function usrAct(act,btn){const v=i=>($(i)||{}).value||'',em=v('us-e').trim
   if(act==='delgo'){busy(true);await uRpc('delete_my_account',{});usrSet(null);admSet(null);st.mine=[];st.buys=[];st.alSrv=0;save();$('ownsheet').hidden=true;toast('탈퇴했어요. 이용해 주셔서 감사합니다');renderAll();return}
  }catch(e){busy(false);toast(authMsg(e))}}
 /* 로그인이 필요한 버튼: 로그인 전이면 로그인 창을 먼저 띄우고, 로그인 뒤 이어서 실행 */
-document.addEventListener('click',ev=>{if(SES()||!ev.target.closest)return;for(const a of GATE){const el=ev.target.closest(`[${a}]`);if(el){ev.preventDefault();ev.stopImmediatePropagation();intentSet({a,v:el.getAttribute(a)||'',h:location.hash});if(a==='data-ownfull'){/* 로그인하고 돌아와도 앞에서 넣은 값이 남게 */try{const q=i=>(($(i)||{}).value||'').trim();sessionStorage.setItem('bp-ofpre',JSON.stringify({key:el.getAttribute(a),'ld-p':q('ld-p')||(SRP.key===el.getAttribute(a)&&parseFloat(SRP.p)>0?String(SRP.p):''),'ld-n':q('ld-n'),'ld-t':q('ld-t'),'ld-dg':q('ld-dg')||(SRP.key===el.getAttribute(a)?String(SRP.dg||'').trim():'')}))}catch(_){}}['fsheet','alsheet'].forEach(i=>{if($(i))$(i).hidden=true});usrSheet('login');return}}},true);
+document.addEventListener('click',ev=>{if(SES()||!ev.target.closest)return;for(const a of GATE){const el=ev.target.closest(`[${a}]`);if(el){ev.preventDefault();ev.stopImmediatePropagation();intentSet({a,v:el.getAttribute(a)||'',h:location.hash});if(a==='data-buyreg'){try{const g=bfGrab(el.getAttribute(a));if(g)sessionStorage.setItem('bp-bfpre',JSON.stringify(g))}catch(_){}}if(a==='data-ownfull'){/* 로그인하고 돌아와도 앞에서 넣은 값이 남게 */try{const q=i=>(($(i)||{}).value||'').trim();sessionStorage.setItem('bp-ofpre',JSON.stringify({key:el.getAttribute(a),'ld-fl':q('ld-fl')||(SRP.key===el.getAttribute(a)&&parseInt(SRP.fl)>=1?String(parseInt(SRP.fl)):''),'ld-p':q('ld-p')||(SRP.key===el.getAttribute(a)&&parseFloat(SRP.p)>0?String(SRP.p):''),'ld-n':q('ld-n'),'ld-t':q('ld-t'),'ld-dg':q('ld-dg')||(SRP.key===el.getAttribute(a)?String(SRP.dg||'').trim():'')}))}catch(_){}}['fsheet','alsheet'].forEach(i=>{if($(i))$(i).hidden=true});usrSheet('login');return}}},true);
 /* ---------- 관리자: 로그인, 매물 승인·반려, 호가 수정 공유 ---------- */
 const admBtn=()=>{const b=$('admbtn');if(b)b.hidden=true;/* 관리 화면은 /admin/ 으로만 들어간다. 방문자 화면에는 관리자로 로그인해 있어도 버튼을 두지 않는다 */if(typeof usrBtn==='function')usrBtn()};
 const admSet=a=>{ADM=a;try{a?localStorage.setItem('bp-adm',JSON.stringify(a)):localStorage.removeItem('bp-adm')}catch(e){}admBtn()};
@@ -3354,6 +3360,7 @@ function guideHTML(){const q=(a,b)=>`<details class="gfq"><summary>${a}</summary
  <ol class="gst"><li><b>접수</b><span>30초면 끝나요. 접수는 무료이고 내용은 공개되지 않아요.</span></li><li><b>전화 상담</b><span>다음 영업일까지 부리핑 공인중개사가 연락드려요. 상담은 평일 9~18시, 주말에도 가능해요.</span></li><li><b>팔 때는 매물 공개, 살 때는 매물 안내</b><span>팔 때는 사진과 소유 확인을 거쳐 매물을 올리고, 살 때는 조건에 맞는 매물을 찾아 안내해요.</span></li><li><b>집 보기 · 가격 조율</b><span>일정을 맞추고, 적정 거래가를 근거로 가격을 조율해요.</span></li><li><b>계약 · 잔금</b><span>계약서 작성부터 잔금까지 함께해요. 중개보수는 이때 내요.</span></li></ol>
  <h3>중개보수</h3><p class="gp">접수와 상담은 무료예요. 중개보수는 <b>계약이 성사됐을 때만</b> 내고, 금액은 법이 정한 상한 안에서 협의해요.</p>
  <div class="gfc"><label>거래 금액 (억)<input id="fee-in" inputmode="decimal" value="${pv?(+pv).toFixed(2):''}" placeholder="예: 12.5"></label><div id="fee-out">${feeOut(pv)}</div></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px"><button type="button" class="btn" data-wsq="s" style="background:#2f6fed">팔 집 접수하기</button><button type="button" class="btn" data-wsq="b" style="background:#0f9f7a">살 집 접수하기</button></div><p class="note" style="margin-top:0">접수는 무료이고 30초면 끝나요.</p>
  <table class="tr gft"><tr><th>거래 금액 (주택 매매)</th><th>상한 요율</th><th>한도</th></tr>${FEET.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join('')}</table>
  <p class="note">공인중개사법 시행규칙과 시·도 조례의 주택 매매 상한 요율이에요. 상한은 받을 수 있는 최대치이고 실제 보수는 협의해 정해요.  매도인과 매수인이 각각 내요.</p>
  <h3>자주 묻는 질문</h3>
@@ -3921,6 +3928,7 @@ document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset&&t.dataset.
  if(f==='f'){sp.f=v>0?Math.round(v):'';spAuto();const i=document.querySelector('[data-sp="sell"]');if(i&&st.swc&&st.swc.sell===sp.a)i.value=sp.a;const sm=document.querySelector('.sp .spk small');if(sm)sm.textContent=`예상 거래가${sp.f>0?' (층 반영)':''} ${spEst()?eok(spEst()):'-'}`}
  else st.swc={...(st.swc||{}),[f]:v>=0?v:0};{const b=$('splt'),sv=(st.swc||{}).sell;if(b)b.textContent=(sv>0?eok(+sv)+'에 ':'')+'먼저 내놓기'}save();spRes();wsNet()});
 document.addEventListener('click',ev=>{const g=a=>ev.target.closest&&ev.target.closest('['+a+']');let b;
+ if(g('data-hretry')){delete RGF[HRK];renderMain();return}
  if(g('data-spgo')){go('#swap');return}
  if(b=g('data-spx')){const sp=st.sp||{};if(b.dataset.spx==='s'){sp.s='';sp.f=''}else{sp.b='';sp.bl=''}WS.q='';WS.pick=null;save();renderSP();return}
  if(b=g('data-spl')){const sp=st.sp=st.sp||{};sp.bl=sp.bl===b.dataset.spl?'':b.dataset.spl;if(st.dsrP)delete st.dsrP[sp.b];save();renderSP();return}
