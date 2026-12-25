@@ -171,7 +171,7 @@ body.det .bnav{display:none}
 .bnav .bnl{color:var(--ink);font-weight:800}.bnav .bnl span{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;margin-top:-16px;box-shadow:0 3px 10px rgba(0,0,0,.22)}.bnav .bnl svg{width:21px;height:21px}
 .vtop{display:flex;align-items:center;gap:8px;margin:0 0 8px}.vtop .mvt{margin:0;flex:0 0 auto;max-width:none;padding:3px}.vtop .mvt button{padding:6px 13px}.vtop .vfa{min-height:42px}.vtop .vfa b{min-width:18px;height:18px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:11px;line-height:18px;text-align:center;padding:0 4px}.vtop .vfa b[hidden]{display:none}.vtop select{margin-left:auto;min-width:0;max-width:128px;border:0;background:none;font-weight:600;font-size:14px;color:var(--ink);padding:6px 0;text-overflow:ellipsis}
 .mvt{margin:0 0 10px;max-width:220px}.mvt button{min-height:36px;padding:6px 10px;font-size:14px}.mvt button[aria-current=page]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.favh i{display:block;background:var(--ink);color:var(--bg)}.favh i[hidden]{display:none}.favh[aria-current=page]{color:var(--hot)}.favh[aria-current=page] svg{fill:currentColor}
+.wsc.lpk{border:0;color:#fff}.wsc.lpk small{color:rgba(255,255,255,.88)}.wsc.lpk em{color:#fff}.favh i{display:block;background:var(--ink);color:var(--bg)}.favh i[hidden]{display:none}.favh[aria-current=page]{color:var(--hot)}.favh[aria-current=page] svg{fill:currentColor}
 .bnav button svg{width:23px;height:23px;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
 .bnav button[aria-current=page]{color:var(--mintk);font-weight:800}
 .bnav button[aria-current=page] svg{fill:color-mix(in srgb,currentColor 20%,transparent);stroke-width:2.1;transform:translateY(-1px) scale(1.06)}
@@ -768,7 +768,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798201462';
+const VER='1798202075';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,24);
@@ -4003,9 +4003,9 @@ async function quickSend(side){const sell=side==='s',v=i=>($(i).value||'').trim(
  catch(err){b.disabled=false;b.textContent='접수하기';bad(err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했어요. 잠시 후 다시 시도해 주세요.')}}
 document.addEventListener('click',ev=>{const g=a=>ev.target.closest&&ev.target.closest('['+a+']');let b;
  if(g('data-lpick')){sheetBox(`<div class="osh"><b>어떤 접수를 할까요?</b><button data-ownc aria-label="닫기">✕</button></div>
-  <button type="button" class="wsc" data-wsq="b" style="--c:#0f9f7a;margin:0 0 8px"><span><b>집 구하기</b><small>원하는 단지와 희망가를 남기면 맞는 매물을 연결해요</small></span><em>›</em></button>
-  <button type="button" class="wsc" data-wsq="s" style="--c:#2f6fed;margin:0 0 8px"><span><b>집 내놓기</b><small>적정 거래가를 기준으로 매도 전략을 잡아 드려요</small></span><em>›</em></button>
-  <button type="button" class="wsc" data-lpswap style="--c:#6b7280;margin:0"><span><b>갈아타기</b><small>팔고 사는 일을 한 번에 계산하고 맡겨요</small></span><em>›</em></button>
+  <button type="button" class="wsc lpk" data-wsq="b" style="background:#0f9f7a;margin:0 0 8px"><span><b>집 구하기</b><small>원하는 단지와 희망가를 남기면 맞는 매물을 연결해요</small></span><em>›</em></button>
+  <button type="button" class="wsc lpk" data-wsq="s" style="background:#2f6fed;margin:0 0 8px"><span><b>집 내놓기</b><small>적정 거래가를 기준으로 매도 전략을 잡아 드려요</small></span><em>›</em></button>
+  <button type="button" class="wsc lpk" data-lpswap style="background:linear-gradient(90deg,#2f6fed,#0f9f7a);margin:0"><span><b>갈아타기</b><small>팔고 사는 일을 한 번에 계산하고 맡겨요</small></span><em>›</em></button>
   <p class="osn" style="margin-top:12px">접수는 무료이고 30초면 끝나요. 중개보수는 계약 때만 생겨요.</p>`);return}
  if(g('data-lpswap')){$('ownsheet').hidden=true;go('#swap');return}
  if(b=g('data-wsq')){quickLead(b.dataset.wsq);return}if(b=g('data-qlsend')){quickSend(b.dataset.qlsend);return}
