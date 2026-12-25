@@ -762,7 +762,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798177200';
+const VER='1798177459';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,24);
@@ -4035,8 +4035,11 @@ const tkVid=()=>{try{let v=localStorage.getItem('bp-vid');if(!v){v=Array.from(cr
 function tk(e,k){if(!tkOn())return;TKQ.push({e,k:String(k).slice(0,60)});if(TKQ.length>=20)tkFlush()}
 function tkFlush(){if(!TKQ.length)return;const v=tkVid(),b=TKQ.splice(0,30);if(!v)return;try{fetch(SB+'/rest/v1/rpc/track',{method:'POST',keepalive:true,headers:sbHd(false,'application/json'),body:JSON.stringify({p_vid:v,p_ev:b})}).catch(()=>{})}catch(e){}}
 function tkView(){const s=document.body.classList.contains('det')?'d:'+(st.sec||'sum'):(st.view||'main');if(s!==TKV){TKV=s;tk('v',s)}}
-setTimeout(tkView,1200);setInterval(()=>{tkView();tkFlush()},3000);
-addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')tkFlush()});addEventListener('pagehide',tkFlush);
+/* 머문 시간: 화면이 보이고 최근 1분 안에 만진 적이 있는 동안만 3초씩 센다. 화면을 떠날 때 그 구간의 초를 't:초'로 한 번 보낸다(화면 기록과 같은 통로, 서버 변경 없음) */
+let TKA=0,TKL0=Date.now();const tkAct=()=>{TKL0=Date.now()};['scroll','touchstart','pointerdown','keydown'].forEach(e=>addEventListener(e,tkAct,{passive:true,capture:true}));
+const tkStay=()=>{if(TKA<3)return;const t=Math.min(TKA,3600),q=t<60?5:t<600?15:60;tk('v','t:'+Math.max(q,Math.round(t/q)*q));TKA=0};
+setTimeout(tkView,1200);setInterval(()=>{tkView();if(document.visibilityState==='visible'&&Date.now()-TKL0<60000)TKA+=3;tkFlush()},3000);
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){tkStay();tkFlush()}else tkAct()});addEventListener('pagehide',()=>{tkStay();tkFlush()});
 /* [선택자, 이름, 접수 경로로 기억할지] 위에서부터 먼저 맞는 것 하나만 */
 const TKC=[['[data-ownreg]','ownreg',1],['[data-buylead]','buylead',1],['[data-srpgo]','srpgo',1],['[data-srpt]','srpt',1],['[data-swgo]','swgo',1],['[data-spask]','sp-ask',1],['[data-splist]','sp-list',1],['[data-spsend]','send-sp'],['[data-spgo]','home-swap'],['[data-spbud]','spbud'],['[data-wsq]','ws-ask',1],['[data-qlsend]','send-ql'],['[data-hway="b"]','home-buy'],['[data-hway="s"]','home-sell'],['[data-swbud]','swbud'],['[data-cashbud]','cashbud'],['[data-ownfull]','ownfull',1],['[data-buyreg]','buyreg',1],['[data-ask]','ask',1],['[data-leadsend]','send-lead'],['[data-buysend]','send-buy'],['[data-swsend]','send-swap'],['[data-wal]','w-bell'],['[data-wt]','w-toggle'],['[data-wfav]','w-fav'],['[data-wown]','w-own'],['[data-kk]','share-kk'],['[data-shlink]','share-link'],['[data-cgopen]','cg'],['[data-al]','al'],['#zbd>summary','zone'],['.rbrm','rbr']];
 document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;for(const[s,n,src]of TKC){if(t.closest(s)){tk('c',n);if(src)TKS=n;break}}},true);
@@ -4155,13 +4158,18 @@ async function statSheet(days){if(days)TKD=days;const pg=ADMP()&&ADT==='stat',bo
  const T=j.tot||{},P=j.prev||{},pct=(a,b)=>b?Math.round(a/b*100)+'%':'-',
   dl=(a,b)=>b?`<small class="${a>=b?'up':'dn'}" style="color:${a>=b?'var(--red,#dc2626)':'var(--selb)'}">${a>=b?'▲':'▼'}${Math.abs(Math.round((a/b-1)*100))}%</small>`:'<small class="mts">비교 없음</small>',
   tile=(l,v,p,s)=>`<div style="flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center"><div style="font-size:12px;color:var(--mute)">${l}</div><b class="num" style="font-size:20px">${v||0}</b><div>${dl(v||0,p||0)}</div>${s?`<div style="font-size:11.5px;color:var(--mute)">${s}</div>`:''}</div>`,
-  ev=j.ev||[],pm={};(j.evp||[]).forEach(x=>pm[x.ev+'|'+x.k]=x);
+  stay=L=>{const o={sec:0,n:0,b:[0,0,0,0]};L.forEach(x=>{if(x.ev!=='v'||!/^t:\d+$/.test(x.k))return;const t=+x.k.slice(2),n=+x.n||0;o.sec+=t*n;o.n+=n;o.b[t<10?0:t<60?1:t<180?2:3]+=n});return o},SY=stay(j.ev||[]),SP=stay(j.evp||[]),
+  mmss=t=>t>=60?`${Math.floor(t/60)}분 ${Math.round(t%60)}초`:`${Math.round(t)}초`,
+  ev=(j.ev||[]).filter(x=>!(x.ev==='v'&&/^t:/.test(x.k))),pm={};(j.evp||[]).forEach(x=>pm[x.ev+'|'+x.k]=x);
  const rows=(t,lab,unit)=>{const L=ev.filter(x=>x.ev===t).sort((a,b)=>b.u-a.u||b.n-a.n);return L.length?`<table class="tbl" style="width:100%;font-size:13.5px;border-collapse:collapse">${L.map(x=>{const p=pm[x.ev+'|'+x.k];return `<tr style="border-bottom:1px solid var(--line)"><td style="padding:7px 2px">${esc(lab(x.k))}</td><td class="num" style="text-align:right;white-space:nowrap;padding:7px 2px"><b>${t==='s'?x.n+'건':x.u+unit}</b>${t==='s'?'':` <small class="mts">${x.n}회</small>`} <small class="mts">${p?'이전 '+(t==='s'?p.n+'건':p.u+unit):''}</small></td></tr>`}).join('')}</table>`:'<p class="osn">아직 기록이 없어요.</p>'};
  const subLab=k=>{const[kind,src]=k.split('<');return kind+(src&&src!=='-'?` ← ${TKL.c[src]||src}`:'')};
  const big=(l,v,p,s)=>`<div><small>${l}</small><b class="num">${v||0}</b> ${dl(v||0,p||0)}${s?`<small>${s}</small>`:''}</div>`,
   S=ev.filter(x=>x.ev==='s').sort((a,b)=>b.n-a.n),mx=Math.max(1,...S.map(x=>x.n)),
   fold=(t,h)=>`<details class="admf"><summary>${t}</summary>${h}</details>`;
  box(hd+`<div class="admg g2">${big('방문자',T.vis,P.vis)}${big('단지 화면 봄',T.det,P.det,'방문자의 '+pct(T.det,T.vis))}${big('버튼 누름',T.clk,P.clk,'단지 본 사람의 '+pct(T.clk,T.det))}${big('접수 완료',T.sub,P.sub,'방문자의 '+(T.vis?(T.sub/T.vis*100).toFixed(1)+'%':'-'))}</div>
+ <h4>머문 시간</h4>${SY.n?`<div class="admg g2"><div><small>방문자 1명당 평균</small><b class="num">${mmss(SY.sec/Math.max(T.vis||0,1))}</b>${SP.n&&P.vis?`<small>이전 ${mmss(SP.sec/P.vis)}</small>`:''}</div><div><small>한 번 들어와 머문 시간</small><b class="num">${mmss(SY.sec/SY.n)}</b><small>${SY.n}번 기준</small></div></div>
+ ${['10초 안에 나감','10초~1분','1~3분','3분 넘게'].map((t,i)=>`<div class="admbar"><span>${t}</span><i><u style="width:${Math.round(SY.b[i]/SY.n*100)}%"></u></i><b class="num">${Math.round(SY.b[i]/SY.n*100)}%</b></div>`).join('')}
+ <p class="osn">화면이 켜져 있고 만지고 있던 시간만 세요. 2026년 12월 25일 오후부터 기록해서, 그 전 날짜가 섞인 기간은 1명당 평균이 실제보다 짧게 나와요.</p>`:'<p class="osn">아직 기록이 없어요. 2026년 12월 25일 오후부터 쌓여요.</p>'}
  <h4>접수가 들어온 경로</h4>${S.length?S.map(x=>`<div class="admbar"><span>${esc(subLab(x.k))}</span><i><u style="width:${Math.round(x.n/mx*100)}%"></u></i><b class="num">${x.n}건</b></div>`).join(''):'<p class="osn">아직 접수 기록이 없어요.</p>'}
  <h4>더 보기</h4>${fold('버튼별 누른 사람',rows('c',k=>TKL.c[k]||k,'명'))}${fold('화면별 본 사람',rows('v',k=>TKL.v[k]||k,'명'))}
  ${fold('날짜별 표',(j.days||[]).length?`<table class="tbl" style="width:100%;font-size:13.5px;border-collapse:collapse;text-align:right"><tr style="color:var(--mute);border-bottom:1px solid var(--line)"><th style="text-align:left;font-weight:600;padding:6px 2px">날짜</th><th style="font-weight:600">방문자</th><th style="font-weight:600">단지 봄</th><th style="font-weight:600">버튼</th><th style="font-weight:600">접수</th></tr>${[...j.days].reverse().map(d=>`<tr style="border-bottom:1px solid var(--line)"><td style="text-align:left;padding:6px 2px">${String(d.d).slice(5).replace('-','.')}</td><td class="num">${d.vis}</td><td class="num">${d.det}</td><td class="num">${d.clk}</td><td class="num"><b>${d.sub}</b></td></tr>`).join('')}</table>`:'<p class="osn">아직 기록이 없어요.</p>')}
