@@ -168,6 +168,9 @@ body.det .bnav{display:none}
 .bnav:not(:has(button[aria-current=page])) .ind{opacity:0}
 .bnav button{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;font-size:11px;font-weight:600;letter-spacing:-.01em;color:var(--mute);border-radius:19px;transition:color .2s,transform .12s;-webkit-tap-highlight-color:transparent}
 .bnav button:active{transform:scale(.93)}
+.bnav .bnl{color:var(--ink);font-weight:800}.bnav .bnl span{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;margin-top:-16px;box-shadow:0 3px 10px rgba(0,0,0,.22)}.bnav .bnl svg{width:21px;height:21px}
+.mvt{margin:0 0 10px;max-width:220px}.mvt button{min-height:36px;padding:6px 10px;font-size:14px}.mvt button[aria-current=page]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.favh i{display:block;background:var(--ink);color:var(--bg)}.favh i[hidden]{display:none}.favh[aria-current=page]{color:var(--hot)}.favh[aria-current=page] svg{fill:currentColor}
 .bnav button svg{width:23px;height:23px;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
 .bnav button[aria-current=page]{color:var(--mintk);font-weight:800}
 .bnav button[aria-current=page] svg{fill:color-mix(in srgb,currentColor 20%,transparent);stroke-width:2.1;transform:translateY(-1px) scale(1.06)}
@@ -336,11 +339,12 @@ body.det .bnav{display:none}
  <div class="row1">
   <button class="brand" data-brand aria-label="부리핑 홈으로" style="display:flex;align-items:center;gap:7px;border:0;background:none;color:inherit;padding:0;cursor:pointer;font-family:inherit"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 22 24 9 40 22" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="5" y="28" width="38" height="10" rx="5" fill="var(--line)"/><rect x="14" y="28" width="20" height="10" rx="5" fill="#3b7cf6"/><circle cx="20" cy="33" r="6.4" fill="#ff6b52" stroke="var(--bg)" stroke-width="2.4"/></svg><div class="bnm"><b>부리핑</b><small>부동산 거래의 새로운 기준</small></div></button>
   <nav class="tabs-d" aria-label="메뉴">
-   <button data-v="main">홈</button><button data-v="home">단지</button><button data-v="map">지도</button><button data-v="cmp">비교</button><button data-v="saved">관심</button><button data-v="info">안내</button>
+   <button data-v="main">홈</button><button data-v="map">지도</button><button data-v="cmp">비교</button><button data-v="info">안내</button>
   </nav>
   <div class="gr">
   <button class="bchip" id="bchip" data-hbud aria-label="내 예산">예산 입력</button>
   <button class="albell" id="albell" data-albox aria-label="내 알림"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i></i></button>
+  <button class="albell favh" id="favh" data-v="saved" aria-label="관심 단지"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3s-7.5-4.5-7.5-10.4A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.7c0 5.9-7.5 10.4-7.5 10.4z"/></svg><i hidden></i></button>
   <button class="gbtn" id="admbtn" data-adm hidden aria-label="관리자">관리</button>
   <button class="gbtn" id="usrbtn" data-usr hidden>로그인</button>
   </div>
@@ -352,15 +356,17 @@ body.det .bnav{display:none}
 <div class="pane" id="listpane">
  <section class="view" id="v-main"></section>
  <section class="view" id="v-home">
+  <div class="seg mvt" role="group" aria-label="지도와 목록"><button type="button" data-v="map">지도</button><button type="button" data-v="home">목록</button></div>
   <div class="seg" style="margin:0 0 10px" role="group" aria-label="보기 방식"><button id="m-c">단지별</button><button id="m-p">평형별 비교</button></div>
   <div class="fbar" data-fbar role="group" aria-label="필터"></div>
   <div class="chips" style="margin-top:8px"><button class="chip" id="bonly">내 예산 안</button></div>
   <div id="rgchips" hidden></div>
-  <div class="bar2"><span id="cnt"></span><select id="sort" aria-label="정렬"><option value="hi">적정가 높은 순</option><option value="lo">적정가 낮은 순</option><option value="n">거래 많은 순</option><option value="nm">이름 순</option></select></div>
+  <div class="bar2"><span id="cnt"></span><select id="sort" aria-label="정렬"><option value="hi">적정가 높은 순</option><option value="lo">적정가 낮은 순</option><option value="n">거래 많은 순</option><option value="hh">세대수 많은 순</option><option value="nm">이름 순</option></select></div>
   <div id="cards"></div>
   <p style="font-size:13px;color:var(--mute)">실거래: 국토교통부 공개자료 기반. 가격은 적정 거래가 범위의 가운데 값입니다.</p>
  </section>
  <section class="view" id="v-map">
+  <div class="seg mvt" role="group" aria-label="지도와 목록"><button type="button" data-v="map">지도</button><button type="button" data-v="home">목록</button></div>
   <div class="fbar" data-fbar role="group" aria-label="필터" style="margin-bottom:8px"></div>
   <div id="mapst"><p id="mapcnt"></p><button type="button" id="maprx" data-maprx hidden>✕ 지역 해제</button></div>
   <div id="mapwrap" style="position:relative;isolation:isolate;height:min(70vh,560px);border-radius:16px;overflow:hidden;background:var(--mint)"><svg id="msvg" style="position:absolute;inset:0;width:100%;height:100%"></svg><div id="lmap" style="position:absolute;inset:0;display:none"></div><div id="mapdot" hidden role="status">지도를 확대하거나 점을 누르면 가격이 보여요</div><button type="button" id="mapout" data-maprx hidden></button><div class="mvb" id="mmp"></div></div>
@@ -697,10 +703,10 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
 
 <nav class="bnav" aria-label="메뉴"><i class="ind" aria-hidden="true"></i>
  <button data-v="main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.8 12 4l8 6.8V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.8 20.5V15h4.4v5.5"/></svg>홈</button>
- <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="9" height="17" rx="1.6"/><path d="M13 9.5h5.4A1.6 1.6 0 0 1 20 11.1v9.4h-7"/><path d="M7.3 7.5h2.4M7.3 11h2.4M7.3 14.5h2.4"/></svg>단지</button>
  <button data-v="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-5.6 6.5-11A6.5 6.5 0 0 0 5.5 10c0 5.4 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>지도</button>
+ <button type="button" class="bnl" data-lpick aria-label="접수하기"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg></span>접수</button>
  <button data-v="cmp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.8" y="10" width="4.4" height="10.5" rx="1.3"/><rect x="9.8" y="3.5" width="4.4" height="17" rx="1.3"/><rect x="15.8" y="13" width="4.4" height="7.5" rx="1.3"/></svg>비교</button>
- <button data-v="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3s-7.5-4.5-7.5-10.4A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.7c0 5.9-7.5 10.4-7.5 10.4z"/></svg>관심</button>
+ <button data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v5.2M12 7.8v.2"/></svg>안내</button>
 </nav>
 <div id="admv" hidden><div class="admh"><b>부리핑 관리</b><span id="admd"></span><a href="#main">방문자 화면 ›</a></div><div id="admc"></div>
 <nav id="admn" class="admn" aria-label="관리 메뉴" hidden><button type="button" data-admtab="today">오늘</button><button type="button" data-admtab="con">접수</button><button type="button" data-admtab="lst">매물</button><button type="button" data-admtab="match">매칭</button><button type="button" data-admtab="stat">통계</button><button type="button" data-admtab="set">설정</button></nav></div>
@@ -762,7 +768,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798195447';
+const VER='1798200673';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,24);
@@ -1733,7 +1739,7 @@ function filtered(){
  if(st.budgetOnly)r=r.filter(c=>Object.keys(c.t).filter(k=>inG(k,c.id)).some(k=>{const e=eg(c.id,k);return e&&e.mid<=cap}));
  const val=c=>Math.max(...Object.keys(c.t).filter(k=>inG(k,c.id)).map(k=>eg(c.id,k)?.mid||0));
  const cnt=c=>Object.keys(c.t).reduce((s,k)=>s+c.t[k].length,0);
- r.sort((a,b)=>st.sort==='hi'?val(b)-val(a):st.sort==='lo'?val(a)-val(b):st.sort==='n'?cnt(b)-cnt(a):a.name.localeCompare(b.name,'ko'));
+ r.sort((a,b)=>st.sort==='hi'?val(b)-val(a):st.sort==='lo'?val(a)-val(b):st.sort==='n'?cnt(b)-cnt(a):st.sort==='hh'?(+b.hh||0)-(+a.hh||0)||a.name.localeCompare(b.name,'ko'):a.name.localeCompare(b.name,'ko'));
  return r;
 }
 const VFN={g:'저가 구간',b:'적정 구간 (낮은 쪽)',y:'적정 구간 (높은 쪽)',n:'판단 보류',r:'고가 구간'};
@@ -3573,7 +3579,8 @@ function route(){
  if(m){st.det={id:m[1],k:m[2]||null};document.body.classList.add('det')}
  else{document.body.classList.remove('det');if(h==='budget'){st.budEdit=true;location.replace('#main');return}if(['main','home','map','cmp','saved','info','buy','sell','swap'].includes(h))st.view=h;else if(!h)st.view='main'}
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+st.view));document.body.classList.toggle('vh',st.view==='home');document.body.classList.toggle('vs',['main','home','map'].includes(st.view));
- document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v===(['buy','sell','swap'].includes(st.view)?'main':st.view)?'page':'false'));
+ if(st.view==='map'||st.view==='home')st.mv=st.view;/* 지도 탭은 마지막에 본 방식(지도·목록)으로 연다 */
+ {const cur=['buy','sell','swap'].includes(st.view)?'main':st.view;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-current',b.dataset.v===cur||(cur==='home'&&b.dataset.v==='map'&&!b.closest('.mvt'))?'page':'false'))}
  renderAll();
  if(m)window.scrollTo(0,0);
  if(m&&st.det&&st.det.k)rvAdd(st.det.id,st.det.k);
@@ -3589,7 +3596,8 @@ fetch('data/rt/vol.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.
 const wkShow=()=>document.documentElement.classList.remove('wk0');document.documentElement.classList.add('wk0');setTimeout(wkShow,2500);
 function loadWk(){fetch('data/idx/weekly.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.w||!j.s||!j.m)return;j.T=j.w.map(tOf);IDX=j;
  Object.keys(E).forEach(key=>{const[id,k]=key.split('|'),c=byId(id);if(c&&c.t[k])E[key]=engine(c,k)});renderAll()}).catch(()=>{}).then(wkShow)}
-function renderAll(){updChip();renderMain();renderHome();renderCmp();renderSaved();renderBudget();renderInfo();renderDetail();if(st.view==='map')requestAnimationFrame(renderMap);save()}
+function favSync(){const b=$('favh'),i=b&&b.querySelector('i'),n=(st.fav||[]).length;if(i){i.textContent=n>99?'99+':n;i.hidden=!n;b.setAttribute('aria-label',n?`관심 단지 ${n}곳`:'관심 단지')}}
+function renderAll(){updChip();favSync();renderMain();renderHome();renderCmp();renderSaved();renderBudget();renderInfo();renderDetail();if(st.view==='map')requestAnimationFrame(renderMap);save()}
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1600)};
 
 document.addEventListener('click',ev=>{
@@ -3669,7 +3677,7 @@ document.addEventListener('click',ev=>{
  if(ev.target.closest('[data-ownc]')){$('ownsheet').hidden=true;return}
  if(ev.target.closest('[data-hloan]')){let t=null;for(const id of st.fav||[]){const c=byId(id);if(c){const k=Object.keys(c.t).find(k=>eg(c.id,k));if(k){t=[c.id,k];break}}}if(!t){let best=null;D.forEach(c=>Object.keys(c.t).forEach(k=>{const e=eg(c.id,k),L=listings(c.id,k);if(e&&L.length&&judge(e,L[0],L[0].p).c==='g'&&(!best||e.n>best[2]))best=[c.id,k,e.n]}));t=best||(D[0]?[D[0].id,Object.keys(D[0].t)[0]]:null)}if(!t){toast('단지를 먼저 골라 주세요');return}st.sec='loan';save();go('#d-'+t[0]+'-'+t[1]);toast('이 단지 기준으로 계산해요. 다른 단지도 대출·갈아타기 탭에서 쓸 수 있어요');setTimeout(()=>{lsSel('dsr');const n=document.querySelector('.dsec[data-sec="loan"] .lchips');if(n)n.scrollIntoView({block:'start'})},500);return}
  if(ev.target.closest('[data-brand]')){st.vf=null;st.view='main';go('#main');window.scrollTo(0,0);const m=$('v-main');if(m&&m.parentElement)m.parentElement.scrollTop=0;return}
- const v=ev.target.closest('[data-v]');if(v){st.vf=null;st.view=v.dataset.v;go('#'+st.view);return}
+ const v=ev.target.closest('[data-v]');if(v){st.vf=null;st.view=v.dataset.v==='map'&&st.mv==='home'&&!v.closest('.mvt')?'home':v.dataset.v;go('#'+st.view);return}
  if(ev.target.closest('#m-c')){st.mode='c';st.vf=null;renderAll();return}if(ev.target.closest('#m-p')){st.mode='p';renderAll();return}
  const rgb=ev.target.closest('[data-rg]');if(rgb){st.rg=rgb.dataset.rg;renderAll();return}
  if(ev.target.closest('[data-uaedit]')&&st.det){uaEdit=lkey(st.det.id,st.det.k);renderDetail();return}
@@ -3985,6 +3993,12 @@ async function quickSend(side){const sell=side==='s',v=i=>($(i).value||'').trim(
   <button class="btn" data-ownc style="width:100%;margin-top:6px">확인</button>`)}
  catch(err){b.disabled=false;b.textContent='접수하기';bad(err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했어요. 잠시 후 다시 시도해 주세요.')}}
 document.addEventListener('click',ev=>{const g=a=>ev.target.closest&&ev.target.closest('['+a+']');let b;
+ if(g('data-lpick')){sheetBox(`<div class="osh"><b>어떤 접수를 할까요?</b><button data-ownc aria-label="닫기">✕</button></div>
+  <button type="button" class="wsc" data-wsq="b" style="--c:#0f9f7a;margin:0 0 8px"><span><b>집 구하기</b><small>원하는 단지와 희망가를 남기면 맞는 매물을 연결해요</small></span><em>›</em></button>
+  <button type="button" class="wsc" data-wsq="s" style="--c:#2f6fed;margin:0 0 8px"><span><b>집 내놓기</b><small>적정 거래가를 기준으로 매도 전략을 잡아 드려요</small></span><em>›</em></button>
+  <button type="button" class="wsc" data-lpswap style="--c:#6b7280;margin:0"><span><b>갈아타기</b><small>팔고 사는 일을 한 번에 계산하고 맡겨요</small></span><em>›</em></button>
+  <p class="osn" style="margin-top:12px">접수는 무료이고 30초면 끝나요. 중개보수는 계약 때만 생겨요.</p>`);return}
+ if(g('data-lpswap')){$('ownsheet').hidden=true;go('#swap');return}
  if(b=g('data-wsq')){quickLead(b.dataset.wsq);return}if(b=g('data-qlsend')){quickSend(b.dataset.qlsend);return}
  if(b=g('data-qlmore')){$('ownsheet').hidden=true;openAsk(b.dataset.qlmore)}});
 let HWAY=0;
@@ -4041,7 +4055,7 @@ const tkStay=()=>{if(TKA<3)return;const t=Math.min(TKA,3600),q=t<60?5:t<600?15:6
 setTimeout(tkView,1200);setInterval(()=>{tkView();if(document.visibilityState==='visible'&&Date.now()-TKL0<60000)TKA+=3;tkFlush()},3000);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){tkStay();tkFlush()}else tkAct()});addEventListener('pagehide',()=>{tkStay();tkFlush()});
 /* [선택자, 이름, 접수 경로로 기억할지] 위에서부터 먼저 맞는 것 하나만 */
-const TKC=[['[data-ownreg]','ownreg',1],['[data-buylead]','buylead',1],['[data-srpgo]','srpgo',1],['[data-srpt]','srpt',1],['[data-swgo]','swgo',1],['[data-spask]','sp-ask',1],['[data-splist]','sp-list',1],['[data-spsend]','send-sp'],['[data-spgo]','home-swap'],['[data-spbud]','spbud'],['[data-wsq]','ws-ask',1],['[data-qlsend]','send-ql'],['[data-hway="b"]','home-buy'],['[data-hway="s"]','home-sell'],['[data-swbud]','swbud'],['[data-cashbud]','cashbud'],['[data-ownfull]','ownfull',1],['[data-buyreg]','buyreg',1],['[data-ask]','ask',1],['[data-leadsend]','send-lead'],['[data-buysend]','send-buy'],['[data-swsend]','send-swap'],['[data-wal]','w-bell'],['[data-wt]','w-toggle'],['[data-wfav]','w-fav'],['[data-wown]','w-own'],['[data-kk]','share-kk'],['[data-shlink]','share-link'],['[data-cgopen]','cg'],['[data-al]','al'],['#zbd>summary','zone'],['.rbrm','rbr']];
+const TKC=[['[data-ownreg]','ownreg',1],['[data-buylead]','buylead',1],['[data-srpgo]','srpgo',1],['[data-srpt]','srpt',1],['[data-swgo]','swgo',1],['[data-spask]','sp-ask',1],['[data-splist]','sp-list',1],['[data-spsend]','send-sp'],['[data-spgo]','home-swap'],['[data-spbud]','spbud'],['[data-lpick]','nav-lead',1],['[data-lpswap]','nav-swap'],['[data-wsq]','ws-ask',1],['[data-qlsend]','send-ql'],['[data-hway="b"]','home-buy'],['[data-hway="s"]','home-sell'],['[data-swbud]','swbud'],['[data-cashbud]','cashbud'],['[data-ownfull]','ownfull',1],['[data-buyreg]','buyreg',1],['[data-ask]','ask',1],['[data-leadsend]','send-lead'],['[data-buysend]','send-buy'],['[data-swsend]','send-swap'],['[data-wal]','w-bell'],['[data-wt]','w-toggle'],['[data-wfav]','w-fav'],['[data-wown]','w-own'],['[data-kk]','share-kk'],['[data-shlink]','share-link'],['[data-cgopen]','cg'],['[data-al]','al'],['#zbd>summary','zone'],['.rbrm','rbr']];
 document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;for(const[s,n,src]of TKC){if(t.closest(s)){tk('c',n);if(src)TKS=n;break}}},true);
 /* 접수가 시작된 화면과 버튼을 접수 내용에 함께 남긴다(관리 화면에서 어느 화면이 접수를 만드는지 보려고) */
 const srcOf=()=>{const det=document.body.classList.contains('det'),c=det&&st.det&&byId(st.det.id),scr=det?'단지 상세'+(c?`(${c.name})`:''):({main:'홈',buy:'살 때 화면',sell:'팔 때 화면',swap:'갈아타기 화면',home:'단지 목록',map:'지도',cmp:'비교',saved:'관심',info:'안내'})[st.view]||st.view||'',btn=TKS&&TKL.c[TKS];return scr+(btn?' · '+btn:'')};
@@ -4147,7 +4161,7 @@ async function admToLGo(cid){const c=ADC.find(x=>String(x.id)===String(cid));if(
 document.addEventListener('click',ev=>{if(!ADM||!ev.target.closest)return;let b;if(b=ev.target.closest('[data-admtol]')){admToL(b.dataset.admtol);return}if(b=ev.target.closest('[data-admtolgo]'))admToLGo(b.dataset.admtolgo)});
 /* 관리자: 방문 통계 화면 */
 const TKL={v:{main:'홈',home:'단지 목록',map:'지도',cmp:'비교',saved:'관심',info:'안내',budget:'예산',buy:'살 때 화면',sell:'팔 때 화면',swap:'갈아타기 화면','d:sum':'단지 · 요약','d:calc':'단지 · 산출 근거','d:loan':'단지 · 대출·갈아타기','d:trend':'단지 · 추이','d:trade':'단지 · 실거래'},
- c:{'ask-bar':'하단 상담(중개)의뢰 버튼',ask:'상담(중개)의뢰 버튼(그 외)',ownreg:'집 내놓기',buylead:'집 구하기',srpt:'매도 리포트 보기',srpgo:'매도 리포트 → 접수',swgo:'갈아타기 → 맡기기','sp-ask':'맡기기 버튼','sp-list':'먼저 내놓기 버튼','send-sp':'갈아타기 화면 접수 창 · 보내기','home-swap':'홈 · 갈아타기',spbud:'갈아타기 화면 → 살 수 있는 단지 보기','ws-ask':'맨 아래 맡기기 버튼','send-ql':'간편 접수 창 · 접수하기','home-buy':'홈 · 살 때','home-sell':'홈 · 팔 때',swbud:'갈아타기 → 예산으로 단지 보기',cashbud:'자금 계획 → 예산으로 단지 보기',ownfull:'정식 매물 등록',buyreg:'정식 매수 등록','send-lead':'매도 접수 창 · 보내기','send-buy':'매수 접수 창 · 보내기','send-swap':'갈아타기 접수 창 · 보내기',cg:'양도소득세 계산기','w-bell':'알림 받기(종 버튼)','w-toggle':'알림 창에서 켜기/끄기','w-fav':'관심 단지 알림 켜기/끄기','w-own':'우리 집 주간 알림 켜기/끄기','share-kk':'카카오톡으로 보내기','share-link':'링크 복사·다른 앱 공유',al:'알림',zone:'매수 전략 펼치기/접기',rbr:'실거래 전체 보기'}};
+ c:{'ask-bar':'하단 상담(중개)의뢰 버튼',ask:'상담(중개)의뢰 버튼(그 외)',ownreg:'집 내놓기',buylead:'집 구하기',srpt:'매도 리포트 보기',srpgo:'매도 리포트 → 접수',swgo:'갈아타기 → 맡기기','sp-ask':'맡기기 버튼','sp-list':'먼저 내놓기 버튼','send-sp':'갈아타기 화면 접수 창 · 보내기','home-swap':'홈 · 갈아타기',spbud:'갈아타기 화면 → 살 수 있는 단지 보기','ws-ask':'맨 아래 맡기기 버튼','send-ql':'간편 접수 창 · 접수하기','home-buy':'홈 · 살 때','home-sell':'홈 · 팔 때',swbud:'갈아타기 → 예산으로 단지 보기',cashbud:'자금 계획 → 예산으로 단지 보기',ownfull:'정식 매물 등록',buyreg:'정식 매수 등록','send-lead':'매도 접수 창 · 보내기','send-buy':'매수 접수 창 · 보내기','send-swap':'갈아타기 접수 창 · 보내기',cg:'양도소득세 계산기','nav-lead':'하단 접수 버튼','nav-swap':'접수 창 → 갈아타기','w-bell':'알림 받기(종 버튼)','w-toggle':'알림 창에서 켜기/끄기','w-fav':'관심 단지 알림 켜기/끄기','w-own':'우리 집 주간 알림 켜기/끄기','share-kk':'카카오톡으로 보내기','share-link':'링크 복사·다른 앱 공유',al:'알림',zone:'매수 전략 펼치기/접기',rbr:'실거래 전체 보기'}};
 let TKD=7;
 async function statSheet(days){if(days)TKD=days;const pg=ADMP()&&ADT==='stat',box=pg?admBox:sheetBox,dn=d=>d===1?'오늘':`최근 ${d}일`,hd=(pg?'':`<div class="osh"><b>방문 통계</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 6px"><button data-adm style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">‹ 관리자 화면으로</button></p>`)+
