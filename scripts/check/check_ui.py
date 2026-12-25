@@ -160,7 +160,7 @@ def check_screens():
             pg.goto(U + hsh); pg.wait_for_timeout(900); pg.click('.ws [data-wsq]'); pg.wait_for_timeout(400)
             ok(f'{hsh}: 맡기기 버튼이 간편 접수 창을 엶', word in T(pg, '#ownsheet') and not pg.evaluate("document.getElementById('dlg').open"), T(pg, '#ownsheet')[:40])
             pg.evaluate("document.querySelectorAll('[data-ownc]').forEach(b=>b.click())")
-        pg.evaluate("document.querySelector('.mcta [data-ask],[data-ask]')?.click()"); pg.wait_for_timeout(400)
+        pg.evaluate("document.querySelector('[data-ask]')?.click()"); pg.wait_for_timeout(400)
         ok('상담 폼: 동의 칸이 보내기 버튼 바로 위에 있고 소득 칸은 접혀 있음', pg.evaluate("(()=>{const d=document.getElementById('dlg');if(!d.open)return true;const c=d.querySelector('.dlf [type=checkbox]'),m=document.getElementById('cf-more');return !!c&&!!m&&!m.open})()"))
         pg.evaluate("document.getElementById('dlg').close()")
         pg.context.close()

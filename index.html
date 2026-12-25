@@ -47,7 +47,7 @@ button{cursor:pointer}
 .red{color:var(--hot)}
 :focus-visible{outline:2px solid var(--hot);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.dt{display:none}.stabs{display:none}.mcta{display:none}
+.dt{display:none}.stabs{display:none}
 @media(max-width:899px){
  body.det #detail{animation:slin .22s ease-out}
  @keyframes slin{from{transform:translateX(28px);opacity:.3}}
@@ -74,10 +74,6 @@ button{cursor:pointer}
  .hero{padding:14px;border-radius:16px}
  .srow{grid-template-columns:5.2em minmax(0,1fr);padding:8px 0}
  .hero .cta{display:none}
- .mcta{display:block;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
- .mcta .btn{width:100%;min-height:50px;font-size:16px;border-radius:12px}
-.mcta .btn{background:linear-gradient(90deg,#2563eb,#10a37f)!important;color:#fff!important;border:0!important;border-radius:99px!important;font-weight:800;box-shadow:0 6px 16px rgba(37,99,235,.25)}.mcta{border-top:0!important;background:linear-gradient(to top,var(--bg) 70%,transparent)!important}
-.mcta{transition:transform .22s ease,opacity .22s ease}.mcta.off{transform:translateY(110%);opacity:0;pointer-events:none}
  .wt td{font-size:13px;padding:7px 2px}
  .kbg input{padding:10px 8px}
 }
@@ -766,7 +762,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798176950';
+const VER='1798177200';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,24);
@@ -4042,7 +4038,7 @@ function tkView(){const s=document.body.classList.contains('det')?'d:'+(st.sec||
 setTimeout(tkView,1200);setInterval(()=>{tkView();tkFlush()},3000);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')tkFlush()});addEventListener('pagehide',tkFlush);
 /* [선택자, 이름, 접수 경로로 기억할지] 위에서부터 먼저 맞는 것 하나만 */
-const TKC=[['.mcta [data-ask]','ask-bar',1],['[data-ownreg]','ownreg',1],['[data-buylead]','buylead',1],['[data-srpgo]','srpgo',1],['[data-srpt]','srpt',1],['[data-swgo]','swgo',1],['[data-spask]','sp-ask',1],['[data-splist]','sp-list',1],['[data-spsend]','send-sp'],['[data-spgo]','home-swap'],['[data-spbud]','spbud'],['[data-wsq]','ws-ask',1],['[data-qlsend]','send-ql'],['[data-hway="b"]','home-buy'],['[data-hway="s"]','home-sell'],['[data-swbud]','swbud'],['[data-cashbud]','cashbud'],['[data-ownfull]','ownfull',1],['[data-buyreg]','buyreg',1],['[data-ask]','ask',1],['[data-leadsend]','send-lead'],['[data-buysend]','send-buy'],['[data-swsend]','send-swap'],['[data-wal]','w-bell'],['[data-wt]','w-toggle'],['[data-wfav]','w-fav'],['[data-wown]','w-own'],['[data-kk]','share-kk'],['[data-shlink]','share-link'],['[data-cgopen]','cg'],['[data-al]','al'],['#zbd>summary','zone'],['.rbrm','rbr']];
+const TKC=[['[data-ownreg]','ownreg',1],['[data-buylead]','buylead',1],['[data-srpgo]','srpgo',1],['[data-srpt]','srpt',1],['[data-swgo]','swgo',1],['[data-spask]','sp-ask',1],['[data-splist]','sp-list',1],['[data-spsend]','send-sp'],['[data-spgo]','home-swap'],['[data-spbud]','spbud'],['[data-wsq]','ws-ask',1],['[data-qlsend]','send-ql'],['[data-hway="b"]','home-buy'],['[data-hway="s"]','home-sell'],['[data-swbud]','swbud'],['[data-cashbud]','cashbud'],['[data-ownfull]','ownfull',1],['[data-buyreg]','buyreg',1],['[data-ask]','ask',1],['[data-leadsend]','send-lead'],['[data-buysend]','send-buy'],['[data-swsend]','send-swap'],['[data-wal]','w-bell'],['[data-wt]','w-toggle'],['[data-wfav]','w-fav'],['[data-wown]','w-own'],['[data-kk]','share-kk'],['[data-shlink]','share-link'],['[data-cgopen]','cg'],['[data-al]','al'],['#zbd>summary','zone'],['.rbrm','rbr']];
 document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;for(const[s,n,src]of TKC){if(t.closest(s)){tk('c',n);if(src)TKS=n;break}}},true);
 /* 접수가 시작된 화면과 버튼을 접수 내용에 함께 남긴다(관리 화면에서 어느 화면이 접수를 만드는지 보려고) */
 const srcOf=()=>{const det=document.body.classList.contains('det'),c=det&&st.det&&byId(st.det.id),scr=det?'단지 상세'+(c?`(${c.name})`:''):({main:'홈',buy:'살 때 화면',sell:'팔 때 화면',swap:'갈아타기 화면',home:'단지 목록',map:'지도',cmp:'비교',saved:'관심',info:'안내'})[st.view]||st.view||'',btn=TKS&&TKL.c[TKS];return scr+(btn?' · '+btn:'')};
@@ -4171,9 +4167,6 @@ async function statSheet(days){if(days)TKD=days;const pg=ADMP()&&ADT==='stat',bo
  ${fold('날짜별 표',(j.days||[]).length?`<table class="tbl" style="width:100%;font-size:13.5px;border-collapse:collapse;text-align:right"><tr style="color:var(--mute);border-bottom:1px solid var(--line)"><th style="text-align:left;font-weight:600;padding:6px 2px">날짜</th><th style="font-weight:600">방문자</th><th style="font-weight:600">단지 봄</th><th style="font-weight:600">버튼</th><th style="font-weight:600">접수</th></tr>${[...j.days].reverse().map(d=>`<tr style="border-bottom:1px solid var(--line)"><td style="text-align:left;padding:6px 2px">${String(d.d).slice(5).replace('-','.')}</td><td class="num">${d.vis}</td><td class="num">${d.det}</td><td class="num">${d.clk}</td><td class="num"><b>${d.sub}</b></td></tr>`).join('')}</table>`:'<p class="osn">아직 기록이 없어요.</p>')}
  <p class="osn" style="margin-top:12px">사람 수는 기기(브라우저) 기준이에요. 관리자로 로그인한 기기와 자동 접속(봇)은 세지 않아요. 화살표는 바로 앞 ${TKD===1?'하루와':TKD+'일과'} 비교한 값이에요.</p>`)}
 document.addEventListener('click',ev=>{if(!ADM||!ev.target.closest)return;const b=ev.target.closest('[data-admstat]');if(b)statSheet(+b.dataset.admstat||0)});
-/* 하단 상담 버튼: '부리핑에 맡기기' 카드가 화면에 보이는 동안은 숨긴다(접수 버튼이 겹치지 않게) */
-function mctaSync(){const m=document.querySelector('.mcta');if(!m)return;/* 맡기기 카드(요약)나 갈아타기 결과의 상담 버튼이 화면에 보이면 숨긴다 */const hide=[...document.querySelectorAll('.sumk,[data-swgo]')].some(k=>{if(k.offsetParent===null)return false;const r=k.getBoundingClientRect();return r.bottom>70&&r.top<innerHeight-30});m.classList.toggle('off',hide)}
-addEventListener('scroll',mctaSync,{passive:true});addEventListener('resize',mctaSync);document.addEventListener('click',()=>setTimeout(mctaSync,60),true);setInterval(mctaSync,500);
 /* 가격 구간별 부리핑: 같은 구간을 살 때·팔 때 입장으로 풀어 준다. 숫자와 구간은 같고 설명만 바뀐다 */
 const ZADV={b:['적극적으로 검토할 만한 가격','사도 무리 없는 가격','가격 조정을 요청해 볼 가격','실거래보다 높아 권하지 않는 가격'],s:['급하게 팔아야 할 때의 가격','매수자가 붙기 쉬운 가격','실거래 범위 안에서 받을 만한 가격','실거래보다 높아 오래 걸릴 수 있는 가격']};
 document.addEventListener('click',ev=>{if(!ev.target.closest)return;const b=ev.target.closest('[data-zs]');if(b){st.zs=b.dataset.zs;save();renderDetail();return}if(!st.zsh&&ev.target.closest('[data-ownreg],[data-srpt]')){st.zsh=1;save()}/* 집 내놓기·매도 리포트를 누른 사람에게는 '팔 때'를 먼저 보여 준다(직접 고른 쪽이 우선) */},true);
