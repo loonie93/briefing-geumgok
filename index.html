@@ -764,13 +764,17 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.45)}
 {
 /* 브이월드 인증키를 받으면 아래 따옴표 안에 넣으세요. 비어 있으면 개략도가 나옵니다. */
 const VWORLD_KEY='';
-/* 카카오맵 JavaScript 키 (developers.kakao.com → 내 애플리케이션 → 앱 키). 플랫폼 > Web에 https://buriping.com 등록 필요 */
+/* 링크 꼬리표(?src=blog-글이름 또는 utm_source·utm_campaign)를 주소가 바뀌기 전에 먼저 읽어 이 탭에 적어 둔다. apt.js(단지별 페이지)와 같은 규칙 */
+try{const q=new URLSearchParams(location.search),c=x=>(x||'').toLowerCase().replace(/[^a-z0-9_-]/g,''),u=c(q.get('utm_source')),g=c(q.get('utm_campaign')),
+ bpTag=(c(q.get('src'))||(u?(/^naver-?_?blog$/.test(u)?'blog':u)+(g?'-'+g:''):'')).slice(0,40);
+ if(bpTag&&sessionStorage.getItem('bp-src')!==bpTag){sessionStorage.setItem('bp-src',bpTag);sessionStorage.removeItem('bp-ts')}}catch(e){}
 /* 카카오톡 공유 카드 주소(?d=단지-평형)를 단지 화면 주소(#d-…)로 바꾼다. 카드 링크에는 #을 쓰지 않는다 */
 try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-]+$/.test(_d)){if(_q.get('srpt'))window.__srptKey=_d.replace('-','|');window.__side=_q.get('srpt')?'s':_q.get('side');history.replaceState(null,'',location.pathname+'#d-'+_d)}}catch(e){}
+/* 카카오맵 JavaScript 키 (developers.kakao.com → 내 애플리케이션 → 앱 키). 플랫폼 > Web에 https://buriping.com 등록 필요 */
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798298420';
+const VER='1798299293';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,24);
@@ -4105,7 +4109,7 @@ const tkVid=()=>{try{let v=localStorage.getItem('bp-vid');if(!v){v=Array.from(cr
 const TKDV=(()=>{try{return matchMedia('(pointer:coarse)').matches||/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'m':'p'}catch(e){return 'p'}})();
 function tk(e,k){if(!tkOn())return;TKQ.push({e,k:String(k).slice(0,60),d:TKDV});if(TKQ.length>=20)tkFlush()}
 /* 들어온 경로: 링크 꼬리표(?src=이름 또는 utm_source) → 앱 안 브라우저 → 앞 페이지의 사이트 이름. 주소 전체는 보내지 않는다 */
-function tkSrc(){try{const q=new URLSearchParams(location.search),t=(q.get('src')||q.get('utm_source')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,20);if(t)return t;
+function tkSrc(){try{const t=sessionStorage.getItem('bp-src');if(t)return t;
  if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return 'app';
  const r=document.referrer||'',ua=navigator.userAgent,h=r?new URL(r).hostname.replace(/^(www|m)\./,''):'';
  if(/(^|\.)buriping\.com$/.test(h))return /\/apt\//.test(r)?'apt':'';
@@ -4262,10 +4266,12 @@ async function admToLGo(cid){const c=ADC.find(x=>String(x.id)===String(cid));if(
  catch(e){b.disabled=false;b.textContent='신청으로 옮기기';bad(/extra/.test(e&&e.message||'')?'Supabase에 scripts/supabase/18_listing_extra.sql을 먼저 실행해 주세요.':esc(e&&e.message||'옮기지 못했어요. 잠시 뒤 다시 눌러 주세요.'))}}
 document.addEventListener('click',ev=>{if(!ADM||!ev.target.closest)return;let b;if(b=ev.target.closest('[data-admtol]')){admToL(b.dataset.admtol);return}if(b=ev.target.closest('[data-admtolgo]'))admToLGo(b.dataset.admtolgo)});
 /* 관리자: 방문 통계 화면 */
-const TKL={v:{biz:'업체',main:'홈',home:'단지 목록',map:'지도',cmp:'비교',saved:'관심',info:'안내',budget:'예산',buy:'살 때 화면',sell:'팔 때 화면',swap:'갈아타기 화면','d:sum':'단지 · 요약','d:calc':'단지 · 산출 근거','d:loan':'단지 · 대출·갈아타기','d:trend':'단지 · 추이','d:trade':'단지 · 실거래'},
+const TKL={v:{apt:'단지별 페이지 (블로그 유입)',biz:'업체',main:'홈',home:'단지 목록',map:'지도',cmp:'비교',saved:'관심',info:'안내',budget:'예산',buy:'살 때 화면',sell:'팔 때 화면',swap:'갈아타기 화면','d:sum':'단지 · 요약','d:calc':'단지 · 산출 근거','d:loan':'단지 · 대출·갈아타기','d:trend':'단지 · 추이','d:trade':'단지 · 실거래'},
  c:{'ask-bar':'하단 상담(중개)의뢰 버튼',ask:'상담(중개)의뢰 버튼(그 외)',ownreg:'집 내놓기',buylead:'집 구하기',srpt:'매도 리포트 보기',srpgo:'매도 리포트 → 접수',swgo:'갈아타기 → 맡기기','sp-ask':'맡기기 버튼','sp-list':'먼저 내놓기 버튼','send-sp':'갈아타기 화면 접수 창 · 보내기','home-swap':'홈 · 갈아타기',spbud:'갈아타기 화면 → 살 수 있는 단지 보기','ws-ask':'맨 아래 맡기기 버튼','send-ql':'간편 접수 창 · 접수하기','home-buy':'홈 · 살 때','home-sell':'홈 · 팔 때',swbud:'갈아타기 → 예산으로 단지 보기',cashbud:'자금 계획 → 예산으로 단지 보기',ownfull:'정식 매물 등록',buyreg:'정식 매수 등록','send-lead':'매도 접수 창 · 보내기','send-buy':'매수 접수 창 · 보내기','send-swap':'갈아타기 접수 창 · 보내기',cg:'양도소득세 계산기','biz-call':'업체 전화하기','biz-apply':'업체 광고 신청 열기','send-biz':'업체 광고 신청 · 보내기','nav-lead':'하단 접수 버튼','nav-swap':'접수 창 → 갈아타기','w-bell':'알림 받기(종 버튼)','w-toggle':'알림 창에서 켜기/끄기','w-fav':'관심 단지 알림 켜기/끄기','w-own':'우리 집 주간 알림 켜기/끄기','share-kk':'카카오톡으로 보내기','share-link':'링크 복사·다른 앱 공유',al:'알림',zone:'매수 전략 펼치기/접기',rbr:'실거래 전체 보기'}};
 let TKD=7,TKF='',TKNEW=null;/* TKF: 기기 필터('' 전체 · m · p), TKNEW: 서버에 19_stats_dims.sql 이 있는지 */
 const TKSRC={direct:'직접 들어옴 (주소·즐겨찾기)',app:'홈 화면 앱',apt:'검색 → 단지 페이지',naver:'네이버','naver-blog':'네이버 블로그','naver-cafe':'네이버 카페',google:'구글',daum:'다음',kakao:'카카오톡',instagram:'인스타그램',youtube:'유튜브',facebook:'페이스북',x:'X(트위터)',bing:'빙',insta:'인스타그램 링크',blog:'블로그 링크',cafe:'카페 링크',yt:'유튜브 링크',danggeun:'당근 링크'};
+/* 경로 이름: blog-글이름 은 블로그 글별로 나눠 보여 준다 */
+const srcLab=k=>TKSRC[k]||(/^blog-./.test(k)?'블로그 글 · '+k.slice(5):'꼬리표·사이트: '+k);
 async function statSheet(days){if(days)TKD=days;const pg=ADMP()&&ADT==='stat',box=pg?admBox:sheetBox,dn=d=>d===1?'오늘':`최근 ${d}일`,hd=(pg?'':`<div class="osh"><b>방문 통계</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 6px"><button data-adm style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">‹ 관리자 화면으로</button></p>`)+
  `<div class="chips" style="display:flex;gap:6px;margin:${pg?14:4}px 0 10px">${[1,7,14,30].map(d=>`<button type="button" class="chip${d===TKD?' on':''}" data-admstat="${d}" aria-pressed="${d===TKD}">${dn(d)}</button>`).join('')}</div>
@@ -4291,7 +4297,14 @@ async function statSheet(days){if(days)TKD=days;const pg=ADMP()&&ADT==='stat',bo
   SR=A.filter(x=>x.ev==='v'&&x.k.startsWith('r:')).sort((a,b)=>b.u-a.u),srMx=Math.max(1,...SR.map(x=>x.u)),srAll=SR.reduce((a,x)=>a+x.u,0),
   DV={m:(A.find(x=>x.ev==='v'&&x.k==='dv:m')||{}).u||0,p:(A.find(x=>x.ev==='v'&&x.k==='dv:p')||{}).u||0},
   hm=t=>{const d=new Date(t);return isNaN(d)?'':`${d.getMonth()+1}.${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`},
-  visTbl=VIS&&VIS.length?`<div style="overflow-x:auto"><table class="tbl" style="width:100%;min-width:520px;font-size:13px;border-collapse:collapse;text-align:right"><tr style="color:var(--mute);border-bottom:1px solid var(--line)"><th style="text-align:left;font-weight:600;padding:6px 2px">방문자</th><th style="text-align:left;font-weight:600">마지막 방문</th><th style="font-weight:600">머문 시간</th><th style="font-weight:600">본 화면</th><th style="font-weight:600">클릭</th><th style="font-weight:600">접수</th></tr>${[...VIS].sort((a,b)=>(+b.sec||0)-(+a.sec||0)).slice(0,100).map(v=>`<tr style="border-bottom:1px solid var(--line)"><td style="text-align:left;padding:6px 2px;white-space:nowrap">${esc(v.id||'')} <small class="mts">${v.dv==='m'?'모바일':v.dv==='p'?'PC':''}${v.src?' · '+esc(TKSRC[v.src]||v.src):''}</small></td><td style="text-align:left;white-space:nowrap">${hm(v.last)}${v.days>1?` <small class="mts">${v.days}일 방문</small>`:''}</td><td class="num"><b>${+v.sec?mmss(+v.sec):'-'}</b></td><td class="num">${v.pv||0}</td><td class="num">${v.clk||0}</td><td class="num">${+v.sub?`<b>${v.sub}</b>`:0}</td></tr>`).join('')}</table></div><p class="osn">머문 시간이 긴 순서로 100명까지 보여요. 방문자 칸은 기기에서 만든 무작위 번호의 끝 6자리라서 누구인지는 알 수 없어요.</p>`:TKNEW?'<p class="osn">아직 기록이 없어요.</p>':'<p class="note">방문자별로 보려면 Supabase에 scripts/supabase/19_stats_dims.sql을 한 번 실행해 주세요.</p>';
+  visTbl=VIS&&VIS.length?`<div style="overflow-x:auto"><table class="tbl" style="width:100%;min-width:520px;font-size:13px;border-collapse:collapse;text-align:right"><tr style="color:var(--mute);border-bottom:1px solid var(--line)"><th style="text-align:left;font-weight:600;padding:6px 2px">방문자</th><th style="text-align:left;font-weight:600">마지막 방문</th><th style="font-weight:600">머문 시간</th><th style="font-weight:600">본 화면</th><th style="font-weight:600">클릭</th><th style="font-weight:600">접수</th></tr>${[...VIS].sort((a,b)=>(+b.sec||0)-(+a.sec||0)).slice(0,100).map(v=>`<tr style="border-bottom:1px solid var(--line)"><td style="text-align:left;padding:6px 2px;white-space:nowrap">${esc(v.id||'')} <small class="mts">${v.dv==='m'?'모바일':v.dv==='p'?'PC':''}${v.src?' · '+esc(srcLab(v.src)):''}</small></td><td style="text-align:left;white-space:nowrap">${hm(v.last)}${v.days>1?` <small class="mts">${v.days}일 방문</small>`:''}</td><td class="num"><b>${+v.sec?mmss(+v.sec):'-'}</b></td><td class="num">${v.pv||0}</td><td class="num">${v.clk||0}</td><td class="num">${+v.sub?`<b>${v.sub}</b>`:0}</td></tr>`).join('')}</table></div><p class="osn">머문 시간이 긴 순서로 100명까지 보여요. 방문자 칸은 기기에서 만든 무작위 번호의 끝 6자리라서 누구인지는 알 수 없어요.</p>`:TKNEW?'<p class="osn">아직 기록이 없어요.</p>':'<p class="note">방문자별로 보려면 Supabase에 scripts/supabase/19_stats_dims.sql을 한 번 실행해 주세요.</p>';
+ /* 경로별 성과: 방문자별 기록을 들어온 경로로 묶는다. 블로그 글이 여럿이면 합계 줄을 먼저 둔다 */
+ const srcTbl=(()=>{if(!VIS)return'<p class="note">경로별로 보려면 Supabase에 scripts/supabase/19_stats_dims.sql을 한 번 실행해 주세요.</p>';
+  const G={},add=(k,v)=>{const o=G[k]=G[k]||{k,n:0,sec:0,c:0,s:0};o.n++;o.sec+=+v.sec||0;if(+v.clk)o.c++;o.s+=+v.sub||0},isB=k=>/^(blog(-|$)|naver-blog$)/.test(k);
+  VIS.forEach(v=>{if(v.src){add(v.src,v);if(isB(v.src))add('*',v)}});
+  const L=Object.values(G).filter(o=>o.k!=='*').sort((a,b)=>b.n-a.n||b.s-a.s);if(!L.length)return'<p class="osn">아직 기록이 없어요.</p>';
+  if(L.filter(o=>isB(o.k)).length>1)L.unshift(G['*']);
+  return `<div style="overflow-x:auto"><table class="tbl" style="width:100%;font-size:13px;border-collapse:collapse;text-align:right"><tr style="color:var(--mute);border-bottom:1px solid var(--line)"><th style="text-align:left;font-weight:600;padding:6px 2px">경로</th><th style="font-weight:600">방문자</th><th style="font-weight:600">머문 시간</th><th style="font-weight:600">버튼</th><th style="font-weight:600">접수</th></tr>${L.map(o=>`<tr style="border-bottom:1px solid var(--line)"><td style="text-align:left;padding:6px 2px;overflow-wrap:anywhere">${o.k==='*'?'<b>블로그 전체</b>':esc(srcLab(o.k))}</td><td class="num"><b>${o.n}</b></td><td class="num">${o.sec?mmss(o.sec/o.n):'-'}</td><td class="num">${o.c}명</td><td class="num">${o.s?`<b>${o.s}</b>`:0}</td></tr>`).join('')}</table></div><p class="osn">머문 시간은 1명당 평균, 버튼은 하나라도 누른 사람 수예요. 최근에 온 방문자 300명까지로 세요. 한 사람이 여러 경로로 왔으면 한 경로에만 넣어요. 단지별 페이지만 보고 나간 사람은 머문 시간이 0초로 잡혀요.</p>`})();
  const rows=(t,lab,unit)=>{const L=ev.filter(x=>x.ev===t).sort((a,b)=>b.u-a.u||b.n-a.n);return L.length?`<table class="tbl" style="width:100%;font-size:13.5px;border-collapse:collapse">${L.map(x=>{const p=pm[x.ev+'|'+x.k];return `<tr style="border-bottom:1px solid var(--line)"><td style="padding:7px 2px">${esc(lab(x.k))}</td><td class="num" style="text-align:right;white-space:nowrap;padding:7px 2px"><b>${t==='s'?x.n+'건':x.u+unit}</b>${t==='s'?'':` <small class="mts">${x.n}회</small>`} <small class="mts">${p?'이전 '+(t==='s'?p.n+'건':p.u+unit):''}</small></td></tr>`}).join('')}</table>`:'<p class="osn">아직 기록이 없어요.</p>'};
  const subLab=k=>{const[kind,src]=k.split('<');return kind+(src&&src!=='-'?` ← ${TKL.c[src]||src}`:'')};
  const big=(l,v,p,s)=>`<div><small>${l}</small><b class="num">${v||0}</b> ${dl(v||0,p||0)}${s?`<small>${s}</small>`:''}</div>`,
@@ -4299,7 +4312,8 @@ async function statSheet(days){if(days)TKD=days;const pg=ADMP()&&ADT==='stat',bo
   fold=(t,h)=>`<details class="admf"><summary>${t}</summary>${h}</details>`;
  box(hd+dvNote+`<div class="admg g2">${big('방문자 (UV)',T.vis,P.vis,!TKF&&(DV.m||DV.p)?`모바일 ${DV.m} · PC ${DV.p}`:'')}${big('페이지뷰 (PV)',PV,PVP,T.vis?'1명당 '+(PV/T.vis).toFixed(1)+'화면':'')}${big('단지 화면 봄',T.det,P.det,'방문자의 '+pct(T.det,T.vis))}${big('버튼 누름',T.clk,P.clk,'단지 본 사람의 '+pct(T.clk,T.det))}${big('접수 완료',T.sub,P.sub,'방문자의 '+(T.vis?(T.sub/T.vis*100).toFixed(1)+'%':'-'))}</div>
  <h4>버튼별 클릭률 <small>전체 클릭 ${ckN} ÷ 노출 ${imN} = ${pc1(ckN,imN)}</small></h4>${ctrTbl}
- <h4>들어온 경로</h4>${SR.length?SR.map(x=>`<div class="admbar"><span>${esc(TKSRC[x.k.slice(2)]||'꼬리표·사이트: '+x.k.slice(2))}</span><i><u style="width:${Math.round(x.u/srMx*100)}%"></u></i><b class="num">${x.u}명 <small class="mts">${Math.round(x.u/srAll*100)}%</small></b></div>`).join('')+'<p class="osn">홍보 링크에 꼬리표를 붙이면 채널별로 나뉘어요. 예: buriping.com/?src=insta, buriping.com/?src=blog</p>':'<p class="osn">아직 기록이 없어요. 2026년 12월 26일부터 쌓여요.</p>'}
+ <h4>들어온 경로</h4>${SR.length?SR.map(x=>`<div class="admbar"><span>${esc(srcLab(x.k.slice(2)))}</span><i><u style="width:${Math.round(x.u/srMx*100)}%"></u></i><b class="num">${x.u}명 <small class="mts">${Math.round(x.u/srAll*100)}%</small></b></div>`).join('')+'<p class="osn">홍보 링크에 꼬리표를 붙이면 채널별로 나뉘어요. 예: buriping.com/?src=insta. 블로그는 글마다 ?src=blog-글이름 으로 붙이면 글별로 나뉘어요.</p>':'<p class="osn">아직 기록이 없어요. 2026년 12월 26일부터 쌓여요.</p>'}
+ <h4>경로별 성과</h4>${srcTbl}
  <h4>방문자별 머문 시간</h4>${visTbl}
  <h4>머문 시간</h4>${SY.n?`<div class="admg g2"><div><small>방문자 1명당 평균</small><b class="num">${mmss(SY.sec/Math.max(T.vis||0,1))}</b>${SP.n&&P.vis?`<small>이전 ${mmss(SP.sec/P.vis)}</small>`:''}</div><div><small>한 번 들어와 머문 시간</small><b class="num">${mmss(SY.sec/SY.n)}</b><small>${SY.n}번 기준</small></div></div>
  ${['10초 안에 나감','10초~1분','1~3분','3분 넘게'].map((t,i)=>`<div class="admbar"><span>${t}</span><i><u style="width:${Math.round(SY.b[i]/SY.n*100)}%"></u></i><b class="num">${Math.round(SY.b[i]/SY.n*100)}%</b></div>`).join('')}
