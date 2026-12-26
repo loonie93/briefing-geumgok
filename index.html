@@ -770,7 +770,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798295759';
+const VER='1798297133';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,24);
@@ -2078,7 +2078,7 @@ function renderBiz(){const el=$('v-biz');if(!el)return;if(st.view==='biz')bzLoad
  <div class="chips" style="margin:0 0 12px">${[['','전체'],...Object.entries(BZC)].map(([k,t])=>`<button type="button" class="chip${k===c?' on':''}" data-bzc="${k}" aria-pressed="${k===c}">${t}</button>`).join('')}</div>
  ${VND===null?'<div class="empty" style="padding:18px">불러오는 중이에요…</div>':L.length?L.map(bzCard).join(''):`<div class="empty" style="padding:22px 14px">${c?BZC[c]+' 분야에':''} 아직 등록된 업체가 없어요.</div>`}
  <p class="note" style="margin-top:12px">이 화면의 업체는 광고료를 내고 등록한 곳이에요. 부리핑은 업체의 서비스와 가격을 보증하지 않으며, 상담과 계약은 업체와 직접 해요.</p>
- <button type="button" class="btn ghost" data-bzapply style="width:100%;margin-top:8px">업체 광고 신청 · 월 ${won(BZP.b[1])}부터</button>`+BIZF}
+ <button type="button" class="btn ghost" data-bzapply style="width:100%;margin-top:8px">업체 광고 신청 · 월 ${won(BZP.b[1])}부터</button>`}
 /* 단지 화면 아래: '단지 화면 노출' 상품을 쓰는 업체 가운데 이 단지의 시·군·구를 고른 곳을 두 곳까지 */
 function bzDet(){const d=$('detail');if(!d||!d.children.length)return;const old=d.querySelector('.bzdet');if(old)old.remove();if(!st.det)return;if(!VND){bzLoad();return}
  const rk=rkOf(st.det.id),L=VND.filter(v=>v.plan==='d'&&rk&&(v.rgs||[]).includes(String(rk)));if(!L.length)return;
