@@ -545,7 +545,7 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .ldr{border:1px solid var(--line);border-radius:14px;padding:12px;margin:4px 0 10px}.ldrt{font-size:14.5px;line-height:1.5}
 .ldbar{position:relative;height:10px;border-radius:99px;background:var(--panel);margin-top:14px}.ldbar i{position:absolute;top:0;bottom:0;border-radius:99px;background:var(--band)}.ldbar em{position:absolute;top:-5px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:var(--ink)}
 .ldbl{position:relative;height:16px;margin-top:4px;font-size:11.5px;color:var(--mute)}.ldbl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
-.ldst{margin:6px 0 8px;padding:0;list-style:none;counter-reset:s;font-size:13.5px;color:var(--mute)}.ldst li{counter-increment:s;padding:6px 0 6px 30px;position:relative}.ldst li::before{content:counter(s);position:absolute;left:0;top:5px;width:22px;height:22px;border-radius:50%;background:var(--chipon);color:var(--chiponk);font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center}.ldst b{color:var(--ink);margin-right:4px}
+.cnn{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px}.cnn button{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap}.cnc{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 10px}.cnh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.cnh small{color:var(--mute);font-size:12.5px;white-space:nowrap}.cns{display:flex;list-style:none;margin:14px 0 0;padding:0}.cns li{flex:1;position:relative;text-align:center;font-size:12.5px;color:var(--mute)}.cns li i{display:block;width:14px;height:14px;border-radius:50%;margin:0 auto 6px;background:var(--bg);border:2px solid var(--line);position:relative;z-index:1}.cns li:before{content:'';position:absolute;top:6px;left:-50%;width:100%;height:2px;background:var(--line)}.cns li:first-child:before{display:none}.cns li.done i,.cns li.now i{background:var(--ink);border-color:var(--ink)}.cns li.done:before,.cns li.now:before{background:var(--ink)}.cns li.now{color:var(--ink);font-weight:700}.cnm{margin:10px 0 0;font-size:14px;line-height:1.5}.cnq{margin-top:6px}.cnq summary{cursor:pointer;font-size:14px;color:var(--mute);padding:6px 0}.ldst{margin:6px 0 8px;padding:0;list-style:none;counter-reset:s;font-size:13.5px;color:var(--mute)}.ldst li{counter-increment:s;padding:6px 0 6px 30px;position:relative}.ldst li::before{content:counter(s);position:absolute;left:0;top:5px;width:22px;height:22px;border-radius:50%;background:var(--chipon);color:var(--chiponk);font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center}.ldst b{color:var(--ink);margin-right:4px}
 .akb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;max-width:300px}.akb>.nvb{grid-column:1/-1;text-decoration:none;color:var(--ink)}.akb .ownreg,.akb .albtn{margin:0;min-height:34px;padding:0 12px;font-size:13px;font-weight:700;border-radius:99px;display:inline-flex;align-items:center;justify-content:center}
 .ownreg{margin-left:8px;padding:4px 10px;border-radius:99px;border:0;background:#3b7cf6;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;vertical-align:middle;min-height:28px}
 .ahf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.ahf button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;min-height:34px;padding:0 12px;font-weight:700;font-size:13px;cursor:pointer}.ahf button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -774,7 +774,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798303439';
+const VER='1798375039';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,24);
@@ -1920,7 +1920,7 @@ async function swSend(){const P=SWP;if(!P)return;const[id,k]=P.key.split('|'),c=
  try{await subC(data);tkDone(data['상담 종류']||'상담');
   sheetBox(`<div class="osh"><b>접수됐어요</b><button data-ownc aria-label="닫기">✕</button></div>
   <p class="osn" style="margin:0 0 8px">갈아타기 계획을 받았어요. 남겨 주신 번호로 부리핑 공인중개사가 연락드릴게요.</p>
-  <ol class="ldst"><li><b>전화 확인</b> 팔 집·살 집 조건을 여쭤봐요</li><li><b>매도·매수 접수</b> 팔 집은 매도로, 살 집은 매수로 나눠 진행해요</li><li><b>일정 맞추기</b> 매도 잔금과 매수 잔금 날짜를 함께 조율해요</li></ol>${/동/.test(data['동·층']||'')?'':DFTIP}
+  ${cnNote()}<ol class="ldst"><li><b>전화 확인</b> 팔 집·살 집 조건을 여쭤봐요</li><li><b>매도·매수 접수</b> 팔 집은 매도로, 살 집은 매수로 나눠 진행해요</li><li><b>일정 맞추기</b> 매도 잔금과 매수 잔금 날짜를 함께 조율해요</li></ol>${/동/.test(data['동·층']||'')?'':DFTIP}
   <button class="btn" data-ownc style="width:100%;margin-top:6px">확인</button>`)}
  catch(err){b.disabled=false;b.textContent='맡기기';bad(err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했어요. 잠시 후 다시 시도해 주세요.')}}
 document.addEventListener('click',ev=>{if(!ev.target.closest)return;if(ev.target.closest('[data-swgo]')){swGo();return}if(ev.target.closest('[data-swsend]'))swSend()});
@@ -2715,7 +2715,7 @@ function buyLeadDone(key,p){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=
    <table class="tr" style="margin-top:14px"><tr><td>적정 거래가</td><td class="num"><b>${eok(e.base)}</b></td></tr><tr><td>최근 3개월 같은 평형 거래</td><td class="num">${t3.length?`<b>${t3.length}건</b> · 가운데 값 ${eok(md)}`:'없음'}</td></tr>${LST[key]?`<tr><td>이 평형 매도 검토 중</td><td class="num">${LST[key]?`<b>${LST[key]}건</b>`:''}</td></tr>`:''}</table></div>`}
  sheetBox(`<div class="osh"><b>접수됐어요</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 8px"><b>${esc(c?c.name:'')} ${py}평</b> 매수 간편 접수를 받았어요. 남겨 주신 번호로 부리핑 공인중개사가 연락드릴게요.</p>${pos}
- <ol class="ldst"><li><b>전화 확인</b> 희망 조건과 자금 계획을 여쭤봐요</li><li><b>매물 안내</b> 조건에 맞는 매물이 나오면 먼저 알려 드려요</li><li><b>집 보기·계약</b> 부리핑 공인중개사가 함께해요</li></ol>
+ ${cnNote()}<ol class="ldst"><li><b>전화 확인</b> 희망 조건과 자금 계획을 여쭤봐요</li><li><b>매물 안내</b> 조건에 맞는 매물이 나오면 먼저 알려 드려요</li><li><b>집 보기·계약</b> 부리핑 공인중개사가 함께해요</li></ol>
  <button class="btn" data-ownc style="width:100%;margin-top:6px">확인</button>`);
  if(st.det)renderDetail()}
 document.addEventListener('click',ev=>{if(!ev.target.closest)return;const b=ev.target.closest('[data-buylead]');if(b){buyLead(b.dataset.buylead);return}if(ev.target.closest('[data-buysend]'))buyLeadSend()});
@@ -2793,7 +2793,7 @@ function leadDone(key,p){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Mat
    <table class="tr" style="margin-top:14px"><tr><td>적정 거래가</td><td class="num"><b>${eok(e.base)}</b></td></tr><tr><td>최근 3개월 같은 평형 거래</td><td class="num">${t3.length?`<b>${t3.length}건</b> · 가운데 값 ${eok(md)}`:'없음'}</td></tr>${buyN(key)?`<tr><td>이 평형 매수 대기</td><td class="num">${buyN(key)?`<b>${buyN(key)}명</b>`:''}</td></tr>`:''}</table></div>`}
  sheetBox(`<div class="osh"><b>접수됐어요</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 8px"><b>${esc(c?c.name:'')} ${py}평</b> 매도 간편 접수를 받았어요. 남겨 주신 번호로 부리핑 공인중개사가 연락드릴게요.</p>${pos}
- <ol class="ldst"><li><b>전화 확인</b> 희망 조건을 여쭤봐요</li><li><b>소유 확인·사진</b> 상담하면서 받아요</li><li><b>매물 공개</b> 확인이 끝나면 부리핑에 올라가요</li></ol>${window.__ldNoDong?DFTIP:''}
+ ${cnNote()}<ol class="ldst"><li><b>전화 확인</b> 희망 조건을 여쭤봐요</li><li><b>소유 확인·사진</b> 상담하면서 받아요</li><li><b>매물 공개</b> 확인이 끝나면 부리핑에 올라가요</li></ol>${window.__ldNoDong?DFTIP:''}
  <button class="btn" data-ownc style="width:100%;margin-top:6px">확인</button>
  <p class="osn" style="text-align:center;margin-top:8px"><button type="button" data-ownfull="${esc(key)}" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:6px 0;font:inherit">사진·소유 확인을 지금 바로 하기 ›</button></p>`);
  if(st.det)renderDetail()}
@@ -3145,6 +3145,7 @@ async function admOpen(){if(!ADM){admBox(`<div class="osh"><b>관리자 로그�
   <div style="display:flex;gap:6px;margin-top:8px;align-items:center"><select data-admcst="${c.id}" aria-label="진행 단계" style="flex:1;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;padding:0 8px">${CST.map(([k,l])=>`<option value="${k}"${k===sg?' selected':''}>${l}</option>`).join('')}</select><label style="flex:1;display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)">다음 연락<input type="date" data-admcnx="${c.id}" value="${esc(c.next_at||'')}" style="flex:1;min-width:0;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;padding:0 6px"></label></div>
   <textarea data-admcmm="${c.id}" rows="2" placeholder="메모 (통화 내용, 조건, 다음에 할 일)" style="width:100%;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-size:14px;padding:8px">${esc(c.memo||'')}</textarea>
   <details style="margin-top:4px"><summary class="osn" style="cursor:pointer">접수 내용 보기</summary><table class="tr dsrt" style="margin-top:6px">${Object.entries(d).filter(([k])=>k!=='이름'&&k!=='연락처').map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table></details>
+  ${/^01\d{8,9}$/.test(tel.replace(/\D/g,''))?`<a class="btn ghost" data-admsms href="sms:${tel.replace(/\D/g,'')}?&body=${encodeURIComponent(`[부리핑] ${d['이름']||'고객'}님, ${CSMS[sg]||CSMS.new}${/^[A-Z2-9]{8}$/.test(d['조회번호']||'')?`\n진행 상황 보기: https://buriping.com/?c=${d['조회번호']}`:''}\n부리핑공인중개사사무소 010-7355-8862`)}" style="width:100%;margin-top:8px;text-decoration:none;display:flex;align-items:center;justify-content:center">안내 문자 보내기 <small style="margin-left:6px">${(CST.find(x=>x[0]===sg)||[])[1]||''} 단계 문구</small></a>`:''}
   <div class="adb"><button class="btn ghost" data-admcsave="${c.id}">메모 저장</button>${c.done_at?'':`<button class="btn" data-admcdone="${c.id}">처리 완료</button>`}<button class="btn ghost" data-admcdel="${c.id}">삭제</button></div>
   ${d['상담 종류']==='간편 매도 접수'&&d['단지ID']&&d['평형키']&&!c.done_at?(OFFICE_READY?`<button class="btn ghost" data-admtol="${c.id}" style="width:100%;margin-top:6px">정식 매물 신청으로 옮기기</button>`:`<p class="osn" style="margin:6px 0 0">정식 매물로 올리기는 중개사무소 정보를 사이트에 넣은 뒤 열려요.</p>`):''}</div>`};
  const cqs=[...cq].sort((x,y)=>(due(y)-due(x))||(CST.findIndex(s=>s[0]===(x.stage||'new'))-CST.findIndex(s=>s[0]===(y.stage||'new')))||(x.created_at<y.created_at?1:-1)),nd=cq.filter(due).length,
@@ -3198,7 +3199,7 @@ async function admDecide(id,ok,reason){const r=ADL.find(x=>x.id===id);if(!r)retu
  try{await admFresh();await sbRpc('admin_decide',{p_id:id,p_ok:ok,p_reason:reason||null},true);let del=true;if(p.deed_path){try{await admReq('DELETE','/storage/v1/object/deeds/'+p.deed_path)}catch(e){del=false}}
   toast((ok?'승인했어요':'반려했어요')+(del?'':' · 등기권리증 사진은 지우지 못했어요'));await sbLoad();admOpen()}catch(e){toast(e.message)}}
 /* 접수 관리: 진행 단계·메모·다음 연락일(scripts/supabase/15_crm.sql). 계약·종료 단계는 처리 완료로 함께 옮긴다 */
-const CST=[['new','신규'],['called','연락함'],['talk','상담 중'],['match','매칭 중'],['deal','계약'],['end','종료']];let ADCF='';
+const CSMS={new:'접수하신 내용을 확인했어요. 다음 영업일까지 전화드릴게요.',called:'통화 감사해요. 말씀하신 조건으로 진행할게요.',talk:'상담 내용을 정리해서 진행하고 있어요.',match:'조건에 맞는 상대를 찾고 있어요. 소식이 생기면 바로 알려 드릴게요.',deal:'계약 진행을 돕고 있어요. 일정은 따로 안내드릴게요.',end:'의뢰하신 건을 마무리했어요. 이용해 주셔서 감사해요.'},CST=[['new','신규'],['called','연락함'],['talk','상담 중'],['match','매칭 중'],['deal','계약'],['end','종료']];let ADCF='';
 async function admKeep(){if(ADMP()){const y=scrollY;await admOpen();scrollTo(0,y);return}const bx=$('ownsheet').querySelector('.fsb'),y=bx?bx.scrollTop:0;await admOpen();const b2=$('ownsheet').querySelector('.fsb');if(b2)b2.scrollTop=y}
 async function admConSet(id,patch,msg,redraw){try{await admFresh();await admReq('PATCH','/rest/v1/consults?id=eq.'+id,patch,'return=minimal');const c=ADC.find(x=>x.id===id);if(c)Object.assign(c,patch);toast(msg);if(redraw)await admKeep()}catch(e){toast(/column|schema cache/i.test(e.message||'')?'Supabase에 15_crm.sql을 먼저 실행해 주세요':e.message)}}
 document.addEventListener('change',ev=>{if(!ADM)return;const t=ev.target,d=t&&t.dataset;if(!d)return;
@@ -4036,7 +4037,7 @@ async function spSend(){const D=spData();if(!D)return;const o=D.o,m=$('sg-m'),v=
  try{await subC(data);tkDone('갈아타기 상담');
   sheetBox(`<div class="osh"><b>접수됐어요</b><button data-ownc aria-label="닫기">✕</button></div>
   <p class="osn" style="margin:0 0 8px">갈아타기 계획을 받았어요. 남겨 주신 번호로 부리핑 공인중개사가 연락드릴게요.</p>
-  <ol class="ldst"><li><b>전화 확인</b> 팔 집·살 집 조건을 여쭤봐요</li><li><b>매도·매수 접수</b> 팔 집은 매도로, 살 집은 매수로 나눠 진행해요</li><li><b>일정 맞추기</b> 매도 잔금과 매수 잔금 날짜를 함께 조율해요</li></ol>${/동/.test(data['동·층']||'')?'':DFTIP}
+  ${cnNote()}<ol class="ldst"><li><b>전화 확인</b> 팔 집·살 집 조건을 여쭤봐요</li><li><b>매도·매수 접수</b> 팔 집은 매도로, 살 집은 매수로 나눠 진행해요</li><li><b>일정 맞추기</b> 매도 잔금과 매수 잔금 날짜를 함께 조율해요</li></ol>${/동/.test(data['동·층']||'')?'':DFTIP}
   <button class="btn" data-ownc style="width:100%;margin-top:6px">확인</button>`)}
  catch(err){b.disabled=false;b.textContent='맡기기';bad(err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했어요. 잠시 후 다시 시도해 주세요.')}}
 /* 살 때·팔 때 화면의 ‘맡기기’: 단지를 고르지 않아도 되는 30초 간편 접수. 자세한 상담 폼은 아래 보조 링크로만 연다 */
@@ -4060,7 +4061,7 @@ async function quickSend(side){const sell=side==='s',v=i=>($(i).value||'').trim(
  if(p>0){data[sell?'매도 희망가':'매수 희망가']=eok(p);data['희망가(억)']=String(p)}data[sell?'매도 희망 시기':'입주 희망 시기']=v('ql-w');const qdf=sell?dfRead('ql'):'';if(qdf)data['동·층']=qdf;
  try{await subC(data);tkDone(data['상담 종류']);
   sheetBox(`<div class="osh"><b>접수됐어요</b><button data-ownc aria-label="닫기">✕</button></div><p class="osn" style="margin:0 0 8px">남겨 주신 번호로 부리핑 공인중개사가 연락드릴게요.</p>
-  <ol class="ldst"><li><b>전화 확인</b> ${sell?'집 상태와 희망 조건을 여쭤봐요':'원하는 조건을 자세히 여쭤봐요'}</li><li><b>${sell?'매도 전략':'매물 안내'}</b> ${sell?'적정 거래가 기준으로 내놓을 가격을 함께 정해요':'조건에 맞는 매물을 찾아 알려 드려요'}</li><li><b>집 보기·계약</b> 일정 조율부터 계약까지 함께해요</li></ol>${sell&&!/동/.test(qdf)?DFTIP:''}
+  ${cnNote()}<ol class="ldst"><li><b>전화 확인</b> ${sell?'집 상태와 희망 조건을 여쭤봐요':'원하는 조건을 자세히 여쭤봐요'}</li><li><b>${sell?'매도 전략':'매물 안내'}</b> ${sell?'적정 거래가 기준으로 내놓을 가격을 함께 정해요':'조건에 맞는 매물을 찾아 알려 드려요'}</li><li><b>집 보기·계약</b> 일정 조율부터 계약까지 함께해요</li></ol>${sell&&!/동/.test(qdf)?DFTIP:''}
   <button class="btn" data-ownc style="width:100%;margin-top:6px">확인</button>`)}
  catch(err){b.disabled=false;b.textContent='접수하기';bad(err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했어요. 잠시 후 다시 시도해 주세요.')}}
 document.addEventListener('click',ev=>{const g=a=>ev.target.closest&&ev.target.closest('['+a+']');let b;
@@ -4073,7 +4074,9 @@ document.addEventListener('click',ev=>{const g=a=>ev.target.closest&&ev.target.c
   <button type="button" class="wsc lpk" data-wsq="b" style="background:#0f9f7a;margin:0 0 8px"><span><b>집 구하기</b><small>원하는 단지와 희망가를 남기면 맞는 매물을 연결해요</small></span><em>›</em></button>
   <button type="button" class="wsc lpk" data-wsq="s" style="background:#2f6fed;margin:0 0 8px"><span><b>집 내놓기</b><small>적정 거래가를 기준으로 매도 전략을 잡아 드려요</small></span><em>›</em></button>
   <button type="button" class="wsc lpk" data-lpswap style="background:linear-gradient(90deg,#2f6fed,#0f9f7a);margin:0"><span><b>갈아타기</b><small>팔고 사는 일을 한 번에 계산하고 맡겨요</small></span><em>›</em></button>
-  <p class="osn" style="margin-top:12px">접수는 무료이고 30초면 끝나요. 중개보수는 계약 때만 생겨요. <button type="button" data-lpinfo style="border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer">이용 절차·중개보수 안내 ›</button></p>`);return}
+  <p class="osn" style="margin-top:12px">접수는 무료이고 30초면 끝나요. 중개보수는 계약 때만 생겨요. <button type="button" data-lpinfo style="border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer">이용 절차·중개보수 안내 ›</button></p>
+  <button type="button" class="btn ghost" data-mycons style="width:100%;margin-top:10px">내 접수 진행 상황 보기${(st.cons||[]).length?` (${(st.cons||[]).length})`:''}</button>`);return}
+ if(g('data-mycons')){myCons();return}if(g('data-cnfind')){myCons.find&&myCons.find();return}
  if(g('data-lpinfo')){$('ownsheet').hidden=true;go('#info');return}
  if(g('data-lpswap')){$('ownsheet').hidden=true;go('#swap');return}
  if(b=g('data-wsq')){quickLead(b.dataset.wsq);return}if(b=g('data-qlsend')){quickSend(b.dataset.qlsend);return}
@@ -4105,6 +4108,7 @@ function wList(){const keys=[...new Set([...Object.keys(st.wl||{}),...Object.key
 /* 알림·공유 카드의 ?srpt=1: 자료가 준비되면 매도 리포트를 연다 */
 function srptWhen(key){let n=0;const[id,k]=key.split('|'),t=setInterval(()=>{if(byId(id)&&eg(id,k)){clearInterval(t);srpt(key)}else if(++n>40)clearInterval(t)},300)}
 if(window.__srptKey)srptWhen(window.__srptKey);
+try{const _c=(new URLSearchParams(location.search).get('c')||'').toUpperCase();if(/^[A-Z2-9]{8}$/.test(_c)&&!window.__ADMIN)setTimeout(()=>myCons(_c),700)}catch(e){}
 if(st.wf||(st.wo||[]).length||(st.wc||[]).length||Object.keys(st.wl||{}).length||Object.keys(st.wb||{}).length)setTimeout(watchLater,4000);   /* 앱을 열 때마다 목록과 알림 주소를 새로 맞춘다(180일 동안 안 열면 서버에서 지워짐) */
 /* 카카오톡 공유: 단지명·평형·적정 거래가가 담긴 카드를 보낸다. 지도와 같은 카카오 앱의 JavaScript 키를 쓴다(누를 때만 SDK를 불러온다) */
 function shareLink(){const dc=document.body.classList.contains('det')&&st.det&&byId(st.det.id),u=dc?`https://buriping.com/?d=${st.det.id}-${st.det.k}`:location.href,cp=()=>navigator.clipboard?.writeText(u).then(()=>toast('링크를 복사했어요'),()=>toast(u));if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:dc?`${dc.name} 적정 거래가 | 부리핑`:document.title,url:u}).catch(e=>{if(e&&e.name!=='AbortError')cp()});else cp()}
@@ -4151,7 +4155,25 @@ const TKC=[['[data-ownreg]','ownreg',1],['[data-buylead]','buylead',1],['[data-s
 document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;for(const[s,n,src]of TKC){if(t.closest(s)){tk('c',n);if(src)TKS=n;break}}},true);
 /* 접수가 시작된 화면과 버튼을 접수 내용에 함께 남긴다(관리 화면에서 어느 화면이 접수를 만드는지 보려고) */
 const srcOf=()=>{const det=document.body.classList.contains('det'),c=det&&st.det&&byId(st.det.id),scr=det?'단지 상세'+(c?`(${c.name})`:''):({main:'홈',buy:'살 때 화면',sell:'팔 때 화면',swap:'갈아타기 화면',home:'단지 목록',map:'지도',cmp:'비교',saved:'관심',info:'안내',biz:'업체'})[st.view]||st.view||'',btn=TKS&&TKL.c[TKS];return scr+(btn?' · '+btn:'')};
-const subC=data=>{const p={...data},s0=srcOf();p['접수 경로']=p['접수 경로']&&!s0.startsWith(p['접수 경로'])?p['접수 경로']+' · '+s0:s0;return (SES()?uRpc:sbRpc)('submit_consult',{p})};
+/* 내 접수: 접수할 때 조회번호를 만들어 함께 저장하고 이 기기에도 기억한다. 조회번호 + 전화 뒤 4자리로 진행 단계만 본다(scripts/supabase/23_consult_status.sql) */
+const CNA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',cnNew=()=>{const a=new Uint32Array(8);crypto.getRandomValues(a);return[...a].map(x=>CNA[x%CNA.length]).join('')},cnFmt=c=>c.slice(0,4)+'-'+c.slice(4);let CNL='';
+const subC=data=>{const p={...data},s0=srcOf(),code=cnNew(),t4=String(p['연락처']||'').replace(/\D/g,'').slice(-4);p['접수 경로']=p['접수 경로']&&!s0.startsWith(p['접수 경로'])?p['접수 경로']+' · '+s0:s0;p['조회번호']=code;
+ return (SES()?uRpc:sbRpc)('submit_consult',{p}).then(r=>{try{st.cons=[{c:code,t:t4,k:String(p['상담 종류']||'상담').slice(0,20),d:new Date(Date.now()+9*36e5).toISOString().slice(0,10)},...(st.cons||[])].slice(0,20);save()}catch(e){}CNL=code;return r})};
+const cnNote=()=>CNL?`<div class="cnn"><span>조회번호 <b class="num">${cnFmt(CNL)}</b></span><button type="button" data-mycons>진행 상황 보기 ›</button></div>`:'';
+const CNS={new:[0,'접수됐어요. 다음 영업일까지 연락드릴게요.'],called:[1,'연락드렸어요.'],talk:[2,'상담을 진행하고 있어요.'],match:[2,'조건에 맞는 상대를 찾고 있어요.'],deal:[3,'계약이 진행됐어요.'],end:[3,'마무리됐어요.']},CNT=['접수','연락','상담·매칭','마무리'];
+function cnCard(it,r){const s=r&&CNS[r.stage]?CNS[r.stage]:null,i=s?s[0]:-1;
+ return`<div class="cnc"><div class="cnh"><b>${esc((r&&r.kind)||it.k||'접수')}</b><small class="num">${esc(it.d||String((r&&r.at)||'').slice(0,10))} · ${cnFmt(it.c)}</small></div>
+ ${s?`<ol class="cns" aria-label="진행 단계: ${CNT[i]}">${CNT.map((t,j)=>`<li class="${j<i?'done':j===i?'now':''}"${j===i?' aria-current="step"':''}><i></i><span>${t}</span></li>`).join('')}</ol><p class="cnm">${s[1]}</p>`:`<p class="cnm">${r===null?'진행 상황을 불러오는 중…':r===false?'지금은 진행 상황을 불러오지 못했어요. 접수는 정상으로 들어와 있어요.':'이 번호로 접수를 찾지 못했어요. 번호와 전화 뒤 4자리를 확인해 주세요.'}</p>`}</div>`}
+const cnGet=it=>sbRpc('consult_status',{p_code:it.c,p_tel4:it.t}).then(r=>r&&r.stage?r:0,()=>false);
+function myCons(pre){const L=(st.cons||[]).filter(x=>/^[A-Z2-9]{8}$/.test(x.c)&&/^\d{4}$/.test(x.t)),R=L.map(()=>null);let X=null;pre=/^[A-Z2-9]{8}$/.test(pre||'')&&!L.some(x=>x.c===pre)?pre:'';
+ const draw=()=>{const el=$('cn-l');if(el)el.innerHTML=(X?cnCard(X.it,X.r):'')+(L.length?L.map((it,i)=>cnCard(it,R[i])).join(''):X?'':'<p class="osn" style="margin:0 0 4px">이 기기에서 접수한 내역이 없어요. 다른 기기에서 접수했다면 아래에서 조회해 주세요.</p>')};
+ sheetBox(`<div class="osh"><b>내 접수</b><button data-ownc aria-label="닫기">✕</button></div><div id="cn-l" aria-live="polite"></div>
+ <details class="cnq"${L.length&&!pre?'':' open'}><summary>조회번호로 찾기</summary><label class="ofl">조회번호 <small>접수 때 화면이나 안내 문자에 있어요</small><input id="cn-c" maxlength="9" autocapitalize="characters" autocomplete="off" value="${pre?cnFmt(pre):''}" placeholder="ABCD-EFGH"></label>
+ <label class="ofl">접수한 전화번호 뒤 4자리<input id="cn-t" inputmode="numeric" maxlength="4" autocomplete="off"></label><p class="lnk-m" id="cn-m" role="status" aria-live="polite"></p><button class="btn ghost" data-cnfind style="width:100%;margin-top:6px">조회</button></details>
+ <p class="osn" style="margin-top:12px">진행 단계만 보여 드려요. 자세한 내용은 부리핑 공인중개사가 직접 연락드려요. 문의 <a href="tel:01073558862">010-7355-8862</a></p>`);
+ draw();L.forEach((it,i)=>cnGet(it).then(r=>{R[i]=r;draw()}));
+ myCons.find=()=>{const c=($('cn-c').value||'').toUpperCase().replace(/[^A-Z0-9]/g,''),t=($('cn-t').value||'').replace(/\D/g,''),m=$('cn-m');if(!/^[A-Z2-9]{8}$/.test(c)){m.innerHTML='<span class="red">조회번호 8자리를 확인해 주세요</span>';return}if(t.length!==4){m.innerHTML='<span class="red">전화번호 뒤 4자리를 넣어 주세요</span>';return}
+  m.textContent='';X={it:{c,t,k:'',d:''},r:null};draw();cnGet(X.it).then(r=>{X.r=r;draw()})}}
 const tkDone=kind=>{tk('s',kind+'<'+(TKS||'-'));tkFlush()};
 /* 관리자: 접수 목록 백업(CSV 내려받기). 이름·연락처가 들어 있으므로 기기에만 저장하고 저장소에는 올리지 않는다 */
 const bakAt=()=>{try{return +localStorage.getItem('bp-bak')||0}catch(e){return 0}};
