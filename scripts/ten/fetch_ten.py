@@ -173,7 +173,7 @@ def auto_names(MAP, RAW):
 
 
 def fetch_listings(T, MAP=()):
-    NM = {}; K = {t['id']: [(k, a, a) for k, a in t['keys']] for t in T}; codes = dict(DG)
+    NM = {}; K = {t['id']: [(k, a, a) for k, a in t['keys']] for t in T}; codes = dict(DG) if T else {}  # T 가 비면 넓힌 지역(MAP)의 동만 받는다
     for t in T:
         if t['nm'] != '-': NM.setdefault(t['dong'], {})[t['nm']] = t['id']
     if MAP:  # 넓힌 지역: 그 지역에 단지가 있는 동을 모두 받는다
@@ -222,7 +222,8 @@ def main():
     except Exception as e:  # 시세조회 서버는 해외에서 접속이 막혀 있을 수 있다. 그때는 매물만 받는다.
         date, kb, miss = None, [], []
     try:
-        lines, meta = fetch_listings(T, MAP)
+        only = os.environ.get('TEN_ONLY_MAP') == '1'  # 요청한 지역만 한 번 받을 때
+        lines, meta = fetch_listings([] if only else T, MAP)
     except Blocked as e:
         print(f'::error title=텐 수집 중단::텐이 접속을 막았거나 경고를 보낸 것 같아요({e}). 다시 시도하지 않고 멈췄어요. 이번 주 매물은 반영하지 않아요.')
         sys.exit(3)
@@ -233,7 +234,7 @@ def main():
     meta.update(kbdate=(date or '').replace('.', '-'), kb=len(kb), miss=miss)
     json.dump(meta, open(os.path.join(out, 'meta.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     if len(kb) < 200: meta['kbdate'] = ''; json.dump(meta, open(os.path.join(out, 'meta.json'), 'w', encoding='utf-8'), ensure_ascii=False)
-    if meta['keys'] < 100: sys.exit('수집된 매물이 너무 적습니다. 반영하지 않습니다.')
+    if not only and meta['keys'] < 100: sys.exit('수집된 매물이 너무 적습니다. 반영하지 않습니다.')
 
 
 if __name__ == '__main__':
