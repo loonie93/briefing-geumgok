@@ -147,6 +147,10 @@ def norm(x, loose=False):
     return re.sub(r'마을|단지|[0-9]+차$', '', x) if loose else x
 
 
+core = lambda x: re.sub(r'마을|촌|\d+(단지|차)?', '', norm(x))
+nums = lambda x: sorted(re.findall(r'\d+', x))
+
+
 def auto_names(MAP, RAW):
     """넓힌 지역의 단지 이름 맞추기. 같은 동 안에서 이름이 같거나(띄어쓰기·괄호 무시), 한쪽이 다른 쪽을 포함하면서 후보가 하나뿐일 때만 맞춘다.
     돌려주는 값: {동: {매물광장 단지명: 단지ID}}, 못 맞춘 이름 수"""
@@ -159,6 +163,9 @@ def auto_names(MAP, RAW):
         for name, c in cnt.items():
             n1, n2 = norm(name), norm(name, True); hit = [m for m in cs if norm(m['name']) == n1]
             if len(hit) != 1: hit = [m for m in cs if norm(m['name'], True) == n2]
+            if len(hit) != 1:  # '이매삼성' ↔ '이매촌(삼성)', '정든한진8차' ↔ '정든마을(8단지)(한진)': 마을·촌·단지·차·숫자를 빼고 같으면, 여럿일 때는 숫자까지 같은 하나
+                hit = [m for m in cs if core(m['name']) == core(name) and len(core(name)) >= 3]
+                if len(hit) > 1: hit = [m for m in hit if nums(m['name']) == nums(name)]
             if len(hit) != 1 and len(n1) >= 4: hit = [m for m in cs if len(norm(m['name'])) >= 4 and (n1 in norm(m['name']) or norm(m['name']) in n1)]
             if len(hit) == 1: out.setdefault(dong, {})[name] = hit[0]['id']
             else: missed[dong + ' ' + name] = c
