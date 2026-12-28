@@ -774,7 +774,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798424942';
+const VER='1798428896';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,28);
@@ -2093,8 +2093,8 @@ function bzCard(v){const ph=bzPh(v)[0],sub=[v.area,v.intro].filter(Boolean).map(
 const vPic=p=>`${SB}/storage/v1/object/public/vendor-photos/${encodeURI(p)}`,bzPh=v=>(Array.isArray(v.photos)?v.photos:[]).filter(x=>/^[\w.\-\/]+$/.test(x)).slice(0,BZPH[v.plan]||5),bzUrl=u=>/^https:\/\/[^\s"'<>]+$/.test(u||'')?u:'';
 /* 업체 상세: 사진, 혜택 상자, 활동 지역·영업시간·전화·사업장 주소·사업자등록번호, 전화 문의, 포트폴리오(링크) */
 /* 예시 상세: 제휴 업체가 없을 때 예시 카드를 누르면 열린다. 실제 업체가 아님을 위에 밝히고, 전화·링크는 눌리지 않는다 */
-const BZEX={ex:1,id:'ex',cat:'interior',name:'○○인테리어',area:'분당·수지',intro:'업체 소개 한 줄',price:'혜택 내용 (예: 견적 5% 할인)',about:'업체가 직접 쓴 자세한 소개가 여기에 들어가요.',hours:'평일·토 09:00 ~ 19:00',phone:'031-000-0000',addr:'성남시 분당구 ○○로 00',bizno:'000-00-00000',link:'x',photos:[]};
-function bzView(id){const v=id==='ex'?BZEX:(VND||[]).find(x=>String(x.id)===String(id));if(!v)return;const X=!!v.ex;const P=bzPh(v),u=X?'':bzUrl(v.link),row=(k,t)=>t?`<div class="bzr"><span>${k}</span><b>${t}</b></div>`:'';
+const BZEXN={interior:['○○인테리어','견적 5% 할인'],move:['○○이삿짐센터','이사비 10만원 할인'],clean:['○○입주청소','청소비 10% 할인']},bzEx=c=>{c=BZEXN[c]?c:'interior';return{ex:1,id:'ex-'+c,cat:c,name:BZEXN[c][0],area:'분당·수지',intro:'업체 소개 한 줄',price:`혜택 내용 (예: ${BZEXN[c][1]})`,about:'업체가 직접 쓴 자세한 소개가 여기에 들어가요.',hours:'평일·토 09:00 ~ 19:00',phone:'031-000-0000',addr:'성남시 분당구 ○○로 00',bizno:'000-00-00000',link:'x',photos:[]}};
+function bzView(id){const v=String(id).startsWith('ex-')?bzEx(String(id).slice(3)):(VND||[]).find(x=>String(x.id)===String(id));if(!v)return;const X=!!v.ex;const P=bzPh(v),u=X?'':bzUrl(v.link),row=(k,t)=>t?`<div class="bzr"><span>${k}</span><b>${t}</b></div>`:'';
  sheetBox(`<div class="osh"><b>업체 상세${X?' 예시':''}</b><button data-ownc aria-label="닫기">✕</button></div>
  ${X?'<p class="bzxn">예시 화면이에요. 실제 업체가 아니고, 제휴 업체가 정해지면 이런 모습으로 보여요.</p><div class="bzxp">업체 사진이 들어가는 자리</div>':''}
  ${P.length?`<div class="bzg" tabindex="0" aria-label="업체 사진 ${P.length}장">${P.map((x,i)=>`<img src="${vPic(x)}" alt="${esc(v.name)} 사진 ${i+1}" loading="${i?'lazy':'eager'}" decoding="async">`).join('')}</div>${P.length>1?`<p class="osn" style="margin:4px 0 0;text-align:right">옆으로 밀어 ${P.length}장 보기</p>`:''}`:''}
@@ -2103,8 +2103,8 @@ function bzView(id){const v=id==='ex'?BZEX:(VND||[]).find(x=>String(x.id)===Stri
  ${v.price?`<div class="bzpb"><i>부리핑 거래 고객 전용 혜택</i><b>${esc(v.price)}</b><small>부리핑과 거래한 고객께 업체가 직접 제공해요</small></div>`:''}
  ${v.about?`<p class="note" style="font-size:14.5px;line-height:1.65;white-space:pre-line;margin:12px 0 0">${esc(v.about)}</p>`:''}
  <div class="bzrs">${row('활동 지역',esc(v.area||''))}${row('영업시간',esc(v.hours||''))}${row('전화번호',esc(v.phone||''))}${row('사업장 주소',esc(v.addr||''))}${row('사업자등록번호',esc(v.bizno||''))}</div>
- ${X?`<span class="btn bzexb" style="width:100%;margin-top:14px;display:flex;gap:8px;align-items:center;justify-content:center">${BZIC}바로 전화 문의하기</span><span class="btn ghost bzexb" style="width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center">시공 포트폴리오 보기</span>`:`<a class="btn" href="tel:${bzTel(v.phone)}" data-bzcall="${esc(v.id||'')}" style="width:100%;margin-top:14px;text-decoration:none;display:flex;gap:8px;align-items:center;justify-content:center">${BZIC}바로 전화 문의하기</a>`}
- ${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener nofollow" data-bzlink style="width:100%;margin-top:8px;text-decoration:none;display:flex;align-items:center;justify-content:center">${v.cat==='interior'?'시공 포트폴리오 보기':'홈페이지·블로그 보기'}</a>`:''}
+ ${X?`<span class="btn bzexb" style="width:100%;margin-top:14px;display:flex;gap:8px;align-items:center;justify-content:center">${BZIC}바로 전화 문의하기</span><span class="btn ghost bzexb" style="width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center">${v.cat==='interior'?'시공 포트폴리오 보기':'포트폴리오 보기'}</span>`:`<a class="btn" href="tel:${bzTel(v.phone)}" data-bzcall="${esc(v.id||'')}" style="width:100%;margin-top:14px;text-decoration:none;display:flex;gap:8px;align-items:center;justify-content:center">${BZIC}바로 전화 문의하기</a>`}
+ ${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener nofollow" data-bzlink style="width:100%;margin-top:8px;text-decoration:none;display:flex;align-items:center;justify-content:center">${v.cat==='interior'?'시공 포트폴리오 보기':'포트폴리오 보기'}</a>`:''}
  <p class="osn" style="margin-top:12px;text-align:center">${BZSAY}</p><p class="osn" style="margin-top:6px;text-align:center">사진과 소개는 업체가 제공한 내용이에요. ${BZFEE}</p>`)}
 /* 제휴 탭: 안내 띠, 분야 칩, 분야별 묶음(n/3). 업체가 한 곳도 없으면 예시 카드(실제 업체 아님을 표시)를 함께 보여 준다 */
 function renderBiz(){const el=$('v-biz');if(!el)return;if(st.view==='biz')bzLoad();const c=st.bzc||'',cats=Object.keys(BZS).filter(k=>!c||k===c),by=k=>(VND||[]).filter(v=>v.cat===k).slice(0,BZMAX),none=VND&&!VND.length;
@@ -2113,7 +2113,7 @@ function renderBiz(){const el=$('v-biz');if(!el)return;if(st.view==='biz')bzLoad
  ${none?`<button type="button" class="bzjo top" data-bzapply><span><b>제휴 업체를 모집해요</b><small>분야별 ${BZMAX}곳 · 등록비·광고료·소개 수수료 없음</small></span><i aria-hidden="true">›</i></button>`:''}
  <div class="chips" style="margin:0 0 4px">${[['','전체'],...Object.entries(BZS)].map(([k,t])=>`<button type="button" class="chip${k===c?' on':''}" data-bzc="${k}" aria-pressed="${k===c}">${t}</button>`).join('')}</div>
  ${VND===null?'<div class="empty" style="padding:18px">불러오는 중이에요…</div>':cats.map(k=>{const L=by(k);return`<div class="bzgh"><h3>${BZS[k]}</h3><span class="num">${L.length}/${BZMAX}</span></div>${L.length?L.map(bzCard).join(''):'<p class="bzge">제휴 업체를 찾고 있어요.</p>'}`}).join('')}
- ${none?`<h3 class="bzh3">이렇게 보여요 <small>예시 화면 · 실제 업체가 아니에요 · 눌러 보세요</small></h3><div class="bzc bzn2" data-bzv="ex" role="button" tabindex="0" aria-label="제휴 업체 예시 자세히 보기"><i class="bzth2"></i><div class="bzb"><b class="bzn">○○인테리어 <em>예시</em></b><p>지역 · 업체 소개 한 줄</p><span class="bzpk2">거래 고객 혜택: 혜택 내용</span></div><span class="bzcl bzexb">${BZIC}<span>전화 문의</span></span></div>`:''}
+ ${none?`<h3 class="bzh3">이렇게 보여요 <small>예시 화면 · 실제 업체가 아니에요 · 눌러 보세요</small></h3><div class="bzc bzn2" data-bzv="ex-${BZEXN[c]?c:'interior'}" role="button" tabindex="0" aria-label="제휴 업체 예시 자세히 보기"><i class="bzth2"></i><div class="bzb"><b class="bzn">${bzEx(c).name} <em>예시</em></b><p>지역 · 업체 소개 한 줄</p><span class="bzpk2">거래 고객 혜택: 혜택 내용</span></div><span class="bzcl bzexb">${BZIC}<span>전화 문의</span></span></div>`:''}
  ${none?'':`<button type="button" class="bzjo" data-bzapply><span>제휴를 원하시나요? 분야별 ${BZMAX}곳 모집 중</span><i aria-hidden="true">›</i></button>`}
  <p class="note" style="margin-top:10px">${BZSAY} ${BZFEE}</p>`}
 /* 단지 화면 아래: 제휴 업체 가운데 이 단지의 시·군·구를 고른 곳을 두 곳까지 */
