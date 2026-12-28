@@ -1,0 +1,39 @@
+name: 옛 실거래 요약 만들기 (2006년~)
+on:
+  schedule:
+    - cron: '0 4 * * *'   # 매일 13:00 KST. 다 만든 뒤에는 할 일이 없어 바로 끝난다
+  workflow_dispatch:
+    inputs:
+      max:
+        description: '이번에 만들 지역 수'
+        default: '25'
+      only:
+        description: '이 지역 코드만 (쉼표로 구분, 비우면 전체)'
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: update-rt-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 국토부 옛 실거래 받아 연도별 요약 만들기
+        env:
+          MOLIT_KEY: ${{ secrets.MOLIT_KEY }}
+        run: python3 -u scripts/build_hist.py --max ${{ github.event.inputs.max || '25' }} ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }}
+      - name: 커밋·푸시
+        run: |
+          git add data/hist
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "옛 실거래 요약 (2006년~)"
+          git pull --rebase --autostash origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
