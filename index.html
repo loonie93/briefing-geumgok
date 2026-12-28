@@ -775,7 +775,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798501955';
+const VER='1798502387';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,28);
@@ -1287,24 +1287,24 @@ const dstr=d=>{const x=String(d).padStart(6,'0');return '20'+x.slice(0,2)+'-'+x.
 function buildRg(j){const k=j.k,nm=j.sido+' '+j.name,INF=(j.inf&&j.inf.c)||{};if(j.inf&&j.inf.mfa)MGC.asof=MGC.asof||j.inf.mfa;
  const row=([d,f,p,b,x])=>[dstr(d),f,p,b||'',x?1:0],ord=(x,y)=>x[0]<y[0]?1:x[0]>y[0]?-1:y[1]-x[1]||y[2]-x[2];
  /* c: 지역 파일의 단지 하나(또는 여러 단지를 합친 것). o 가 있으면 처음 넣은 100곳 가운데 하나라서 예전 번호·이름·평형 키를 그대로 쓴다 */
- const mk=(c,inf,o)=>{const id=o?o.id:'r'+k+'a'+c.i,num={},t={},used={},cl=[];Object.keys(c.t).forEach(a=>{num[a]=Number(a)});
+ const mk=(c,inf,o)=>{const id=o?o.id:'r'+k+'a'+c.i,num={},t={},used={},cl=[],ag={};Object.keys(c.t).forEach(a=>{num[a]=Number(a)});
   let as=Object.keys(c.t).sort((a,b)=>num[a]-num[b]);
   if(o)Object.keys(o.ka).forEach(key=>{const g=as.filter(a=>o.ka[key].some(v=>Math.abs(v-num[a])<1e-6));if(!g.length)return;used[key]=1;as=as.filter(a=>!g.includes(a));
-   t[key]=[].concat(...g.map(a=>c.t[a].map(row))).sort(ord);if(!AR[id+'|'+key])AR[id+'|'+key]=g.length>1?num[g[0]].toFixed(2)+'~'+num[g[g.length-1]].toFixed(2):String(+num[g[0]].toFixed(2))});
+   ag[key]=[num[g[0]],num[g[g.length-1]]];t[key]=[].concat(...g.map(a=>c.t[a].map(row))).sort(ord);if(!AR[id+'|'+key])AR[id+'|'+key]=g.length>1?num[g[0]].toFixed(2)+'~'+num[g[g.length-1]].toFixed(2):String(+num[g[0]].toFixed(2))});
   /* 전용면적이 1㎡ 안팎으로 이어지는 타입은 한 평형으로 묶는다 */
   as.forEach(a=>{const g=cl[cl.length-1];if(g&&num[a]-num[g[g.length-1]]<=1&&num[a]-num[g[0]]<=2.5)g.push(a);else cl.push([a])});
   cl.forEach(g=>{let n=0,sum=0;g.forEach(a=>{const m=c.t[a].length;n+=m;sum+=num[a]*m});let key=Math.round(sum/n);while(used[key])key++;used[key]=1;
-   t[key]=[].concat(...g.map(a=>c.t[a].map(row))).sort(ord);
+   ag[key]=[num[g[0]],num[g[g.length-1]]];t[key]=[].concat(...g.map(a=>c.t[a].map(row))).sort(ord);
    AR[id+'|'+key]=g.length>1?num[g[0]].toFixed(2)+'~'+num[g[g.length-1]].toFixed(2):String(+num[g[0]].toFixed(2));
    /* 건축물대장에서 받은 공급면적(전용 + 주거공용)이 있으면 그 평형으로 */
    if(inf.s){let sn=0,ss=0;g.forEach(a=>{const v=inf.s[a]||inf.s[String(num[a])]||inf.s[String(+num[a].toPrecision(6))]/* 예전에는 면적을 6자리로 줄여 적었다 */,m=c.t[a].length;if(v>0){sn+=m;ss+=v*m}});if(sn){const sup=ss/sn,ex=sum/n;/* 대장에 공용면적이 일부만 올라 공급/전용이 1.2에 못 미치면 믿지 않고 전용×1.3으로 추정 */SUP[id+'|'+key]=(sup/ex>=1.2?sup:ex*1.3)/3.3058}}});
   const dg=c.u.split(' ')[0];
-  return CID[id]={id,g:c.g||null,name:o?o.name:c.n,road:o?o.road:(c.u+' '+(c.r||c.j||'')).trim(),dg,hh:(o&&o.hh)||inf.h||null,yr:(o&&o.yr)||c.y||null,t,L:k,jb:c.j||'',mf:inf.mf||null,inf:(inf.i||inf.f)?{...(inf.f||{}),...(inf.i||{})}:null,qn:nm+' '+dg+' '+c.n+(o&&c.ns?' '+c.ns:''),...(o?{cur:1,ri:c.i,x:o.x,y:o.y}:{})}};
+  return CID[id]={id,ag,hs:c.hs||[c.i],g:c.g||null,name:o?o.name:c.n,road:o?o.road:(c.u+' '+(c.r||c.j||'')).trim(),dg,hh:(o&&o.hh)||inf.h||null,yr:(o&&o.yr)||c.y||null,t,L:k,jb:c.j||'',mf:inf.mf||null,inf:(inf.i||inf.f)?{...(inf.f||{}),...(inf.i||{})}:null,qn:nm+' '+dg+' '+c.n+(o&&c.ns?' '+c.ns:''),...(o?{cur:1,ri:c.i,x:o.x,y:o.y}:{})}};
  const OV=CUR.c[k]||[],first={},taken={};
  OV.forEach(o=>{const srcs=o.src.map(i=>j.c.find(c=>c.i===i)).filter(Boolean);if(!srcs.length)return;srcs.forEach(c=>{taken[c.i]=1});first[srcs[0].i]=[o,srcs]});
  const list=[],mine=[];
  j.c.forEach(c=>{const f=first[c.i];if(f){const[o,srcs]=f;let m=c,inf=INF[c.i]||{};
-   if(srcs.length>1){const t={},s2={};srcs.forEach(x=>{Object.keys(x.t).forEach(a=>{t[a]=(t[a]||[]).concat(x.t[a])});Object.assign(s2,(INF[x.i]||{}).s||{})});m={...c,t,ns:srcs.slice(1).map(x=>x.n).join(' ')};inf={...inf,s:Object.keys(s2).length?s2:inf.s}}
+   if(srcs.length>1){const t={},s2={};srcs.forEach(x=>{Object.keys(x.t).forEach(a=>{t[a]=(t[a]||[]).concat(x.t[a])});Object.assign(s2,(INF[x.i]||{}).s||{})});m={...c,t,hs:srcs.map(x=>x.i),ns:srcs.slice(1).map(x=>x.n).join(' ')};inf={...inf,s:Object.keys(s2).length?s2:inf.s}}
    const x=mk(m,inf,o);list.push(x);mine.push(x);srcs.forEach(y=>{CID['r'+k+'a'+y.i]=x});/* 지역 파일 번호로 들어와도 같은 단지가 열리게 */return}
   if(taken[c.i])return;list.push(mk(c,INF[c.i]||{},null))});
  /* 지역 파일에 짝이 없는 단지: 거래 내역을 고정해 둔 그대로 */
@@ -1743,6 +1743,18 @@ function trBox(v,asof,bus,bas){const walk=m=>m<=1200?` · 걸어서 약 ${Math.m
  ${B?`<div><dt style="color:var(--ink);font-weight:800;flex:1;min-width:0">버스정류장<br><span class="mute" style="font-weight:500;font-size:13px;overflow-wrap:anywhere">가장 가까운 곳: ${esc(B[1])}</span></dt><dd style="text-align:right;white-space:nowrap;flex:none"><b>${far(B[2])}</b><span class="mute">${walk(B[2])}</span><br><span class="mute" style="font-size:13px">300m 안 ${B[0]}곳</span></dd></div>`:''}</dl>
  <p class="note">단지 중심에서의 직선거리예요. 걷는 시간은 직선거리로 어림한 값이라 출입구 위치와 길에 따라 실제와 다를 수 있어요.${v&&v.length?' 지하철역은 2km 안만 보여 주고, GTX 등 일부 노선은 자료에 없어 빠져 있어요.':''}<br>자료: ${v&&v.length?`국가철도공단 전국도시철도역사정보${asof?` (${asof.replace('-0','.').replace('-','.')} 기준)`:''}`:''}${v&&v.length&&B?' · ':''}${B?`국토교통부 전국 버스정류장 위치정보${bas?` (${bas.replace('-0','.').replace('-','.')} 기준)`:''}`:''}</p></details>`}
 const BUS={},BUSP={};
+/* 옛 실거래 요약(2006년~, data/hist/<지역코드>.json, scripts/build_hist.py): 지역 실거래 파일(최근 5년) 앞 기간의 연도별 [yy, 건수, 중앙값, 최고가, 최고가 계약일, 층].
+   읽고 나면 역대 최고가(e.max)를 그 기간까지 넓혀 고치고, 보고 있던 상세·비교 화면을 다시 그린다. 파일이 아직 없는 지역은 그냥 둔다 */
+const HSR={},HSP={};
+function histRows(c,k){const j=c.L&&HSR[c.L],r=c.ag&&c.ag[k];if(!j||!r)return null;const by={};(c.hs||[]).forEach(i=>{const A=j.c[i];if(!A)return;Object.keys(A).forEach(a=>{const v=+a;if(v<r[0]-1e-6||v>r[1]+1e-6)return;A[a].forEach(([yy,n,md,mx,d,f])=>{const o=by[yy]||(by[yy]={y:2000+yy,n:0,s:0,mx:0,d:0,f:0});o.n+=n;o.s+=md*n;if(mx>o.mx){o.mx=mx;o.d=d;o.f=f}})})});
+ return Object.values(by).sort((a,b)=>a.y-b.y).map(o=>({y:o.y,n:o.n,md:o.s/o.n,mx:o.mx,d:`20${String(o.d).padStart(6,'0').replace(/(..)(..)(..)/,'$1-$2-$3')}`,f:o.f}))}
+function histNeed(c){const L=c&&c.L;if(!L||HSR[L]!==undefined||HSP[L])return;HSP[L]=fetch('data/hist/'+L+'.json?v='+VER).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{HSR[L]=j&&j.c?j:null;if(!HSR[L]||!REG[L])return;
+  REG[L].list.forEach(x=>Object.keys(x.t).forEach(k=>{const e=E[x.id+'|'+k],h=e&&histRows(x,k);if(!h||!h.length)return;const m=h.reduce((a,b)=>b.mx>a.mx?b:a);if(m.mx>e.max){e.max=m.mx;e.maxD=m.d}}));
+  if(st.view==='cmp')renderCmp();else if(st.det&&st.det.id&&byId(st.det.id)&&byId(st.det.id).L===L&&typeof renderDetail==='function')renderDetail()})}
+/* 전고점: 1년보다 앞선 거래 가운데 가장 높은 실거래가(옛 요약 포함). 지금 적정 거래가가 그 몇 %인지와 함께 쓴다 */
+function peakOf(c,k,e){let b=null;(c.t[k]||[]).forEach(r=>{const t=tOf(r[0]);if(T0-t>365*DAY&&(!b||r[2]>b.p))b={p:r[2],d:r[0],f:r[1]}});(histRows(c,k)||[]).forEach(o=>{if(!b||o.mx>b.p)b={p:o.mx,d:o.d,f:o.f}});return b&&e?{...b,now:e.base/b.p}:null}
+/* 장기 상승률: 10년 전(없으면 가장 오래된 해, 3년 이상) 그 해 중앙값에서 지금 적정 거래가까지의 연평균 */
+function longG(c,k,e){const h=histRows(c,k);if(!h||!h.length||!e)return null;const Y=TODAY.getFullYear(),ok=h.filter(o=>o.n>=2||h.length<3),a=ok.find(o=>o.y>=Y-10)||null;if(!a||Y-a.y<3||!(a.md>0))return null;const yrs=Y-a.y-.5+(TODAY.getMonth()+1)/12;return{g:Math.pow(e.base/a.md,1/yrs)-1,y:a.y,yrs:Y-a.y,full:a.y===Y-10}}
 /* 환금성: 단지 전체(모든 평형)의 최근 1년 실거래 건수(직거래 제외)를 100세대당으로. 순위는 같은 시·구의 100세대 이상 단지 가운데 위에서 몇 %인지 */
 const LQC={};
 function liqOf(c){const n=Object.keys(c.t).reduce((s,k)=>s+(c.t[k]||[]).filter(r=>!r[4]&&T0-tOf(r[0])<=365*DAY&&tOf(r[0])<=T0).length,0);return{n,per:c.hh>0?n/c.hh*100:null}}
@@ -1847,7 +1859,7 @@ function renderDetail0(){if(st.sec==='calc')st.sec='sum';
  const el=$('detail');
  if(!st.det){el.innerHTML='<div class="placeholder"><div><b style="font-size:18px;color:var(--ink)">단지를 고르세요</b><br>목록에서 단지나 평형을 누르면<br>실거래로 계산한 적정 거래가를 보여 드립니다.</div></div>';return}
  const c=byId(st.det.id);if(!c){const rk=rkOf(st.det.id);if(rk&&!REG[rk]&&!RGF[rk]){el.innerHTML='<div class="placeholder"><div>단지 실거래를 불러오고 있어요…</div></div>';loadRg(rk).then(()=>{if(st.det)renderDetail()},()=>{if(st.det)renderDetail()});return}st.det=null;return renderDetail()}
- const ks=Object.keys(c.t);let k=st.det.k&&c.t[st.det.k]?st.det.k:ks[0];st.det.k=k;
+ const ks=Object.keys(c.t);histNeed(c);let k=st.det.k&&c.t[st.det.k]?st.det.k:ks[0];st.det.k=k;
  const e=eg(c.id,k),L=listings(c.id,k),fav=st.fav.includes(c.id),key=lkey(c.id,k);
  const age=2026-c.yr+1,q=encodeURIComponent(c.L?c.qn:'분당구 금곡동 '+c.name);
  const wk=weeksA(key),A=wk[wk.length-1];
@@ -3076,7 +3088,7 @@ function cmpPicks(q){
 const CC=['#2563eb','#ea580c','#7c3aed'];
 function renderCmp(){
  st.cmp=(st.cmp||[]).filter(x=>{const c=byId(x.id),rk=rkOf(x.id);return c?c.t[x.k]:rk&&!REG[rk]&&!RGF[rk]}).slice(0,3);
- const its=st.cmp.map(x=>{const c=byId(x.id);if(!c)return null;const e=eg(c.id,x.k),L=[];return{c,k:x.k,e,L}}).filter(Boolean);
+ const its=st.cmp.map(x=>{const c=byId(x.id);if(!c)return null;const e=eg(c.id,x.k),L=[];histNeed(c);return{c,k:x.k,e,L}}).filter(Boolean);
  const cap=st.cashSet?capacity(st.cash,st.first).p:null;
  const full=its.length>=3;
  const picker=full?'':`<div class="cpick" id="cpickbox"><input id="cq" type="search" placeholder="단지·동 이름으로 추가 (예: 정자)" autocomplete="off" value="${esc(st.cq||'')}"><div id="cpl">${cmpPicks(st.cq)}</div>${!st.cq&&!(st.fav||[]).length?'<p class="note" style="margin:6px 2px 0">단지 상세 화면의 <b>비교 담기</b> 버튼으로도 추가할 수 있어요.</p>':''}</div>`;
@@ -3098,6 +3110,7 @@ function renderCmp(){
   toMax=num(x=>x.e.max?x.e.mid/x.e.max-1:null),ppy=num(x=>x.e.base/py(x)*1e4),
   m6=num(x=>x.e.m6==null?null:x.e.m6*6),bud=cap?num(x=>cap-x.e.mid):null,
   yrs=its.map(x=>x.c.yr||null),hhs=its.map(x=>x.c.hh||null),n1=num(x=>x.e.raw.filter(r=>r.age<=365).length),
+  pk=its.map(x=>x.e?peakOf(x.c,x.k,x.e):null),lg=its.map(x=>x.e?longG(x.c,x.k,x.e):null),
   lqs=its.map(x=>liqOf(x.c)),nAll=lqs.map(v=>v.n),liq=lqs.map(v=>v.per),lqr=its.map(x=>liqRank(x.c)),
   stn=its.map(x=>trNear(x.c)),stm=stn.map(v=>v&&v[2]<=1200?Math.max(1,Math.round(v[2]*1.3/67)):null);
  const sign=v=>v>0?'+':v<0?'−':'';
@@ -3119,9 +3132,11 @@ function renderCmp(){
   row('호가 − 적정가',gapP,(v,x)=>{const g=x.L[0].p-x.e.mid;return `<b class="num ${g>0?'red':'grn'}">${sign(g)}${eok(Math.abs(g))}</b><small>${pct(v)} ${g>0?'비쌈':'쌈'}</small>`},{better:'lo',hint:'낮을수록 유리',tag:'유리'}),
   row('판정',num((x,i)=>x.L.length?1:null),(v,x)=>{const j=judge(x.e,x.L[0],x.L[0].p);return `<span class="vp ${j.c}">${j.v}</span>`}),
   row('역대 최고가',num(x=>x.e.max),(v,x)=>`<b class="num">${eok(v)}</b><small>${x.e.maxD.slice(2).replace(/-/g,'.')}</small>`),
+  row('전고점 → 지금',pk.map(v=>v?v.now:null),(v,x)=>{const q=pk[its.indexOf(x)];return `<b class="num">${eok(q.p)}</b><small>${q.d.slice(0,7).replace('-','.')} · ${q.f}층</small><em class="lqb">지금 ${Math.round(v*100)}%</em>`},{hint:'1년 전까지의 최고가'}),
   row('최고가 대비 적정가',toMax,v=>`<b class="num">${v>0?'+':''}${(v*100).toFixed(1)}%</b>`),
   sec('가성비·흐름'),
   row('평당 적정가',ppy,v=>`<b class="num">${man(v)}</b>`,{better:'lo',bar:1,hint:'공급면적 기준',tag:'최저'}),
+  row('장기 상승률',lg.map(v=>v?v.g:null),(v,x)=>{const q=lg[its.indexOf(x)];return `<b class="num ${v>0?'red':v<0?'grn':''}">연 ${v>0?'+':''}${(v*100).toFixed(1)}%</b><small>${q.y}년부터 ${q.yrs}년</small>`},{hint:'연평균'}),
   row('6개월 변동',m6,v=>`<b class="num ${v>0?'red':v<0?'grn':''}">${pct(v)}</b>`),
   row('최근 실거래',num(x=>x.e.raw.length?lastT(x.e).p:null),(v,x)=>`<b class="num">${eok(v)}</b><small>${lastT(x.e).d.slice(2).replace(/-/g,'.')} · ${lastT(x.e).f}층</small>`),
   row('1년 거래',n1,v=>`<b class="num">${v}건</b>`,{better:'hi',bar:1,hint:'이 평형만'}),
