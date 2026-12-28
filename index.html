@@ -774,7 +774,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798500360';
+const VER='1798500819';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,28);
@@ -1742,6 +1742,9 @@ function trBox(v,asof,bus,bas){const walk=m=>m<=1200?` · 걸어서 약 ${Math.m
  ${B?`<div><dt style="color:var(--ink);font-weight:800;flex:1;min-width:0">버스정류장<br><span class="mute" style="font-weight:500;font-size:13px;overflow-wrap:anywhere">가장 가까운 곳: ${esc(B[1])}</span></dt><dd style="text-align:right;white-space:nowrap;flex:none"><b>${far(B[2])}</b><span class="mute">${walk(B[2])}</span><br><span class="mute" style="font-size:13px">300m 안 ${B[0]}곳</span></dd></div>`:''}</dl>
  <p class="note">단지 중심에서의 직선거리예요. 걷는 시간은 직선거리로 어림한 값이라 출입구 위치와 길에 따라 실제와 다를 수 있어요.${v&&v.length?' 지하철역은 2km 안만 보여 주고, GTX 등 일부 노선은 자료에 없어 빠져 있어요.':''}<br>자료: ${v&&v.length?`국가철도공단 전국도시철도역사정보${asof?` (${asof.replace('-0','.').replace('-','.')} 기준)`:''}`:''}${v&&v.length&&B?' · ':''}${B?`국토교통부 전국 버스정류장 위치정보${bas?` (${bas.replace('-0','.').replace('-','.')} 기준)`:''}`:''}</p></details>`}
 const BUS={},BUSP={};
+/* 비교 탭용: 가장 가까운 지하철역 [역명, 노선들, 직선거리 m]. 자료를 아직 안 읽었으면 읽고 나서 비교 화면을 다시 그린다 */
+function trNear(c){const [f,i]=schKey(c),j=TRN[f];if(j===undefined){if(!TRNP[f])TRNP[f]=fetch('data/transit/'+f+'.json?v='+VER).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{TRN[f]=d||null;if(st.view==='cmp')renderCmp()});return null}
+ const v=j&&j.c&&j.c[i];return v&&v.length?v[0]:null}
 function trHTML(c){const [f,i]=schKey(c),j=TRN[f],v=j&&j.c&&j.c[i],bj=BUS[f],bv=bj&&bj.c&&bj.c[i],
   paint=()=>{const el=document.getElementById('trw');if(el&&el.dataset.c===c.id){const d=TRN[f],b=BUS[f];el.innerHTML=trBox(d&&d.c&&d.c[i],d&&d.asof,b&&b.c&&b.c[i],b&&b.asof)}},
   get=(M,P,dir)=>{if(M[f]===undefined&&!P[f])P[f]=fetch(dir+f+'.json?v='+VER).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{M[f]=d||null;paint()})};
@@ -3088,7 +3091,11 @@ function renderCmp(){
  const lo=num(x=>x.L.length?x.L[0].p:null),gap=num(x=>x.L.length?x.L[0].p-x.e.mid:null),gapP=num(x=>x.L.length?x.L[0].p/x.e.mid-1:null),
   toMax=num(x=>x.e.max?x.e.mid/x.e.max-1:null),ppy=num(x=>x.e.base/py(x)*1e4),
   m6=num(x=>x.e.m6==null?null:x.e.m6*6),bud=cap?num(x=>cap-x.e.mid):null,
-  yrs=its.map(x=>x.c.yr||null),hhs=its.map(x=>x.c.hh||null),n1=num(x=>x.e.raw.filter(r=>r.age<=365).length);
+  yrs=its.map(x=>x.c.yr||null),hhs=its.map(x=>x.c.hh||null),n1=num(x=>x.e.raw.filter(r=>r.age<=365).length),
+  /* 환금성: 단지 전체(모든 평형)의 최근 1년 실거래 건수(직거래 제외)를 100세대당으로 */
+  nAll=its.map(x=>Object.keys(x.c.t).reduce((s,k)=>s+(x.c.t[k]||[]).filter(r=>!r[4]&&T0-tOf(r[0])<=365*DAY&&tOf(r[0])<=T0).length,0)),
+  liq=its.map((x,i)=>x.c.hh>0?nAll[i]/x.c.hh*100:null),
+  stn=its.map(x=>trNear(x.c)),stm=stn.map(v=>v&&v[2]<=1200?Math.max(1,Math.round(v[2]*1.3/67)):null);
  const sign=v=>v>0?'+':v<0?'−':'';
  const J=its.map(x=>x.e&&x.L.length?judge(x.e,x.L[0],x.L[0].p):null);
  /* 요약 카드: 단지별 결론 + 강점 */
@@ -3113,12 +3120,14 @@ function renderCmp(){
   row('평당 적정가',ppy,v=>`<b class="num">${man(v)}</b>`,{better:'lo',bar:1,hint:'공급면적 기준',tag:'최저'}),
   row('6개월 변동',m6,v=>`<b class="num ${v>0?'red':v<0?'grn':''}">${pct(v)}</b>`),
   row('최근 실거래',num(x=>x.e.raw.length?lastT(x.e).p:null),(v,x)=>`<b class="num">${eok(v)}</b><small>${lastT(x.e).d.slice(2).replace(/-/g,'.')} · ${lastT(x.e).f}층</small>`),
-  row('1년 거래',n1,v=>`<b class="num">${v}건</b>`,{better:'hi',bar:1,hint:'많을수록 환금성↑'}),
+  row('1년 거래',n1,v=>`<b class="num">${v}건</b>`,{better:'hi',bar:1,hint:'이 평형만'}),
+  row('환금성',liq,(v,x)=>`<b class="num">${v.toFixed(1)}건</b><small>100세대당 · 단지 연 ${nAll[its.indexOf(x)]}건</small>`,{better:'hi',bar:1,hint:'많을수록 유리',tag:'우위'}),
   row('매물 수',its.map(x=>x.L.length||null),v=>`<b class="num">${v}건</b>`,{hint:'수집 기준'}),
   row('가격 신뢰도',num(x=>x.e.conf),v=>`<b>${v}</b>`),
   sec('단지'),
   row('준공',yrs,v=>`<b class="num">${v}년</b><small>${TODAY.getFullYear()-v}년차</small>`,{better:'hi',tag:'신축'}),
   row('세대수',hhs,v=>`<b class="num">${v.toLocaleString()}</b>`,{better:'hi',bar:1}),
+  row('가까운 역',stn.map((v,i)=>v?(stm[i]!=null?stm[i]:9999):null),(v,x)=>{const t=stn[its.indexOf(x)];return v<9999?`<b class="num">${v}분</b><small>${esc(t[0])}역 ${esc(t[1].join('·'))}</small>`:`<b class="num">${(t[2]/1000).toFixed(1)}km</b><small>${esc(t[0])}역 ${esc(t[1].join('·'))}</small>`},{better:'lo',hint:'걸어서 · 어림',tag:'우위'}),
   row('면적',its.map(x=>1),(v,x)=>`<b class="num">${Math.round(py(x))}평</b><small>전용 ${AR[x.c.id+'|'+x.k]||x.k}㎡</small>`),
   row('위치',its.map(x=>x.c.road||null),v=>`<small style="font-size:12px;color:var(--ink)">${esc(v)}</small>`),
   ...(bud?[sec(`내 예산 ${eok(cap)}`),row('예산 대비',bud,v=>v>=0?`<b class="num grn">${eok(v)} 여유</b>`:`<b class="num red">${eok(-v)} 부족</b>`,{better:'hi'})]:[])
