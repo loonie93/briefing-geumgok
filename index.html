@@ -774,7 +774,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798440256';
+const VER='1798441636';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,28);
@@ -3129,7 +3129,7 @@ function askBody(){const L0=askList();if(!L0.length)return'<p class="osn" style=
   <div class="akh"><b>${Math.round(PYk(x.key))}평 <small class="akar">전용 ${AR[x.key]||k}㎡</small>${a.cap?' <span class="red">확인</span>':''}</b><span><small>${a.step===2?'2번째':'최저'}${a.cap?'·상한':''}</small><b class="num">−${(a.cut/x.e.b0*100).toFixed(1)}%</b></span></div>
   ${tg?`<div class="aktg">${tg}</div>`:''}
   <div class="akg">${cell('적정',eok(x.e.base))}${nv?`<a href="${esc(nv)}" target="_blank" rel="noopener" data-asknv aria-label="네이버 부동산에서 이 단지 매물 보기"><small>최저 ${a.n}건 ${df(a.low)}</small><b class="num">${eok(a.low)}<i>↗</i></b></a>`:cell(`최저 ${a.n}건 ${df(a.low)}`,eok(a.low))}${last?cell(`최근 ${akMd(last.d)}`,eok(last.p)):cell('최근','–')}${top?cell(`최고 ${akMd(top.d)}`,eok(top.p)):cell('최고','–')}</div>
-  ${open?`<div class="akxp" data-akxp>${akItems(x)}${askWkHTML(x.key,x.e)}<button type="button" class="btn ghost" data-askgo="${esc(x.key)}" style="width:100%;margin-top:10px">단지 화면 새 창으로 열기 ›</button></div>`:''}</div>`};
+  ${open?`<div class="akxp" data-akxp>${akItems(x)}${askWkHTML(x.key,x.e)}<button type="button" class="btn ghost" data-askgo="${esc(x.key)}" style="width:100%;margin-top:10px">단지 화면 열기 ›</button><p class="note" style="margin:6px 0 0;text-align:center">뒤로 오면 이 자리로 돌아와요.</p></div>`:''}</div>`};
  const all0=(()=>{const b=AKB;AKB=0;const g=akGroups();AKB=b;return g})(),dgs={};all0.forEach(g=>{const d=(g.c&&g.c.dg)||'기타';dgs[d]=(dgs[d]||0)+1});
  const all=akGroups().filter(g=>!AKD||((g.c&&g.c.dg)||'기타')===AKD),hot=all.filter(g=>g.mx>=.05),show=AKF==='5'?hot:all,
   chip=(k,t,n)=>`<button type="button" class="chip${AKF===k?' on':''}" data-akf="${k}" aria-pressed="${AKF===k}">${t} ${n}</button>`;
@@ -3154,11 +3154,15 @@ document.addEventListener('click',ev=>{if(!ADM)return;const T=ev.target,kf=T.clo
  if(b=T.closest('[data-aksms]')){askSms(b.dataset.aksms);return}if(T.closest('[data-akcopy]')){const ta=$('ak-ta'),m=$('ak-tm'),ok=()=>{m.textContent='복사했어요'},no=()=>{ta.select();m.textContent='복사하지 못했어요. 글자를 길게 눌러 복사해 주세요'};try{navigator.clipboard.writeText(ta.value).then(ok,no)}catch(e){no()}return}if(T.closest('[data-aksend]')){location.href='sms:?&body='+encodeURIComponent($('ak-ta').value);return}
  if(T.closest('[data-akxp]')||T.closest('a'))return;if(b=T.closest('[data-akx]')){AKX=AKX===b.dataset.akx?'':b.dataset.akx;akDraw()}});
 document.addEventListener('change',ev=>{const t=ev.target;if(!ADM||!t)return;if(t.id==='ak-d'){AKD=t.value;akDraw()}else if(t.id==='ak-b'){const v=parseFloat(String(t.value).replace(/[^0-9.]/g,''));AKB=v>0?v:0;akDraw()}});
-/* 매물 목록에서 단지 열기: 목록 위치를 잃지 않게 새 창으로 연다. 아이폰 홈 화면 앱은 같은 주소를 앱 안에서 열어 버리므로 사파리로 넘기는 주소(x-safari-https)를 쓴다 */
-function askOpen(key){const [id,k]=key.split('|'),u=location.origin+'/#d-'+id+'-'+k;if(navigator.standalone===true&&/^https:/.test(u)){location.href='x-safari-'+u;return}const w=window.open(u,'_blank','noopener');if(w===null&&!navigator.standalone){$('ownsheet').hidden=true;go('#d-'+id+'-'+k)}}
+/* 매물 목록에서 단지 열기. 관리 화면(/admin/)에서 단지로 가면 방문자 사이트 문서로 나가므로(route), 돌아올 때 관리 화면이 새로 뜬다.
+   그래서 나가기 전에 보던 상태(매칭 탭, 걸러 보기, 펼친 줄, 스크롤)를 세션 저장소에 적어 두고, 다시 뜰 때 한 번 되살린다(akRestore).
+   아이폰 홈 화면 앱은 같은 사이트 주소를 사파리로 내보낼 수 없어서 이 방식을 쓴다. 일반 브라우저의 관리 창(시트)에서는 새 탭으로 연다 */
+function askOpen(key){const [id,k]=key.split('|'),h='#d-'+id+'-'+k;if(ADMP()){try{sessionStorage.setItem('bp-akret',JSON.stringify({t:Date.now(),f:AKF,d:AKD,b:AKB,x:AKX,y:window.scrollY||document.documentElement.scrollTop||0}))}catch(e){}go(h);return}const w=window.open(location.origin+'/'+h,'_blank','noopener');if(w===null){$('ownsheet').hidden=true;go(h)}}
 document.addEventListener('keydown',ev=>{if(ADM&&(ev.key==='Enter'||ev.key===' ')&&ev.target&&ev.target.matches&&ev.target.matches('.akr[data-akx]')){ev.preventDefault();AKX=AKX===ev.target.dataset.akx?'':ev.target.dataset.akx;akDraw()}});
 /* ---------- 관리자 전용 화면(#admin): 방문자 화면을 가리고 관리 기능만 다섯 메뉴로 보여 준다. 시트로 열던 예전 방식도 같은 내용을 쓴다 ---------- */
 const ADMP=()=>document.body.classList.contains('adm');let ADT='today',ADPG=null;
+/* 단지를 보고 돌아왔을 때: 매칭 탭의 보던 자리로 한 번 되살린다(askOpen 이 적어 둔 것, 30분 안) */
+(function akRestore(){if(!window.__ADMIN)return;let r=null;try{r=JSON.parse(sessionStorage.getItem('bp-akret')||'null');sessionStorage.removeItem('bp-akret')}catch(e){}if(!r||!(Date.now()-r.t<18e5))return;ADT='match';AKF=r.f==='all'?'all':'5';AKD=String(r.d||'');AKB=+r.b>0?+r.b:0;AKX=String(r.x||'');const y=+r.y||0;let n=0,hit=0;const tick=()=>{if(ADT!=='match'||n++>40)return;if(ADMP()&&ADPG&&ADM){/* 관리 화면이 먼저 뜨고 단지 자료가 늦게 오면 목록이 비어 있다. 자료가 오면 한 번 다시 그린다 */if(!document.querySelector('[data-akbox] .akgp')&&askList().length)admDeeds(admBox(admPage()));if(document.querySelector('[data-akbox] .akgp')){window.scrollTo(0,y);if(++hit>=2)return}}setTimeout(tick,250)};setTimeout(tick,200)})();
 function admBox(h){if(!ADMP())return sheetBox(h);$('ownsheet').hidden=true;const bx=$('admc');bx.innerHTML=h.replace(/^<div class="osh">[\s\S]*?<\/div>/,'');document.querySelectorAll('#admv [data-admtab]').forEach(b=>b.setAttribute('aria-current',b.dataset.admtab===ADT?'page':'false'));$('admn').hidden=!ADM;return bx}
 let ADS7=null,ADS7P=null;function admS7(){if(ADS7||ADS7P)return;ADS7P=admFresh().then(()=>sbRpc('admin_stats',{p_days:7},true)).then(j=>{ADS7=j||{}},()=>{ADS7={}}).then(()=>{if(ADMP()&&ADT==='today'&&ADPG&&ADM)admDeeds(admBox(admPage()))})}
 function admPage(){if(ADT==='today')admS7();const{S,X}=ADPG,{cq,nd,pend,bpend,pairs}=X,now=Date.now(),nw=cq.filter(c=>(c.stage||'new')==='new'),old=nw.length?Math.max(...nw.map(c=>now-Date.parse(c.created_at))):0,
