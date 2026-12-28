@@ -774,7 +774,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798437708';
+const VER='1798438116';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,28);
@@ -3106,13 +3106,21 @@ document.addEventListener('click',ev=>{if(ADM&&ev.target.closest&&ev.target.clos
 function askList(){return Object.keys(E).map(key=>({key,e:E[key]})).filter(x=>x.e&&x.e.ask).sort((a,b)=>(b.e.ask.cap-a.e.ask.cap)||(b.e.ask.cut/b.e.b0-a.e.ask.cut/a.e.b0))}
 /* 관리자 상담 자료: 적정 거래가보다 싼 매물이 있는 평형. 단지별 묶음, 차이 큰 순.
    AKF '5' = 최저 매물이 5% 이상 싼 평형이 있는 단지만 / 'all' = 전체, AKD = 동, AKB = 예산(억, 최저 매물이 이 값 이하인 평형만), AKX = 펼친 평형.
-   매물 상세(동·층·향)는 사이트 파일에 두지 않으므로 펼치면 주별 최저·중앙·최고와 매물 수만 보인다 */
+   매물 상세(호가·동·층)는 사이트 파일에 두지 않는다. 펼치면 관리자 로그인으로 비공개 표에서 읽어 오고(akItems), 주별 최저·중앙·최고도 함께 보인다 */
 let AKF='5',AKD='',AKB=0,AKX='';
 const akLow=r=>r?(r.r1>0?r.r1:r.tl>0?r.tl:r.lo):0,akMd=d=>d.slice(2,4)+'/'+d.slice(5,7),
  akPrev=x=>{const a=x.e.ask,i=SNW.indexOf(a.w),pw=i>0?SNW[i-1]:null,pr=pw?(SNAP[x.key]||[]).find(r=>r.w===pw):null,pl=akLow(pr);return!pw?null:!(pl>0)||pl>=x.e.base?{nw:1}:{d:Math.round((a.low-pl)*1000)/1000}},
  akInfo=x=>{const T=x.e.raw.filter(r=>!r.dr),R=T.length?T:x.e.raw;return{last:R[0],top:R.reduce((m,r)=>!m||r.p>m.p?r:m,null)}},
  akGroups=()=>{const L=askList().filter(x=>!AKB||x.e.ask.low<=AKB),G=new Map(),dc=x=>1-x.e.ask.low/x.e.base;L.forEach(x=>{const id=x.key.split('|')[0];(G.get(id)||G.set(id,[]).get(id)).push(x)});
   return[...G.entries()].map(([id,a])=>({id,c:byId(id),a:a.sort((p,q)=>PYk(p.key)-PYk(q.key)),mx:Math.max(...a.map(dc))})).sort((p,q)=>q.mx-p.mx)};
+/* 펼친 평형의 이번 주 매물 상세(낮은 호가부터 8건: 호가·동·층). 공개 파일에는 없고, 관리자 로그인으로 비공개 표(ten_items)에서 읽는다 */
+const AKI={};
+function akItems(x){const w=x.e.ask.w,ck=x.key+'@'+w,v=AKI[ck],hd='<h4 class="awh">이번 주 매물 <small>낮은 호가부터</small></h4>';
+ if(v===undefined){AKI[ck]=null;admFresh().then(()=>fetch(`${SB}/rest/v1/ten_items?key=eq.${encodeURIComponent(x.key)}&week=eq.${w}&select=n,items`,{headers:sbHd(true)})).then(sbJ).then(r=>{AKI[ck]=Array.isArray(r)&&r[0]&&Array.isArray(r[0].items)?r[0]:false},()=>{AKI[ck]=false}).then(()=>{if(AKX===x.key)akDraw()});return hd+'<p class="note" style="margin:4px 0 10px">불러오는 중…</p>'}
+ if(v===null)return hd+'<p class="note" style="margin:4px 0 10px">불러오는 중…</p>';
+ if(!v||!v.items.length)return hd+'<p class="note" style="margin:4px 0 10px">이 주의 매물 상세가 아직 없어요. 다음 수집(월요일)부터 보여요.</p>';
+ const fl=f=>{const[a,b]=String(f).split('/');return esc(a)+(/^\d+$/.test(a)?'층':'층대')+(b?` <small class="mts">/ ${esc(b.replace(/-$/,''))}층</small>`:'')};
+ return hd+`<table class="tr awt" style="margin-bottom:6px"><tr style="color:var(--mute);font-size:12px"><td>호가</td><td>동</td><td>층</td><td>적정 대비</td></tr>${v.items.map(([p,d,f])=>`<tr><td class="num"><b>${eok(+p)}</b></td><td>${esc(String(d))}${/^\d+$/.test(String(d))?'동':''}</td><td>${fl(f)}</td><td class="num">${pct(+p/x.e.base-1,1)}</td></tr>`).join('')}</table><p class="note" style="margin:0 0 10px">전체 ${v.n}건 가운데 낮은 호가 ${v.items.length}건이에요. 같은 동·층·가격은 한 건으로 셌어요.</p>`}
 function askBody(){const L0=askList();if(!L0.length)return'<p class="osn" style="margin:8px 0 0">이번 주에는 적정 거래가보다 싼 매물이 있는 평형이 없어요.</p>';
  const cell=(l,v)=>`<span><small>${l}</small><b class="num">${v}</b></span>`,
  row=x=>{const [id,k]=x.key.split('|'),c=byId(id),a=x.e.ask,{last,top}=akInfo(x),df=v=>pct(v/x.e.base-1,1),nv=c?nvUrl(c):'',pv=akPrev(x),bn=buyN(x.key),open=AKX===x.key,
@@ -3121,7 +3129,7 @@ function askBody(){const L0=askList();if(!L0.length)return'<p class="osn" style=
   <div class="akh"><b>${Math.round(PYk(x.key))}평 <small class="akar">전용 ${AR[x.key]||k}㎡</small>${a.cap?' <span class="red">확인</span>':''}</b><span><small>${a.step===2?'2번째':'최저'}${a.cap?'·상한':''}</small><b class="num">−${(a.cut/x.e.b0*100).toFixed(1)}%</b></span></div>
   ${tg?`<div class="aktg">${tg}</div>`:''}
   <div class="akg">${cell('적정',eok(x.e.base))}${nv?`<a href="${esc(nv)}" target="_blank" rel="noopener" data-asknv aria-label="네이버 부동산에서 이 단지 매물 보기"><small>최저 ${a.n}건 ${df(a.low)}</small><b class="num">${eok(a.low)}<i>↗</i></b></a>`:cell(`최저 ${a.n}건 ${df(a.low)}`,eok(a.low))}${last?cell(`최근 ${akMd(last.d)}`,eok(last.p)):cell('최근','–')}${top?cell(`최고 ${akMd(top.d)}`,eok(top.p)):cell('최고','–')}</div>
-  ${open?`<div class="akxp" data-akxp>${askWkHTML(x.key,x.e)}<button type="button" class="btn ghost" data-askgo="${esc(x.key)}" style="width:100%;margin-top:10px">단지 화면 새 창으로 열기 ›</button></div>`:''}</div>`};
+  ${open?`<div class="akxp" data-akxp>${akItems(x)}${askWkHTML(x.key,x.e)}<button type="button" class="btn ghost" data-askgo="${esc(x.key)}" style="width:100%;margin-top:10px">단지 화면 새 창으로 열기 ›</button></div>`:''}</div>`};
  const all0=(()=>{const b=AKB;AKB=0;const g=akGroups();AKB=b;return g})(),dgs={};all0.forEach(g=>{const d=(g.c&&g.c.dg)||'기타';dgs[d]=(dgs[d]||0)+1});
  const all=akGroups().filter(g=>!AKD||((g.c&&g.c.dg)||'기타')===AKD),hot=all.filter(g=>g.mx>=.05),show=AKF==='5'?hot:all,
   chip=(k,t,n)=>`<button type="button" class="chip${AKF===k?' on':''}" data-akf="${k}" aria-pressed="${AKF===k}">${t} ${n}</button>`;
@@ -3129,7 +3137,7 @@ function askBody(){const L0=askList();if(!L0.length)return'<p class="osn" style=
  <div class="akfl"><label>동<select id="ak-d"><option value="">전체</option>${Object.keys(dgs).sort().map(d=>`<option value="${esc(d)}"${d===AKD?' selected':''}>${esc(d)} ${dgs[d]}</option>`).join('')}</select></label><label>예산 <small>억 이하</small><input id="ak-b" inputmode="decimal" value="${AKB||''}" placeholder="예: 15" autocomplete="off"></label>${AKD||AKB?'<button type="button" data-akreset>초기화</button>':''}</div>
  <div class="chips" style="margin:0 0 4px">${chip('5','5% 이상 싼 단지',hot.length)}${chip('all','전체',all.length)}</div>
  ${show.length?show.map(g=>`<section class="akgp"><h4><b>${esc(g.c?g.c.name:g.id)}</b><small>${g.c&&g.c.dg?esc(g.c.dg)+' · ':''}${g.a.length}개 평형 · 최대 −${(g.mx*100).toFixed(1)}%</small></h4>${g.a.map(row).join('')}<button type="button" class="aksm" data-aksms="${esc(g.id)}">손님에게 보낼 문구 만들기 ›</button></section>`).join(''):`<p class="osn" style="margin:10px 0 0">${AKD||AKB?'조건에 맞는 단지가 없어요.':'최저 매물이 5% 이상 싼 단지가 없어요.'}</p>`}
- <details class="akhp"><summary>보는 법</summary><p class="osn">적정 = 적정 거래가 · 최저 = 최저 매물가(저층 매물은 일반층 가격으로 환산), 매물 수, 적정 거래가와의 차이. 펼친 표와 손님용 문구에는 환산하지 않은 실제 호가가 나와요 · 최근/최고 = 직거래를 뺀 실거래가와 계약 연/월(최고는 최근 ${HYR()}년) · 오른쪽 위 % = 매물을 반영한다면 낮출 폭(2번째 = 두 번째 호가 기준, 상한 = 5%에서 멈춤) · 이번 주 새로 = 지난주에는 없었거나 적정 거래가보다 비쌌던 곳 · ▼▲ = 최저 매물이 지난주보다 내리거나 오른 폭 · 매수 대기 = 이 평형에 들어온 매수 접수 · 줄을 누르면 최근 4주 매물이 펼쳐지고, 최저 칸을 누르면 네이버 부동산 매물 화면이 열려요. 예산은 최저 매물이 그 값 이하인 평형만 남겨요.</p></details>`}
+ <details class="akhp"><summary>보는 법</summary><p class="osn">적정 = 적정 거래가 · 최저 = 최저 매물가(저층 매물은 일반층 가격으로 환산), 매물 수, 적정 거래가와의 차이. 펼친 표와 손님용 문구에는 환산하지 않은 실제 호가가 나와요 · 최근/최고 = 직거래를 뺀 실거래가와 계약 연/월(최고는 최근 ${HYR()}년) · 오른쪽 위 % = 매물을 반영한다면 낮출 폭(2번째 = 두 번째 호가 기준, 상한 = 5%에서 멈춤) · 이번 주 새로 = 지난주에는 없었거나 적정 거래가보다 비쌌던 곳 · ▼▲ = 최저 매물이 지난주보다 내리거나 오른 폭 · 매수 대기 = 이 평형에 들어온 매수 접수 · 줄을 누르면 이번 주 매물(호가·동·층)과 최근 4주 추이가 펼쳐지고, 최저 칸을 누르면 네이버 부동산 매물 화면이 열려요. 예산은 최저 매물이 그 값 이하인 평형만 남겨요.</p></details>`}
 const akDraw=()=>document.querySelectorAll('[data-akbox]').forEach(el=>el.innerHTML=askBody());
 function askSheet(){sheetBox(`<div class="osh"><b>적정 거래가보다 싼 매물</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 6px"><button data-adm style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:0">‹ 관리자 화면으로</button></p><div data-akbox>${askBody()}</div>`)}

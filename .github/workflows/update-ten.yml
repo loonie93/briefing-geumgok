@@ -40,6 +40,14 @@ jobs:
           else: print('KB 시세기준일이 그대로라 KB시세는 건너뜀:', m['kbdate'])
           sys.exit(subprocess.call(cmd))
           EOF
+      - name: 매물 상세를 관리자용 비공개 표에 올리기
+        if: ${{ github.event_name == 'schedule' || github.event.inputs.apply == 'true' }}
+        continue-on-error: true
+        env:
+          TEN_INGEST_TOKEN: ${{ secrets.TEN_INGEST_TOKEN }}
+        run: |
+          WEEK=$(TZ=Asia/Seoul python3 -c "import datetime;d=datetime.date.today();print(d-datetime.timedelta(days=d.weekday()))")
+          python3 scripts/ten/push_items.py --week "$WEEK" --listings "$RUNNER_TEMP/ten/w.txt"
       - name: 단지별 페이지·사이트맵 다시 만들기
         if: ${{ github.event_name == 'schedule' || github.event.inputs.apply == 'true' }}
         continue-on-error: true
