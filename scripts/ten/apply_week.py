@@ -25,6 +25,7 @@ def main():
     ap.add_argument('--week', required=True, help='매물 기준일 YYYY-MM-DD (월요일)')
     ap.add_argument('--listings', required=True)
     ap.add_argument('--check')
+    ap.add_argument('--rows-out', help='주별 요약을 index.html 에 적지 않고 이 파일(JSON)로 낸다. 비공개 표에 올릴 때 쓴다')
     ap.add_argument('--kb')
     ap.add_argument('--kbdate', help='KB 시세기준일 YYYY-MM-DD')
     a = ap.parse_args()
@@ -32,7 +33,7 @@ def main():
     s = open(HTML, encoding='utf-8').read()
 
     # 1) 주별 매물 구간
-    W = {}; cs = ni = nt = 0
+    W = {}; ROWS = []; cs = ni = nt = 0
     for l in read_lines(a.listings):
         key, rest = l.split('=', 1); parts = rest.split(';'); h = parts[0].split(','); lo, hi, n, m = h[:4]
         trim = ',tl:%s,th:%s' % (h[4], h[5]) if len(h) == 6 else ''
@@ -47,6 +48,7 @@ def main():
         base = float(h[4]) if len(h) == 6 else float(lo)
         refs = sorted((float(x[0]) / 0.96 if lowf(x[2]) else float(x[0])) for x in it if float(x[0]) >= base - 1e-9) or [base]
         fmt = lambda v: ('%.3f' % v).rstrip('0').rstrip('.')
+        ROWS.append({'key': key, 'w': a.week, 'lo': float(lo), 'hi': float(hi), 'n': int(n), 'm': float(m), **({'tl': float(h[4]), 'th': float(h[5])} if len(h) == 6 else {}), 'r1': float(fmt(refs[0])), **({'r2': float(fmt(refs[1]))} if len(refs) > 1 else {})})
         W[key] = "{w:'%s',lo:%s,hi:%s,n:%s,m:%s%s,r1:%s%s}" % (a.week, lo, hi, n, m, trim, fmt(refs[0]), ',r2:' + fmt(refs[1]) if len(refs) > 1 else '')
     got = (len(W), cs, ni, nt); print('매물', got)
     if a.check:
@@ -58,8 +60,12 @@ def main():
     for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'spec.tsv'), encoding='utf-8'):
         f = l.rstrip('\n').split('\t')
         if len(f) == 5 and not l.startswith('#'): valid |= {f[0] + '|' + x.split('@')[0] for x in f[4].split(',')}
-    bad = [k for k in W if k not in valid]
+    bad = [k for k in W if k not in valid and not re.match(r'r\d{5}a[a-z0-9]+\|\d+$', k)]  # r지역코드a… 는 넓힌 지역의 단지(make_map.py)
     if bad: sys.exit(f'사이트에 없는 평형키: {bad[:10]}')
+    if a.rows_out:
+        import json
+        json.dump(ROWS, open(a.rows_out, 'w', encoding='utf-8')); print('주별 요약', len(ROWS), '줄을 파일로 냄(index.html 에는 적지 않음)')
+        W = {}
     ask = {k: (p, sup) for k, p, sup in re.findall(r"'([^']+)':\{p:([\d.]+),sup:(\d+)\}", s[s.index('ASK={'):i0])}
     askdate = re.search(r"const ASK_DATE='([\d-]+)'", s).group(1)
     out = []; done = set(); dup = 0
@@ -78,7 +84,7 @@ def main():
         out.append(" '%s':[%s%s]," % (k, pre, W[k]))
     out[-1] = out[-1].rstrip(',')
     s = s[:i0] + '\n'.join(out) + s[i1:]
-    print(f'주차 {a.week}: 새로 추가 {len(W) - dup}개 평형, 같은 주 기록을 바꿈 {dup}개')
+    if not a.rows_out: print(f'주차 {a.week}: 새로 추가 {len(W) - dup}개 평형, 같은 주 기록을 바꿈 {dup}개')
 
     # 2) KB시세 기본값
     if a.kb:

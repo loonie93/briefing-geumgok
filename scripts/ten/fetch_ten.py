@@ -142,19 +142,49 @@ def crawl_dong(code):
     return acc
 
 
-def fetch_listings(T):
-    NM = {}; K = {t['id']: t['keys'] for t in T}
+def norm(x, loose=False):
+    x = re.sub(r'[\s()\[\]·.,\-_/&]', '', x).lower().replace('아파트', '')
+    return re.sub(r'마을|단지|[0-9]+차$', '', x) if loose else x
+
+
+def auto_names(MAP, RAW):
+    """넓힌 지역의 단지 이름 맞추기. 같은 동 안에서 이름이 같거나(띄어쓰기·괄호 무시), 한쪽이 다른 쪽을 포함하면서 후보가 하나뿐일 때만 맞춘다.
+    돌려주는 값: {동: {매물광장 단지명: 단지ID}}, 못 맞춘 이름 수"""
+    by = {}
+    for m in MAP: by.setdefault(m['dong'], []).append(m)
+    out = {}; missed = {}
+    for dong, rows in RAW.items():
+        cs = by.get(dong, []); cnt = {}
+        for r in rows: cnt[r[0]] = cnt.get(r[0], 0) + 1
+        for name, c in cnt.items():
+            n1, n2 = norm(name), norm(name, True); hit = [m for m in cs if norm(m['name']) == n1]
+            if len(hit) != 1: hit = [m for m in cs if norm(m['name'], True) == n2]
+            if len(hit) != 1 and len(n1) >= 4: hit = [m for m in cs if len(norm(m['name'])) >= 4 and (n1 in norm(m['name']) or norm(m['name']) in n1)]
+            if len(hit) == 1: out.setdefault(dong, {})[name] = hit[0]['id']
+            else: missed[dong + ' ' + name] = c
+    return out, missed
+
+
+def fetch_listings(T, MAP=()):
+    NM = {}; K = {t['id']: [(k, a, a) for k, a in t['keys']] for t in T}; codes = dict(DG)
     for t in T:
         if t['nm'] != '-': NM.setdefault(t['dong'], {})[t['nm']] = t['id']
-    with cf.ThreadPoolExecutor(3) as ex:
-        RAW = dict(zip(DG, ex.map(crawl_dong, DG.values())))
-    G = {}
+    if MAP:  # 넓힌 지역: 그 지역에 단지가 있는 동을 모두 받는다
+        rks = {m['rk'] for m in MAP}; dongs = {m['dong'] for m in MAP}
+        for l in open(os.path.join(HERE, 'dong_all.tsv'), encoding='utf-8'):
+            f = l.rstrip('\n').split('\t')
+            if len(f) == 3 and f[0] in rks and f[1] in dongs: codes.setdefault(f[1], f[2])
+    with cf.ThreadPoolExecutor(2) as ex:
+        RAW = dict(zip(codes, ex.map(crawl_dong, codes.values())))
+    AUTO, missed = auto_names(MAP, RAW) if MAP else ({}, {})
+    for m in MAP: K[m['id']] = [tuple(x) for x in m['keys']]
+    G = {}; spec_ids = {t['id'] for t in T}
     for dong, rows in RAW.items():
         for name, area, dg, fl, price in rows:
-            i = NM.get(dong, {}).get(name)
+            i = NM.get(dong, {}).get(name) or AUTO.get(dong, {}).get(name)
             if not i: continue
-            best, bd = min(((k, abs(a - area)) for k, a in K[i]), key=lambda x: x[1])
-            if i not in WIDE and bd > 2.6: continue
+            best, bd = min(((k, 0 if lo - 1e-9 <= area <= hi + 1e-9 else min(abs(lo - area), abs(hi - area))) for k, lo, hi in K[i]), key=lambda x: x[1])
+            if i not in WIDE and bd > (2.6 if i in spec_ids else 1.5): continue
             p = round(price / 100 + 1e-9) / 100; fl = re.sub(r'\s+', '', fl); dg = re.sub(r'[;,=\s]', '', dg)
             sig = (dg, fl.split('/')[0], p); m = G.setdefault(i + '|' + best, {}); old = m.get(sig)
             if not old or (old[2].endswith('-') and not fl.endswith('-')): m[sig] = (p, dg, fl)
@@ -165,24 +195,29 @@ def fetch_listings(T):
         cs += round(ps[0] * 100) + round(ps[-1] * 100) + len(it)
         md = statistics.median(ps); kept = ps if md <= 5 else [p for p in ps if md * .8 <= p <= md * 1.2]  # 중앙값에서 20% 넘게 벗어난 호가 제외(중앙값 5억 이하는 그대로)
         lines.append('%s=%s,%s,%d,%s,%s,%s;%s' % (key, g(ps[0]), g(ps[-1]), len(it), g(round(md * 1000) / 1000), g(kept[0]), g(kept[-1]), ';'.join('%s,%s,%s' % (g(x[0]), x[1], x[2]) for x in top)))
-    return lines, {'keys': len(lines), 'cs': cs, 'ni': ni, 'nt': nt, 'raw': {k: len(v) for k, v in RAW.items()}}
+    auto_keys = sum(1 for k in G if k.split('|')[0] not in spec_ids); auto_cx = len({k.split('|')[0] for k in G if k.split('|')[0] not in spec_ids})
+    return lines, {'keys': len(lines), 'cs': cs, 'ni': ni, 'nt': nt, 'dongs': len(RAW), 'rawn': sum(len(v) for v in RAW.values()),
+                   'auto': {'단지': auto_cx, '평형': auto_keys, '이름 맞춘 수': sum(len(v) for v in AUTO.values()), '못 맞춘 이름 수': len(missed), '못 맞춘 매물 수': sum(missed.values())},
+                   'missed': sorted(missed, key=lambda x: -missed[x])[:60]}
 
 
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else '.'; os.makedirs(out, exist_ok=True); T = spec()
+    MAP = json.load(open(sys.argv[2], encoding='utf-8')) if len(sys.argv) > 2 else []
     try:
+        if os.environ.get('TEN_KB') != '1': raise RuntimeError('KB시세는 2026-12-28부터 받지 않는다(이용자가 직접 넣는다)')
         date, kb, miss = fetch_kb(T)
     except Blocked as e:
         print(f'::warning title=KB시세 접속 거절::{e}'); date, kb, miss = None, [], ['KB시세 접속 거절(' + str(e) + ')']
     except Exception as e:  # 시세조회 서버는 해외에서 접속이 막혀 있을 수 있다. 그때는 매물만 받는다.
-        print('KB시세를 받지 못함:', str(e)[:200]); date, kb, miss = None, [], ['KB시세 접속 실패']
-    print('KB시세', len(kb), '개 평형, 시세기준일', date, '· 못 찾은 단지', miss)
+        date, kb, miss = None, [], []
     try:
-        lines, meta = fetch_listings(T)
+        lines, meta = fetch_listings(T, MAP)
     except Blocked as e:
         print(f'::error title=텐 수집 중단::텐이 접속을 막았거나 경고를 보낸 것 같아요({e}). 다시 시도하지 않고 멈췄어요. 이번 주 매물은 반영하지 않아요.')
         sys.exit(3)
-    print('매물', meta)
+    print('매물', {k: v for k, v in meta.items() if k != 'missed'})
+    if meta.get('missed'): print('이름을 못 맞춘 단지(매물 많은 순, 이름만):', ' / '.join(meta['missed']))
     open(os.path.join(out, 'kb.txt'), 'w', encoding='utf-8').write('\n'.join(kb) + '\n')
     open(os.path.join(out, 'w.txt'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
     meta.update(kbdate=(date or '').replace('.', '-'), kb=len(kb), miss=miss)

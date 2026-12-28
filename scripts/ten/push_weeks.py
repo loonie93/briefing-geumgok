@@ -31,26 +31,28 @@ def parse(block):
 def main():
     s = open(HTML, encoding='utf-8').read()
     i0 = s.index('const SNAP={'); i1 = s.index('\n};', i0)
-    rows = parse(s[i0:i1])
+    rows = parse(s[i0:i1]); nfile = len(rows)
+    if len(sys.argv) > 2 and sys.argv[1] == '--rows': rows += json.load(open(sys.argv[2], encoding='utf-8'))  # 이번 주 수집분(apply_week.py --rows-out)
     if not rows:
-        print('SNAP 에 옮길 요약이 없음'); return
+        print('올릴 요약이 없음'); return
     tok = (os.environ.get('TEN_INGEST_TOKEN') or '').strip()
     if not tok:
-        print('TEN_INGEST_TOKEN 이 없어 요약을 옮기지 않음(파일에 그대로 둠)'); return
+        if nfile: print('TEN_INGEST_TOKEN 이 없어 요약을 옮기지 않음(파일에 그대로 둠)'); return
+        sys.exit('TEN_INGEST_TOKEN 이 없어 이번 주 요약을 올리지 못함')
     sb = re.search(r'https://[a-z0-9]+\.supabase\.co', s).group(0); key = re.search(r"SBK='([^']+)'", s).group(1)  # 공개용(anon) 키
     req = urllib.request.Request(sb + '/rest/v1/rpc/ten_weeks_ingest', data=json.dumps({'p_token': tok, 'p_rows': rows}).encode(),
                                  headers={'apikey': key, 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'}, method='POST')
     try:
         with urllib.request.urlopen(req, timeout=90) as r: got = r.read().decode().strip()
     except urllib.error.HTTPError as e:
-        print('요약을 올리지 못함(파일에 그대로 둠): %s %s' % (e.code, e.read().decode()[:200].replace(tok, '***'))); return
+        sys.exit('요약을 올리지 못함: %s %s' % (e.code, e.read().decode()[:200].replace(tok, '***')))
     except Exception as e:
-        print('요약을 올리지 못함(파일에 그대로 둠):', str(e)[:200].replace(tok, '***')); return
+        sys.exit('요약을 올리지 못함: ' + str(e)[:200].replace(tok, '***'))
     if not got.isdigit() or int(got) < len(rows):
-        print('올린 건수가 맞지 않아 파일에 그대로 둠:', got[:40], '/', len(rows)); return
+        sys.exit('올린 건수가 맞지 않음: %s / %d' % (got[:40], len(rows)))
     weeks = sorted({r['w'] for r in rows})
-    open(HTML, 'w', encoding='utf-8').write(s[:i0] + 'const SNAP={' + s[i1:])
-    print('요약 %d줄(%s ~ %s, 평형 %d개)을 비공개 표로 옮기고 index.html 에서 뺌' % (len(rows), weeks[0], weeks[-1], len({r['key'] for r in rows})))
+    if nfile: open(HTML, 'w', encoding='utf-8').write(s[:i0] + 'const SNAP={' + s[i1:])
+    print('요약 %d줄(%s ~ %s, 평형 %d개)을 비공개 표에 올림' % (len(rows), weeks[0], weeks[-1], len({r['key'] for r in rows})))
 
 
 if __name__ == '__main__':
