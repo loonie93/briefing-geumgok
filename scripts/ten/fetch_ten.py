@@ -35,11 +35,23 @@ def spec():
     return T
 
 
+class Blocked(Exception):
+    """접속을 막았거나 그만 오라는 응답. 다시 시도하지 않고 수집 전체를 멈춘다."""
+
+
+BLOCK_WORDS = ('접근이 차단', '접속이 차단', '비정상적인 접근', '자동화된 접근', '크롤링', 'captcha', 'Access Denied')
+
+
 def req(s, method, url, **kw):
     for n in range(2):
         try:
             r = s.request(method, url, timeout=(10, 40), **kw)
-            if r.status_code == 200: return r
+            if r.status_code in (401, 403, 429): raise Blocked(f'HTTP {r.status_code}')
+            if r.status_code == 200:
+                head = r.content[:3000].decode('utf-8', 'replace') + r.content[:3000].decode('euc-kr', 'replace')
+                if len(r.content) < 3000 and any(w.lower() in head.lower() for w in BLOCK_WORDS): raise Blocked('차단·경고 안내로 보이는 화면')
+                time.sleep(.4)  # 천천히 받는다
+                return r
             err = f'HTTP {r.status_code}'
         except requests.RequestException as e:
             err = str(e)
@@ -160,10 +172,16 @@ def main():
     out = sys.argv[1] if len(sys.argv) > 1 else '.'; os.makedirs(out, exist_ok=True); T = spec()
     try:
         date, kb, miss = fetch_kb(T)
+    except Blocked as e:
+        print(f'::warning title=KB시세 접속 거절::{e}'); date, kb, miss = None, [], ['KB시세 접속 거절(' + str(e) + ')']
     except Exception as e:  # 시세조회 서버는 해외에서 접속이 막혀 있을 수 있다. 그때는 매물만 받는다.
         print('KB시세를 받지 못함:', str(e)[:200]); date, kb, miss = None, [], ['KB시세 접속 실패']
     print('KB시세', len(kb), '개 평형, 시세기준일', date, '· 못 찾은 단지', miss)
-    lines, meta = fetch_listings(T)
+    try:
+        lines, meta = fetch_listings(T)
+    except Blocked as e:
+        print(f'::error title=텐 수집 중단::텐이 접속을 막았거나 경고를 보낸 것 같아요({e}). 다시 시도하지 않고 멈췄어요. 이번 주 매물은 반영하지 않아요.')
+        sys.exit(3)
     print('매물', meta)
     open(os.path.join(out, 'kb.txt'), 'w', encoding='utf-8').write('\n'.join(kb) + '\n')
     open(os.path.join(out, 'w.txt'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
