@@ -54,6 +54,10 @@ def main():
         if got != want: sys.exit(f'검산 불일치: 받은 값 {got}, 기대 값 {want}. 옮겨 적은 내용을 다시 확인하세요.')
     i0 = s.index('const SNAP={'); i1 = s.index('\n};', i0)
     valid = set(re.findall(r"'([a-z0-9]+\|\d+)'", s[i0:i1])) | set(f"{c}|{k}" for c, t in re.findall(r'"id":"([a-z0-9]+)".*?"t":\{(.*?)\}\}', s[:i0]) for k in re.findall(r'"(\d+)":\[', t))
+    # SNAP 은 비공개 표로 옮긴 뒤 비워 두므로(push_weeks.py), 평형키는 spec.tsv 에서도 확인한다
+    for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'spec.tsv'), encoding='utf-8'):
+        f = l.rstrip('\n').split('\t')
+        if len(f) == 5 and not l.startswith('#'): valid |= {f[0] + '|' + x.split('@')[0] for x in f[4].split(',')}
     bad = [k for k in W if k not in valid]
     if bad: sys.exit(f'사이트에 없는 평형키: {bad[:10]}')
     ask = {k: (p, sup) for k, p, sup in re.findall(r"'([^']+)':\{p:([\d.]+),sup:(\d+)\}", s[s.index('ASK={'):i0])}
@@ -67,7 +71,7 @@ def main():
             if old != m.group(2): dup += 1
             ln = " '%s':[%s]," % (k, ','.join(x for x in (old, W[k]) if x))
         out.append(ln)
-    if not out[-1].rstrip().endswith(','): out[-1] = out[-1].rstrip() + ','
+    if len(out) > 1 and not out[-1].rstrip().endswith(','): out[-1] = out[-1].rstrip() + ','
     for k in W:
         if k in done: continue
         pre = "{w:'%s',lo:%s,hi:%s,n:0,sup:%s}," % (askdate, ask[k][0], ask[k][0], ask[k][1]) if k in ask else ''

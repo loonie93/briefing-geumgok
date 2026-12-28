@@ -25,7 +25,7 @@ jobs:
         run: |
           pip install -q requests beautifulsoup4
           python3 scripts/ten/fetch_ten.py "$RUNNER_TEMP/ten"
-          head -3 "$RUNNER_TEMP/ten/kb.txt" "$RUNNER_TEMP/ten/w.txt"
+          wc -l "$RUNNER_TEMP/ten/kb.txt" "$RUNNER_TEMP/ten/w.txt"   # 실행 기록은 누구나 볼 수 있어 내용은 찍지 않는다
       - name: index.html 에 반영
         if: ${{ github.event_name == 'schedule' || github.event.inputs.apply == 'true' }}
         run: |
@@ -40,6 +40,12 @@ jobs:
           else: print('KB 시세기준일이 그대로라 KB시세는 건너뜀:', m['kbdate'])
           sys.exit(subprocess.call(cmd))
           EOF
+      - name: 매물 주별 요약을 비공개 표로 옮기고 사이트 파일에서 빼기
+        if: ${{ github.event_name == 'schedule' || github.event.inputs.apply == 'true' }}
+        continue-on-error: true
+        env:
+          TEN_INGEST_TOKEN: ${{ secrets.TEN_INGEST_TOKEN }}
+        run: python3 scripts/ten/push_weeks.py
       - name: 매물 상세를 관리자용 비공개 표에 올리기
         if: ${{ github.event_name == 'schedule' || github.event.inputs.apply == 'true' }}
         continue-on-error: true
