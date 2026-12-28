@@ -64,5 +64,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "매물·KB시세 주간 갱신 (텐)"
           # 실행 중에 다른 커밋이 올라와 버전 줄이 겹치면 이번 갱신 쪽을 택한다
-          git pull --rebase -X theirs origin "$GITHUB_REF_NAME"
+          # 페이지를 다시 만들 때 함께 바뀐 다른 파일(올리지 않는 것)이 남아 있어도 멈추지 않게 잠시 치워 둔다
+          git pull --rebase --autostash -X theirs origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
