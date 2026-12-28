@@ -177,6 +177,7 @@ def fetch_listings(T, MAP=()):
     with cf.ThreadPoolExecutor(2) as ex:
         RAW = dict(zip(codes, ex.map(crawl_dong, codes.values())))
     AUTO, missed = auto_names(MAP, RAW) if MAP else ({}, {})
+    missed = {k: v for k, v in missed.items() if k.split(' ', 1)[1] not in NM.get(k.split(' ', 1)[0], {})}  # 손으로 맞춘 100곳의 이름은 못 맞춘 것이 아니다
     for m in MAP: K[m['id']] = [tuple(x) for x in m['keys']]
     G = {}; spec_ids = {t['id'] for t in T}
     for dong, rows in RAW.items():
