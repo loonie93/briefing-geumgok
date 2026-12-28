@@ -10,7 +10,8 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from build_seo import app_page  # noqa: E402
 
-STAGE = ['41135', '41463', '41465']  # 1단계: 성남 분당구, 용인 기흥구·수지구
+STAGE = ['41135', '41463', '41465',  # 1단계(2026-12-28): 성남 분당구, 용인 기흥구·수지구
+         '41131', '41133', '41461']  # 2단계(2027-01-04 수집부터): 성남 수정구·중원구, 용인 처인구
 
 
 def main():

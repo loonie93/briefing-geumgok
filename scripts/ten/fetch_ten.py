@@ -180,7 +180,9 @@ def fetch_listings(T, MAP=()):
         rks = {m['rk'] for m in MAP}; dongs = {m['dong'] for m in MAP}
         for l in open(os.path.join(HERE, 'dong_all.tsv'), encoding='utf-8'):
             f = l.rstrip('\n').split('\t')
-            if len(f) == 3 and f[0] in rks and f[1] in dongs: codes.setdefault(f[1], f[2])
+            if len(f) != 3 or f[0] not in rks: continue
+            if f[1] in dongs: codes.setdefault(f[1], f[2])
+            elif ' ' in f[1] and f[1].split(' ')[0] in dongs: codes.setdefault(f[1].split(' ')[0], f[2][:8] + '00')  # 읍·면은 리가 아니라 읍·면 단위로 받는다
     with cf.ThreadPoolExecutor(2) as ex:
         RAW = dict(zip(codes, ex.map(crawl_dong, codes.values())))
     AUTO, missed = auto_names(MAP, RAW) if MAP else ({}, {})
