@@ -774,7 +774,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798419788';
+const VER='1798421478';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,28);
@@ -1560,12 +1560,12 @@ function engine(c,k,asOf){
 /* 적중 기록: 최근 1년 실거래(직거래 제외)마다 '그 거래 하루 전까지의 실거래로 다시 계산한 적정 거래가'(변동 지수는 현재 것)와 실제 거래가(저층은 일반층 환산)를 비교한다 */
 /* 홈의 '상대적 저평가 후보'는 당분간 숨긴다(2026-12-21: 사는 사람만을 위한 내용이라 중립 방향과 맞지 않음). 다시 보이려면 true */
 const HUNDER=false;
-let HIT=null;const HRC={},HITON=()=>!!ADM;/* 단지 화면의 평형별 적중 기록(hitBox)은 2026-12-27부터 모두에게 보인다. 거래별 '당시 적정가' 줄과 안내 화면의 수도권 전체 숫자는 아직 관리자에게만 보인다(HITON) */function hitRec(key){if(HRC[key])return HRC[key];const[id,k]=key.split('|'),c=byId(id),e=E[key],o={n:0,k:0,up:0,dn:0,n3:0,k3:0,m:{}};if(!e||!c)return o;
- e.raw.forEach(r=>{if(r.dr||r.age>365)return;let x=null;try{x=engine(c,k,r.t-DAY)}catch(_){}if(!x)return;const d=r.adj/x.base-1,inb=Math.abs(d)<=x.err;o.n++;if(inb)o.k++;else if(d>0)o.up++;else o.dn++;if(r.age<=92){o.n3++;if(inb)o.k3++}o.m[r.d+'|'+r.f+'|'+r.p]={b:x.base,d,in:inb}});
+let HIT=null;const HRC={},HITON=()=>!!ADM;/* 단지 화면의 평형별 적중 기록(hitBox)은 2026-12-27부터 모두에게 보인다. 거래별 '당시 적정가' 줄과 안내 화면의 수도권 전체 숫자는 아직 관리자에게만 보인다(HITON) */function hitRec(key){if(HRC[key])return HRC[key];const[id,k]=key.split('|'),c=byId(id),e=E[key],o={n:0,k:0,up:0,dn:0,n3:0,k3:0,all:0,dr:0,m:{}};if(!e||!c)return o;
+ e.raw.forEach(r=>{if(r.age>365)return;o.all++;if(r.dr){o.dr++;return}let x=null;try{x=engine(c,k,r.t-DAY)}catch(_){}if(!x)return;const d=r.adj/x.base-1,inb=Math.abs(d)<=x.err;o.n++;if(inb)o.k++;else if(d>0)o.up++;else o.dn++;if(r.age<=92){o.n3++;if(inb)o.k3++}o.m[r.d+'|'+r.f+'|'+r.p]={b:x.base,d,in:inb}});
  return HRC[key]=o}
 /* 단지 화면 적중 기록: 큰 글씨 한 줄 + 아래/안/위 막대 + 거래별 위치 점. 5건 미만이면 비율을 내지 않는다. 모든 단지에 같은 기준으로 보여 준다 */
-function hitBox(H,e){if(!H||!H.n)return'';const py=Math.round(PYk(e.key)),hd=`<p class="hbk">적정 거래가 기록 · ${py}평 · 최근 1년</p>`;
- if(H.n<5)return`<div class="hbx">${hd}<b class="hbt" style="font-size:16px">아직 기록이 적어요</b><p class="hbn">최근 1년 실거래가 ${H.n}건뿐이라 비율을 내지 않았어요. ${H.n}건 중 ${H.k}건이 적정 구간 안이었어요.</p></div>`;
+function hitBox(H,e){if(!H||!H.n)return'';const nx=H.all-H.dr-H.n,base=H.all>H.n?` 최근 1년 실거래 ${H.all}건 가운데 ${[H.dr?`직거래 ${H.dr}건`:'',nx>0?`앞선 거래가 없어 비교할 수 없는 ${nx}건`:''].filter(Boolean).join('과 ')}을 빼고 ${H.n}건을 셌어요.`:'',py=Math.round(PYk(e.key)),hd=`<p class="hbk">적정 거래가 기록 · ${py}평 · 최근 1년</p>`;
+ if(H.n<5)return`<div class="hbx">${hd}<b class="hbt" style="font-size:16px">아직 기록이 적어요</b><p class="hbn">5건이 안 돼 건수만 보여 드려요. ${H.n}건 중 ${H.k}건이 적정 구간 안이었어요.${base}</p></div>`;
  const all=Object.entries(H.m).map(([k,v])=>({t:k.slice(0,10),d:v.d,in:v.in})).sort((a,b)=>a.t<b.t?-1:1),T=all.slice(-40),R=3*BAND,
   dots=T.map((x,i)=>{const y=Math.max(0,Math.min(1,.5-x.d/R/2));return`<i class="${x.in?'in':x.d>0?'up':'dn'}" style="left:${T.length>1?(2+i/(T.length-1)*96).toFixed(1):50}%;top:${(y*100).toFixed(1)}%"></i>`}).join('');
  return`<div class="hbx">${hd}<b class="hbt">실거래 ${H.n}건 중 ${H.k}건이<br>적정 구간 안이었어요</b>
@@ -1573,7 +1573,7 @@ function hitBox(H,e){if(!H||!H.n)return'';const py=Math.round(PYk(e.key)),hd=`<p
  <div class="hbl"><span><i class="dn"></i>아래 ${H.dn}건</span><span><i class="in"></i>구간 안 ${H.k}건</span><span><i class="up"></i>위 ${H.up}건</span></div>
  <p class="hbk" style="margin:12px 0 8px">거래별 위치 <small>· 가운데 띠가 적정 구간, 왼쪽이 오래된 거래${all.length>T.length?` (최근 ${T.length}건)`:''}</small></p>
  <div class="hbd" role="img" aria-label="거래 ${T.length}건이 적정 구간의 위, 안, 아래 어디에서 거래됐는지 보여 주는 그림">${dots}</div>
- <p class="hbn">각 거래 하루 전까지의 실거래로 다시 계산한 적정 구간(±${Math.round(BAND*100)}%)과 실제 거래가를 비교했어요. 직거래는 빼고, 1~3층 거래는 일반층 가격으로 환산했어요.</p></div>`}
+ <p class="hbn">각 거래 하루 전까지의 실거래로 다시 계산한 적정 구간(±${Math.round(BAND*100)}%)과 실제 거래가를 비교했어요. 직거래는 빼고, 1~3층 거래는 일반층 가격으로 환산했어요.${base}</p></div>`}
 const URG=.02;/* 급매 후보: 적정 하단보다 2% 이상 낮은 호가 */
 function judge(e,l,m){
  const fn0=parseInt(l.floor),k=fn0>=1?FLF(fn0)-1:(l.fl==='low'?-.04:l.fl==='top'?-.015:0);/* 층수를 알면 적정 거래가와 같은 층 환산(FLF)을 쓴다. '저층'처럼 글자만 있으면 예전 기준 */
@@ -2133,7 +2133,7 @@ function bzApply(){sheetBox(`<div class="osh"><b>업체 제휴 문의</b><button
  <label class="ofl">사업자등록번호<input id="bz-b" maxlength="40" inputmode="text"></label>
  <label class="ofl">사업장 주소<input id="bz-ad" maxlength="80" autocomplete="street-address"></label>
  <p class="osn" style="margin:6px 0 0">제휴가 정해지면 사업장 주소와 사업자등록번호는 업체 상세 화면에 공개돼요.</p>
- <label class="ofl">부리핑 이용자에게 줄 혜택 <small>협의 때 바꿀 수 있어요</small><input id="bz-pk" maxlength="40" placeholder="예: 시공비 5% 할인"></label>
+ <label class="ofl">부리핑과 거래한 고객에게 줄 혜택 <small>협의 때 바꿀 수 있어요</small><input id="bz-pk" maxlength="40" placeholder="예: 시공비 5% 할인"></label>
  <label class="ofl" id="bz-il">소개 한두 줄 <small>(선택)</small><input id="bz-i" maxlength="80" placeholder="예: 30평대 전체 리모델링 전문"></label>
  <label class="ldag"><input type="checkbox" id="bz-ok"><span>제휴 상담을 위해 상호·담당자 이름·연락처·사업자등록번호·사업장 주소를 수집·이용(1년 보관)하는 데 동의해요. <a href="privacy.html" target="_blank" rel="noopener">자세히</a></span></label>
  <p class="note" id="bz-e" style="margin-top:8px"></p>
@@ -3496,7 +3496,7 @@ function bestJ(c){let best=null;const rank={g:0,b:1,y:2,n:3,r:4};Object.keys(c.t
 /* 겹치지 않게 카드로 둘 것을 고른다(실거래 많은 순). it: {n,l,r,t,b} 화면 좌표. 돌려주는 값: 같은 순서의 true/false */
 function tidyPick(it,H){const used=[],keep=new Array(it.length).fill(false);it.map((x,i)=>i).sort((a,b)=>it[b].n-it[a].n).forEach(i=>{const x=it[i];if(x.l<118&&x.b>H-48)return;if(x.t<(H>300?(document.querySelector('#mmp .mvs')?104:52):0))return;/* 맨 위 보기 방식 줄 자리 */if(used.some(u=>!(x.r+3<u.l||x.l-3>u.r||x.b+3<u.t||x.t-3>u.b)))return;used.push(x);keep[i]=true});return keep}
 let MMAX=24;/* 변동률 비교 시점 막대의 가장 먼 달. 지역 파일이 5년치(index.json hist 60)면 60 */
-const HYR=()=>RGX&&RGX.hist>=60?5:3,YRS=()=>HYR()>=5?[1,2,3,5]:[1,2,3];
+const HYR=()=>!RGX||RGX.hist>=60?5:3,YRS=()=>HYR()>=5?[1,2,3,5]:[1,2,3];
 /* 지도 보기 방식. 앞의 4개는 지도 위에 늘 보이고 나머지는 '더보기' 안에 있다 */
 const MMS=[['p','시세'],['b','예산'],['c','변동률'],['v','거래량'],['h','신고가'],['m','최고가 대비'],['y','평단가'],['s','세대수'],['t','역까지'],['n','지도만']];
 const mmode=()=>MMS.some(x=>x[0]===st.mm)?st.mm:'p',mmon=()=>st.mmm>=1&&st.mmm<=MMAX?Math.round(st.mmm):12,mAgo=m=>m%12===0?`${m/12}년 전`:m>12?`${Math.floor(m/12)}년 ${m%12}개월 전`:`${m}개월 전`,mBase=m=>{const d=new Date(+TODAY);d.setMonth(d.getMonth()-m);return `${String(d.getFullYear()).slice(2)}년 ${d.getMonth()+1}월`};
@@ -4177,7 +4177,7 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')
 const TKC=[['[data-ownreg]','ownreg',1],['[data-buylead]','buylead',1],['[data-srpgo]','srpgo',1],['[data-srpt]','srpt',1],['[data-swgo]','swgo',1],['[data-spask]','sp-ask',1],['[data-splist]','sp-list',1],['[data-spsend]','send-sp'],['[data-spgo]','home-swap'],['[data-spbud]','spbud'],['[data-bzcall]','biz-call'],['[data-bzlink]','biz-link'],['[data-bzv]','biz-view'],['[data-bzapply]','biz-apply',1],['[data-bzsend]','send-biz'],['[data-lpick]','nav-lead',1],['[data-lpswap]','nav-swap'],['[data-wsq]','ws-ask',1],['[data-qlsend]','send-ql'],['[data-hway="b"]','home-buy'],['[data-hway="s"]','home-sell'],['[data-swbud]','swbud'],['[data-cashbud]','cashbud'],['[data-ownfull]','ownfull',1],['[data-buyreg]','buyreg',1],['[data-ask]','ask',1],['[data-leadsend]','send-lead'],['[data-buysend]','send-buy'],['[data-swsend]','send-swap'],['[data-wal]','w-bell'],['[data-wt]','w-toggle'],['[data-wfav]','w-fav'],['[data-wown]','w-own'],['[data-kk]','share-kk'],['[data-shlink]','share-link'],['[data-cgopen]','cg'],['[data-al]','al'],['#zbd>summary','zone'],['.rbrm','rbr']];
 document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;for(const[s,n,src]of TKC){if(t.closest(s)){tk('c',n);if(src)TKS=n;break}}},true);
 /* 접수가 시작된 화면과 버튼을 접수 내용에 함께 남긴다(관리 화면에서 어느 화면이 접수를 만드는지 보려고) */
-const srcOf=()=>{const det=document.body.classList.contains('det'),c=det&&st.det&&byId(st.det.id),scr=det?'단지 상세'+(c?`(${c.name})`:''):({main:'홈',buy:'살 때 화면',sell:'팔 때 화면',swap:'갈아타기 화면',home:'단지 목록',map:'지도',cmp:'비교',saved:'관심',info:'안내',biz:'업체'})[st.view]||st.view||'',btn=TKS&&TKL.c[TKS];return scr+(btn?' · '+btn:'')};
+const srcOf=()=>{const det=document.body.classList.contains('det'),c=det&&st.det&&byId(st.det.id),scr=det?'단지 상세'+(c?`(${c.name})`:''):({main:'홈',buy:'살 때 화면',sell:'팔 때 화면',swap:'갈아타기 화면',home:'단지 목록',map:'지도',cmp:'비교',saved:'관심',info:'안내',biz:'제휴 업체'})[st.view]||st.view||'',btn=TKS&&TKL.c[TKS];return scr+(btn?' · '+btn:'')};
 /* 내 접수: 접수할 때 조회번호를 만들어 함께 저장하고 이 기기에도 기억한다. 조회번호 + 전화 뒤 4자리로 진행 단계만 본다(scripts/supabase/23_consult_status.sql) */
 const CNA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',cnNew=()=>{const a=new Uint32Array(8);crypto.getRandomValues(a);return[...a].map(x=>CNA[x%CNA.length]).join('')},cnFmt=c=>c.slice(0,4)+'-'+c.slice(4);let CNL='';
 const subC=data=>{const p={...data},s0=srcOf(),code=cnNew(),t4=String(p['연락처']||'').replace(/\D/g,'').slice(-4);p['접수 경로']=p['접수 경로']&&!s0.startsWith(p['접수 경로'])?p['접수 경로']+' · '+s0:s0;p['조회번호']=code;
@@ -4292,7 +4292,7 @@ function admVndForm(id){const v=id?ADV.find(x=>x.id===id):null,d=v||{cat:'interi
  <label class="ofl">활동 지역 <small>카드에 보이는 글자</small><input id="av-a" maxlength="30" value="${val(d.area)}" placeholder="예: 분당·수지"></label>
  <div id="av-q"><label class="ofl">등록 세무사·법무사 성명 <small>필수 · 공개</small><input id="av-rp" maxlength="20" value="${val(d.rep)}"></label><label class="ofl">자격등록번호 <small>필수 · 공개</small><input id="av-ln" maxlength="30" value="${val(d.licno)}"></label>
  <div class="ofl"><span>주요 취급 업무 <small>고른 것만 광고에 보여요</small></span><div id="av-w" class="bzw sel"></div></div><p class="osn" style="margin:6px 0 0">세무사·법무사는 가격·조건과 소개 문구를 싣지 않아요.</p></div>
- <div id="av-g"><label class="ofl">소개 한두 줄<input id="av-i" maxlength="80" value="${val(d.intro)}"></label><label class="ofl">부리핑 이용자 혜택 한 줄 <small>필수 · 카드에 크게 보여요</small><input id="av-pr" maxlength="40" value="${val(d.price)}" placeholder="예: 시공비 5% 할인"></label></div>
+ <div id="av-g"><label class="ofl">소개 한두 줄<input id="av-i" maxlength="80" value="${val(d.intro)}"></label><label class="ofl">부리핑과 거래한 고객 혜택 한 줄 <small>필수 · 카드에 보여요</small><input id="av-pr" maxlength="40" value="${val(d.price)}" placeholder="예: 시공비 5% 할인"></label></div>
  <label class="ofl" id="av-abl">자세한 소개 <small>상세 화면에 보여요 (선택)</small><textarea id="av-ab" maxlength="800" rows="4" class="avta">${val(d.about)}</textarea></label>
  <label class="ofl">영업시간 <small>(선택)</small><input id="av-h" maxlength="60" value="${val(d.hours)}" placeholder="예: 평일 9~18시, 토 10~15시"></label>
  <label class="ofl">사업장 주소 <small>필수 · 공개</small><input id="av-ad" maxlength="80" value="${val(d.addr)}"></label>
@@ -4314,7 +4314,7 @@ async function advUp(files){const m=$('av-e'),room=advMax()-ADVP.length,L=[...fi
  catch(e){m.innerHTML=`<span class="red">${/bucket|not found|찾을 수/i.test(e&&e.message||'')?ADV21:esc(e&&e.message||'사진을 올리지 못했어요')}</span>`}}
 document.addEventListener('change',ev=>{const t=ev.target;if(!ADM||!t)return;if(t.id==='av-f'){advUp(t.files);t.value=''}else if(t.id==='av-p')advPh();else if(t.id==='av-c')advQ()});
 async function admVndSave(){const g=i=>(($(i)||{}).value||'').trim(),m=$('av-e'),bad=t=>{m.innerHTML=`<span class="red">${t}</span>`};
- if(!g('av-n'))return bad('상호를 적어 주세요');if(bzTel(g('av-t')).length<8)return bad('전화번호를 확인해 주세요');if(!g('av-ad'))return bad('사업장 주소를 적어 주세요 (공개 필수)');if(g('av-b').replace(/[^0-9]/g,'').length<10)return bad('사업자등록번호를 확인해 주세요 (공개 필수)');const q=!!BZQ[g('av-c')];if(q&&(!g('av-rp')||!g('av-ln')))return bad('등록 자격사 성명과 자격등록번호를 적어 주세요 (공개 필수)');if(g('av-k')&&!bzUrl(g('av-k')))return bad('홈페이지 주소는 https://로 시작해야 해요');if(ADVP.length>advMax())return bad(`이 상품은 사진을 ${advMax()}장까지 넣을 수 있어요. ${ADVP.length-advMax()}장을 빼 주세요`);if(!q&&!g('av-pr'))return bad('부리핑 이용자 혜택을 적어 주세요');if($('av-l').checked&&(ADV||[]).filter(x=>x.cat===g('av-c')&&x.status==='live'&&x.id!==ADVE).length>=BZMAX)return bad(`${BZC[g('av-c')]} 분야는 이미 ${BZMAX}곳이 게시 중이에요. 한 곳을 내린 뒤 올려 주세요`);if(!$('av-ok').checked)return bad('사업자·자격 확인에 체크해 주세요');
+ if(!g('av-n'))return bad('상호를 적어 주세요');if(bzTel(g('av-t')).length<8)return bad('전화번호를 확인해 주세요');if(!g('av-ad'))return bad('사업장 주소를 적어 주세요 (공개 필수)');if(g('av-b').replace(/[^0-9]/g,'').length<10)return bad('사업자등록번호를 확인해 주세요 (공개 필수)');const q=!!BZQ[g('av-c')];if(q&&(!g('av-rp')||!g('av-ln')))return bad('등록 자격사 성명과 자격등록번호를 적어 주세요 (공개 필수)');if(g('av-k')&&!bzUrl(g('av-k')))return bad('홈페이지 주소는 https://로 시작해야 해요');if(ADVP.length>advMax())return bad(`이 상품은 사진을 ${advMax()}장까지 넣을 수 있어요. ${ADVP.length-advMax()}장을 빼 주세요`);if(!q&&!g('av-pr'))return bad('부리핑과 거래한 고객에게 줄 혜택을 적어 주세요');if($('av-l').checked&&(ADV||[]).filter(x=>x.cat===g('av-c')&&x.status==='live'&&x.id!==ADVE).length>=BZMAX)return bad(`${BZC[g('av-c')]} 분야는 이미 ${BZMAX}곳이 게시 중이에요. 한 곳을 내린 뒤 올려 주세요`);if(!$('av-ok').checked)return bad('사업자·자격 확인에 체크해 주세요');
  const rg=advRg(g('av-r')),plan=g('av-p')||'t';if(rg.bad.length)return bad('찾지 못한 지역이 있어요: '+esc(rg.bad.join(', ')));
  const body={cat:g('av-c'),plan,name:g('av-n'),phone:g('av-t'),area:g('av-a')||null,intro:g('av-i')||null,price:g('av-pr')||null,rgs:rg.out,until:g('av-u')||null,memo:g('av-m')||null,status:$('av-l').checked?'live':'off',about:g('av-ab')||null,hours:g('av-h')||null,addr:g('av-ad'),bizno:g('av-b'),link:g('av-k')||null,photos:ADVP};if(q)Object.assign(body,{intro:null,price:null,about:null,rep:g('av-rp'),licno:g('av-ln'),works:ADVW});
  try{if(ADVE)await admReq('PATCH','/rest/v1/vendors?id=eq.'+ADVE,body);else await admReq('POST','/rest/v1/vendors',body);VND=null;VNDP=null;toast('저장했어요');admVnd()}catch(e){bad(/'(rep|licno|works)'/.test(e&&e.message||'')?'Supabase에 scripts/supabase/22_vendor_pro.sql을 먼저 실행해 주세요.':/about|hours|addr|bizno|link|photos|schema cache/i.test(e&&e.message||'')?ADV21:esc(e.message||'저장하지 못했어요'))}}
@@ -4353,7 +4353,7 @@ async function admToLGo(cid){const c=ADC.find(x=>String(x.id)===String(cid));if(
  catch(e){b.disabled=false;b.textContent='신청으로 옮기기';bad(/extra/.test(e&&e.message||'')?'Supabase에 scripts/supabase/18_listing_extra.sql을 먼저 실행해 주세요.':esc(e&&e.message||'옮기지 못했어요. 잠시 뒤 다시 눌러 주세요.'))}}
 document.addEventListener('click',ev=>{if(!ADM||!ev.target.closest)return;let b;if(b=ev.target.closest('[data-admtol]')){admToL(b.dataset.admtol);return}if(b=ev.target.closest('[data-admtolgo]'))admToLGo(b.dataset.admtolgo)});
 /* 관리자: 방문 통계 화면 */
-const TKL={v:{apt:'단지별 페이지 (블로그 유입)',biz:'업체',main:'홈',home:'단지 목록',map:'지도',cmp:'비교',saved:'관심',info:'안내',budget:'예산',buy:'살 때 화면',sell:'팔 때 화면',swap:'갈아타기 화면','d:sum':'단지 · 요약','d:calc':'단지 · 산출 근거','d:loan':'단지 · 대출·갈아타기','d:trend':'단지 · 추이','d:trade':'단지 · 실거래'},
+const TKL={v:{apt:'단지별 페이지 (블로그 유입)',biz:'제휴 업체',main:'홈',home:'단지 목록',map:'지도',cmp:'비교',saved:'관심',info:'안내',budget:'예산',buy:'살 때 화면',sell:'팔 때 화면',swap:'갈아타기 화면','d:sum':'단지 · 요약','d:calc':'단지 · 산출 근거','d:loan':'단지 · 대출·갈아타기','d:trend':'단지 · 추이','d:trade':'단지 · 실거래'},
  c:{'ask-bar':'하단 상담(중개)의뢰 버튼',ask:'상담(중개)의뢰 버튼(그 외)',ownreg:'집 내놓기',buylead:'집 구하기',srpt:'매도 리포트 보기',srpgo:'매도 리포트 → 접수',swgo:'갈아타기 → 맡기기','sp-ask':'맡기기 버튼','sp-list':'먼저 내놓기 버튼','send-sp':'갈아타기 화면 접수 창 · 보내기','home-swap':'홈 · 갈아타기',spbud:'갈아타기 화면 → 살 수 있는 단지 보기','ws-ask':'맨 아래 맡기기 버튼','send-ql':'간편 접수 창 · 접수하기','home-buy':'홈 · 살 때','home-sell':'홈 · 팔 때',swbud:'갈아타기 → 예산으로 단지 보기',cashbud:'자금 계획 → 예산으로 단지 보기',ownfull:'정식 매물 등록',buyreg:'정식 매수 등록','send-lead':'매도 접수 창 · 보내기','send-buy':'매수 접수 창 · 보내기','send-swap':'갈아타기 접수 창 · 보내기',cg:'양도소득세 계산기','biz-call':'업체 전화하기','biz-view':'업체 상세 보기','biz-link':'업체 홈페이지 보기','biz-apply':'업체 제휴 문의 열기','send-biz':'업체 광고 신청 · 보내기','nav-lead':'하단 접수 버튼','nav-swap':'접수 창 → 갈아타기','w-bell':'알림 받기(종 버튼)','w-toggle':'알림 창에서 켜기/끄기','w-fav':'관심 단지 알림 켜기/끄기','w-own':'우리 집 주간 알림 켜기/끄기','share-kk':'카카오톡으로 보내기','share-link':'링크 복사·다른 앱 공유',al:'알림',zone:'매수 전략 펼치기/접기',rbr:'실거래 전체 보기'}};
 let TKD=7,TKF='',TKNEW=null;/* TKF: 기기 필터('' 전체 · m · p), TKNEW: 서버에 19_stats_dims.sql 이 있는지 */
 const TKSRC={direct:'직접 들어옴 (주소·즐겨찾기)',app:'홈 화면 앱',apt:'검색 → 단지 페이지',naver:'네이버','naver-blog':'네이버 블로그','naver-cafe':'네이버 카페',google:'구글',daum:'다음',kakao:'카카오톡',instagram:'인스타그램',youtube:'유튜브',facebook:'페이스북',x:'X(트위터)',bing:'빙',insta:'인스타그램 링크',blog:'블로그 링크',cafe:'카페 링크',yt:'유튜브 링크',danggeun:'당근 링크'};
