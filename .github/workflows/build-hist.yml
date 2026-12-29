@@ -29,6 +29,7 @@ jobs:
           MOLIT_KEY: ${{ secrets.MOLIT_KEY }}
         run: python3 -u scripts/build_hist.py --max ${{ github.event.inputs.max || '15' }} ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }}
       - name: 커밋·푸시
+        if: always()   # 중간에 멈춰도 다 받은 지역은 올린다
         run: |
           git add data/hist
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi

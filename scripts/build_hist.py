@@ -115,6 +115,10 @@ def main():
             print(f'{sido} {name}: 호출 한도에 걸려 멈춤({e}). 이 지역은 다음에 처음부터 다시 받습니다.')
             todo += 1
             break
+        except Exception as e:   # 접속이 잠깐 끊긴 경우: 이 지역만 건너뛰고(다음 실행에서 다시) 다음 지역으로
+            print(f'{sido} {name}: 받다가 실패({type(e).__name__}: {str(e)[:80]}). 다음 실행에서 다시 받습니다.')
+            todo += 1; U.FAILS[0] = 0
+            continue
         c = pack(acc, old and old['c'])
         json.dump({'k': rk, 'from': (old or {}).get('from', start[:4] + '-' + start[4:]), 'to': to, 'c': c}, open(hp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         done += 1
