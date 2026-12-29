@@ -6,7 +6,7 @@ on:
     inputs:
       max:
         description: '이번에 만들 지역 수'
-        default: '25'
+        default: '15'
       only:
         description: '이 지역 코드만 (쉼표로 구분, 비우면 전체)'
         default: ''
@@ -27,7 +27,7 @@ jobs:
       - name: 국토부 옛 실거래 받아 연도별 요약 만들기
         env:
           MOLIT_KEY: ${{ secrets.MOLIT_KEY }}
-        run: python3 -u scripts/build_hist.py --max ${{ github.event.inputs.max || '25' }} ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }}
+        run: python3 -u scripts/build_hist.py --max ${{ github.event.inputs.max || '15' }} ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }}
       - name: 커밋·푸시
         run: |
           git add data/hist
