@@ -178,6 +178,9 @@ body.det .bnav{display:none}
 .akq{display:grid;gap:6px;margin:8px 0}.akq button{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;font:inherit;font-size:13.5px;line-height:1.5;color:var(--ink)}.akq button i{font-style:normal;font-size:11.5px;font-weight:800;color:var(--mintk);margin-right:6px}.akq button b{color:var(--mute)}
 .akb>.srpb{grid-column:1/-1}
 .cinfo.cifirst{margin-top:0;border-top:0;padding-top:0}.cimore{margin-top:4px}.cimore>summary{font-size:14px;font-weight:700;color:var(--mute);min-height:40px}
+.prm{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}.prmh b{font-size:15px}.prmh small{display:block;font-size:12.5px;color:var(--mute)}.prmr{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;margin-top:8px}.prmr~.prmr{margin-top:0}.prmr small{display:block;font-size:12px;color:var(--mute)}.prmr b{white-space:nowrap}
+.prc{display:grid;gap:8px;margin:8px 0}.prc button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;font:inherit;color:var(--ink)}.prc button[aria-pressed=true]{border:2px solid #2f6fed;padding:10px 11px}.prc button span{display:flex;justify-content:space-between;align-items:center;gap:8px}.prc button b{font-size:15px}.prc button em{font-style:normal;font-size:12px;font-weight:800;padding:3px 9px;border-radius:8px;background:var(--panel);color:var(--mute)}.prc button[aria-pressed=true] em{background:#e6effe;color:#1d4ed8}.prc button small{display:block;font-size:12.5px;line-height:1.5;color:var(--mute);margin-top:5px}
+.prb{margin:8px 0}.prb em{display:inline-block;font-style:normal;font-size:12px;font-weight:800;padding:3px 9px;border-radius:8px;background:#e3f5ee;color:#0f766e;margin-right:6px}.prb p{margin:8px 0 0;font-size:14px;line-height:1.6}
 .srfl{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--panel);font-size:13.5px;line-height:1.55}
 .pbx{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel)}.pbh{font-size:15px;font-weight:800;margin-bottom:4px}.pbh small{font-size:12px;font-weight:500;color:var(--mute);margin-left:4px}.pwr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.pwr>span:last-child{text-align:right}.pwr b{font-size:15px}.pwr small{display:block;font-size:12px;color:var(--mute)}.cbg{font-style:normal;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--mint);color:var(--mintk);white-space:nowrap;margin:-8px 2px 0 0}
 @media(min-width:900px){.dbody{display:flex;flex-direction:column}.dbody>[data-sec=sum]{order:0}.dbody>[data-sec=trade]{order:1}.dbody>[data-sec=trend]{order:2}.dbody>[data-sec=cx]{order:3}.dbody>[data-sec=loan]{order:4}}
@@ -789,7 +792,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798528213';
+const VER='1798529537';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,28);
@@ -1146,6 +1149,12 @@ const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const eok=v=>v==null||isNaN(v)?'-':(Math.round(v*100)/100).toFixed(2).replace(/0$/,'').replace(/\.$/,'')+'억';
 const man=v=>Math.round(v).toLocaleString()+'만';
+/* 전속·보수 프로모션: 화면은 만들어 두고 꺼 둔다(2026-12-29). 협회 확인이 끝나면 PROMO.on 을 true 로 바꿔 켠다.
+   미리 보기: 주소 끝에 ?promo=1 (그 기기에서만 보임, ?promo=0 으로 끔). 전속 매도 = 법정 상한의 1/3, 일반 매도·부리핑 매물 매수 = 1/2, 분당구 선착순 30건(전속중개계약 체결 순) */
+const PROMO={on:false,rk:'41135',nm:'분당구',cap:30,weeks:4,pre:48},
+ PROMOON=(()=>{try{if(/[?&]promo=1/.test(location.search))localStorage.setItem('bp-promo','1');if(/[?&]promo=0/.test(location.search))localStorage.removeItem('bp-promo');return PROMO.on||localStorage.getItem('bp-promo')==='1'}catch(e){return PROMO.on}})(),
+ promoFor=c=>PROMOON&&!!c&&c.L===PROMO.rk,prmW=v=>man(v*1e4)+'원';
+let LEADMODE='';
 const pct=(v,d=1)=>v==null?'-':(v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(d)+'%';
 const lastT=e=>e.raw.find(r=>!r.out)||e.raw[0];
 /* 그래프·기간 비교에 쓰는 실거래. '특수거래 제외(out)'는 지금 시세 기준이라 계산 기간(최근 1~2년) 안에서만 적용하고, 그보다 오래된 거래는 직거래만 뺀다(가격대가 달라 거의 다 걸러지기 때문) */
@@ -1956,7 +1965,7 @@ function renderDetail0(){if(st.sec==='calc')st.sec='sum';
   const TW=ADM?wk[wk.length-1]:null;
   /* 버튼 위 한 줄 질문: 누르면 같은 접수 창이 열린다(무엇을 물어보는 접수인지 먼저 보여 준다) */
   const akq=OREG?`<div class="akq"><button type="button" data-ownreg="${key}"><i style="color:#2f6fed">집 내놓기</i>“${esc(short(c.name))} ${Math.round(PYk(key))}평, 적정 ${eok(e.base)}이라는데 지금 내놓으면 얼마에 팔릴까요?” <b>›</b></button><button type="button" data-buylead="${key}"><i style="color:#0f9f7a">집 구하기</i>“${esc(short(c.name))} ${Math.round(PYk(key))}평, ${eok(e.lo)}~${eok(e.hi)} 안에서 살 수 있는 집이 있을까요?” <b>›</b></button></div>`:'';
-  const askSub=akq+`<div class="akb"><button type="button" class="srpb" data-srpt="${key}">집주인이라면 <b>매도 리포트 보기 ›</b></button></div><p class="akf">접수는 무료 · 중개보수는 계약 때만, 적정 거래가 기준 상한 약 <b class="num">${man(feeOf(e.base)*1e4)}원</b> (${(feeR(e.base)*100).toFixed(1)}%) 안에서 협의 <button type="button" data-guide>자세히 ›</button></p>`;
+  const askSub=akq+`<div class="akb"><button type="button" class="srpb" data-srpt="${key}">집주인이라면 <b>매도 리포트 보기 ›</b></button></div><p class="akf">${promoFor(c)?`접수는 무료 · 중개보수는 계약 때만. <b>${PROMO.nm} 선착순 ${PROMO.cap}건</b>: 전속 매도 약 <b class="num">${prmW(feeOf(e.base)/3)}</b>(상한의 1/3) · 부리핑 매물 매수 약 <b class="num">${prmW(feeOf(e.base)/2)}</b>(상한의 1/2)`:`접수는 무료 · 중개보수는 계약 때만, 적정 거래가 기준 상한 약 <b class="num">${man(feeOf(e.base)*1e4)}원</b> (${(feeR(e.base)*100).toFixed(1)}%) 안에서 협의`} <button type="button" data-guide>자세히 ›</button></p>`;
   /* 판정은 최저가, 중위값에 가장 가까운 매물, 최고가 세 가지만 */
   const vsel=(()=>{const n=L.length;if(n<=1)return L.map(l=>[l,l.own?'소유자 매물':'본 가격']);if(n===2)return[[L[0],'최저'],[L[1],'최고']];const ps=L.map(l=>l.p).slice().sort((x,y)=>x-y),m=n%2?ps[(n-1)/2]:(ps[n/2-1]+ps[n/2])/2;let bi=1;for(let i=1;i<n-1;i++)if(Math.abs(L[i].p-m)<Math.abs(L[bi].p-m))bi=i;return[[L[0],'최저'],[L[bi],'중위'],[L[n-1],'최고']]})();
   const verdict=L.length?`<div class="vline">`+vsel.map(([l,t])=>{const j=judge(e,l,lo);return `<span><span class="vp ${j.c}">${j.v}</span> ${t} <b class="num red">${eok(l.p)}</b></span>`}).join('<span style="color:var(--line)">|</span>')+`</div>${L.length>3?`<p class="note" style="margin:4px 0 0">매물 ${L.length}개 중 최저가, 중위값에 가장 가까운 가격, 최고가만 판정했어요.</p>`:''}`:'';
@@ -2518,6 +2527,7 @@ function buyLead(key){BLK=key;const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),p
  sheetBox(`<div class="osh"><b>매수 간편 접수</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 6px;font-weight:700;color:var(--ink)">30초면 끝나요. 조건에 맞는 매물이 나오면 먼저 연락드려요.</p>
  <div class="ldc"><b>${esc(c?c.name:'')} ${py}평</b><small>전용 ${AR[key]||k}㎡${e?` · 적정 거래가 ${eok(e.base)}`:''}</small></div>
+ ${promoFor(c)?`<div class="prb"><em>${PROMO.pre}시간 먼저 보기</em><em>보수 1/2</em><p>이 평형에 부리핑 전속 매물이 나오면, 다른 곳에 올리기 전 ${PROMO.pre}시간 동안 먼저 알려 드려요. 그 집을 사면 중개보수는 법정 상한의 절반이에요. <span class="mute">(${PROMO.nm} 선착순 ${PROMO.cap}건)</span></p></div>`:''}
  <label class="ofl">희망 매수가 (억)<input id="bl-p" inputmode="decimal" value="${e?+e.base.toFixed(2):''}" placeholder="${e?`예: ${(Math.round(e.base*10)/10)}`:'예: 12.5'}"></label>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">이름<input id="bl-n" autocomplete="name"></label><label class="ofl">연락처<input id="bl-t" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">희망 동·층 (선택)<input id="bl-d" placeholder="예: 남향, 중층 이상"></label><label class="ofl">입주 희망 시기<select id="bl-w"><option>정하지 않음</option><option>바로</option><option>3개월 안</option><option>6개월 안</option><option>1년 안</option></select></label></div>
@@ -2530,7 +2540,7 @@ async function buyLeadSend(){const key=BLK;if(!key)return;const[id,k]=key.split(
  if(!v('bl-n'))return bad('이름을 넣어 주세요.');if(v('bl-t').replace(/\D/g,'').length<9)return bad('연락처를 확인해 주세요.');if(!$('bl-a').checked)return bad('개인정보 수집·이용에 동의해 주세요.');
  const b=document.querySelector('[data-buysend]');b.disabled=true;b.textContent='보내는 중…';
  const data={'상담 종류':'간편 매수 접수','이름':v('bl-n'),'연락처':v('bl-t'),'매수희망 단지(평형)':`${c?c.name:id} ${py}평`,'매수 희망가':eok(p),'희망가(억)':String(p),'입주 희망 시기':v('bl-w'),'단지ID':id,'평형키':k};
- if(v('bl-d'))data['희망 동·층']=v('bl-d');if(e)data['접수 시점 적정 거래가']=`${eok(e.base)} (구간 ${eok(e.lo)}~${eok(e.hi)})`;
+ if(v('bl-d'))data['희망 동·층']=v('bl-d');if(promoFor(c))data['안내한 조건']=`전속 매물 ${PROMO.pre}시간 먼저 안내 · 부리핑 매물 매수 보수 상한의 1/2`;if(e)data['접수 시점 적정 거래가']=`${eok(e.base)} (구간 ${eok(e.lo)}~${eok(e.hi)})`;
  try{await subC(data);tkDone(data['상담 종류']||'상담');LBT[key]=(LBT[key]||0)+1;buyLeadDone(key,p)}
  catch(err){b.disabled=false;b.textContent='접수하기';bad(err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했어요. 잠시 후 다시 시도해 주세요.')}}
 function buyLeadDone(key,p){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Math.round(PYk(key));let pos='';
@@ -2595,11 +2605,17 @@ const dfHTML=(px,fl,dg)=>`<label class="ofl">동 (선택)<input id="${px}-dg" in
 const dfRead=px=>{const g=(($(px+'-dg')||{}).value||'').trim().replace(/\s*동$/,''),f=(($(px+'-fl')||{}).value||'').trim().replace(/\s*층$/,'');return[g?g+'동':'',f?f+'층':''].filter(Boolean).join(' ')};
 const DFTIP='<p class="osn" style="margin:8px 0 0">동·층을 아직 안 적으셨다면 통화 때 알려 주세요. 동·층에 따라 더 정확한 매도가를 안내해 드려요.</p>';
 let LEADPRE=0,LEADVIA='';
+function promoGuide(){if(!PROMOON)return'';const f=feeOf(10);return `<div class="prm"><div class="prmh"><b>${PROMO.nm} 선착순 ${PROMO.cap}건</b><small>계약할 때만 내요 · ${PROMO.cap}건 이후에는 법정 상한 안에서 협의</small></div>
+ <div class="prmr"><span>전속으로 내놓기<small>${PROMO.weeks}주 동안 부리핑에만</small></span><b>법정 상한의 1/3</b></div>
+ <div class="prmr"><span>일반으로 내놓기<small>다른 부동산과 함께</small></span><b>법정 상한의 1/2</b></div>
+ <div class="prmr"><span>부리핑 매물 사기<small>부리핑에 전속으로 등록된 집</small></span><b>법정 상한의 1/2</b></div>
+ <p class="note" style="margin:8px 0 0">예: 10억 아파트 상한 약 ${prmW(f)} → 전속 매도 약 ${prmW(f/3)}, 부리핑 매물 매수 약 ${prmW(f/2)}. 선착순은 전속중개계약을 맺은 순서로 세요.</p></div>`}
 function leadForm(key,pre,via){LEADK=key;const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Math.round(PYk(key)),bn=buyN(key);LEADVIA=via||'';LEADPRE=0;if(!(pre>0)&&e&&e.base>0){pre=Math.round(e.base*100)/100;LEADPRE=pre}
  sheetBox(`<div class="osh"><b>매도 간편 접수</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 6px;font-weight:700;color:var(--ink)">30초면 끝나요. 사진이나 서류는 나중에 받아요.</p>
  <div class="ldc"><b>${esc(c?c.name:'')} ${py}평</b><small>전용 ${AR[key]||k}㎡${e?` · 적정 거래가 ${eok(e.base)}`:''}</small></div>
  ${bn?`<p class="ldbn">이 평형 <b>매수 대기 ${bn}명</b> · 접수하면 부리핑이 확인한 뒤 조건이 맞는 분께 내 집을 알려 드려요.</p>`:''}
+ ${promoFor(c)?(LEADMODE='x',`<div class="prc" role="group" aria-label="맡기는 방식"><button type="button" data-ldmode="x" aria-pressed="true"><span><b>전속으로 맡기기</b><em>보수 1/3</em></span><small>${PROMO.weeks}주 동안 부리핑에만 맡겨요. ${bn?`매수 대기 ${bn}명에게 먼저 알리고`:'조건이 맞는 매수 대기자가 생기면 먼저 알리고'}, 매주 진행 상황을 문자로 보내 드려요. ${PROMO.weeks}주 뒤엔 조건 없이 언제든 일반으로 돌릴 수 있어요.</small></button><button type="button" data-ldmode="g" aria-pressed="false"><span><b>일반으로 내놓기</b><em>보수 1/2</em></span><small>다른 부동산에도 함께 내놓아요.</small></button></div><p class="osn" style="margin:0 0 6px">${PROMO.nm} 선착순 ${PROMO.cap}건 · 보수는 법정 상한 기준 · 전속은 연락드린 뒤 전속중개계약서를 쓰면서 시작돼요.</p>`):(LEADMODE='','')}
  <label class="ofl">희망 매도가 (억)${LEADPRE?' <small>적정 거래가로 채워 뒀어요. 원하는 가격으로 고쳐 주세요</small>':''}<input id="ld-p" inputmode="decimal" value="${pre>0?pre:''}" placeholder="${e?`예: ${(Math.round(e.base*10)/10)}`:'예: 12.5'}"></label>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">이름<input id="ld-n" autocomplete="name"></label><label class="ofl">연락처<input id="ld-t" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${dfHTML('ld')}</div>
@@ -2614,7 +2630,7 @@ async function leadSend(){const key=LEADK;if(!key)return;const[id,k]=key.split('
  if(!v('ld-n'))return bad('이름을 넣어 주세요.');if(v('ld-t').replace(/\D/g,'').length<9)return bad('연락처를 확인해 주세요.');if(!$('ld-a').checked)return bad('개인정보 수집·이용에 동의해 주세요.');
  const b=document.querySelector('[data-leadsend]');b.disabled=true;b.textContent='보내는 중…';
  const data={'상담 종류':'간편 매도 접수','이름':v('ld-n'),'연락처':v('ld-t'),'매도 단지(평형)':`${c?c.name:id} ${py}평`,'매도 희망가':eok(p),'희망가(억)':String(p),'매도 희망 시기':v('ld-w'),'단지ID':id,'평형키':k};
- const df=dfRead('ld');if(df)data['동·층']=df;if(LEADPRE&&p===LEADPRE)data['희망가 메모']='미리 채운 적정 거래가 그대로';if(LEADVIA){data['들어온 버튼']=LEADVIA;LEADVIA=''}if(LEADX){data['갈아타기']=LEADX;LEADX=''}if(e)data['접수 시점 적정 거래가']=`${eok(e.base)} (구간 ${eok(e.lo)}~${eok(e.hi)})`;
+ const df=dfRead('ld');if(df)data['동·층']=df;if(LEADPRE&&p===LEADPRE)data['희망가 메모']='미리 채운 적정 거래가 그대로';if(LEADMODE)data['맡기는 방식']=LEADMODE==='x'?`전속 희망 (${PROMO.weeks}주 · 보수 상한의 1/3 안내)`:'일반 (보수 상한의 1/2 안내)';if(LEADVIA){data['들어온 버튼']=LEADVIA;LEADVIA=''}if(LEADX){data['갈아타기']=LEADX;LEADX=''}if(e)data['접수 시점 적정 거래가']=`${eok(e.base)} (구간 ${eok(e.lo)}~${eok(e.hi)})`;
  try{await subC(data);tkDone(data['상담 종류']||'상담');LST[key]=(LST[key]||0)+1;window.__ldNoDong=!/동/.test(df);leadDone(key,p)}   /* 로그인 없이도 접수된다 */
  catch(err){b.disabled=false;b.textContent='접수하기';bad(err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했어요. 잠시 후 다시 시도해 주세요.')}}
 /* 접수 직후: 희망가가 적정 구간의 어디쯤인지, 최근 거래, 매수 대기를 바로 보여 준다 */
@@ -3363,7 +3379,7 @@ function feeOut(v){const p=parseFloat(v);return p>0?`<b class="num">${man(feeOf(
 function guideHTML(){const q=(a,b)=>`<details class="gfq"><summary>${a}</summary><p>${b}</p></details>`,pv=(st.det&&E[st.det.id+'|'+st.det.k]||{}).base||'';
  return`<section id="guide" class="gd"><h3 style="margin-top:4px">이용 절차</h3>
  <ol class="gst"><li><b>접수</b><span>30초면 끝나요. 접수는 무료이고 내용은 공개되지 않아요.</span></li><li><b>전화 상담</b><span>다음 영업일까지 부리핑 공인중개사가 연락드려요. 상담은 평일 9~18시, 주말에도 가능해요.</span></li><li><b>팔 때는 매물 공개, 살 때는 매물 안내</b><span>팔 때는 사진과 소유 확인을 거쳐 매물을 올리고, 살 때는 조건에 맞는 매물을 찾아 안내해요.</span></li><li><b>집 보기 · 가격 조율</b><span>일정을 맞추고, 적정 거래가를 근거로 가격을 조율해요.</span></li><li><b>계약 · 잔금</b><span>계약서 작성부터 잔금까지 함께해요. 중개보수는 이때 내요.</span></li></ol>
- <h3>중개보수</h3><p class="gp">접수와 상담은 무료예요. 중개보수는 <b>계약이 성사됐을 때만</b> 내고, 금액은 법이 정한 상한 안에서 협의해요.</p>
+ <h3>중개보수</h3><p class="gp">접수와 상담은 무료예요. 중개보수는 <b>계약이 성사됐을 때만</b> 내고, 금액은 법이 정한 상한 안에서 협의해요.</p>${promoGuide()}
  <div class="gfc"><label>거래 금액 (억)<input id="fee-in" inputmode="decimal" value="${pv?(+pv).toFixed(2):''}" placeholder="예: 12.5"></label><div id="fee-out">${feeOut(pv)}</div></div>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px"><button type="button" class="btn" data-wsq="s" style="background:#2f6fed">팔 집 접수하기</button><button type="button" class="btn" data-wsq="b" style="background:#0f9f7a">살 집 접수하기</button></div><p class="note" style="margin-top:0">접수는 무료이고 30초면 끝나요.</p>
  <table class="tr gft"><tr><th>거래 금액 (주택 매매)</th><th>상한 요율</th><th>한도</th></tr>${FEET.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td></tr>`).join('')}</table>
@@ -4040,6 +4056,7 @@ document.addEventListener('click',ev=>{const T=ev.target.closest&&ev.target;if(!
  if(r){$('ownsheet').hidden=true;setHomeRg(r.dataset.onbrg);return}
  if(o){$('ownsheet').hidden=true;const[id,k]=o.dataset.onbopen.split('|');go('#d-'+id+'-'+k);return}
  if(T.closest('[data-onbmore]')){myrSheet();return}});
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-ldmode]');if(!b)return;LEADMODE=b.dataset.ldmode;b.parentNode.querySelectorAll('[data-ldmode]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
 /* 목록 카드의 종 버튼: 카드가 열리지 않게 먼저 가로챈다 */
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-cbell]');if(b){ev.stopPropagation();ev.preventDefault();wSheet(b.dataset.cbell)}},true);
 document.addEventListener('click',ev=>{if(!ev.target.closest)return;let b=ev.target.closest('[data-wal]');if(b){wSheet(b.dataset.wal);return}
