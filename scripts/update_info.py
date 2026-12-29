@@ -261,10 +261,42 @@ def kapt_match(reg, kc):
 
 
 # ---------- C. 건축물대장: 평형별 공급면적 · 세대수 보완 ----------
-def hub_one(k, c, bjd, ha, need_h, probe=False, area=True):
+def dong_key(x):
+    """건축물대장의 동 이름을 실거래의 동 표기와 맞춘다: '제405동' '405 동' → '405', '가동' → '가'"""
+    x = re.sub(r'\s', '', str(x or ''))
+    x = re.sub(r'^제', '', x)
+    return re.sub(r'동$', '', x)[:8]
+
+
+def floors_of(ha, q, probe=False):
+    """표제부(동마다 한 줄)에서 아파트 동의 지상 층수. {동: 층수}. 동 이름이 없으면 ''."""
+    out, page = {}, 1
+    while page <= 3:
+        it, total = ha.get('BldRgstHubService/getBrTitleInfo', numOfRows=100, pageNo=page, **q)
+        if probe and page == 1:
+            print('  [probe] 표제부(동별):', json.dumps([{x: r.get(x) for x in ('dongNm', 'bldNm', 'grndFlrCnt', 'mainPurpsCdNm', 'etcPurps', 'hhldCnt')} for r in it[:8]], ensure_ascii=False), '총', total)
+        if not it:
+            break
+        for r in it:
+            try:
+                fl = int(float(r.get('grndFlrCnt') or 0)); hh = int(float(r.get('hhldCnt') or 0))
+            except (TypeError, ValueError):
+                continue
+            nm = f"{r.get('mainPurpsCdNm') or ''}{r.get('etcPurps') or ''}"
+            if fl < 3 or not ('아파트' in nm or '공동주택' in nm or hh > 0):
+                continue   # 상가·관리동·주차장 등
+            d = dong_key(r.get('dongNm'))
+            out[d] = max(out.get(d, 0), fl)
+        if page * 100 >= (total or 0):
+            break
+        page += 1
+    return out
+
+
+def hub_one(k, c, bjd, ha, need_h, probe=False, area=True, title=True, floors=True):
     jb = jibun(c.get('j'))
     if not jb:
-        return {'x': 1, 'rc': 1}
+        return {'x': 1, 'rc': 1, 'fc': 1}
     if not bjd:
         return {}  # 법정동코드를 아직 모름: 다음 실행에서 다시
     q = dict(sigunguCd=k, bjdongCd=bjd[-5:], platGbCd=jb[0], bun=jb[1], ji=jb[2], _type='json')
@@ -294,6 +326,18 @@ def hub_one(k, c, bjd, ha, need_h, probe=False, area=True):
             break
         page += 1
     res = {}
+    if floors:   # 동별 지상 층수(탑층 판단용). 못 찾아도 다시 묻지 않게 표시해 둔다
+        try:
+            fl = floors_of(ha, q, probe)
+            res['fc'] = 1
+            if fl:
+                res['fl'] = fl
+        except Stop:
+            raise
+        except Exception as e:
+            print(f"  층수 {c['n']}: {e}")
+    if not title:
+        return res
     if area:
         got = by_type(units, want)
         res = {'s': {f'{w:g}': round(statistics.median(v), 2) for w, v in got.items() if v}}
@@ -411,7 +455,7 @@ def main():
     for k, reg in regs.items():
         for c in reg['c']:
             v = info[k]['c'].get(c['i'], {})
-            if ('s' in v or v.get('x')) and v.get('rc'):
+            if ('s' in v or v.get('x')) and v.get('rc') and v.get('fc'):
                 continue
             jobs.append((sum(len(t) for t in c['t'].values()), k, c))
     jobs.sort(key=lambda x: -x[0])
@@ -424,7 +468,7 @@ def main():
         _, k, c = job
         bjd = dongs[k].get(c['u'].split(' ')[-1])
         v = info[k]['c'].get(c['i'], {})
-        return k, c, hub_one(k, c, bjd, ha, not v.get('h'), a.probe, area=not ('s' in v or v.get('x')))
+        return k, c, hub_one(k, c, bjd, ha, not v.get('h'), a.probe, area=not ('s' in v or v.get('x')), title=not v.get('rc'), floors=not v.get('fc'))
 
     try:
         with cf.ThreadPoolExecutor(1 if a.probe else 4) as ex:
@@ -453,6 +497,7 @@ def main():
     ns = sum(1 for k in info for v in info[k]['c'].values() if v.get('s'))
     nh = sum(1 for k in info for v in info[k]['c'].values() if v.get('h'))
     nx = sum(1 for k in info for v in info[k]['c'].values() if v.get('x') and not v.get('s'))
+    nf = sum(1 for k in info for v in info[k]['c'].values() if v.get('fl'))
     for api in (la, ba, ha):
         for e in api.empty:
             print(f'  [빈 응답] {api.name}: {e}')
@@ -460,7 +505,7 @@ def main():
         for k in regs:
             kc = load(OUT / '_kapt' / f'{k}.json', {})
             print('  [probe] K-apt 예시:', json.dumps([v for c, v in kc.items() if c != '_list'][:4], ensure_ascii=False))
-    print(f'전체 {tot}곳 · 세대수 {nh}곳 · 공급면적 {ns}곳 · 대장에서 못 찾음 {nx}곳 · 남은 곳 {max(0, len(jobs) - done)}곳 (건축물대장 호출 {ha.n}번)')
+    print(f'전체 {tot}곳 · 세대수 {nh}곳 · 공급면적 {ns}곳 · 층수 {nf}곳 · 대장에서 못 찾음 {nx}곳 · 남은 곳 {max(0, len(jobs) - done)}곳 (건축물대장 호출 {ha.n}번)')
     return 0
 
 
