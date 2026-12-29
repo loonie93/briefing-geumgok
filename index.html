@@ -783,7 +783,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798511053';
+const VER='1798513252';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,28);
@@ -1566,7 +1566,7 @@ function alSheet(mode){const el=$('alsheet'),bx=el.querySelector('.fsb');st.alMo
   <div class="fsl">호가 구간 등록</div>
   <div class="alg"><label>최소 (억)<input id="al-lo" inputmode="decimal" placeholder="${e?eok(e.neg).replace('억',''):'예: 9'}"></label><span>~</span><label>최대 (억)<input id="al-hi" inputmode="decimal" placeholder="${e?eok(e.rec).replace('억',''):'예: 10'}"></label><button class="btn cta" data-aladd>등록</button></div>
   <div>${(cfg.rg||[]).map(([a,b],i)=>`<div class="alr"><span><b class="num">${eok(a)} ~ ${eok(b)}</b> 매물이 나오면 알림</span><button class="x" data-alrm="${i}" aria-label="구간 삭제">삭제</button></div>`).join('')||'<p class="note" style="margin-top:8px">등록한 구간이 없어요.</p>'}</div>
-  ${permRow}<p class="note">정기 알림은 하루 한 번, 아침 9시쯤 보내요. 밤에는 보내지 않아요.</p>
+  ${permRow}<p class="note">실거래·적정가 소식은 생긴 날 아침 9시쯤 한 번에 모아서 보내요. 부리핑에 매물이나 매수 희망이 등록되면 그때 알려 드려요.</p>
   <p class="note">부리핑을 열 때 등록한 조건에 맞는 매물을 확인해서 알려 드려요. 매물은 주 1회 갱신돼요. 앱을 닫아 둔 동안 오는 푸시·문자 알림은 아직 지원하지 않아요.</p>`}
  bx.innerHTML=h;el.hidden=false}
 /* ---------- DSR 계산기 ---------- */
@@ -1733,6 +1733,11 @@ const GEOFIX={"gm5":[37.354993,127.112488],"da10":[37.353325,127.115506],"jg9":[
 let CALCH=null;   /* 지금 열린 평형의 산출 근거 HTML (관리자 화면용) */
 const LSN=[['lim','대출 한도'],['rate','은행 금리'],['dsr','DSR·자금'],['swc','갈아타기']],LSV=()=>LSN.some(x=>x[0]===st.lsec)?st.lsec:'lim';
 function lsSel(k){st.lsec=k;save();const d=document.querySelector('.dsec[data-sec="loan"]');if(!d)return;d.dataset.lsv=k;d.querySelectorAll('[data-lsel]').forEach(b=>{if(b.closest('.lchips'))b.setAttribute('aria-pressed',String(b.dataset.lsel===k))})}
+/* 상세 화면에서 고른 구역의 맨 위가 보이게 한다. 휴대폰: 위에 붙는 머리줄·탭 줄 바로 아래로. PC(탭 없이 이어 보는 화면): 그 구역으로 스크롤.
+   force=false(탭을 직접 누름)면 탭 줄이 이미 위에 붙어 있을 때만 올린다 */
+function secTop(sec,force){const el=document.querySelector('.dsec[data-sec="'+sec+'"]'),dn=document.querySelector('.dnav');if(!el)return;
+ if(innerWidth>=900){if(force)el.scrollIntoView({block:'start'});return}
+ const stuck=dn?52+dn.offsetHeight:52;if(!force&&dn&&dn.getBoundingClientRect().top>60)return;requestAnimationFrame(()=>window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.scrollY-stuck-6)))}
 const SECS=[['sum','요약'],['calc','산출 근거'],['trade','실거래'],['trend','추이'],['cx','단지'],['loan','대출']];   /* 2026-12-29: 순서를 근거(실거래)→흐름(추이)→단지→계산 도구(대출·갈아타기)로 */
 /* 단지 정보 (K-apt 공동주택 정보·건축물대장). 자료가 있는 항목만 보여 준다 */
 /* 배정 초등학교: 단지 좌표가 들어가는 통학구역(한국교육시설안전원 공개 자료)으로 미리 판정해 둔 값 */
@@ -1764,6 +1769,8 @@ function dongHTML(e){const d=dongPrem(e);if(!d)return'';const mx=Math.max(...d.L
 const HSR={},HSP={};
 function histRows(c,k){const j=c.L&&HSR[c.L],r=c.ag&&c.ag[k];if(!j||!r)return null;const by={};(c.hs||[]).forEach(i=>{const A=j.c[i];if(!A)return;Object.keys(A).forEach(a=>{const v=+a;if(v<r[0]-1e-6||v>r[1]+1e-6)return;A[a].forEach(([yy,n,md,mx,d,f])=>{const o=by[yy]||(by[yy]={y:2000+yy,n:0,s:0,mx:0,d:0,f:0});o.n+=n;o.s+=md*n;if(mx>o.mx){o.mx=mx;o.d=d;o.f=f}})})});
  return Object.values(by).sort((a,b)=>a.y-b.y).map(o=>({y:o.y,n:o.n,md:o.s/o.n,mx:o.mx,d:`20${String(o.d).padStart(6,'0').replace(/(..)(..)(..)/,'$1-$2-$3')}`,f:o.f}))}
+/* 최고가 이름: 옛 실거래 요약(2006년~)을 읽은 지역이거나 최고가 날짜가 자료 기간보다 앞서면 '역대 최고', 아니면 'N년 내 최고' */
+const topLbl=(c,e)=>!c.L||HSR[c.L]||(e&&e.maxD&&T0-tOf(e.maxD)>HYR()*365.25*DAY)?'역대 최고':HYR()+'년 내 최고';
 function histNeed(c){const L=c&&c.L;if(!L||HSR[L]!==undefined||HSP[L])return;HSP[L]=fetch('data/hist/'+L+'.json?v='+VER).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{HSR[L]=j&&j.c?j:null;if(!HSR[L]||!REG[L])return;
   REG[L].list.forEach(x=>Object.keys(x.t).forEach(k=>{const e=E[x.id+'|'+k],h=e&&histRows(x,k);if(!h||!h.length)return;const m=h.reduce((a,b)=>b.mx>a.mx?b:a);if(m.mx>e.max){e.max=m.mx;e.maxD=m.d}}));
   if(st.view==='cmp')renderCmp();else if(st.det&&st.det.id&&byId(st.det.id)&&byId(st.det.id).L===L&&typeof renderDetail==='function')renderDetail()})}
@@ -1913,7 +1920,7 @@ function renderDetail0(){if(st.sec==='calc')st.sec='sum';
   const vsel=(()=>{const n=L.length;if(n<=1)return L.map(l=>[l,l.own?'소유자 매물':'본 가격']);if(n===2)return[[L[0],'최저'],[L[1],'최고']];const ps=L.map(l=>l.p).slice().sort((x,y)=>x-y),m=n%2?ps[(n-1)/2]:(ps[n/2-1]+ps[n/2])/2;let bi=1;for(let i=1;i<n-1;i++)if(Math.abs(L[i].p-m)<Math.abs(L[bi].p-m))bi=i;return[[L[0],'최저'],[L[bi],'중위'],[L[n-1],'최고']]})();
   const verdict=L.length?`<div class="vline">`+vsel.map(([l,t])=>{const j=judge(e,l,lo);return `<span><span class="vp ${j.c}">${j.v}</span> ${t} <b class="num red">${eok(l.p)}</b></span>`}).join('<span style="color:var(--line)">|</span>')+`</div>${L.length>3?`<p class="note" style="margin:4px 0 0">매물 ${L.length}개 중 최저가, 중위값에 가장 가까운 가격, 최고가만 판정했어요.</p>`:''}`:'';
   const j0=L.length?judge(e,L[0],lo):null;
-  const rowsS=[[`부리핑에 맡기기`,askLine,askSub],['적정 거래가',`<span class="valb"><b class="num grn">${eok(e.base)}</b><button type="button" class="albtn${wOn(key)?' on':''}" data-wal="${key}" aria-label="이 평형 알림 설정"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${wOn(key)?'알림 켜짐':'알림 받기'}</button></span>`,`${e.stale?'<span class="stl">최근 6개월 거래 없음 · 참고용</span>':''}<span class="srx" style="margin-top:0">${(()=>{const r=lastT(e),top=c.L?HYR()+'년 내 최고':'역대 최고',dt=x=>x.slice(2).replace(/-/g,'.'),mo=Math.floor((Date.now()-new Date(r.d))/2629800000),ago=mo>=6?`, ${mo>=12?Math.floor(mo/12)+'년'+(mo%12?' '+mo%12+'개월':''):mo+'개월'} 전`:'';return r.p>=e.max-.001?`최근 실거래 <b class="num">${eok(r.p)}</b> (${dt(r.d)}${ago}, ${top})`:`최근 실거래 <b class="num">${eok(r.p)}</b> (${dt(r.d)}${ago}) · ${top} <b class="num">${eok(e.max)}</b>`})()}</span>`],[c.L?HYR()+'년 내 최고가':'역대 최고가',`<b class="num">${eok(e.max)}</b>`,`${e.maxD.slice(2).replace(/-/g,'.')}`]];
+  const rowsS=[[`부리핑에 맡기기`,askLine,askSub],['적정 거래가',`<span class="valb"><b class="num grn">${eok(e.base)}</b><button type="button" class="albtn${wOn(key)?' on':''}" data-wal="${key}" aria-label="이 평형 알림 설정"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${wOn(key)?'알림 켜짐':'알림 받기'}</button></span>`,`${e.stale?'<span class="stl">최근 6개월 거래 없음 · 참고용</span>':''}<span class="srx" style="margin-top:0">${(()=>{const r=lastT(e),top=topLbl(c,e),dt=x=>x.slice(2).replace(/-/g,'.'),mo=Math.floor((Date.now()-new Date(r.d))/2629800000),ago=mo>=6?`, ${mo>=12?Math.floor(mo/12)+'년'+(mo%12?' '+mo%12+'개월':''):mo+'개월'} 전`:'';return r.p>=e.max-.001?`최근 실거래 <b class="num">${eok(r.p)}</b> (${dt(r.d)}${ago}, ${top})`:`최근 실거래 <b class="num">${eok(r.p)}</b> (${dt(r.d)}${ago}) · ${top} <b class="num">${eok(e.max)}</b>`})()}</span>`],[c.L?HYR()+'년 내 최고가':'역대 최고가',`<b class="num">${eok(e.max)}</b>`,`${e.maxD.slice(2).replace(/-/g,'.')}`]];
   const guide=`<div class="pg3"><div><small>적정 하한가</small><b class="num">${eok(e.lo)}</b></div><div class="on"><small><span aria-hidden="true" style="font-size:inherit;color:var(--mintk)">★</span> 적정 거래가</small><b class="num">${eok(e.rec)}</b></div><div><small>적정 상한가</small><b class="num">${eok(e.maxb)}</b></div></div>`;
   const urg=j0&&j0.urg?`<div class="urg"><b>급매 후보</b> ${L[0].own?'소유자 등록 매물':'넣은 가격'} ${eok(lo)}가 ${L[0].fl==='low'?'저층 보정한 ':''}적정 하단 ${eok(j0.lo)}보다 <b>${eok(j0.gap)}</b> (${(j0.gap/j0.lo*100).toFixed(1)}%) 낮아요. 적정 하단보다 2% 이상 낮은 매물을 급매 후보로 표시해요.</div>`:'';
   const conf=`<details class="conf ${({높음:'h',보통:'m',낮음:'l'})[e.conf]}"><summary>표본 신뢰도 <b>${e.conf}</b></summary><p>${e.confWhy.join(' · ')}</p></details>`;
@@ -2512,7 +2519,7 @@ function srptBody(key){const R=srptCalc(key);if(!R)return '<p class="note">이 �
  <h4 class="srh">1. 적정 구간${R.lowF?` <small>${R.lowF.fl}층은 일반층보다 ${Math.abs(R.lowF.d*100).toFixed(1)}% ${R.lowF.d<0?'낮게':'높게'} 봐요 (수도권 실거래 평균. 단지 구조에 따라 다를 수 있어요)</small>`:''}</h4>
  <div class="ldr" style="margin:4px 0 0">${pos?`<div class="ldrt">${pos}</div>`:''}<div class="ldbar"${pos?'':' style="margin-top:4px"'}><i style="left:${X(R.lo)}%;width:${(X(R.hi)-X(R.lo)).toFixed(1)}%"></i>${R.hasP?`<em style="left:${X(R.p)}%"></em>`:''}</div>
   <div class="ldbl"><span style="left:${X(R.lo)}%">${eok(R.lo)}</span><span style="left:${X(R.hi)}%">${eok(R.hi)}</span></div>
-  <table class="tr dsrt" style="margin-top:12px">${row('적정 거래가',`<b>${eok(R.base)}</b>`)}${row('최근 실거래',`<b>${eok(lastT(e).p)}</b>`,`${lastT(e).d.slice(2).replace(/-/g,'.')} · ${lastT(e).f}층`)}${row(R.c&&R.c.L?HYR()+'년 내 최고가':'역대 최고가',eok(e.max),e.maxD.slice(2).replace(/-/g,'.'))}</table></div>
+  <table class="tr dsrt" style="margin-top:12px">${row('적정 거래가',`<b>${eok(R.base)}</b>`)}${row('최근 실거래',`<b>${eok(lastT(e).p)}</b>`,`${lastT(e).d.slice(2).replace(/-/g,'.')} · ${lastT(e).f}층`)}${row(R.c&&R.c.L?topLbl(R.c,e)+'가':'역대 최고가',eok(e.max),e.maxD.slice(2).replace(/-/g,'.'))}</table></div>
  <h4 class="srh">2. 최근 거래 흐름</h4>
  <table class="tr dsrt">${row('최근 6개월',`<b>${R.r6.length}건</b>${R.m6?` · 가운데 값 ${eok(R.m6)}`:''}`,'같은 평형, 층 보정가 기준')}${row('직전 6개월',R.p6.length?`${R.p6.length}건 · 가운데 값 ${eok(R.mp)}`:'거래 없음')}${R.m6&&R.mp?row('가격 변화',`<b class="${up(R.m6/R.mp-1)}">${pct(R.m6/R.mp-1,1)}</b>`,'직전 6개월 → 최근 6개월'):''}</table>
  <h4 class="srh">3. 시장 분위기와 대기 수요</h4>
@@ -3681,8 +3688,8 @@ document.addEventListener('click',ev=>{
  const ty=ev.target.closest('[data-tyr]');if(ty){st.tyr=+ty.dataset.tyr;save();document.querySelectorAll('[data-tyr]').forEach(x=>x.setAttribute('aria-pressed',x===ty));const c=byId(st.det.id),e=eg(c.id,st.det.k);$('trbox').innerHTML=tradeHTML(e);$('trlist').innerHTML=tradeList(e);drawTR(e);return}
  const yb=ev.target.closest('[data-yrs]');if(yb){st.yrs=+yb.dataset.yrs;save();document.querySelectorAll('[data-yrs]').forEach(x=>x.setAttribute('aria-pressed',x===yb));drawDetail();return}
  {const ab=ev.target.closest('[data-ask]');if(ab){openAsk(ab.dataset.ask||'');return}}
- const gs=ev.target.closest('[data-gosec]');if(gs){const t=document.querySelector('.stabs [data-sec-t="'+gs.dataset.gosec+'"]');if(t){t.click();const dn=document.querySelector('.dnav');if(dn)window.scrollTo(0,dn.offsetTop-52)}return}
- const sb=ev.target.closest('[data-sec-t]');if(sb){st.sec=sb.dataset.secT;save();document.querySelector('.dbody').dataset.cur=st.sec;document.querySelectorAll('[data-sec-t]').forEach(x=>x.setAttribute('aria-selected',x===sb));sb.scrollIntoView({inline:'center',block:'nearest'});const dn=document.querySelector('.dnav');if(innerWidth<900&&dn&&dn.getBoundingClientRect().top<=60)window.scrollTo(0,dn.offsetTop-52);drawDetail();return}
+ const gs=ev.target.closest('[data-gosec]');if(gs){const sc=gs.dataset.gosec,t=document.querySelector('.stabs [data-sec-t="'+sc+'"]');if(t&&t.offsetParent)t.click();secTop(sc,true);return}
+ const sb=ev.target.closest('[data-sec-t]');if(sb){st.sec=sb.dataset.secT;save();document.querySelector('.dbody').dataset.cur=st.sec;document.querySelectorAll('[data-sec-t]').forEach(x=>x.setAttribute('aria-selected',x===sb));sb.scrollIntoView({inline:'center',block:'nearest'});drawDetail();secTop(st.sec,false);return}
  if(ev.target.closest('#dlx')){$('dlg').close?$('dlg').close():$('dlg').removeAttribute('open');return}
  const cp=ev.target.closest('[data-cpick]');if(cp){const[id,k]=cp.dataset.cpick.split('|');if(st.cmp.length<3&&!st.cmp.some(x=>x.id===id&&x.k===k)){st.cmp.push({id,k});st.cq='';save();renderCmp();toast('비교에 담았어요')}return}
  const csg=ev.target.closest('[data-csug]');if(csg){st.cmp=csg.dataset.csug.split(',').map(s=>{const[id,k]=s.split('|');return{id,k}});save();renderCmp();return}
@@ -3762,7 +3769,7 @@ function wSheet(key,side){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);if(!c
  ${row('own','매주 적정가 알림','매주 월요일쯤 이 평형의 적정 거래가와 지난주 대비 변화를 알려 드려요.',own)}
  ${row('fav','새 실거래 알림','이 단지에 새 실거래가 신고되거나 적정 거래가가 1% 이상 바뀌면 알려 드려요.',fav)}
  </div>
- <p class="osn" style="margin:8px 0 0">알림은 하루 한 번, 아침 9시쯤 보내요. 밤에는 보내지 않아요.</p>
+ <p class="osn" style="margin:8px 0 0">실거래·적정가 소식은 생긴 날 아침 9시쯤 한 번에 모아서 보내요. 부리핑에 매물이나 매수 희망이 등록되면 그때 알려 드려요.</p>
  <p class="note" style="margin-top:12px">로그인 없이 이 기기로 알림을 받아요. 아이폰은 부리핑을 홈 화면에 추가해야 받을 수 있어요.</p>`)}
 async function wToggle(key,side,t,opt,bt){const id=key.split('|')[0],snap=JSON.stringify([st.wl||{},st.wb||{},st.wo||[],st.wc||[]]);
  if(t==='lst'||t==='buy'){const m=t==='lst'?(st.wl=st.wl||{}):(st.wb=st.wb||{});if(opt==='p'){const e0=eg(...key.split('|'));m[key]='p:'+(String(m[key]||'').startsWith('p:')?m[key].slice(2):e0?+e0.base.toFixed(1):0)}else if(opt)m[key]=opt;else if(m[key])delete m[key];else m[key]='rec'}
