@@ -183,6 +183,8 @@ body.det .bnav{display:none}
 .prb{margin:8px 0}.prb em{display:inline-block;font-style:normal;font-size:12px;font-weight:800;padding:3px 9px;border-radius:8px;background:#e3f5ee;color:#0f766e;margin-right:6px}.prb p{margin:8px 0 0;font-size:14px;line-height:1.6}
 .gpc{border:1px solid var(--line);border-radius:16px;padding:16px;margin:18px 0 0;background:var(--bg)}.gpc h3{margin:0;font-size:14px;color:var(--mute);font-weight:700}.gpb{margin:2px 0;font-size:16px;font-weight:700}.gpb b{font-size:34px;font-weight:900;letter-spacing:-1px;margin-right:6px}.gps{margin:0 0 8px;font-size:12.5px;color:var(--mute)}.gpl{margin:0;background:var(--panel);border-radius:12px;padding:11px 12px;font-size:14px;line-height:1.5}.gph{margin:14px 0 0;font-size:12px;font-weight:800;color:var(--mute)}.gpv{display:block;width:100%;height:auto}.gpx{font-size:10.5px;fill:var(--mute);text-anchor:middle}.gpn{font-size:11px;font-weight:700}.gpw{font-size:14px;font-weight:900}
 .gpt{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:4px}.gpt th{font-size:12px;color:var(--mute);font-weight:500;text-align:right;padding:8px 0}.gpt th:first-child{text-align:left}.gpt td{padding:10px 0;border-top:1px solid var(--line);text-align:right}.gpt td:first-child{text-align:left}.gpt td:last-child{font-weight:800}.gpt td:nth-child(2){color:var(--mute)}.gpt em{font-style:normal;font-size:11.5px;color:var(--mute);margin-left:4px}.gpt .now td{font-weight:900;font-size:15.5px;color:var(--ink)}
+.cgw{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px}.cgs{margin:0;font-size:13px;color:var(--mute)}.cgw i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.cgq{margin:0 0 8px;font-size:13px;color:var(--mute)}.cgq b{color:var(--ink);font-size:14px}.cgr{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.cg3{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:6px}.cg3>div{background:var(--panel);border-radius:10px;padding:8px 9px;min-width:0}.cg3 small{display:block;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cg3 span{font-size:15.5px;font-weight:800;white-space:nowrap}.cg3 em{display:block;font-style:normal;font-size:11.5px;color:var(--mute)}.cg3 .on{background:#eef3fe}.cg3 .on span{font-size:17px;font-weight:900}:root[data-theme=dark] .cg3 .on{background:#1c2a44}
+.cgb{margin:8px 0 0;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mute)}.cgb button{border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:#1d4ed8;padding:4px 0;white-space:nowrap;cursor:pointer}.cgn{margin:0;font-size:13px;color:var(--mute);line-height:1.5}
 .srfl{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--panel);font-size:13.5px;line-height:1.55}
 .pbx{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel)}.pbh{font-size:15px;font-weight:800;margin-bottom:4px}.pbh small{font-size:12px;font-weight:500;color:var(--mute);margin-left:4px}.pwr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.pwr>span:last-child{text-align:right}.pwr b{font-size:15px}.pwr small{display:block;font-size:12px;color:var(--mute)}.cbg{font-style:normal;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--mint);color:var(--mintk);white-space:nowrap;margin:-8px 2px 0 0}
 @media(min-width:900px){.dbody{display:flex;flex-direction:column}.dbody>[data-sec=sum]{order:0}.dbody>[data-sec=trade]{order:1}.dbody>[data-sec=trend]{order:2}.dbody>[data-sec=cx]{order:3}.dbody>[data-sec=loan]{order:4}}
@@ -794,7 +796,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798535335';
+const VER='1798545852';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,28);
@@ -3274,6 +3276,7 @@ function renderCmp(){
   <div class="fig" style="height:240px;margin-top:6px"><svg id="cmpt" role="img" aria-label="선택한 평형의 실거래가 추이 비교"></svg></div>
   <div class="legend">${its.map((x,i)=>x.e?`<span><i style="background:${CC[i]}"></i>${'ABC'[i]} ${nm(x)}</span>`:'').join('')}</div>
   <p class="note">선은 월별 중앙값, 점은 개별 실거래예요. 평형이 다르면 <b>평당가</b>로 보면 비교가 쉬워요.</p>
+  ${cmpGap(its)}
   <div class="csech"><h3 id="cmprh">얼마나 올랐나</h3><div class="yrs">${[1,3,5].map(n=>`<button data-cry="${n}" aria-pressed="${n===(st.cry||3)}">${n}년</button>`).join('')}</div></div>
   <div class="fig" style="height:230px;margin-top:6px"><svg id="cmpr" role="img" aria-label="선택한 평형의 실거래가가 시작 시점보다 몇 배가 됐는지 비교"></svg></div>
   <p class="note" id="cmprn"></p>`:''}
@@ -3285,6 +3288,15 @@ function renderCmp(){
   ${full?'<p class="note">3개까지 비교할 수 있어요. 바꾸려면 ✕로 하나를 빼세요.</p>':`<h3 style="font-size:16px;margin-top:18px">+ 비교할 단지 추가</h3>${picker}`}`;
  requestAnimationFrame(()=>{drawCmp(its);drawCmpT(its);drawCmpR(its)});
 }
+/* 비교 탭의 '실거래 가격 차이'(2026-12-29): 맨 앞 단지를 기준으로 3년 전·1년 전·최근 차이. 계산은 갈아타기 카드와 같은 gapSer */
+function cmpGap(its){const v=its.filter(x=>x.e);if(v.length<2)return'';const A=gapSer(v[0].e),an=`${esc(v[0].c.name)} ${PL(v[0].c.id,v[0].k)}`,m1=new Date(T0).getMonth()+1,m0=(m1+9)%12+1,
+  ym=x=>`${x.ly===new Date(T0).getFullYear()?'':x.ly+'년 '}${x.lm}월`,ek=x=>x<.995?man(Math.round(x*100)*100)+'원':eok(x);
+ const rows=v.slice(1).map(x=>{const B=gapSer(x.e),i=its.indexOf(x),hd=`<p class="cgq"><i style="background:${CC[i]}"></i><b>${'ABC'[i]} ${esc(x.c.name)} ${PL(x.c.id,x.k)}</b></p>`,bt=`<button type="button" data-cgsw="${v[0].c.id}|${v[0].k},${x.c.id}|${x.k}">갈아타기로 자세히 ›</button>`;
+   if(!A||!B||A.stale||B.stale){const w=!A||A.stale?[v[0],A]:[x,B];return `<div class="cgr">${hd}<p class="cgn">${esc(w[0].c.name)} ${PL(w[0].c.id,w[0].k)}은 ${w[1]?ym(w[1])+' 뒤로':'최근'} 거래가 없어 차이를 보여 드리지 않아요.</p></div>`}
+   const N=A.v.length-1,g=k=>A.v[k]!=null&&B.v[k]!=null?B.v[k]-A.v[k]:null,cell=(lb,d,on)=>`<div${on?' class="on"':''}><small>${lb}</small><span class="num">${d==null?'-':ek(Math.abs(d))}</span><em>${d==null?'거래 없음':Math.abs(d)<.005?'같아요':d>0?'비싸요':'싸요'}</em></div>`,
+    old=A.old||B.old,now=g(N)!=null?g(N):B.lv-A.lv;
+   return `<div class="cgr">${hd}<div class="cg3">${cell('3년 전',g(N-36))}${cell('1년 전',g(N-12))}${cell(old?`최근 (${ym(A)}·${ym(B)})`:`최근 (${m0>m1?m0+'월~'+m1+'월':m0+'~'+m1+'월'})`,now,1)}</div><p class="cgb">${old?'<span>최근 3개월 거래가 없는 쪽이 있어 지금 시세와 다를 수 있어요.</span>':'<span></span>'}${bt}</p></div>`}).join('');
+ return `<div class="csech"><h3>실거래 가격 차이</h3></div><div class="cgw"><p class="cgs"><i style="background:${CC[its.indexOf(v[0])]}"></i>${'ABC'[its.indexOf(v[0])]} ${an}보다 얼마나 비싼지</p>${rows}</div><p class="note">실거래를 3개월씩 묶어 견준 값이에요(직거래·튀는 거래 제외). 층·동 차이는 반영하지 않았어요.</p>`}
 function drawCmpT(its){const s=$('cmpt');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
  const Ny=st.cyr||3,py=st.cmode==='y',t0=T0-Ny*365.25*DAY,t1=T0+8*DAY;
  const ser=its.map((x,i)=>{if(!x.e)return null;const k=py?1e4/PYk(x.c.id+'|'+x.k):1;const pts=x.e.raw.filter(r=>r.age<=Ny*365.25).map(r=>({t:T0-r.age*DAY,v:r.p*k,m:r.d.slice(0,7)}));
@@ -3991,6 +4003,7 @@ document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset&&t.dataset.
 document.addEventListener('click',ev=>{const g=a=>ev.target.closest&&ev.target.closest('['+a+']');let b;
  if(g('data-hretry')){delete RGF[HRK];renderMain();return}
  if(g('data-spgo')){go('#swap');return}
+ if(b=g('data-cgsw')){const [s,bk]=b.dataset.cgsw.split(',');st.sp={s,b:bk,f:''};st.swc={...(st.swc||{}),sell:0};spAuto();save();go('#swap');return}
  if(b=g('data-spx')){const sp=st.sp||{};if(b.dataset.spx==='s'){sp.s='';sp.f=''}else{sp.b='';sp.bl=''}WS.q='';WS.pick=null;save();renderSP();return}
  if(b=g('data-spl')){const sp=st.sp=st.sp||{};sp.bl=sp.bl===b.dataset.spl?'':b.dataset.spl;if(st.dsrP)delete st.dsrP[sp.b];save();renderSP();return}
  if(g('data-spbr')){const sp=st.sp||{};sp.bl='';if(st.dsrP)delete st.dsrP[sp.b];save();renderSP();return}
