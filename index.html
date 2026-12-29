@@ -177,6 +177,7 @@ body.det .bnav{display:none}
 .cbt{display:flex;align-items:center;gap:2px;flex:none}.cbell{border:0;background:none;color:var(--mute);width:40px;height:40px;margin:-8px 0 0 0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;padding:0}.cbell.on{color:var(--mintk)}
 .akq{display:grid;gap:6px;margin:8px 0}.akq button{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;font:inherit;font-size:13.5px;line-height:1.5;color:var(--ink)}.akq button i{font-style:normal;font-size:11.5px;font-weight:800;color:var(--mintk);margin-right:6px}.akq button b{color:var(--mute)}
 .akb>.srpb{grid-column:1/-1}
+.srfl{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--panel);font-size:13.5px;line-height:1.55}
 .pbx{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel)}.pbh{font-size:15px;font-weight:800;margin-bottom:4px}.pbh small{font-size:12px;font-weight:500;color:var(--mute);margin-left:4px}.pwr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.pwr>span:last-child{text-align:right}.pwr b{font-size:15px}.pwr small{display:block;font-size:12px;color:var(--mute)}.cbg{font-style:normal;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--mint);color:var(--mintk);white-space:nowrap;margin:-8px 2px 0 0}
 @media(min-width:900px){.dbody{display:flex;flex-direction:column}.dbody>[data-sec=sum]{order:0}.dbody>[data-sec=trade]{order:1}.dbody>[data-sec=trend]{order:2}.dbody>[data-sec=cx]{order:3}.dbody>[data-sec=loan]{order:4}}
 .scc{display:flex;align-items:center;flex-wrap:wrap;gap:6px;width:100%;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font:inherit;text-align:left}.scc em{font-style:normal;font-size:12.5px;font-weight:800;padding:3px 9px;border-radius:8px;background:var(--mint);color:var(--mintk)}.scc span{margin-left:auto;font-size:13px;color:var(--mute)}
@@ -787,7 +788,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798515455';
+const VER='1798516793';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,28);
@@ -1312,7 +1313,7 @@ function buildRg(j){const k=j.k,nm=j.sido+' '+j.name,INF=(j.inf&&j.inf.c)||{};if
    /* 건축물대장에서 받은 공급면적(전용 + 주거공용)이 있으면 그 평형으로 */
    if(inf.s){let sn=0,ss=0;g.forEach(a=>{const v=inf.s[a]||inf.s[String(num[a])]||inf.s[String(+num[a].toPrecision(6))]/* 예전에는 면적을 6자리로 줄여 적었다 */,m=c.t[a].length;if(v>0){sn+=m;ss+=v*m}});if(sn){const sup=ss/sn,ex=sum/n;/* 대장에 공용면적이 일부만 올라 공급/전용이 1.2에 못 미치면 믿지 않고 전용×1.3으로 추정 */SUP[id+'|'+key]=(sup/ex>=1.2?sup:ex*1.3)/3.3058}}});
   const dg=c.u.split(' ')[0];
-  return CID[id]={id,ag,hs:c.hs||[c.i],g:c.g||null,name:o?o.name:c.n,road:o?o.road:(c.u+' '+(c.r||c.j||'')).trim(),dg,hh:(o&&o.hh)||inf.h||null,yr:(o&&o.yr)||c.y||null,t,L:k,jb:c.j||'',mf:inf.mf||null,inf:(inf.i||inf.f)?{...(inf.f||{}),...(inf.i||{})}:null,qn:nm+' '+dg+' '+c.n+(o&&c.ns?' '+c.ns:''),...(o?{cur:1,ri:c.i,x:o.x,y:o.y}:{})}};
+  return CID[id]={id,ag,fl:inf.fl||null,hs:c.hs||[c.i],g:c.g||null,name:o?o.name:c.n,road:o?o.road:(c.u+' '+(c.r||c.j||'')).trim(),dg,hh:(o&&o.hh)||inf.h||null,yr:(o&&o.yr)||c.y||null,t,L:k,jb:c.j||'',mf:inf.mf||null,inf:(inf.i||inf.f)?{...(inf.f||{}),...(inf.i||{})}:null,qn:nm+' '+dg+' '+c.n+(o&&c.ns?' '+c.ns:''),...(o?{cur:1,ri:c.i,x:o.x,y:o.y}:{})}};
  const OV=CUR.c[k]||[],first={},taken={};
  OV.forEach(o=>{const srcs=o.src.map(i=>j.c.find(c=>c.i===i)).filter(Boolean);if(!srcs.length)return;srcs.forEach(c=>{taken[c.i]=1});first[srcs[0].i]=[o,srcs]});
  const list=[],mine=[];
@@ -1769,17 +1770,23 @@ function dongPrem(e){if(!e||!e.raw)return null;const rs=e.raw.filter(r=>r.b&&!r.
    ① 거래가 적은 구간은 수도권 공통 층 보정값(FLF) 쪽으로 당긴다: 값×n/(n+8) + 공통값×8/(n+8)
    ② 저층(1~5층)에서 아래층이 위층보다 비싸게 나오면 두 구간을 묶어 평균한다(건수 가중)
    합친 거래 15건 이상, 구간마다 3건 이상, 그런 구간이 3곳 이상일 때만 낸다. 시점은 보정하고 직거래·이상 거래는 뺀다 */
+/* 동별 지상 층수(건축물대장 표제부, data/info 의 fl). 동 표기는 숫자·글자만 남겨 맞춘다 */
+const dkey=b=>String(b||'').replace(/\s/g,'').replace(/^제/,'').replace(/동$/,''),flOf=(c,b)=>{const m=c&&c.fl;if(!m)return null;const v=m[dkey(b)];return v>0?v:null},
+ flSpan=c=>{const v=c&&c.fl?Object.values(c.fl).filter(x=>x>0):[];return v.length?{lo:Math.min(...v),hi:Math.max(...v),n:v.length}:null},
+ /* 탑층인지: 동을 알면 그 동의 층수와 같을 때, 동을 모르면 모든 동의 층수가 같고 그 층일 때만 */
+ isTop=(c,b,f)=>{const t=flOf(c,b);if(t)return f===t;const sp=flSpan(c);return !b&&!!sp&&sp.lo===sp.hi&&f===sp.hi};
 const FLB=[[1,1,'1층',-.074],[2,2,'2층',-.043],[3,3,'3층',-.024],[4,5,'4~5층',-.015],[6,10,'6~10층',0],[11,15,'11~15층',.006],[16,99,'16층 이상',.009]],FLK=8;
-function floorPrem(c){if(!c||!c.t)return null;const all=[];let ref='';Object.keys(c.t).forEach(k=>{const e=E[c.id+'|'+k];if(!e||!e.raw)return;const rs=e.raw.filter(r=>!r.dr&&!r.out&&r.fx>0&&r.f>=1);if(rs.length<3)return;const v=r=>r.p*r.fx,mid=rs.filter(r=>r.f>=6&&r.f<=15),b=med((mid.length>=5?mid:rs).map(v));if(mid.length>=5)ref='m';rs.forEach(r=>all.push({f:r.f,q:v(r)/b}))});
- if(all.length<15)return null;let L=FLB.map(([a,b,t,pr])=>{const g=all.filter(r=>r.f>=a&&r.f<=b);if(g.length<3)return null;const raw=med(g.map(r=>r.q))-1,n=g.length;return{t,a,n,raw,v:raw*n/(n+FLK)+pr*FLK/(n+FLK)}}).filter(Boolean);if(L.length<3)return null;
+function floorPrem(c){if(!c||!c.t)return null;const all=[];let ref='';Object.keys(c.t).forEach(k=>{const e=E[c.id+'|'+k];if(!e||!e.raw)return;const rs=e.raw.filter(r=>!r.dr&&!r.out&&r.fx>0&&r.f>=1);if(rs.length<3)return;const v=r=>r.p*r.fx,mid=rs.filter(r=>r.f>=6&&r.f<=15),b=med((mid.length>=5?mid:rs).map(v));if(mid.length>=5)ref='m';rs.forEach(r=>all.push({f:r.f,q:v(r)/b,top:isTop(c,r.b,r.f)}))});
+ if(all.length<15)return null;const tops=all.filter(r=>r.top&&r.f>=4);let L=FLB.map(([a,b,t,pr])=>{const g=all.filter(r=>r.f>=a&&r.f<=b&&!(r.top&&r.f>=4));if(g.length<3)return null;const raw=med(g.map(r=>r.q))-1,n=g.length;return{t,a,n,raw,v:raw*n/(n+FLK)+pr*FLK/(n+FLK)}}).filter(Boolean);if(L.length<3)return null;
  /* 저층 순서 맞추기 */
  for(let go=true;go;){go=false;for(let i=0;i+1<L.length;i++){const x=L[i],y=L[i+1];if(y.a<=5&&x.v>y.v+1e-9){const m=(x.v*x.n+y.v*y.n)/(x.n+y.n);x.v=y.v=m;x.tied=y.tied=1;go=true}}}
- return{L:L.slice().reverse(),n:all.length,ref,ks:Object.keys(c.t).length}}
+ L=L.slice().reverse();let top=null;if(tops.length>=3){const raw=med(tops.map(r=>r.q))-1,n=tops.length;top={t:'탑층',a:99,n,raw,v:raw*n/(n+FLK),top:1};L.unshift(top)}
+ return{L,n:all.length,ref,ks:Object.keys(c.t).length,top,band:f=>L.find(x=>!x.top&&FLB.some(([a,b,t])=>t===x.t&&f>=a&&f<=b))||null}}
 function dongHTML(e){const c=e&&byId(e.key.split('|')[0]),d=dongPrem(e),F=floorPrem(c);if(!d&&!F)return'';const nm=b=>esc(b)+(/^\d+$/.test(b)?'동':''),
   rows=(L,lab)=>{const mx=Math.max(...L.map(x=>Math.abs(x.v)),.01);return `<div class="dgp">${L.map(x=>`<div><span>${lab(x)}</span><i><i style="${x.v>=0?'left:50%':'right:50%'};width:${(Math.abs(x.v)/mx*50).toFixed(1)}%;background:${x.v>=0?'var(--hot)':'var(--mintk)'}"></i></i><b class="num">${Math.abs(x.v)<.0005?'0.0%':(x.v>=0?'+':'−')+(Math.abs(x.v)*100).toFixed(1)+'%'}</b><small>${x.n}건</small></div>`).join('')}</div>`},
   cur=F&&(st.fdv!=='d'||!d)?'f':'d';
  return `<details class="cinfo" open><summary>${F&&d?'층·동별 가격 차이':F?'층별 가격 차이':'동별 가격 차이'}</summary><div class="fdw" data-fd="${cur}">${F&&d?`<div class="drsg" role="group" aria-label="보기" style="margin:0 0 6px"><button type="button" data-fdv="f" aria-pressed="${cur==='f'}">층</button><button type="button" data-fdv="d" aria-pressed="${cur==='d'}">동</button></div>`:''}
- ${F?`<div class="fdf">${rows(F.L,x=>esc(x.t))}<p class="note">이 단지${F.ks>1?' 모든 평형':''} 실거래 ${F.n}건을 거래 시점 차이를 보정해 견준 값이에요. 0%는 ${F.ref?'6~15층':'전체'}의 중간 값이에요. 거래가 적은 층은 수도권 평균 쪽으로 보정했고, 저층에서 순서가 뒤집히면 두 구간을 묶었어요. 건수는 그 층 구간의 실거래 수예요. 적정 거래가는 이 값이 아니라 수도권 공통 층 보정값으로 계산해요.</p></div>`:''}
+ ${F?`<div class="fdf">${rows(F.L,x=>esc(x.t))}<p class="note">이 단지${F.ks>1?' 모든 평형':''} 실거래 ${F.n}건을 거래 시점 차이를 보정해 견준 값이에요. 0%는 ${F.ref?'6~15층':'전체'}의 중간 값이에요. ${F.top?'탑층은 건축물대장의 동별 층수와 동이 공개된 거래로 가렸어요. ':''}거래가 적은 층은 수도권 평균 쪽으로 보정했고, 저층에서 순서가 뒤집히면 두 구간을 묶었어요. 건수는 그 층 구간의 실거래 수예요. 적정 거래가는 이 값이 아니라 수도권 공통 층 보정값으로 계산해요.</p></div>`:''}
  ${d?`<div class="fdd">${rows(d.L,x=>nm(x.b))}<p class="note">이 평형 실거래 가운데 동이 공개된 ${d.n}건을 층과 거래 시점 차이를 보정해 견준 값이에요. 가운데(0%)가 이 평형의 중간 값이고, 거래가 3건 이상인 동만 보여 줘요. 향·타입·수리 상태는 반영하지 못해 참고로만 봐 주세요.</p></div>`:''}</div></details>`}
 /* 옛 실거래 요약(2006년~, data/hist/<지역코드>.json, scripts/build_hist.py): 지역 실거래 파일(최근 5년) 앞 기간의 연도별 [yy, 건수, 중앙값, 최고가, 최고가 계약일, 층].
    읽고 나면 역대 최고가(e.max)를 그 기간까지 넓혀 고치고, 보고 있던 상세·비교 화면을 다시 그린다. 파일이 아직 없는 지역은 그냥 둔다 */
@@ -1849,6 +1856,7 @@ function cinfoHTML(c){const i=c.inf||{},R=c.L&&REG[c.L],rows=[],tel=t=>{t=String
  rows.push(['건축물용도','공동주택 (아파트)']);
  const ua=i.u||i.ua;if(ua&&/^\d{8}$/.test(ua)){const y=+ua.slice(0,4);rows.push(['사용승인일',`${y}. ${+ua.slice(4,6)}. ${+ua.slice(6)}. <span class="mute">(${TODAY.getFullYear()-y+1}년차)</span>`])}else if(c.yr)rows.push(['준공',`${c.yr}년 <span class="mute">(${TODAY.getFullYear()-c.yr+1}년차)</span>`]);
  if(c.hh)rows.push(['세대수',`${c.hh.toLocaleString()}세대`]);
+ {const sp=flSpan(c);if(sp)rows.push(['층수',sp.lo===sp.hi?`${sp.hi}층${sp.n>1?` <span class="mute">(${sp.n}개 동 모두)</span>`:''}`:`최고 ${sp.hi}층 <span class="mute">(${sp.lo}~${sp.hi}층, ${sp.n}개 동)</span>`])}
  {const k=st.det&&st.det.id===c.id&&st.det.k,g=k&&mgmtOf(c.id,k);if(g)rows.push(['관리비',`${PL(c.id,k)} 월 평균 약 <b>${g.t}만원</b> <span class="mute">(공용 ${g.c.toFixed(1)} · 개별사용료 ${g.i.toFixed(1)} · 장기수선 ${g.j.toFixed(1)})</span><br><small class="mute">K-apt 공개 자료${MGC.asof?' · '+MGC.asof:''} · 단지 평균을 면적으로 나눈 값이라 세대마다 달라요</small>`])}
  if(i.hall)rows.push(['현관구조',esc(i.hall)]);
  if(i.heat)rows.push(['난방',esc(i.heat)]);
@@ -2546,6 +2554,10 @@ function srptBody(key){const R=srptCalc(key);if(!R)return '<p class="note">이 �
   pos=!R.hasP?'':R.p>R.hi?`희망가는 적정 구간 상단보다 <b>${pct(R.p/R.hi-1,1)}</b> 높아요`:R.p<R.lo?`희망가는 적정 구간 하단보다 <b>${pct(1-R.p/R.lo,1).replace(/^[+−-]/,'')}</b> 낮아요`:'희망가는 적정 구간 안이에요',
   sum=[e.gx&&e.gx.nm&&e.gx.raw!=null?`${esc(ixShort(e.gx.nm))} 아파트값 최근 4주 <b class="${up(e.gx.raw)}">${pct(e.gx.raw,2)}</b>`:'',R.sup?`${esc(R.sup.nm)} <b class="${R.sup.j[2]}">${R.sup.j[0]}</b>(${R.sup.v.toFixed(1)})`:'',`최근 6개월 거래 <b>${R.r6.length}건</b>${R.p6.length?` (직전 6개월 ${R.p6.length}건)`:''}`].filter(Boolean).join(' · ');
  return `<div class="srs">${sum}</div>
+ ${(()=>{const c=R.c,fl=parseInt(SRP.fl);if(!c||!(fl>=1))return'';const F=floorPrem(c),top=isTop(c,SRP.dg,fl),tk=flOf(c,SRP.dg),sp=flSpan(c),b=tk&&fl>tk?null:F&&(top&&F.top?F.top:F.band(fl)),a=[];
+   if(top)a.push(`입력한 ${fl}층은 ${SRP.dg?esc(SRP.dg)+'동의 ':'이 단지 '}<b>탑층</b>이에요.`);else if(tk&&fl>tk)a.push(`건축물대장에는 ${esc(SRP.dg)}동이 ${tk}층까지로 나와요. 층을 다시 확인해 주세요.`);else if(!SRP.dg&&sp&&sp.lo!==sp.hi&&fl>=sp.lo)a.push(`이 단지는 동마다 ${sp.lo}~${sp.hi}층이에요. 동을 넣으면 탑층인지 알려 드려요.`);
+   if(b)a.push(`이 단지 실거래에서 ${b.top?'탑층':esc(b.t)}은 중간층보다 <b>${Math.abs(b.v)<.0005?'차이가 거의 없어요':(Math.abs(b.v)*100).toFixed(1)+'% '+(b.v<0?'낮게':'높게')+' 거래됐어요'}</b> <span class="mute">(${b.n}건, 보정값)</span>.`);
+   return a.length?`<p class="srfl">${a.join(' ')}</p>`:''})()}
  <h4 class="srh">1. 적정 구간${R.lowF?` <small>${R.lowF.fl}층은 일반층보다 ${Math.abs(R.lowF.d*100).toFixed(1)}% ${R.lowF.d<0?'낮게':'높게'} 봐요 (수도권 실거래 평균. 단지 구조에 따라 다를 수 있어요)</small>`:''}</h4>
  <div class="ldr" style="margin:4px 0 0">${pos?`<div class="ldrt">${pos}</div>`:''}<div class="ldbar"${pos?'':' style="margin-top:4px"'}><i style="left:${X(R.lo)}%;width:${(X(R.hi)-X(R.lo)).toFixed(1)}%"></i>${R.hasP?`<em style="left:${X(R.p)}%"></em>`:''}</div>
   <div class="ldbl"><span style="left:${X(R.lo)}%">${eok(R.lo)}</span><span style="left:${X(R.hi)}%">${eok(R.hi)}</span></div>
