@@ -189,6 +189,8 @@ body.det .bnav{display:none}
 .fmap{display:block;border:0;background:none;padding:4px 0 0;font:inherit;font-size:13.5px;font-weight:700;color:#1d4ed8;cursor:pointer}
 .nvr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;font-size:13.5px}.nvr a{color:var(--mute);white-space:nowrap}.nvr button{border:0;background:var(--selbg);color:#1d4ed8;font:inherit;font-weight:700;font-size:13px;border-radius:10px;padding:8px 10px;white-space:nowrap;cursor:pointer}
 .bnl.has>span{position:relative}.bnl.has>span::after{content:'';position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:#e03131;border:2px solid var(--bg)}
+.mkt{display:grid;gap:8px;margin-top:10px}.mkt button{text-align:center;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 4px;font:inherit;color:var(--ink);cursor:pointer;min-width:0}.mkt button[aria-expanded=true]{border:2px solid #2f6fed;padding:9px 3px;background:var(--selbg)}.mkt small{display:block;font-size:12px;color:var(--mute);white-space:nowrap}.mkt b{display:block;font-size:19px;line-height:24px;font-weight:900;margin:3px 0;white-space:nowrap}.mkt i{font-style:normal}
+.mkb>.msec{margin-top:12px!important;padding-top:0!important}.mkb>.msec::before{display:none!important}.mkb>.msec>.hsh{display:none}
 .srfl{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--panel);font-size:13.5px;line-height:1.55}
 .pbx{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel)}.pbh{font-size:15px;font-weight:800;margin-bottom:4px}.pbh small{font-size:12px;font-weight:500;color:var(--mute);margin-left:4px}.pwr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.pwr>span:last-child{text-align:right}.pwr b{font-size:15px}.pwr small{display:block;font-size:12px;color:var(--mute)}.cbg{font-style:normal;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--mint);color:var(--mintk);white-space:nowrap;margin:-8px 2px 0 0}
 @media(min-width:900px){.dbody{display:flex;flex-direction:column}.dbody>[data-sec=sum]{order:0}.dbody>[data-sec=trade]{order:1}.dbody>[data-sec=trend]{order:2}.dbody>[data-sec=cx]{order:3}.dbody>[data-sec=loan]{order:4}}
@@ -818,7 +820,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798623068';
+const VER='1798635371';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,28);
@@ -2288,6 +2290,18 @@ function drawSupS(s,L){if(!s||!SDX)return;const W=s.clientWidth,H=s.clientHeight
 /* 월별 아파트 매매 거래량 (data/rt/vol.json: 계약월 기준, 해제 거래 제외) */
 let VOL=null;
 const volNm=k=>{if(!/^\d/.test(k))return k;const r=RGX&&RGX.regions.find(x=>x.k===k);return r?r.name:k},volSel=()=>VOL&&st.vr&&VOL.r[st.vr]?st.vr:(VOL&&VOL.r[HRK]?HRK:'수도권'),volSd=k=>{if(!/^\d/.test(k))return k;const r=RGX&&RGX.regions.find(x=>x.k===k);return r?r.sido:''};
+/* 홈의 '시장 흐름'(2026-12-30): 거래량·매수매도 우위·주간 지수를 숫자 칸 3개로 줄이고, 칸을 누르면 그 아래에 원래 묶음을 펼친다(한 번에 하나, 처음엔 모두 접힘).
+   칸의 숫자는 늘 내 지역 기준이고, 펼친 묶음 안의 지역·기간 버튼은 그대로 쓴다 */
+let MKO='';
+function mkHTML(){const T=[],HR=REG[HRK];
+ try{if(VOL&&RGX){const v=VOL.r[HRK]||VOL.r[volSel()],N=v.length,i1=N-2,cur=v[i1],pv=v[i1-1],d=pv>0?Math.round((cur/pv-1)*100):null;T.push(['vol',`${+VOL.m[i1].slice(5)}월 거래량`,cur.toLocaleString()+'건',d==null?'':`전월 대비 ${d>0?'+':d<0?'−':''}${Math.abs(d)}%`,''])}}catch(e){}
+ try{if(SDX&&supList().length){const v=SDX.s[supMine()||supSel()],cur=v[v.length-1],j=supJ(cur);T.push(['sup','매수·매도',j[0],`지수 ${cur.toFixed(1)}`,''])}}catch(e){}
+ try{if(IDX){const c0=HR&&HR.list[0],x=c0&&gOf(c0,T0);if(x&&x.raw!=null)T.push(['ix','주간 매매지수',`${x.raw>0?'+':x.raw<0?'−':''}${Math.abs(x.raw*100).toFixed(2)}%`,'최근 4주',x.raw>0?'red':x.raw<0?'grn':'']);else T.push(['ix','주간 매매지수','보기','지역별 지수',''])}}catch(e){}
+ if(!T.length)return'';if(MKO&&!T.some(t=>t[0]===MKO))MKO='';
+ const body=MKO==='vol'?volHTML():MKO==='sup'?supHTML():MKO==='ix'?ixHTML():'';
+ return `<section class="msec hsec" aria-label="시장 흐름"><div class="hsh"><h2>시장 흐름</h2><span style="font-size:13px;color:var(--mute)">${HR?esc(HR.short):''}</span></div>
+  <div class="mkt" style="grid-template-columns:repeat(${T.length},1fr)">${T.map(([k,a,b,c,cl])=>`<button type="button" data-mko="${k}" aria-expanded="${MKO===k}"><small>${a}</small><b class="num ${cl}"${b.length>6?' style="font-size:15.5px"':''}>${b}</b><small>${c} <i aria-hidden="true">${MKO===k?'▴':'▾'}</i></small></button>`).join('')}</div>
+  ${body?`<div class="mkb">${body}</div>`:''}</section>`}
 function volHTML(){if(!VOL||!RGX)return'';const k=volSel(),v=VOL.r[k],N=v.length,p=Math.min(st.vp||36,N),sd=volSd(k),mine=VOL.r[HRK]?HRK:'',isMine=!st.vr||!VOL.r[st.vr];
  /* 이번 달은 아직 신고 중이라, 비교는 지난달(마지막에서 두 번째)을 기준으로 한다 */
  const i1=N-2,cur=v[i1],prev=v[i1-1],yoy=v[i1-12],ch=(a,b)=>b>0?`<b class="num ${a>b?'red':a<b?'grn':''}">${a>b?'+':''}${Math.round((a/b-1)*100)}%</b>`:'-',ml=i=>`${+VOL.m[i].slice(5)}월`,avg=Math.round(v.slice(Math.max(0,i1-11),i1+1).reduce((a,b)=>a+b,0)/Math.min(12,i1+1));
@@ -2486,9 +2500,7 @@ function renderMain(){
  ${favs.length?`<section class="msec hsec"><div class="hsh"><h2>관심 단지</h2><button class="hmore" data-v="saved">전체 ›</button></div><div class="hfl">${(st.favAll?favs:favs.slice(0,5)).map(x=>`<button type="button" data-open="${x.c.id}" data-k="${x.k}"><span class="nm"><b>${esc(short(x.c.name))}</b><small>${Math.round(PYk(x.c.id+'|'+x.k))}평 · ${lab(rgOf(x.c))} · 1년 ${x.e.n}건 거래</small></span><span class="pr"><b class="num">${eok(x.e.mid)}</b><small>최근 실거래 ${eok(lastT(x.e).p)}</small></span></button>`).join('')}</div>${favs.length>5?`<button type="button" class="hflm" data-favall aria-expanded="${!!st.favAll}">${st.favAll?'접기 ▴':`${favs.length}곳 모두 보기 ▾`}</button>`:''}<p class="hnote">큰 숫자는 적정 거래가예요.</p></section>`:''}
  
  ${HUNDER&&under.length?car('상대적 저평가 후보',`${HR.short}${rg?' '+rg:''} · 같은 동네 비슷한 평형보다 2~3년 새 덜 오른 곳`,under.map(x=>hc(x,'<span class="vp b">덜 오름</span>',pct(x.d),`이 평형 ${pct(x.g)}`,`주변 ${x.n}곳 ${pct(x.pg)}`)).join(''),''):''}
- ${volHTML()}
- ${supHTML()}
- ${ixHTML()}
+ ${mkHTML()}
  <p class="hnote" style="text-align:center;margin-top:14px">실거래는 국토부 신고 기준이라 최근 계약은 늦게 잡힐 수 있어요. 부리핑은 지도에 보이는 시·구의 전체 단지 기준이에요. 신고가는 최근 ${HYR()}년 안의 최고가를 넘은 거래, 하락 거래는 직전 3건 중앙값보다 3% 넘게 낮은 거래(1~3층 제외)예요.</p>`;
  requestAnimationFrame(()=>{initHM();drawIx();drawSup();drawVol();const bc=el.querySelector('.brc'),on=bc&&bc.querySelector('[aria-pressed=true]');if(on)bc.scrollLeft=Math.max(0,on.offsetLeft-bc.offsetLeft-bc.clientWidth/2+on.offsetWidth/2)});
 }
@@ -3758,10 +3770,11 @@ document.addEventListener('click',ev=>{
  {const t=ev.target.closest('[data-pby]');if(t){st.pby=+t.dataset.pby;save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));drawDetail();return}}
  {const t=ev.target.closest('[data-sdpd]');if(t){st.sdp=+t.dataset.sdpd;save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));drawDetail();return}}
  {const t=ev.target.closest('[data-ixpd]');if(t){st.ixp=+t.dataset.ixpd;save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));drawDetail();return}}
- {const t=ev.target.closest('[data-ixp],[data-sdp],[data-sdr],[data-vr],[data-vp],[data-ixadd],[data-ixt],[data-ixrm]');if(t){
+ {const t=ev.target.closest('[data-ixp],[data-sdp],[data-sdr],[data-vr],[data-vp],[data-ixadd],[data-ixt],[data-ixrm],[data-mko]');if(t){
   if(t.dataset.ixp){st.ixp=+t.dataset.ixp;save();renderMain();return}
   if(t.dataset.sdr!=null&&t.hasAttribute('data-sdr')){st.sdr=t.dataset.sdr;save();const y=scrollY;renderMain();scrollTo(0,y);return}
   if(t.hasAttribute('data-vr')){st.vr=t.dataset.vr;save();const y=scrollY;renderMain();scrollTo(0,y);return}
+  if(t.hasAttribute('data-mko')){MKO=MKO===t.dataset.mko?'':t.dataset.mko;const y=scrollY;renderMain();scrollTo(0,y);return}
   if(t.dataset.vp){st.vp=+t.dataset.vp;save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===t)));drawVol();return}
   if(t.dataset.sdp){st.sdp=+t.dataset.sdp;save();t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===t)));drawSup();return}
   if(t.hasAttribute('data-ixadd')){const bx=$('ownsheet').querySelector('.fsb');bx.innerHTML='';ixSheet('');return}
