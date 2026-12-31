@@ -837,10 +837,10 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798713775';
+const VER='1798733245';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
-const TODAY=new Date(2026,11,28);
+const TODAY=new Date(2027,0,1);
 /* 처음 넣은 100곳. 거래 내역은 다른 단지와 똑같이 지역 파일(data/rt/{시군구}.json)에서 읽고, 여기에는 예전 단지 번호·이름·주소와
    '예전 평형 키 → 전용면적' 대응(ka)만 둔다. buildRg 가 지역 파일의 단지(src)를 이 번호·이름으로 바꿔 끼운다. none 은 지역 파일에 짝이 없는 단지(거래 내역 고정).
    D 는 지금까지 불러온 지역에 든 이 단지들의 목록이다(지역을 불러올 때 채워진다). scripts/build_cur.py 참고 */
