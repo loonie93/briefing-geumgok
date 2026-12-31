@@ -327,6 +327,8 @@ body.det .bnav{display:none}
 .dsec[data-sec="cx"]>.scb>.sch>:first-child,.dsec[data-sec="cx"]>.drc>.drh>:first-child{font-size:16px;font-weight:800}
 .dsec[data-sec="sum"]>.hero{background:transparent;padding:0}
 .utop{background:var(--panel);border-radius:16px;padding:16px}
+.ach{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;margin-top:12px;padding:10px 14px;border:0;border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-size:13.5px;line-height:1.5;text-align:left;cursor:pointer;word-break:keep-all;text-wrap:balance}
+.ach i{font-style:normal;color:var(--mute);white-space:nowrap;font-size:13px}
 .fchn{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.55;color:var(--mute)}
 .acn{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px;font-size:13.5px;line-height:1.6}
 .acn>b{display:block;font-size:14.5px}
@@ -835,7 +837,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798698420';
+const VER='1798704701';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,28);
@@ -1337,11 +1339,14 @@ function engine(c,k,asOf){
 const FCH={d:'2026-12-31',until:'2027-01-31',t:'계산 방식 개선: 거래일부터 지금까지의 가격 변화에 같은 동의 흐름을 반영하고, 거래가 많은 평형은 급매·고가 거래도 더 넓게 반영해요. 그래서 이전에 본 값과 다를 수 있어요.'},
  fchOn=()=>TDS<=FCH.until,fchNote=x=>fchOn()?`<p class="fchn"><b>${+FCH.d.slice(5,7)}/${+FCH.d.slice(8)}</b> ${FCH.t}${x||''}</p>`:'';
 const ACN=8,ACR=.6;
-function accNote(key,e){const h=hitRec(key);if(!h||!e)return '';const low=h.n>=ACN&&h.k/h.n<=ACR;if(!low&&h.n>=ACN)return '';
+function accNote(key,e){const h=hitRec(key);if(!h||!e)return '';const low=h.n>=ACN&&h.k/h.n<=ACR;
+ /* 잘 맞는 평형: 믿을 근거를 가격 바로 아래 한 줄로 보여 주고, 자세한 기록은 실거래 탭으로 보낸다(색 뜻이 없는 회색: 초록=살 때, 파랑=팔 때, 주황=경고와 겹치지 않게) */
+ if(!low&&h.n>=ACN)return `<button type="button" class="ach" data-hitgo><span>지난 1년 실거래 ${h.n}건 중 <b>${h.k}건</b>이 적정 구간 안이에요</span><i>기록 보기 ›</i></button>`;
  const s3=e.raw.filter(r=>r.age<=92&&!r.dr),ps=s3.map(r=>r.p),r0=e.raw[0];
  const rng=ps.length?`<div class="acr"><span>최근 3개월 실거래</span><b class="num">${ps.length>1&&Math.min(...ps)<Math.max(...ps)?eok(Math.min(...ps))+' ~ '+eok(Math.max(...ps)):eok(ps[0])} · ${ps.length}건</b></div>`:`<div class="acr"><span>마지막 실거래</span><b class="num">${r0.d.slice(2).replace(/-/g,'.')} · ${eok(r0.p)}</b></div>`;
  if(!low)return `<div class="acn"><b>거래가 적어 정확도가 낮을 수 있어요</b><p>${h.all?`최근 1년 실거래가 ${h.all}건뿐이에요.`:'최근 1년 동안 실거래가 없었어요.'} 적정 거래가는 참고로만 보세요.</p>${rng}</div>`;
  return `<div class="acn lo"><b>이 단지는 적정 거래가가 덜 맞는 편이에요</b><p>지난 1년 실거래 ${h.n}건 중 ${h.k}건만 적정 구간에 들었어요. 최근 실거래와 함께 보세요.</p>${rng}<div class="acq"><label for="lak">지금 나온 매물 가격을 아시나요?</label><div class="acf"><input id="lak" data-lak="${key}" type="text" inputmode="decimal" autocomplete="off" placeholder="최저 매물가 (예: ${eok(e.base).replace('억','').split(' ')[0]})"><span>억</span></div><p id="lakr" aria-live="polite">입력한 가격이 적정 구간의 어디쯤인지 보여 드려요. 입력한 값은 저장하지 않아요.</p></div></div>`}
+document.addEventListener('click',ev=>{if(!ev.target.closest('[data-hitgo]'))return;const tb=document.querySelector('[data-sec-t="trade"]');if(!tb)return;tb.click();setTimeout(()=>{const h=[...document.querySelectorAll('[data-sec="trade"] h3')].find(x=>x.textContent.includes('적중 기록'));if(h){h.style.scrollMarginTop='120px';h.scrollIntoView({block:'start',behavior:'smooth'})}},60)});
 document.addEventListener('input',ev=>{const t=ev.target,key=t.dataset&&t.dataset.lak;if(!key)return;const e=E[key],o=document.getElementById('lakr');if(!e||!o)return;const v=parseFloat(t.value);
  if(!(v>0)){o.textContent='입력한 가격이 적정 구간의 어디쯤인지 보여 드려요. 입력한 값은 저장하지 않아요.';return}
  if(v<e.base*.4||v>e.base*2.5){o.textContent='억 단위로 입력해 주세요. 예: 8억 5,000만 원은 8.5';return}
