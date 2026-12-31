@@ -327,6 +327,17 @@ body.det .bnav{display:none}
 .dsec[data-sec="cx"]>.scb>.sch>:first-child,.dsec[data-sec="cx"]>.drc>.drh>:first-child{font-size:16px;font-weight:800}
 .dsec[data-sec="sum"]>.hero{background:transparent;padding:0}
 .utop{background:var(--panel);border-radius:16px;padding:16px}
+.acn{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px;font-size:13.5px;line-height:1.6}
+.acn>b{display:block;font-size:14.5px}
+.acn.lo>b{color:var(--amb)}
+.acn p{margin:4px 0 0;color:var(--mute);font-size:13px}
+.acr{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.acr span{color:var(--mute)}
+.acq{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.acq label{display:block;font-weight:700;margin-bottom:6px}
+.acf{display:flex;align-items:center;gap:8px}
+.acf input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);color:inherit}
+#lakr b{color:var(--ink,inherit)}
 .dsec[data-sec="sum"] .zbd{border:1px solid var(--line);border-radius:16px;padding:4px 14px 10px;margin-top:14px}
 .dsec[data-sec="sum"] .bri{background:var(--bg);border:1px solid var(--line);border-radius:16px;margin-top:14px}
 .dsec[data-sec="sum"] .sumk{margin-top:14px}
@@ -823,7 +834,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798637863';
+const VER='1798679208';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,28);
@@ -1221,9 +1232,17 @@ const mkMG=LS=>{const acc={};
   const nb=[-1,0,1].map(j=>{const x=new Date(d.getFullYear(),d.getMonth()+j,1);return raw[ymOf(x.getTime())]}).filter(v=>v!=null);
   g[ym]=clamp(nb.length?med(nb):def,-.03,.03)}
  g.__n=acc;return g};const MG=mkMG(D),MGS={};
+/* 동 단위 변동 지수(2026-12-31): 같은 시·구 안에서도 동네마다 흐름이 달라(예: 화성 동탄과 그 밖) 구 지수 하나로는 시점 환산이 어긋난다.
+   같은 동 단지만으로 지수를 따로 만들고, 그 달 앞뒤 석 달의 재거래 변동률 수 n 에 따라 w=n/(n+DGK) 만큼 구 지수와 섞는다(n<6 이면 구 지수만).
+   과거 자료 시험(수도권 최근 3개월 43,344건, 그 시점 이전 거래만 사용): 적중률 67.8% → 68.6%, 화성시 52% → 61%.
+   단지·평형 단위까지 섞으면 오히려 떨어졌다(68.1~68.3%) */
+const DGK=30,DGG=.07,MGD={};   /* DGG: 동 지수를 섞은 환산값이 구 지수만 쓴 값에서 7% 넘게 벗어나면(동 지수가 한두 단지에 끌려간 경우) 구 지수 값을 쓴다 */
+function mkMGD(list){const by={};list.forEach(c=>{if(c.dg)(by[c.dg]=by[c.dg]||[]).push(c)});const out={};
+ Object.keys(by).forEach(dg=>{const g=mkMG(by[dg]),N=g.__n,w={};let any=0;Object.keys(g).forEach(ym=>{if(ym[0]==='_')return;const [y,m]=ym.split('-').map(Number),k=j=>ymOf(new Date(y,m-1+j,1).getTime()),n=(N[k(-1)]||[]).length+(N[ym]||[]).length+(N[k(1)]||[]).length;if(n>=6){w[ym]=n/(n+DGK);any=1}});
+  if(any){delete g.__n;g.__w=w;out[dg]=g}});return out}
 /* 거래일 t0 → 기준일 t1 까지의 가격 변동계수 */
 const TUP=1;/* 오른 만큼도 내린 만큼도 그대로 반영한다(예전에는 매수 기준이라 오른 만큼은 절반만 반영: .5) */
-function tfac(t0,t1,G){G=G||MG;let s=0,cur=t0;while(cur<t1){const d=new Date(cur),nx=new Date(d.getFullYear(),d.getMonth()+1,1).getTime(),en=Math.min(nx,t1);s+=(G[ymOf(cur)]??0)*(en-cur)/(30.44*DAY);cur=en}return clamp(Math.exp(s),.8,1.3)}
+function tfac(t0,t1,G,GD){G=G||MG;let s=0,sR=0,cur=t0;while(cur<t1){const d=new Date(cur),nx=new Date(d.getFullYear(),d.getMonth()+1,1).getTime(),en=Math.min(nx,t1),ym=ymOf(cur),dt=(en-cur)/(30.44*DAY),r0=G[ym]??0;let r=r0;if(GD){const w=GD.__w[ym];if(w)r=w*(GD[ym]??0)+(1-w)*r}s+=r*dt;sR+=r0*dt;cur=en}const f=clamp(Math.exp(s),.8,1.3);if(!GD)return f;const fR=clamp(Math.exp(sR),.8,1.3);return Math.abs(f/fR-1)>DGG?fR:f}
 /* m: 중복 제거한 전체 매물의 중앙값(it에는 낮은 호가부터 일부만 담을 때) */
 /* 매물 호가 중앙값 = (최저가+최고가)/2. 전체 호가의 중앙값에서 20% 넘게 벗어난 호가는 빼고 남은 것의 최저·최고로 잡는다(중앙값 5억 이하는 빼지 않는다).
    tl·th: 수집할 때 그렇게 걸러 둔 최저·최고. 없으면 it(건별 호가)로 직접 거르고, 그것도 없으면 lo·hi 그대로 */
@@ -1259,10 +1278,14 @@ function engine(c,k,asOf){
  let win=365;if(!src0.some(r=>r.age<=365))win=730;
  const inW=raw.filter(r=>r.age<=win);if(!inW.length)return null;
  const nd=inW.filter(r=>!r.dr),useDr=!nd.length;
- const G=MGS[c.L]||MG;/* 변동 지수는 그 시·구 전체 단지로 만든 것을 쓴다 */raw.forEach(r=>{const f0=tfac(r.t,asOf,G);r.fx=f0>1?1+(f0-1)*TUP:f0;r.adjT=r.adj*r.fx});/* 거래일부터 기준일까지의 변동을 그대로 반영 */
- const m0=med((useDr?inW:nd).map(r=>r.adjT));
- raw.forEach(r=>{r.inW=r.age<=win;r.out=(!useDr&&r.dr)||r.adjT<m0*0.85||r.adjT>m0*1.2});
- if(!inW.some(r=>!r.out))raw.forEach(r=>{r.out=!useDr&&r.dr});/* 거래가 두세 건뿐이고 서로 크게 달라 전부 특수거래로 걸리면, 제외하지 않고 그대로 쓴다 */
+ const G=MGS[c.L]||MG,GD=c.L&&c.dg&&MGD[c.L]?MGD[c.L][c.dg]:null;/* 변동 지수: 그 시·구 전체 단지로 만든 것에 같은 동 지수를 섞는다 */raw.forEach(r=>{const f0=tfac(r.t,asOf,G,GD);r.fx=f0>1?1+(f0-1)*TUP:f0;r.adjT=r.adj*r.fx;const g0=GD&&!window.__OG?tfac(r.t,asOf,G):f0;r.adjG=r.adj*(g0>1?1+(g0-1)*TUP:g0)});/* 거래일부터 기준일까지의 변동을 그대로 반영 */
+ /* 특수거래 판정: 동 지수를 섞은 값으로 판정하되, 그 결과가 구 지수만 쓴 계산에서 7% 넘게 벗어나면 구 지수 판정을 쓴다.
+    동 지수는 표본이 적어, 거래 한 건이 들어가고 빠지면서 값이 크게 바뀌는 일을 막는다 */
+ raw.forEach(r=>{r.inW=r.age<=win});
+ const outBy=q=>{const m0=med((useDr?inW:nd).map(r=>r[q]));let o=raw.map(r=>(!useDr&&r.dr)||r[q]<m0*0.85||r[q]>m0*1.2);if(!raw.some((r,i)=>r.inW&&!o[i]))o=raw.map(r=>!useDr&&r.dr);/* 거래가 두세 건뿐이고 서로 크게 달라 전부 특수거래로 걸리면, 제외하지 않고 그대로 쓴다 */return o},
+  wmBy=(o,q)=>{const u=raw.filter((r,i)=>r.inW&&!o[i]).slice(0,WK);let a=0,b=0;u.forEach(r=>{const w=Math.pow(2,-r.age/WH);a+=w*r[q];b+=w});return a/b};
+ let oT=outBy('adjT');if(GD&&!window.__OG){const oG=outBy('adjG');if(Math.abs(wmBy(oT,'adjT')/wmBy(oG,'adjG')-1)>DGG)oT=oG}
+ raw.forEach((r,i)=>{r.out=oT[i]});
  const used=inW.filter(r=>!r.out),n=used.length;
  /* ① 최근 1년 실거래: 거래별 시점 보정 후 중앙값 */
  const tb=med(used.map(r=>r.adj)),A=med(used.map(r=>r.adjT));
@@ -1302,6 +1325,19 @@ function engine(c,k,asOf){
  return{key,raw,win,n,wm,wk,stale:raw[0].age>180,tb,err,tier,cv,m6,fit,A,B,Bm,s3,s3n,Craw,Cps,C,gx:X,cw,W0,b0,ask,sw,parts,T,Tok,Twhy,Tms,g4,w5n:w5.length,base,lo,hi,rec,neg,maxb,mid:base,last:raw[0].d,max,maxD,min:Math.min(...inW.map(r=>r.p)),conf,confWhy:why};
 }
 /* 적중 기록: 최근 1년 실거래(직거래 제외)마다 '그 거래 하루 전까지의 실거래로 다시 계산한 적정 거래가'(변동 지수는 현재 것)와 실제 거래가(저층은 일반층 환산)를 비교한다 */
+/* 요약의 정확도 안내(2026-12-31). 과거 자료 시험: 지난 1년 적중이 60% 이하였던 단지는 그 뒤 3개월에도 57%로 낮았고(높았던 단지는 80%),
+   평가할 거래가 8건 미만인 단지도 54%였다. 이런 단지에서 최근 실거래가를 대신 쓰는 것은 더 나빴다(53%) → 값은 그대로 두고 안내만 붙인다.
+   매물가 입력은 적정 거래가를 바꾸지 않고 위치만 비교한다(입력값은 저장하지 않는다) */
+const ACN=8,ACR=.6;
+function accNote(key,e){const h=hitRec(key);if(!h||!e)return '';const low=h.n>=ACN&&h.k/h.n<=ACR;if(!low&&h.n>=ACN)return '';
+ const s3=e.raw.filter(r=>r.age<=92&&!r.dr),ps=s3.map(r=>r.p),r0=e.raw[0];
+ const rng=ps.length?`<div class="acr"><span>최근 3개월 실거래</span><b class="num">${ps.length>1&&Math.min(...ps)<Math.max(...ps)?eok(Math.min(...ps))+' ~ '+eok(Math.max(...ps)):eok(ps[0])} · ${ps.length}건</b></div>`:`<div class="acr"><span>마지막 실거래</span><b class="num">${r0.d.slice(2).replace(/-/g,'.')} · ${eok(r0.p)}</b></div>`;
+ if(!low)return `<div class="acn"><b>거래가 적어 정확도가 낮을 수 있어요</b><p>${h.all?`최근 1년 실거래가 ${h.all}건뿐이에요.`:'최근 1년 동안 실거래가 없었어요.'} 적정 거래가는 참고로만 보세요.</p>${rng}</div>`;
+ return `<div class="acn lo"><b>이 단지는 적정 거래가가 덜 맞는 편이에요</b><p>지난 1년 실거래 ${h.n}건 중 ${h.k}건만 적정 구간에 들었어요. 최근 실거래와 함께 보세요.</p>${rng}<div class="acq"><label for="lak">지금 나온 매물 가격을 아시나요?</label><div class="acf"><input id="lak" data-lak="${key}" type="text" inputmode="decimal" autocomplete="off" placeholder="최저 매물가 (예: ${eok(e.base).replace('억','').split(' ')[0]})"><span>억</span></div><p id="lakr" aria-live="polite">입력한 가격이 적정 구간의 어디쯤인지 보여 드려요. 입력한 값은 저장하지 않아요.</p></div></div>`}
+document.addEventListener('input',ev=>{const t=ev.target,key=t.dataset&&t.dataset.lak;if(!key)return;const e=E[key],o=document.getElementById('lakr');if(!e||!o)return;const v=parseFloat(t.value);
+ if(!(v>0)){o.textContent='입력한 가격이 적정 구간의 어디쯤인지 보여 드려요. 입력한 값은 저장하지 않아요.';return}
+ if(v<e.base*.4||v>e.base*2.5){o.textContent='억 단위로 입력해 주세요. 예: 8억 5,000만 원은 8.5';return}
+ const d=v/e.base-1;o.innerHTML=`<b>${eok(v)}</b>은 적정 거래가(${eok(e.base)})보다 ${Math.abs(d)<.005?'거의 같아요':`${(Math.abs(d)*100).toFixed(1)}% ${d>0?'높아요':'낮아요'}`}. ${v<e.lo?'적정 구간보다 낮은 가격이에요.':v>e.hi?'적정 구간보다 높은 가격이에요.':'적정 구간 안이에요.'}`});
 /* 홈의 '상대적 저평가 후보'는 당분간 숨긴다(2026-12-21: 사는 사람만을 위한 내용이라 중립 방향과 맞지 않음). 다시 보이려면 true */
 const HUNDER=false;
 let HIT=null;const HRC={},HITON=()=>!!ADM;/* 단지 화면의 평형별 적중 기록(hitBox)은 2026-12-27부터 모두에게 보인다. 거래별 '당시 적정가' 줄과 안내 화면의 수도권 전체 숫자는 아직 관리자에게만 보인다(HITON) */function hitRec(key){if(HRC[key])return HRC[key];const[id,k]=key.split('|'),c=byId(id),e=E[key],o={n:0,k:0,up:0,dn:0,n3:0,k3:0,all:0,dr:0,m:{}};if(!e||!c)return o;
@@ -1364,7 +1400,7 @@ function buildRg(j){const k=j.k,nm=j.sido+' '+j.name,INF=(j.inf&&j.inf.c)||{};if
   if(taken[c.i])return;list.push(mk(c,INF[c.i]||{},null))});
  /* 지역 파일에 짝이 없는 단지: 거래 내역을 고정해 둔 그대로 */
  CUR.none.filter(o=>o.L===k).forEach(o=>{const dm=(o.road||'').match(/^(\S+동)/),x=CID[o.id]={id:o.id,g:null,name:o.name,road:o.road,dg:dm?dm[1]:'',hh:o.hh||null,yr:o.yr||null,t:o.t,L:k,jb:'',mf:null,inf:null,qn:nm+' '+o.name,cur:1,st:1,x:o.x,y:o.y};list.push(x);mine.push(x)});
- MGS[k]=mkMG(list);
+ MGS[k]=mkMG(list);MGD[k]=mkMGD(list);
  list.forEach(c=>Object.keys(c.t).forEach(x=>{E[c.id+'|'+x]=engine(c,x)}));
  if(mine.length){mine.forEach(c=>{if(!D.includes(c))D.push(c)});curFlush()}
  return REG[k]={k,name:nm,short:j.name,list,asof:j.asof,from:j.from}}
@@ -2041,6 +2077,7 @@ function renderDetail0(){if(st.sec==='calc')st.sec='sum';
    <div class="sum">${rowsS.slice(1,2).map(([a,b,c2],ri)=>`<div class="srow"><span class="lab">${a}</span><span class="val">${b}</span><span class="sub">${c2}</span></div>${ri===0&&ADM?`<div class="admwhy">${why.replace('<summary>계산 근거 보기</summary>','<summary>산출 근거 보기 <span class="admtag">관리자 전용</span></summary>').replace(/<\/details>\s*$/,askWkHTML(key,e)+'</details>')}</div>`:''}`).join('')}</div>
    ${guide}${urg}
    ${verdict}</div>
+   ${accNote(key,e)}
    ${zone}
    <div class="sum sumk">${rowsS.slice(0,1).map(([a,b,c2])=>`<div class="srow"><span class="lab">${a}</span><span class="val">${b}</span><span class="sub">${c2}</span></div>`).join('')}</div>
    ${bri}
