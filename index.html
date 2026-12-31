@@ -835,7 +835,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798682666';
+const VER='1798690179';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2026,11,28);
@@ -1237,6 +1237,7 @@ const mkMG=LS=>{const acc={};
    같은 동 단지만으로 지수를 따로 만들고, 그 달 앞뒤 석 달의 재거래 변동률 수 n 에 따라 w=n/(n+DGK) 만큼 구 지수와 섞는다(n<6 이면 구 지수만).
    과거 자료 시험(수도권 최근 3개월 43,344건, 그 시점 이전 거래만 사용): 적중률 67.8% → 68.6%, 화성시 52% → 61%.
    단지·평형 단위까지 섞으면 오히려 떨어졌다(68.1~68.3%) */
+const OLO=.75,OHI=1.33,OMIN=6,HUBC=.05;
 const DGK=30,DGG=.07,MGD={};   /* DGG: 동 지수를 섞은 환산값이 구 지수만 쓴 값에서 7% 넘게 벗어나면(동 지수가 한두 단지에 끌려간 경우) 구 지수 값을 쓴다 */
 function mkMGD(list){const by={};list.forEach(c=>{if(c.dg)(by[c.dg]=by[c.dg]||[]).push(c)});const out={};
  Object.keys(by).forEach(dg=>{const g=mkMG(by[dg]),N=g.__n,w={};let any=0;Object.keys(g).forEach(ym=>{if(ym[0]==='_')return;const [y,m]=ym.split('-').map(Number),k=j=>ymOf(new Date(y,m-1+j,1).getTime()),n=(N[k(-1)]||[]).length+(N[ym]||[]).length+(N[k(1)]||[]).length;if(n>=6){w[ym]=n/(n+DGK);any=1}});
@@ -1283,9 +1284,12 @@ function engine(c,k,asOf){
  /* 특수거래 판정: 동 지수를 섞은 값으로 판정하되, 그 결과가 구 지수만 쓴 계산에서 7% 넘게 벗어나면 구 지수 판정을 쓴다.
     동 지수는 표본이 적어, 거래 한 건이 들어가고 빠지면서 값이 크게 바뀌는 일을 막는다 */
  raw.forEach(r=>{r.inW=r.age<=win});
- const outBy=q=>{const m0=med((useDr?inW:nd).map(r=>r[q]));let o=raw.map(r=>(!useDr&&r.dr)||r[q]<m0*0.85||r[q]>m0*1.2);if(!raw.some((r,i)=>r.inW&&!o[i]))o=raw.map(r=>!useDr&&r.dr);/* 거래가 두세 건뿐이고 서로 크게 달라 전부 특수거래로 걸리면, 제외하지 않고 그대로 쓴다 */return o},
+ const outBy=(q,lo,hi)=>{const m0=med((useDr?inW:nd).map(r=>r[q]));let o=raw.map(r=>(!useDr&&r.dr)||r[q]<m0*(lo||0.85)||r[q]>m0*(hi||1.2));if(!raw.some((r,i)=>r.inW&&!o[i]))o=raw.map(r=>!useDr&&r.dr);/* 거래가 두세 건뿐이고 서로 크게 달라 전부 특수거래로 걸리면, 제외하지 않고 그대로 쓴다 */return o},
   wmBy=(o,q)=>{const u=raw.filter((r,i)=>r.inW&&!o[i]).slice(0,WK);let a=0,b=0;u.forEach(r=>{const w=Math.pow(2,-r.age/WH);a+=w*r[q];b+=w});return a/b};
  let oT=outBy('adjT');if(GD&&!window.__OG){const oG=outBy('adjG');if(Math.abs(wmBy(oT,'adjT')/wmBy(oG,'adjG')-1)>DGG)oT=oG}
+ /* 거래가 OMIN건 이상인 평형은 특수거래 문턱을 넓힌다(중앙값의 75%~133%): 급매·올수리 같은 정상 거래까지 빼던 것을 줄인다. 거래가 적은 평형은 한 건에 끌려가지 않게 좁은 문턱(85%~120%)을 그대로 쓴다.
+    과거 자료 시험(수도권, 아래 Huber 포함): 1년 적중률 70.09% → 70.87%, 최근 3개월 68.94% → 70.57%. 변화 폭을 제한하는 안전장치는 효과를 절반 넘게 깎아서 쓰지 않았다 */
+ if((useDr?inW:nd).length>=OMIN)oT=outBy('adjT',OLO,OHI);
  raw.forEach((r,i)=>{r.out=oT[i]});
  const used=inW.filter(r=>!r.out),n=used.length;
  /* ① 최근 1년 실거래: 거래별 시점 보정 후 중앙값 */
@@ -1299,7 +1303,7 @@ function engine(c,k,asOf){
  const Bm=s3n>=2?'평균':s3n===1?'단일 거래':'';
  const W0=null,Craw=null,Cps=false,cw=null,X=gOf(c,asOf),C=A*(1+X.g);
  const parts=[['A',A],['B',B],['C',C]].filter(x=>x[1]!=null),sw=parts.reduce((s,[q])=>s+W3[q],0);
- const wk=used.slice(0,WK).map(r=>({r,w:Math.pow(2,-r.age/WH)})),wm=wk.reduce((s,x)=>s+x.w*x.r.adjT,0)/wk.reduce((s,x)=>s+x.w,0);
+ const wk=used.slice(0,WK).map(r=>({r,w:Math.pow(2,-r.age/WH)})),wm=(()=>{let m=wk.reduce((s,x)=>s+x.w*x.r.adjT,0)/wk.reduce((s,x)=>s+x.w,0);/* Huber 가중평균: 평균에서 HUBC 넘게 벗어난 거래는 벗어난 만큼 비중을 줄여, 튄 거래 한 건에 덜 흔들리게 한다 */for(let i=0;i<4;i++){let A=0,B=0;wk.forEach(x=>{const d=Math.abs(x.r.adjT/m-1),w=x.w*(d>HUBC?HUBC/d:1);A+=w*x.r.adjT;B+=w});m=A/B}return m})();
  const b0=NEWF?wm*(1+X.g):parts.reduce((s,[q,v])=>s+W3[q]*v,0)/sw;
  const w5=[],T=null,Tok=false,Twhy='',Tms=[],g4=0;
  /* ④ 매물 가격 반영: 그 주 매물 최저가(저층은 ÷0.96 으로 일반층 환산)가 가중평균보다 낮으면 차이의 80%만큼 적정 거래가를 낮춘다. 그 주에 매물이 없으면 반영하지 않는다 */
@@ -1330,7 +1334,7 @@ function engine(c,k,asOf){
    평가할 거래가 8건 미만인 단지도 54%였다. 이런 단지에서 최근 실거래가를 대신 쓰는 것은 더 나빴다(53%) → 값은 그대로 두고 안내만 붙인다.
    매물가 입력은 적정 거래가를 바꾸지 않고 위치만 비교한다(입력값은 저장하지 않는다) */
 /* 계산 방식이 바뀐 날부터 한 달 동안 요약과 추이에 한 줄로 알린다(자료 갱신 없이 값이 달라지므로). 다음에 바꿀 때는 FCH만 고친다 */
-const FCH={d:'2026-12-31',until:'2027-01-31',t:'계산 방식 개선: 거래일부터 지금까지의 가격 변화를 구 단위에 더해 같은 동의 흐름까지 반영해요. 그래서 이전에 본 값과 조금 다를 수 있어요.'},
+const FCH={d:'2026-12-31',until:'2027-01-31',t:'계산 방식 개선: 거래일부터 지금까지의 가격 변화에 같은 동의 흐름을 반영하고, 거래가 많은 평형은 급매·고가 거래도 더 넓게 반영해요. 그래서 이전에 본 값과 다를 수 있어요.'},
  fchOn=()=>TDS<=FCH.until,fchNote=x=>fchOn()?`<p class="fchn"><b>${+FCH.d.slice(5,7)}/${+FCH.d.slice(8)}</b> ${FCH.t}${x||''}</p>`:'';
 const ACN=8,ACR=.6;
 function accNote(key,e){const h=hitRec(key);if(!h||!e)return '';const low=h.n>=ACN&&h.k/h.n<=ACR;if(!low&&h.n>=ACN)return '';
