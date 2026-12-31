@@ -1,7 +1,10 @@
 name: 실거래 주간 갱신
 on:
   schedule:
-    - cron: '0 21 * * 0'   # 매주 월요일 06:00 KST
+    # 한국부동산원 주간 지수가 목요일 오후에 나오므로, 그 직후인 금요일 0시에 실거래·지수·단지 페이지를 한꺼번에 갱신한다
+    # (적정 거래가가 주 1회만 바뀌게). 시간은 UTC 기준이다.
+    - cron: '0 15 * * 4'   # 매주 금요일 00:00 KST: 전체 갱신
+    - cron: '0 0 * * 5'    # 매주 금요일 09:00 KST: 지수·금리만 다시 확인(자정에 새 주가 아직 안 올라온 경우 대비. 이미 받았으면 바뀌는 것이 없다)
   workflow_dispatch:
     inputs:
       idxonly:
@@ -31,7 +34,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: 국토부 실거래 받아서 반영
-        if: ${{ github.event.inputs.idxonly != 'true' }}
+        if: ${{ github.event.inputs.idxonly != 'true' && github.event.schedule != '0 0 * * 5' }}
         env:
           MOLIT_KEY: ${{ secrets.MOLIT_KEY }}
           KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
@@ -55,7 +58,7 @@ jobs:
           FSS_KEY: ${{ secrets.FSS_KEY }}
         run: python3 scripts/update_loan.py
       - name: 단지별 페이지·사이트맵 다시 만들기
-        if: ${{ github.event.inputs.idxonly != 'true' }}
+        if: ${{ github.event.inputs.idxonly != 'true' && github.event.schedule != '0 0 * * 5' }}
         continue-on-error: true
         run: |
           pip install -q playwright
