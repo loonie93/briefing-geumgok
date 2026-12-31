@@ -846,7 +846,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798757966';
+const VER='1798758165';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2027,0,1);
@@ -1355,7 +1355,10 @@ function accNote(key,e){const h=hitRec(key);if(!h||!e)return '';const low=h.n>=A
  const ps=e.raw.filter(r=>r.age<=92&&!r.dr).map(r=>r.p),rng=ps.length>1?`<div class="acr"><span>최근 3개월 실거래</span><b class="num">${Math.min(...ps)<Math.max(...ps)?eok(Math.min(...ps))+' ~ '+eok(Math.max(...ps)):eok(ps[0])} · ${ps.length}건</b></div>`:'';
  if(!low)return `<p><b>거래가 적어 정확도가 낮을 수 있어요.</b> ${h.all?`최근 1년 실거래가 ${h.all}건뿐이라`:'최근 1년 동안 실거래가 없어서'} 적정 거래가는 참고로만 보세요.</p>${rng}`;
  return `<p><b class="acw">이 단지는 적정 거래가가 덜 맞는 편이에요.</b> 지난 1년 실거래 ${h.n}건 중 ${h.k}건만 적정 구간에 들었어요. 최근 실거래와 함께 보세요.</p>${rng}<div class="acq"><label for="lak">지금 나온 매물 가격을 아시나요?</label><div class="acf"><input id="lak" data-lak="${key}" type="text" inputmode="decimal" autocomplete="off" placeholder="최저 매물가 (예: ${eok(e.base).replace('억','').split(' ')[0]})"><span>억</span></div><p id="lakr" aria-live="polite">입력한 가격이 적정 구간의 어디쯤인지 보여 드려요. 입력한 값은 저장하지 않아요.</p></div>`}
-document.addEventListener('click',ev=>{if(!ev.target.closest('[data-hitgo]'))return;const tb=document.querySelector('[data-sec-t="trade"]');if(!tb)return;tb.click();setTimeout(()=>{const h=[...document.querySelectorAll('[data-sec="trade"] h3')].find(x=>x.textContent.includes('적중 기록'));if(h){h.style.scrollMarginTop='120px';h.scrollIntoView({block:'start',behavior:'smooth'})}},60)});
+/* '기록 보기'로 실거래 탭에 넘어간 뒤 뒤로 가기(왼쪽에서 밀기)를 하면 홈이 아니라 보던 요약 탭으로 돌아오게, 같은 주소로 방문 기록을 한 칸 쌓아 둔다 */
+let HTB=null;
+addEventListener('popstate',ev=>{const was=HTB;HTB=ev.state;if(!(was&&was.bpTab)||(ev.state&&ev.state.bpTab)||!/^#d-/.test(location.hash))return;const tb=document.querySelector('[data-sec-t="sum"]');if(!tb)return;tb.click();setTimeout(()=>{const b=document.querySelector('[data-sec="sum"] .bri');if(b){b.style.scrollMarginTop='120px';b.scrollIntoView({block:'center'})}},60)});
+document.addEventListener('click',ev=>{if(!ev.target.closest('[data-hitgo]'))return;const tb=document.querySelector('[data-sec-t="trade"]');if(!tb)return;try{if(!(history.state&&history.state.bpTab)){history.pushState({bpTab:1},'',location.href);HTB=history.state}}catch(x){}tb.click();setTimeout(()=>{const h=[...document.querySelectorAll('[data-sec="trade"] h3')].find(x=>x.textContent.includes('적중 기록'));if(h){h.style.scrollMarginTop='120px';h.scrollIntoView({block:'start',behavior:'smooth'})}},60)});
 document.addEventListener('input',ev=>{const t=ev.target,key=t.dataset&&t.dataset.lak;if(!key)return;const e=E[key],o=document.getElementById('lakr');if(!e||!o)return;const v=parseFloat(t.value);
  if(!(v>0)){o.textContent='입력한 가격이 적정 구간의 어디쯤인지 보여 드려요. 입력한 값은 저장하지 않아요.';return}
  if(v<e.base*.4||v>e.base*2.5){o.textContent='억 단위로 입력해 주세요. 예: 8억 5,000만 원은 8.5';return}
