@@ -595,6 +595,9 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .trl{display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:5px}.trl i{font-style:normal;font-size:11.5px;font-weight:700;color:#fff;border-radius:99px;padding:2px 8px;white-space:nowrap}.cinfo dl>div{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15.5px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}/* 아이폰이 글자를 제멋대로 키우지 않게 */
 .cinfo dt{color:var(--mute);flex:none}.cinfo dd{min-width:0;overflow-wrap:anywhere}.cinfo dd{margin:0;text-align:right;font-weight:600}.cinfo .mute{color:var(--mute);font-weight:500}
 .bizf a[href$=".html"]{white-space:nowrap}
+.swa{margin:8px 0 0;padding:9px 11px;border-radius:10px;background:var(--ambbg);color:var(--ink);font-size:13px;line-height:1.5}
+.swa b{color:var(--amb)}
+.swz{color:var(--amb);font-size:12.5px;font-weight:700}
 .njn{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--panel);font-size:13.5px;line-height:1.5;color:var(--mute)}
 .njn b{color:var(--ink)}
 .kko{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
@@ -878,7 +881,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798814827';
+const VER='1798816078';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2027,0,1);
@@ -1801,6 +1804,14 @@ async function swSend(){const P=SWP;if(!P)return;const[id,k]=P.key.split('|'),c=
   <button class="btn" data-ownc style="width:100%;margin-top:6px">확인</button>`)}
  catch(err){b.disabled=false;b.textContent='맡기기';bad(err&&err.message&&!/서버에 연결/.test(err.message)?esc(err.message):'보내지 못했어요. 잠시 후 다시 시도해 주세요.')}}
 document.addEventListener('click',ev=>{if(!ev.target.closest)return;if(ev.target.closest('[data-swgo]')){swGo();return}if(ev.target.closest('[data-swsend]'))swSend()});
+/* 준공 연차: 준공한 해를 1년차로 센다. 모든 화면이 이 함수 하나를 쓴다 */
+const yrN=y=>TODAY.getFullYear()-y+1;
+/* 갈아타기: 남은 대출·양도소득세를 직접 넣었는지 기억한다(st.swS). 비워 두면 0원으로 계산하되, 그 사실을 결과 옆에 밝힌다 */
+const swPut=(f,raw,v)=>{st.swc={...(st.swc||{}),[f]:v>=0?v:0};if(f==='debt'||f==='tax'){const m={...(st.swS||{})};if(String(raw).trim()!==''&&v>=0)m[f]=1;else delete m[f];st.swS=m}};
+const swHas=f=>!!((st.swS||{})[f]||(st.swc||{})[f]>0);
+const swIV=f=>swHas(f)?(st.swc||{})[f]:'';
+const SWZ='<span class="swz">미입력 · 0원으로 계산</span>';
+const swWarn=()=>{const m=['debt','tax'].filter(f=>!swHas(f));if(!m.length)return '';const n=m.map(f=>f==='debt'?'남은 대출':'양도소득세');return `<p class="swa"><b>${n.join('과 ')}${m[m.length-1]==='debt'?'을':'를'} 넣지 않아 0원으로 계산했어요.</b> 실제 금액이 있으면 손에 쥐는 돈이 그만큼 줄어요. 정말 없으면 0을 넣어 주세요.</p>`};
 function swcResult(key){const w={sell:0,debt:0,tax:0,...(st.swc||{})},e=eg(...key.split('|')),kb=kbOf(key),def=e?e.rec:kb.mid||10,price=(st.dsrP&&st.dsrP[key])||def;
  if(!(w.sell>0))return `<div class="loan"><span style="color:var(--mute)">지금 집의 매도(예상) 금액을 넣으면 필요한 대출과 가능 여부를 계산해요.</span></div>`;
  const sfee=feeOf(w.sell),net=w.sell-w.debt-w.tax/1e4-sfee,c=costOf(key,price),need=price+c.tot,want=Math.max(need-net,0),r=dsrCalc(key,price),d=r.d,ok=want<=r.loan+1e-9,short=want-r.loan,
@@ -1812,12 +1823,12 @@ function swcResult(key){const w={sell:0,debt:0,tax:0,...(st.swc||{})},e=eg(...ke
   :`<div class="big num red">${eok(short)} 부족해요</div><div style="font-size:13px;color:var(--mute)">필요한 조달 금액 ${eok(want)} 기준 · 큰 글씨는 원리금균등</div><div style="margin-top:6px;border:1px solid var(--line,#e5e7eb);border-radius:10px;overflow:hidden;font-size:13.5px">${[['원리금균등',r.loan,r.bind],['원금균등',r.loan2,r.bind2]].map(([n,L,bd],i)=>{const k=want<=L+1e-9;return `<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 10px;${i?'border-top:1px solid var(--line,#e5e7eb)':''}"><span><b>${n}</b> <span style="color:var(--mute)">한도 ${eok(L)} · ${BN[bd]}</span></span><b class="num" style="color:${k?'#1d4ed8':'#dc2626'}">${k?'가능':eok(want-L)+' 부족'}</b></div>`}).join('')}</div>`;
  /* 결과를 그대로 들고 상담 접수로 넘어갈 수 있게 요약해 둔다 */
  SWP={key,sell:w.sell,debt:w.debt,tax:w.tax,net,price,need,want,loan:r.loan,v:net<0?`매도해도 ${eok(-net)} 모자람`:want<=0?`대출 없이 가능 (${eok(net-need)} 남음)`:ok?`대출 ${eok(want)} · 가능`:`${eok(short)} 부족`,bad:net<0||(want>0&&!ok),inc:d.inc,rate:d.rate,yrs:r.yrs};
- return `<div class="loan fund"><div style="font-size:14px;color:var(--mute)">갈아타기 결과</div>${head}
+ return `<div class="loan fund"><div style="font-size:14px;color:var(--mute)">갈아타기 결과</div>${head}${swWarn()}
  ${SWP.bad&&SWP.net>0?`<button type="button" class="swbud" data-swbud>${eok(SWP.net)}으로 살 수 있는 단지 보기 ›</button>`:''}
  <div style="font-size:12.5px;color:var(--mute);margin-top:6px">적용한 조건: 연소득 ${man(d.inc)}원 · 금리 ${d.rate}% · ${r.yrs}년 · 원리금균등 상환 · ${DSRT[d.type][0]} · ${d.sec==='b'?'은행':'2금융권'}</div>
  <button type="button" class="btn swgo2" data-swgo>${SWP.bad?'부족한 자금, 부리핑과 상담하기':'이 계획으로 부리핑과 상담하기'} ›</button>
  <table class="tr dsrt" style="margin-top:6px">
- ${row('매도(예상) 금액',eok(w.sell))}${row('기존 대출 상환',`−${eok(w.debt)}`)}${row('양도소득세',`−${man(w.tax)}원`,w.tax?'':'1세대 1주택 비과세면 0원')}${row('매도 중개보수',`−${man(sfee*1e4)}원`,`${feeTx(w.sell)} · 협의 가능`)}
+ ${row('매도(예상) 금액',eok(w.sell))}${row('기존 대출 상환',`−${eok(w.debt)}`,swHas('debt')?'':'미입력 · 0원으로 계산')}${row('양도소득세',`−${man(w.tax)}원`,swHas('tax')?'':'미입력 · 0원으로 계산 (1세대 1주택 비과세면 0)')}${row('매도 중개보수',`−${man(sfee*1e4)}원`,`${feeTx(w.sell)} · 협의 가능`)}
  ${row('<b>① 매도 후 순자기자본</b>',`<b>${eok(net)}</b>`,'','bd')}
  ${row('② 매수(예정) 금액',eok(price))}
  ${row('취득세 등',man((c.acq+c.edu+c.agr-(c.cut||0))*1e4)+'원',`취득세율 ${(c.tr*100).toFixed(2)}% + 지방교육세${c.big?' + 농어촌특별세':''} · 1주택 기준`)}
@@ -1868,7 +1879,7 @@ function cgHTML(){const g={...CG0,...(st.cg||{})},inp=(f,t,ph)=>`<label>${t}<inp
  ${g.kind!=='1'?sel('adjN','파는 집이 지금 조정대상지역인가요?',YN):''}</div>
  <div id="cgbox">${cgResult()}</div></div>`}
 function swcHTML(key){const w={sell:'',debt:'',tax:'',...(st.swc||{})},e=eg(...key.split('|')),kb=kbOf(key),def=e?e.rec:kb.mid||10,price=(st.dsrP&&st.dsrP[key])||def;
- const inp=(f,t,v,ph)=>`<label>${t}<input data-swc="${f}" inputmode="decimal" value="${v===0?'':v}" placeholder="${ph||''}"></label>`;
+ const inp=(f,t,v,ph)=>`<label>${t}<input data-swc="${f}" inputmode="decimal" value="${f==='debt'||f==='tax'?swIV(f):(v===0?'':v)}" placeholder="${ph||''}"></label>`;
  return `<div id="swcw"><h3 style="margin-top:22px">갈아타기 계산기</h3><p class="lrh" style="margin-bottom:6px">지금 집을 팔고 이 집을 살 때 필요한 대출과 가능 여부를 계산해요.</p>
  <p class="swcn grn">소득·금리·만기·금리 유형은 ‘DSR·자금’에 넣은 값을 그대로 써요.<button type="button" class="swcgo" data-lsel="dsr">조건 바꾸기 ›</button></p>
  <div class="dsrg">${inp('sell','매도(예상) 금액 (억)',w.sell,'예: 12')}${inp('debt','기존 집 대출 잔액 (억)',w.debt,'없으면 0')}${inp('tax','양도소득세 (만원)',w.tax,'비과세면 0')}${inp('price','매수(예정) 금액 (억)',Math.round(price*100)/100)}</div>
@@ -2018,7 +2029,7 @@ function schHTML(c){const [f,i]=schKey(c),j=SCH[f],v=j&&j.c&&j.c[i];
 function cinfoHTML(c){const i=c.inf||{},R=c.L&&REG[c.L],rows=[],tel=t=>{t=String(t).replace(/\D/g,'');const m=t.match(/^(02|0\d{2})(\d{3,4})(\d{4})$/);return m?`${m[1]}-${m[2]}-${m[3]}`:t};
  if(R&&c.jb)rows.push(['위치',`${esc(R.name)} ${esc(c.dg)} ${esc(c.jb)}`]);else if(c.road)rows.push(['위치',esc(c.road)]);
  rows.push(['건축물용도','공동주택 (아파트)']);
- const ua=i.u||i.ua;if(ua&&/^\d{8}$/.test(ua)){const y=+ua.slice(0,4);rows.push(['사용승인일',`${y}. ${+ua.slice(4,6)}. ${+ua.slice(6)}. <span class="mute">(${TODAY.getFullYear()-y+1}년차)</span>`])}else if(c.yr)rows.push(['준공',`${c.yr}년 <span class="mute">(${TODAY.getFullYear()-c.yr+1}년차)</span>`]);
+ const ua=i.u||i.ua;if(ua&&/^\d{8}$/.test(ua)){const y=+ua.slice(0,4);rows.push(['사용승인일',`${y}. ${+ua.slice(4,6)}. ${+ua.slice(6)}. <span class="mute">(${yrN(y)}년차)</span>`])}else if(c.yr)rows.push(['준공',`${c.yr}년 <span class="mute">(${yrN(c.yr)}년차)</span>`]);
  if(c.hh)rows.push(['세대수',`${c.hh.toLocaleString()}세대`]);
  {const sp=flSpan(c);if(sp)rows.push(['층수',sp.lo===sp.hi?`${sp.hi}층${sp.n>1?` <span class="mute">(${sp.n}개 동 모두)</span>`:''}`:`최고 ${sp.hi}층 <span class="mute">(${sp.lo}~${sp.hi}층, ${sp.n}개 동)</span>`])}
  {const k=st.det&&st.det.id===c.id&&st.det.k,g=k&&mgmtOf(c.id,k);if(g)rows.push(['관리비',`월 평균 약 <b>${g.t}만원</b> <span class="mute">(${PL(c.id,k)})</span><details class="nf"><summary>자세히</summary><p class="note">공용 ${g.c.toFixed(1)}만 · 개별사용료 ${g.i.toFixed(1)}만 · 장기수선 ${g.j.toFixed(1)}만<br>K-apt 공개 자료${MGC.asof?' · '+MGC.asof:''}. 단지 평균을 면적으로 나눈 값이라 세대마다 달라요.</p></details>`])}
@@ -2118,7 +2129,7 @@ function renderDetail0(){if(st.sec==='calc')st.sec='sum';
  if(c.L&&HSR[c.L]===undefined&&HSP[c.L]&&HSW[c.L]!==2){if(!HSW[c.L]){HSW[c.L]=1;const go=()=>{if(HSW[c.L]===2)return;HSW[c.L]=2;if(st.det)renderDetail()};HSP[c.L].then(go,go);setTimeout(go,2000)}if(!el.querySelector('.dsec'))el.innerHTML='<div class="placeholder"><div>단지 실거래를 불러오고 있어요…</div></div>';return}
  let k=st.det.k&&c.t[st.det.k]?st.det.k:ks[0];st.det.k=k;
  const e=eg(c.id,k),L=listings(c.id,k),fav=st.fav.includes(c.id),key=lkey(c.id,k);
- const age=2026-c.yr+1,q=encodeURIComponent(c.L?c.qn:'분당구 금곡동 '+c.name);
+ const age=yrN(c.yr),q=encodeURIComponent(c.L?c.qn:'분당구 금곡동 '+c.name);
  const wk=weeksA(key),A=wk[wk.length-1];
  let body='';
  if(!e){const hh=HIST[key];body=`<div class="hero"><div class="k">${PL(c.id,k)}</div><div class="sum"><div class="srow"><span class="lab">매물 호가</span><span class="val">${L.length?`<b class="num red">${eok(L[0].p)}${L.length>1?' ~ '+eok(L[L.length-1].p):''}</b>`:'<span class="mute">기록 없음</span>'}</span><span class="sub"></span></div><div class="srow"><span class="lab">적정 거래가</span><span class="val"><span class="mute">계산 안 함</span></span><span class="sub">최근 2년 실거래가 없어 적정가를 내지 않았습니다</span></div>${hh?`<div class="srow"><span class="lab">역대 최고가</span><span class="val"><b class="num">${eok(hh.mx[0])}</b></span><span class="sub">${hh.mx[1].slice(2).replace(/-/g,'.')} · 넘으면 매수 포기</span></div>`:''}</div></div>`}
@@ -3482,7 +3493,7 @@ function renderCmp(){
   row('매물 수',its.map(x=>x.L.length||null),v=>`<b class="num">${v}건</b>`,{hint:'수집 기준'}),
   row('가격 신뢰도',num(x=>x.e.conf),v=>`<b>${v}</b>`),
   sec('단지'),
-  row('준공',yrs,v=>`<b class="num">${v}년</b><small>${TODAY.getFullYear()-v}년차</small>`,{better:'hi',tag:'신축'}),
+  row('준공',yrs,v=>`<b class="num">${v}년</b><small>${yrN(v)}년차</small>`,{better:'hi',tag:'신축'}),
   row('세대수',hhs,v=>`<b class="num">${v.toLocaleString()}</b>`,{better:'hi',bar:1}),
   row('가까운 역',stn.map((v,i)=>v?(stm[i]!=null?stm[i]:9999):null),(v,x)=>{const t=stn[its.indexOf(x)];return v<9999?`<b class="num">${v}분</b><small>${esc(t[0])}역 ${esc(t[1].join('·'))}</small>`:`<b class="num">${(t[2]/1000).toFixed(1)}km</b><small>${esc(t[0])}역 ${esc(t[1].join('·'))}</small>`},{better:'lo',hint:'걸어서 · 어림',tag:'우위'}),
   row('면적',its.map(x=>1),(v,x)=>`<b class="num">${Math.round(py(x))}평</b><small>전용 ${AR[x.c.id+'|'+x.k]||x.k}㎡</small>`),
@@ -4032,12 +4043,12 @@ $('sort').addEventListener('change',e=>{st.sort=e.target.value;renderAll()});
 document.addEventListener('keydown',ev=>{const g=ev.target.closest&&ev.target.closest('g[data-open]');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();go('#d-'+g.dataset.open)}});
 document.addEventListener('change',ev=>{if(ev.target.matches&&ev.target.matches('[data-alrec]')&&st.det){const key=lkey(st.det.id,st.det.k),cfg=AL()[key]=AL()[key]||{};cfg.rec=ev.target.checked;if(!cfg.rec&&!(cfg.rg||[]).length)delete AL()[key];save();alSync();alBadge();alNotify();if(ev.target.checked)toast('적정 거래가 이하 매물 알림을 켰어요')}});
 const dsrIn=ev=>{const t=ev.target;if(!t.dataset||!t.dataset.dsr||!st.det)return;const key=lkey(st.det.id,st.det.k),f=t.dataset.dsr;if(f==='price'){const v=parseFloat(t.value);if(v>0)(st.dsrP=st.dsrP||{})[key]=v}else if(f==='cash'){const v=parseFloat(t.value);if(v>0){st.cash=v;st.cashSet=true}else st.cashSet=false}else if(f==='etc'){const v=parseFloat(t.value);st.etc=v>=0?v:150}else{st.dsr={...DSR0,...(st.dsr||{})};if(f==='type'||f==='sec')st.dsr[f]=t.value;else{const v=parseFloat(t.value);if(!(v>=0))return;st.dsr[f]=v}st.incSet=true/* 소득·대출 조건을 직접 넣었으면 상단 예산에도 같은 한도를 쓴다 */;updChip()}save();$('dsrbox').innerHTML=dsrResult(key);if($('swcbox')){$('swcbox').innerHTML=swcResult(key);if(f==='price'){const i=document.querySelector('[data-swc="price"]');if(i&&i!==t)i.value=t.value}}};
-const swcIn=ev=>{const t=ev.target;if(!t.dataset||!t.dataset.swc||!st.det)return;const key=lkey(st.det.id,st.det.k),f=t.dataset.swc,v=parseFloat(t.value);if(f==='price'){if(!(v>0))return;(st.dsrP=st.dsrP||{})[key]=v;const i=document.querySelector('[data-dsr="price"]');if(i)i.value=t.value;$('dsrbox').innerHTML=dsrResult(key)}else{st.swc={...(st.swc||{}),[f]:v>=0?v:0}}save();$('swcbox').innerHTML=swcResult(key);if(f==='sell'&&$('cgbox'))$('cgbox').innerHTML=cgResult()};
+const swcIn=ev=>{const t=ev.target;if(!t.dataset||!t.dataset.swc||!st.det)return;const key=lkey(st.det.id,st.det.k),f=t.dataset.swc,v=parseFloat(t.value);if(f==='price'){if(!(v>0))return;(st.dsrP=st.dsrP||{})[key]=v;const i=document.querySelector('[data-dsr="price"]');if(i)i.value=t.value;$('dsrbox').innerHTML=dsrResult(key)}else{swPut(f,t.value,v)}save();$('swcbox').innerHTML=swcResult(key);if(f==='sell'&&$('cgbox'))$('cgbox').innerHTML=cgResult()};
 document.addEventListener('input',swcIn);
 document.addEventListener('input',dsrIn);document.addEventListener('change',dsrIn);
 const cgIn=ev=>{const t=ev.target;if(!t.dataset||!t.dataset.cg||!(st.det||st.view==='swap'||st.view==='sell'))return;const f=t.dataset.cg;/* 값이 그대로인 change(포커스 이동)에서는 다시 그리지 않는다: 버튼을 누르는 도중 버튼이 바뀌면 클릭이 사라진다 */if(st.cg&&String(st.cg[f]??'')===t.value)return;st.cg={...CG0,...(st.cg||{}),[f]:t.value};st.cgo=1;save();if(f==='kind'){const w=$('cgw');if(w)w.outerHTML=cgHTML()}else if($('cgbox'))$('cgbox').innerHTML=cgResult()};
 document.addEventListener('input',cgIn);document.addEventListener('change',cgIn);
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-cgput]');if(!b||!(st.det||st.view==='swap'||st.view==='sell'))return;const v=+b.dataset.cgput||0;if(!document.body.classList.contains('det')&&(st.view==='swap'||st.view==='sell')){st.swc={...(st.swc||{}),tax:v};save();$('ownsheet').hidden=true;st.view==='swap'?renderSP():renderWS();toast(`양도소득세 ${man(v)}원을 넣었어요`);return}const key=lkey(st.det.id,st.det.k);st.swc={...(st.swc||{}),tax:v};save();const i=document.querySelector('[data-swc="tax"]');if(i)i.value=v||'';if($('swcbox'))$('swcbox').innerHTML=swcResult(key);$('ownsheet').hidden=true;toast(`양도소득세 ${man(v)}원을 넣었어요`)});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-cgput]');if(!b||!(st.det||st.view==='swap'||st.view==='sell'))return;const v=+b.dataset.cgput||0;if(!document.body.classList.contains('det')&&(st.view==='swap'||st.view==='sell')){st.swc={...(st.swc||{}),tax:v};st.swS={...(st.swS||{}),tax:1};save();$('ownsheet').hidden=true;st.view==='swap'?renderSP():renderWS();toast(`양도소득세 ${man(v)}원을 넣었어요`);return}const key=lkey(st.det.id,st.det.k);st.swc={...(st.swc||{}),tax:v};st.swS={...(st.swS||{}),tax:1};save();const i=document.querySelector('[data-swc="tax"]');if(i)i.value=v;if($('swcbox'))$('swcbox').innerHTML=swcResult(key);$('ownsheet').hidden=true;toast(`양도소득세 ${man(v)}원을 넣었어요`)});
 document.addEventListener('click',ev=>{if(!ev.target.closest('[data-cgopen]')||!(st.det||st.view==='swap'||st.view==='sell'))return;sheetBox(`<div class="osh"><b>양도소득세 계산기</b><button data-ownc aria-label="닫기">✕</button></div>${cgHTML()}`)});
 document.addEventListener('toggle',ev=>{if(ev.target&&ev.target.id==='cgw')st.cgo=ev.target.open?1:0},true);
 /* 관심 단지 소식 알림 · 우리 집 주간 알림(scripts/supabase/16_watch.sql, supabase/functions/push).
@@ -4057,10 +4068,10 @@ document.addEventListener('click',ev=>{if(!ev.target.closest)return;let b=ev.tar
 /* 평형별 알림 창: 살 때(매물 알림) / 팔 때(매수 알림) + 매주 적정가 알림 + 새 실거래 알림. 종 버튼(data-wal)으로 연다 */
 function wSheet(key,side){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);if(!c||!e)return;side=side||(st.zs==='s'||(st.zs!=='b'&&st.zsh)?'s':'b');const B=side==='b',zc=B?'zb':'zs',
   cur=B?(st.wl||{})[key]:(st.wb||{})[key],own=(st.wo||[]).includes(key),fav=(st.wc||[]).includes(id)||(st.wf&&st.fav.includes(id)),
-  sw=(t,on)=>`<button type="button" class="wsw ${zc}${on?' on':''}" role="switch" aria-checked="${!!on}" data-wt="${t}" aria-label="${on?'끄기':'켜기'}"></button>`,
+  sw=(t,on,ti)=>`<button type="button" class="wsw ${zc}${on?' on':''}" role="switch" aria-checked="${!!on}" data-wt="${t}" aria-label="${esc(String(ti||'알림').replace(/<[^>]*>/g,''))}"></button>`,
   isP=String(cur||'').startsWith('p:'),pv=isP?+cur.slice(2):'',opts=B?[['all','모든 매물'],['rec','적정 거래가 이하'],['lo','적정 하한가 이하'],['p','가격 직접 입력']]:[['all','모든 접수'],['rec','적정 거래가 이상'],['hi','적정 상한가 이상'],['p','가격 직접 입력']],
   optH=()=>`<div class="wopt">${opts.map(([v,l])=>{const on=v==='p'?isP:cur===v;return `<button type="button" class="chip${on?' on':''}" data-wopt="${v}" aria-pressed="${on}">${l}</button>`}).join('')}</div>${isP?`<div class="wpi"><input id="w-pv" inputmode="decimal" value="${pv||''}" placeholder="${e.base.toFixed(1)}" aria-label="기준 가격(억)"><span>억 ${B?'이하 매물만':'이상 접수만'}</span><button type="button" class="btn" data-wpsave>저장</button></div>`:''}`,
-  row=(t,ti,d,on,ex)=>`<div class="wrow"><div><span><b>${ti}</b><small>${d}</small></span>${sw(t,on)}</div>${ex||''}</div>`;
+  row=(t,ti,d,on,ex)=>`<div class="wrow"><div><span><b>${ti}</b><small>${d}</small></span>${sw(t,on,ti)}</div>${ex||''}</div>`;
  sheetBox(`<div class="osh"><b>알림 받기</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 10px">${esc(c.name)} ${Math.round(PYk(key))}평 · 적정 거래가 <b class="num">${eok(e.base)}</b></p>
  <div class="zsd" role="group" aria-label="보는 입장" data-wkey="${esc(key)}"><button type="button" class="${B?'on':''}" data-wside="b" data-zs="b" aria-pressed="${B}">살 때</button><button type="button" class="${B?'':'on'}" data-wside="s" data-zs="s" aria-pressed="${!B}">팔 때</button></div>
@@ -4107,7 +4118,7 @@ function wsCap(){const el=$('wscap');if(!el)return;if(!st.cashSet){el.innerHTML=
  <p class="spn">${S?'':`지금 대출 한도를 정하는 기준은 <b style="color:var(--ink)">${why}</b>이에요. `}취득세·중개보수 등 약 ${r.tax+r.fee>=1?eok(r.tax+r.fee):man((r.tax+r.fee)*1e4)+'원'}은 따로 필요해요. 대출은 넣은 연소득·금리와 현재 대출 규제로 추정한 참고용 값이에요.</p>
  <button type="button" class="wsgo" data-wsbud style="margin-top:8px;padding:12px;font-size:14px">${eok(r.p)} 이하로 살 수 있는 단지 보기 ›</button>`}
 function wsNet(){const el=$('wsnet');if(!el)return;const w={sell:0,debt:0,tax:0,...(st.swc||{})};if(!(w.sell>0)){el.innerHTML=`<p class="spn">매도 예상 금액을 넣거나 위에서 단지를 고르면 계산해요.</p>`;return}const fee=feeOf(w.sell),net=w.sell-w.debt-w.tax/1e4-fee;
- el.innerHTML=`<div class="spr" style="margin-top:8px;background:var(--bg);border:1.5px solid var(--c)"><dl><dt>팔아서 받는 돈</dt><dd>${eok(w.sell)}</dd><dt>− 남은 대출</dt><dd>${eok(w.debt)}</dd><dt>− 양도소득세</dt><dd>${man(w.tax)}원</dd><dt>− 매도 중개보수</dt><dd>${man(fee*1e4)}원</dd></dl><hr><div class="sb"><span>손에 쥐는 돈</span><b class="num" style="color:${net<0?'var(--hot)':'var(--c)'}">${eok(net)}</b></div></div>
+ el.innerHTML=`<div class="spr" style="margin-top:8px;background:var(--bg);border:1.5px solid var(--c)"><dl><dt>팔아서 받는 돈</dt><dd>${eok(w.sell)}</dd><dt>− 남은 대출</dt><dd>${swHas('debt')?eok(w.debt):SWZ}</dd><dt>− 양도소득세</dt><dd>${swHas('tax')?man(w.tax)+'원':SWZ}</dd><dt>− 매도 중개보수</dt><dd>${man(fee*1e4)}원</dd></dl><hr><div class="sb"><span>손에 쥐는 돈</span><b class="num" style="color:${net<0?'var(--hot)':'var(--c)'}">${eok(net)}</b></div>${swWarn()}</div>
  <p class="spn">참고용 추정치예요. 중개보수는 상한 요율 기준이고, 양도소득세는 신고 전 세무사나 홈택스에서 꼭 확인하세요.</p>`}
 document.addEventListener('change',ev=>{if(ev.target.id!=='wsfirst')return;st.first=ev.target.checked;save();updChip();wsCap()});
 document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset&&t.dataset.wsc;if(!f)return;const v=parseFloat(t.value);if(f==='cash'){if(t.value===''){st.cashSet=false}else if(v>=0){st.cash=v;st.cashSet=true;st.incSet=true/* 옆 칸에 보이는 연소득·금리를 함께 적용한다 */}else return;updChip()}else{if(!(v>0))return;st.dsr={...DSR0,...(st.dsr||{}),[f]:v};st.incSet=true;updChip()}save();wsCap()});
@@ -4122,7 +4133,7 @@ function renderWS(){const sell=st.view==='sell',el=$(sell?'v-sell':'v-buy');if(!
  ${sell?'<div class="wsst"><div>① 단지</div><div>② 평형</div><div>③ 층</div><div>매도 리포트</div></div>':''}</div>
  <div id="wsr"></div>
  ${sell&&own.length?`<h2>우리 집</h2>${own.map(key=>row({key},'data-wssell',' ›','매도 리포트 바로 보기')).join('')}`:''}
- ${!sell?`<h2 id="wscalc">얼마까지 살 수 있을까? <small style="font-weight:500;color:var(--mute);font-size:12.5px">단지를 고르지 않아도 계산돼요</small></h2><div class="spi" style="grid-template-columns:1fr 1fr 1fr;margin-top:0"><label>보유 현금 (억)<input id="wscash" data-wsc="cash" inputmode="decimal" value="${st.cashSet?st.cash:''}" placeholder="예: 5"></label><label>연소득 (만원)<input data-wsc="inc" inputmode="numeric" value="${dd.inc}" placeholder="8000"></label><label>대출 금리 (%)<input data-wsc="rate" inputmode="decimal" value="${dd.rate}" placeholder="4.3"></label></div><label class="ldag" style="margin-top:8px"><input type="checkbox" id="wsfirst"${st.first?' checked':''}> <span>생애 최초 주택 구입이에요 (대출 한도 LTV 70%)</span></label><div id="wscap"></div>`:`<h2>팔고 손에 쥐는 돈 <small style="font-weight:500;color:var(--mute);font-size:12.5px">단지를 고르지 않아도 계산돼요</small></h2><div class="spi" style="grid-template-columns:1fr 1fr 1fr;margin-top:0"><label>매도 예상 금액 (억)<input data-sp="sell" inputmode="decimal" value="${sw.sell||''}" placeholder="예: 17"></label><label>남은 대출 (억)<input data-sp="debt" inputmode="decimal" value="${sw.debt||''}" placeholder="없으면 0"></label><label>양도소득세 (만원)<input data-sp="tax" inputmode="numeric" value="${sw.tax||''}" placeholder="비과세면 0"></label></div><p class="spn">양도소득세를 모르면 <button type="button" data-cgopen>양도소득세 계산하기 ›</button></p><div id="wsnet"></div>`}
+ ${!sell?`<h2 id="wscalc">얼마까지 살 수 있을까? <small style="font-weight:500;color:var(--mute);font-size:12.5px">단지를 고르지 않아도 계산돼요</small></h2><div class="spi" style="grid-template-columns:1fr 1fr 1fr;margin-top:0"><label>보유 현금 (억)<input id="wscash" data-wsc="cash" inputmode="decimal" value="${st.cashSet?st.cash:''}" placeholder="예: 5"></label><label>연소득 (만원)<input data-wsc="inc" inputmode="numeric" value="${dd.inc}" placeholder="8000"></label><label>대출 금리 (%)<input data-wsc="rate" inputmode="decimal" value="${dd.rate}" placeholder="4.3"></label></div><label class="ldag" style="margin-top:8px"><input type="checkbox" id="wsfirst"${st.first?' checked':''}> <span>생애 최초 주택 구입이에요 (대출 한도 LTV 70%)</span></label><div id="wscap"></div>`:`<h2>팔고 손에 쥐는 돈 <small style="font-weight:500;color:var(--mute);font-size:12.5px">단지를 고르지 않아도 계산돼요</small></h2><div class="spi" style="grid-template-columns:1fr 1fr 1fr;margin-top:0"><label>매도 예상 금액 (억)<input data-sp="sell" inputmode="decimal" value="${sw.sell||''}" placeholder="예: 17"></label><label>남은 대출 (억)<input data-sp="debt" inputmode="decimal" value="${swIV('debt')}" placeholder="없으면 0"></label><label>양도소득세 (만원)<input data-sp="tax" inputmode="numeric" value="${swIV('tax')}" placeholder="비과세면 0"></label></div><p class="spn">양도소득세를 모르면 <button type="button" data-cgopen>양도소득세 계산하기 ›</button></p><div id="wsnet"></div>`}
  ${rv.length?`<h2>최근 본 단지</h2>${rv.map(x=>row(x,sell?'data-wssell':'data-wsopen',sell?' ›':'',sell?'이 집으로 매도 리포트 보기':'적정 거래가')).join('')}`:''}
  ${sell?`<button type="button" class="hswp" data-spgo><span>이 돈으로 다음 집을 산다면</span><b>갈아타기 ›</b></button>`:`<h2>살 때 쓰는 계산기</h2><div class="wst">${tool('dsr','자금계획','대출 한도(DSR)·필요 현금')+tool('lim','대출 한도·금리','단지를 고르면 자세히')}</div><button type="button" class="hswp" data-spgo><span>팔고 사는 걸 같이 한다면</span><b>갈아타기 ›</b></button>`}
  ${sell?`<h2>매도 리포트에 담기는 것</h2><div class="wsc"><span><b>우리 집 예상 거래가</b><small>같은 평형 실거래를 층에 맞춰 환산</small></span></div><div class="wsc"><span><b>가격 구간별 조언</b><small>얼마에 내놓으면 좋을지 구간별로 안내</small></span></div>`:''}
@@ -4188,8 +4199,8 @@ function spRes(){spGap();const sp=st.sp||{},o=spCalc(),el=$('spres');if(!el)retu
  if(o.key){mid=`<hr><dl><dt>살 집 가격 + 취득세 등</dt><dd>${eok(o.need)}</dd><dt>가능한 대출(추정)</dt><dd>${eok(o.r.loan)}</dd></dl>`;
   msg=o.net<0?`<b class="r">팔아도 ${eok(-o.net)}이 모자라요.</b><br>대출·세금·중개보수가 매도 금액보다 커요.`:o.want<=0?`<b class="g">대출 없이 살 수 있어요.</b><br>사고 나서 ${eok(o.net-o.need)}이 남아요.`:o.ok?`<b class="g">대출 ${eok(o.want)}을 받으면 살 수 있어요.</b><br>대출 한도(추정) ${eok(o.r.loan)} 안이에요.`:`이 계획이면 <b class="r">${eok(o.short)}이 모자라요.</b><br>${eok(o.net)} + 대출로 살 수 있는 집은 <b>약 ${eok(o.cap)} 이하</b>예요.${tier}`}
  else msg=o.net<=0?`<b class="r">팔아도 남는 돈이 없어요.</b>`:`${eok(o.net)} + 대출로 살 수 있는 집은 <b>약 ${eok(o.cap)} 이하</b>예요.${tier}${sp.b==='x'?'':'<br>살 집을 고르면 모자라는 돈까지 계산해요.'}`;
- el.innerHTML=`<div class="spr"><dl><dt>팔아서 받는 돈</dt><dd>${eok(w.sell)}</dd><dt>− 남은 대출</dt><dd>${eok(w.debt)}</dd><dt>− 양도소득세</dt><dd>${man(w.tax)}원</dd><dt>− 매도 중개보수</dt><dd>${man(o.sfee*1e4)}원</dd></dl><hr>
- <div class="sb"><span>손에 쥐는 돈</span><b class="num">${eok(o.net)}</b></div>${mid}<div class="spg">${msg}</div></div>
+ el.innerHTML=`<div class="spr"><dl><dt>팔아서 받는 돈</dt><dd>${eok(w.sell)}</dd><dt>− 남은 대출</dt><dd>${swHas('debt')?eok(w.debt):SWZ}</dd><dt>− 양도소득세</dt><dd>${swHas('tax')?man(w.tax)+'원':SWZ}</dd><dt>− 매도 중개보수</dt><dd>${man(o.sfee*1e4)}원</dd></dl><hr>
+ <div class="sb"><span>손에 쥐는 돈</span><b class="num">${eok(o.net)}</b></div>${swWarn()}${mid}<div class="spg">${msg}</div></div>
  <p class="spn">참고용 추정치예요. 대출 한도는 위에 넣은 연소득·금리·기간과 현재 대출 규제(DSR·LTV·주택가격 구간)로 추정했어요. 양도소득세는 신고 전 세무사나 홈택스에서 꼭 확인하세요.</p>
  ${o.net>0&&(!o.key||SWP&&SWP.bad)?`<button type="button" class="spbd" data-spbud="${o.net.toFixed(2)}">${eok(o.cap)} 이하로 살 수 있는 단지 보기 ›</button>`:''}`}
 function renderSP(){const el=$('v-swap');if(!el)return;['v-buy','v-sell'].forEach(i=>{if($(i))$(i).innerHTML=''});if(WS.side!=='swap'){WS.side='swap';WS.q='';WS.pick=null}
@@ -4197,7 +4208,7 @@ function renderSP(){const el=$('v-swap');if(!el)return;['v-buy','v-sell'].forEac
  if(sp.s&&!byId(sp.s.split('|')[0]))sp.s='';if(sp.b&&sp.b!=='x'&&!byId(sp.b.split('|')[0]))sp.b='';
  const dd={...DSR0,...(st.dsr||{})},slot=!sp.s?'s':!sp.b?'b':'',srch=(ph,c)=>`<div style="--c:${c}"><input id="wsq" class="spq" type="search" enterkeyhint="search" autocomplete="off" placeholder="${ph}" aria-label="단지 검색" value="${esc(WS.q)}"><div id="wsr"></div></div>`;
  const own=[...new Set([...(st.wo||[]),...(st.mine||[]).map(m=>m.key),...(st.rv||[]).map(x=>x.key)])].filter(key=>byId(key.split('|')[0])&&eg(...key.split('|'))).slice(0,3);
- if(sp.bl&&!spPick())sp.bl='';const bo=spOwn(),e2=sp.b&&sp.b!=='x'?eg(...sp.b.split('|')):null,inp=(f,t,v,ph)=>`<label>${t}<input data-sp="${f}" inputmode="decimal" value="${v===0||v===''||v==null?'':v}" placeholder="${ph}"></label>`;
+ if(sp.bl&&!spPick())sp.bl='';const bo=spOwn(),e2=sp.b&&sp.b!=='x'?eg(...sp.b.split('|')):null,inp=(f,t,v,ph)=>`<label>${t}<input data-sp="${f}" inputmode="decimal" value="${f==='debt'||f==='tax'?swIV(f):(v===0||v===''||v==null?'':v)}" placeholder="${ph}"></label>`;
  el.innerHTML=`<div class="ws sp"><button type="button" class="wsb" data-wsback aria-label="홈으로">‹ 갈아타기</button>
  <div class="wsh"><i>갈아타기</i><h1>지금 집 팔고, 어디로 갈 수 있을까?</h1><p>팔 집과 살 집을 고르면<br>손에 쥐는 돈과 모자라는 돈을 계산해 드려요.</p><div class="wsst"><div>① 팔 집</div><div>② 살 집</div><div>③ 자금 계산</div></div></div>
  <h2><u style="background:#2f6fed">1</u>팔 집 <small style="color:#2f6fed">우리 집</small></h2>
@@ -4223,7 +4234,7 @@ document.addEventListener('input',ev=>{const t=ev.target,f=t.dataset&&t.dataset.
  if(f==='bp'){if(!sp.b||sp.b==='x')return;st.dsrP=st.dsrP||{};if(v>0)st.dsrP[sp.b]=v;else delete st.dsrP[sp.b];if(sp.bl){sp.bl='';document.querySelectorAll('.spl.on').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')});const g=document.querySelector('[data-spask]');if(g&&g.firstChild)g.firstChild.nodeValue='갈아타기, 부리핑에 맡기기 ›'}const n=$('spbn');if(n)n.innerHTML=spBN();save();spRes();return}
  if(f==='dg'){sp.dg=String(t.value||'').trim().replace(/\s*동$/,'').slice(0,8);save();return}   /* 동은 계산에 쓰지 않고 접수할 때 이어 준다 */
  if(f==='f'){sp.f=v>0?Math.round(v):'';spAuto();const i=document.querySelector('[data-sp="sell"]');if(i&&st.swc&&st.swc.sell===sp.a)i.value=sp.a;const sm=document.querySelector('.sp .spk small');if(sm)sm.textContent=`예상 거래가${sp.f>0?' (층 반영)':''} ${spEst()?eok(spEst()):'-'}`}
- else st.swc={...(st.swc||{}),[f]:v>=0?v:0};{const b=$('splt'),sv=(st.swc||{}).sell;if(b)b.textContent=(sv>0?eok(+sv)+'에 ':'')+'먼저 내놓기'}save();spRes();wsNet()});
+ else swPut(f,t.value,v);{const b=$('splt'),sv=(st.swc||{}).sell;if(b)b.textContent=(sv>0?eok(+sv)+'에 ':'')+'먼저 내놓기'}save();spRes();wsNet()});
 document.addEventListener('click',ev=>{const g=a=>ev.target.closest&&ev.target.closest('['+a+']');let b;
  if(g('data-hretry')){delete RGF[HRK];renderMain();return}
  if(g('data-spgo')){go('#swap');return}
@@ -4629,7 +4640,7 @@ async function statSheet(days){if(days)TKD=days;const pg=ADMP()&&ADT==='stat',bo
  <p class="osn" style="margin-top:12px">사람 수는 기기(브라우저) 기준이에요. 관리자로 로그인한 기기와 자동 접속(봇)은 세지 않아요. 화살표는 바로 앞 ${TKD===1?'하루와':TKD+'일과'} 비교한 값이에요.</p>`)}
 document.addEventListener('click',ev=>{if(!ADM||!ev.target.closest)return;const b=ev.target.closest('[data-admstat]');if(b)return statSheet(+b.dataset.admstat||0);const d=ev.target.closest('[data-admdv]');if(d){TKF=d.dataset.admdv||'';statSheet()}});
 /* 가격 구간별 부리핑: 같은 구간을 살 때·팔 때 입장으로 풀어 준다. 숫자와 구간은 같고 설명만 바뀐다 */
-const ZADV={b:['적극적으로 검토할 만한 가격','사도 무리 없는 가격','가격 조정을 요청해 볼 가격','실거래보다 높아 권하지 않는 가격'],s:['급하게 팔아야 할 때의 가격','매수자가 붙기 쉬운 가격','실거래 범위 안에서 받을 만한 가격','실거래보다 높아 오래 걸릴 수 있는 가격']};
+const ZADV={b:['적극적으로 검토할 만한 가격','사도 무리 없는 가격','가격 조정을 요청해 볼 가격','적정 구간보다 높아 권하지 않는 가격'],s:['급하게 팔아야 할 때의 가격','매수자가 붙기 쉬운 가격','적정 구간 안에서 받을 만한 가격','적정 구간보다 높아 오래 걸릴 수 있는 가격']};
 document.addEventListener('click',ev=>{if(!ev.target.closest)return;const b=ev.target.closest('[data-zs]');if(b){st.zs=b.dataset.zs;save();renderDetail();return}if(!st.zsh&&ev.target.closest('[data-ownreg],[data-srpt]')){st.zsh=1;save()}/* 집 내놓기·매도 리포트를 누른 사람에게는 '팔 때'를 먼저 보여 준다(직접 고른 쪽이 우선) */},true);
 /* 매수 전략: 직접 누른 경우만 기억(1 펼침, 0 접음). 안 눌렀으면 비교할 가격이 있을 때만 펼친다 */
 document.addEventListener('click',ev=>{const sm=ev.target.closest&&ev.target.closest('#zbd>summary');if(sm)setTimeout(()=>{st.zo2=sm.parentNode.open?1:0;save();const y=scrollY;renderDetail();scrollTo(0,y)},0)},true);
