@@ -593,6 +593,10 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .trl{display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:5px}.trl i{font-style:normal;font-size:11.5px;font-weight:700;color:#fff;border-radius:99px;padding:2px 8px;white-space:nowrap}.cinfo dl>div{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15.5px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}/* 아이폰이 글자를 제멋대로 키우지 않게 */
 .cinfo dt{color:var(--mute);flex:none}.cinfo dd{min-width:0;overflow-wrap:anywhere}.cinfo dd{margin:0;text-align:right;font-weight:600}.cinfo .mute{color:var(--mute);font-weight:500}
 .yrs{display:flex;gap:6px;margin:0 0 6px}
+.ixbh{display:flex;align-items:baseline;gap:8px;margin-top:10px;font-size:13.5px;color:var(--mute)}
+.ixbh b{font-size:22px;font-weight:800}
+.ixc[data-ixb]{cursor:pointer}
+.ixc[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .ixl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ixc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:5px 10px;font-size:13.5px;font-weight:700;min-height:34px}.ixc i{width:10px;height:10px;border-radius:50%}.ixc b{font-size:13px}.ixc em{font-style:normal;font-size:11.5px;color:var(--mute);font-weight:600}.ixc button{border:0;background:none;color:var(--mute);font-size:13px;padding:0 0 0 2px;min-width:24px;min-height:28px;cursor:pointer}.ixadd{border:1px dashed var(--mute);background:none;border-radius:99px;padding:5px 12px;font-size:13.5px;font-weight:700;min-height:34px;color:var(--ink);cursor:pointer}.chip[disabled]{opacity:.55}
 .yrs button{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 12px;font-weight:700;font-size:14px;min-height:36px}
 .yrs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -846,7 +850,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798771123';
+const VER='1798774006';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2027,0,1);
@@ -1368,6 +1372,8 @@ function accNote(key,e){const h=hitRec(key);if(!h||!e)return '';const low=h.n>=A
  D.addEventListener('touchend',ev=>{const s0=t0;t0=null;if(!s0||!ev.changedTouches.length)return;const t=ev.changedTouches[0],dx=t.clientX-s0.x,dy=t.clientY-s0.y;if(Date.now()-s0.t>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2)return;
   if(String(getSelection&&getSelection()||'').length)return;
   const tabs=[...D.querySelectorAll('.stabs [data-sec-t]')].filter(b=>b.offsetParent),i=tabs.findIndex(b=>b.getAttribute('aria-selected')==='true'),n=tabs[i+(dx<0?1:-1)];if(i<0||!n)return;n.click()},{passive:true})})();
+{const pick=ev=>{const c=ev.target.closest&&ev.target.closest('[data-ixb]');if(!c||ev.target.closest('[data-ixrm]'))return false;IXB=c.dataset.ixb;const hd=$('ixbh');if(hd)hd.innerHTML=ixBarHead(IXB);document.querySelectorAll('[data-ixb]').forEach(x=>x.setAttribute('aria-pressed',x===c));const sv=$('ixb');if(sv){sv.setAttribute('aria-label',ixShort(IXB)+' 주간 변동률, 최근 12주');drawIxB(sv,IXB)}return true};
+ document.addEventListener('click',pick);document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('[data-ixb]')&&pick(ev))ev.preventDefault()})}
 let HTB=null,HTY=0;
 const tabPush=()=>{try{if(!(history.state&&history.state.bpTab)){HTY=scrollY;history.pushState({bpTab:1},'',location.href);HTB=history.state}}catch(x){}};
 addEventListener('popstate',ev=>{const was=HTB;HTB=ev.state;if(!(was&&was.bpTab)||(ev.state&&ev.state.bpTab)||!/^#d-/.test(location.hash))return;const tb=document.querySelector('[data-sec-t="sum"]');if(!tb)return;tb.click();const y=HTY;setTimeout(()=>scrollTo(0,y),60)});
@@ -2159,7 +2165,7 @@ function renderDetail0(){if(st.sec==='calc')st.sec='sum';
    <dl class="pbr"><div><dt>적정 거래가</dt><dd class="num">${eok(e.base)}</dd></div><div><dt>적정 구간</dt><dd class="num">${eok(e.lo)} ~ ${eok(e.hi)}</dd></div><div><dt>최근 1년 실거래</dt><dd class="num">${e.n}건</dd></div></dl>
    <p class="note">띠는 그 달까지의 실거래로 다시 계산한 부리핑 적정 구간이에요. 한국부동산원·KB 시세가 아니라 부리핑 자체 계산값입니다.</p></div>
    ${supDHTML(c)}
-   ${IDX&&e.gx&&e.gx.nm&&IDX.s[e.gx.nm]?(()=>{const nm=e.gx.nm,sd=nm.split(' ')[0],p=st.ixp||52;return `<h3 style="margin-top:22px">${esc(ixShort(nm))} 주간 아파트 매매가격지수</h3><div class="tbx"><div class="yrs" id="ixdp">${[[13,'3개월'],[52,'1년'],[104,'2년']].map(([v,t])=>`<button data-ixpd="${v}" aria-pressed="${p===v}">${t}</button>`).join('')}</div><div class="fig" style="height:210px"><svg id="ixd" role="img" aria-label="${esc(ixShort(nm))} 주간 아파트 매매가격지수 추이"></svg></div><div class="legend"><span><i style="background:${IXC[0]}"></i>${esc(ixShort(nm))}</span>${sd!==nm&&IDX.s[sd]?`<span><i style="background:${IXC[1]}"></i>${sd} 전체</span>`:''}</div><p class="note">${e.gx.raw!=null?`최근 4주 <b class="${e.gx.raw>0?'red':e.gx.raw<0?'grn':''}">${pct(e.gx.raw,2)}</b> (${e.gx.w.slice(5).replace('-','/')} 기준) · 적정 거래가를 계산할 때 참고하는 지표예요. `:''}선은 기간 시작 주를 100으로 맞춘 지수예요. 자료: 한국부동산원 주간아파트가격동향.</p></div>`})():''}${ADM?wkH:''}`;
+   ${IDX&&e.gx&&e.gx.nm&&IDX.s[e.gx.nm]?(()=>{const nm=e.gx.nm,sd=nm.split(' ')[0],p=st.ixp||52;return `<h3 style="margin-top:22px">${esc(ixShort(nm))} 주간 아파트 매매가격지수</h3><div class="tbx"><div class="ixbh">${ixBarHead(nm)}</div><div class="fig" style="height:150px"><svg id="ixbd" role="img" aria-label="${esc(ixShort(nm))} 주간 변동률, 최근 12주"></svg></div><p class="note" style="margin-bottom:12px">막대는 전주 대비 변동률(%)이에요. 최근 12주.</p><div class="yrs" id="ixdp">${[[13,'3개월'],[52,'1년'],[104,'2년']].map(([v,t])=>`<button data-ixpd="${v}" aria-pressed="${p===v}">${t}</button>`).join('')}</div><div class="fig" style="height:210px"><svg id="ixd" role="img" aria-label="${esc(ixShort(nm))} 주간 아파트 매매가격지수 추이"></svg></div><div class="legend"><span><i style="background:${IXC[0]}"></i>${esc(ixShort(nm))}</span>${sd!==nm&&IDX.s[sd]?`<span><i style="background:${IXC[1]}"></i>${sd} 전체</span>`:''}</div><p class="note">${e.gx.raw!=null?`최근 4주 <b class="${e.gx.raw>0?'red':e.gx.raw<0?'grn':''}">${pct(e.gx.raw,2)}</b> (${e.gx.w.slice(5).replace('-','/')} 기준) · 적정 거래가를 계산할 때 참고하는 지표예요. `:''}선은 기간 시작 주를 100으로 맞춘 지수예요. 자료: 한국부동산원 주간아파트가격동향.</p></div>`})():''}${ADM?wkH:''}`;
   body+=`</div><div class="dsec" data-sec="trade"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">실거래</h3><div class="yrs" role="group" aria-label="실거래 기간">${YRS().map(n=>`<button data-tyr="${n}" aria-pressed="${(st.tyr||1)===n}">${n}년</button>`).join('')}</div></div>
    <div class="tbx"><div id="trbox">${tradeHTML(e)}</div>
    <div class="fig" style="height:240px;margin-top:10px"><svg id="trc" role="img" aria-label="기간별 실거래 그래프"></svg></div>
@@ -2322,10 +2328,13 @@ function ixList(){if(!IDX)return[];const out=[],add=(n,why)=>{if(n&&IDX.s[n]&&!o
  add(IDX.m[HRK],'m');/* 내 지역(저장한 지역이 없어도 기본 지역)은 늘 맨 앞에: 접힌 칸의 숫자가 이 지역 것이라 펼친 그래프에도 있어야 한다 */IXD.forEach(n=>add(n,'d'));(st.myr||[]).forEach(k=>add(IDX.m[k],'f'));(st.fav||[]).map(id=>byId(id)).filter(Boolean).forEach(c=>add(IDX.m[lawdOf(c)],'f'));(st.ixr||[]).forEach(n=>add(n,'u'));return out}
 function ixHTML(){if(!IDX)return '';const L=ixList(),p=st.ixp||52,N=IDX.w.length,i1=N-1,i4=Math.max(0,N-5),d=IDX.w[i1];
  return `<section class="msec" aria-label="주간 아파트 매매가격지수"><div class="hsh"><h2>주간 아파트 매매가격지수</h2><span style="font-size:13px;color:var(--mute)">${+d.slice(5,7)}/${+d.slice(8)} 기준</span></div>
+  <div class="ixbh" id="ixbh">${ixBarHead(ixbSel())}</div>
+  <div class="fig" style="height:150px"><svg id="ixb" role="img" aria-label="${esc(ixShort(ixbSel()))} 주간 변동률, 최근 12주"></svg></div>
+  <p class="hnote" style="margin-bottom:12px">막대는 전주 대비 변동률(%)이에요. 최근 12주.</p>
   <div class="yrs" style="margin-top:8px">${[[13,'3개월'],[52,'1년'],[104,'2년']].map(([v,t])=>`<button data-ixp="${v}" aria-pressed="${p===v}">${t}</button>`).join('')}</div>
   <div class="fig" style="height:230px"><svg id="ixc" role="img" aria-label="지역별 주간 아파트 매매가격지수 추이"></svg></div>
-  <div class="ixl">${L.map((x,i)=>{const v=IDX.s[x.n],g=v[i1]!=null&&v[i4]!=null?v[i1]/v[i4]-1:null;return `<span class="ixc"><i style="background:${IXC[i%IXC.length]}"></i>${esc(ixShort(x.n))}<b class="num ${g>0?'red':g<0?'grn':''}">${pct(g,2)}</b>${x.why==='u'?`<button data-ixrm="${esc(x.n)}" aria-label="${esc(ixShort(x.n))} 빼기">✕</button>`:x.why==='f'?'<em>관심</em>':x.why==='m'?'<em>내 지역</em>':''}</span>`}).join('')}<button class="ixadd" data-ixadd>+ 지역 추가</button></div>
-  <p class="hnote">선은 기간 시작 주를 100으로 맞춘 지수, 숫자는 최근 4주 누적 변동률이에요. 내 지역과 관심 단지가 있는 지역은 자동으로 함께 보여요. 자료: 한국부동산원 주간아파트가격동향.</p></section>`}
+  <div class="ixl">${L.map((x,i)=>{const v=IDX.s[x.n],g=v[i1]!=null&&v[i4]!=null?v[i1]/v[i4]-1:null;return `<span class="ixc" data-ixb="${esc(x.n)}" role="button" tabindex="0" aria-pressed="${x.n===ixbSel()}"><i style="background:${IXC[i%IXC.length]}"></i>${esc(ixShort(x.n))}<b class="num ${g>0?'red':g<0?'grn':''}">${pct(g,2)}</b>${x.why==='u'?`<button data-ixrm="${esc(x.n)}" aria-label="${esc(ixShort(x.n))} 빼기">✕</button>`:x.why==='f'?'<em>관심</em>':x.why==='m'?'<em>내 지역</em>':''}</span>`}).join('')}<button class="ixadd" data-ixadd>+ 지역 추가</button></div>
+  <p class="hnote">선은 기간 시작 주를 100으로 맞춘 지수, 숫자는 최근 4주 누적 변동률이에요. 지역 이름을 누르면 위 막대가 그 지역으로 바뀌어요. 내 지역과 관심 단지가 있는 지역은 자동으로 함께 보여요. 자료: 한국부동산원 주간아파트가격동향.</p></section>`}
 /* 한국부동산원 주간 매매수급지수 (data/idx/supply.json). 100 초과면 사려는 쪽, 미만이면 팔려는 쪽이 많다. 권역 단위까지만 나온다 */
 let SDX=null;
 const supNm=k=>{const p=k.split('>');return p.length>1?p[0]+' '+p[p.length-1]:k},supJ=v=>v>=101?['매도자 우위','r','red']:v<=99?['매수자 우위','b','grn']:['균형','n',''];/* 100 초과 = 사려는 사람이 많아 파는 쪽이 유리 */
@@ -2438,8 +2447,22 @@ function drSheet(m,bk){const c=byId(st.det.id),k=st.det.k,x0=c&&drCtx(c,k);if(!x
   if(s.length<=45||DRALL)return s.map(row).join('');const keep=new Set();for(let q=0;q<30;q++)keep.add(q);if(i>=0)for(let q=Math.max(0,i-5);q<=Math.min(s.length-1,i+5);q++)keep.add(q);let h='',prev=-1;[...keep].sort((a,b)=>a-b).forEach(q=>{if(q>prev+1)h+='<p class="drgap">⋯</p>';h+=row(s[q],q);prev=q});return h+`<button type="button" class="drm" data-drall style="margin-top:10px">${s.length}곳 모두 보기</button>`})()||'<p class="osn">이 평형대에는 적정가가 나온 단지가 없어요.</p>'}
  <p class="osn" style="margin-top:10px">${esc(drNm(x0))}에서 최근 1년 실거래가 있어 적정 거래가가 계산된 평형만 넣었어요. 평단가는 최근 1년 안의 최근 실거래 3건 가운데 값(2건이면 평균, 1건이면 그 값, 특수거래 제외)을 공급 평으로 나눈 값이에요. 최고 실거래가는 받아 둔 실거래 자료 안의 최고가예요.</p>`);
  const me=bx.querySelector('.drr.me');if(me&&i>6)me.scrollIntoView({block:'center'})}
-function drawIx(){drawIxS($('ixc'),ixList())}
-function drawIxD(e){const s=$('ixd');if(!s||!IDX||!e.gx||!e.gx.nm)return;const sd=e.gx.nm.split(' ')[0];drawIxS(s,[{n:e.gx.nm},...(sd!==e.gx.nm&&IDX.s[sd]?[{n:sd}]:[])])}
+/* 주간 변동률 막대(2027-01-01): 선 그래프(기간 시작=100)는 지역끼리 비교하기엔 좋지만 '이번 주에 올랐나 내렸나'가 잘 안 보인다.
+   한 지역의 전주 대비 변동률을 최근 12주 막대로 함께 보여 준다(오름 빨강, 내림 파랑. 기간 버튼과 무관하게 12주 고정) */
+let IXB='';
+const ixbSel=()=>{const L=ixList();return IXB&&L.some(x=>x.n===IXB)?IXB:(L[0]?L[0].n:'')},
+ ixBarHead=n=>{const v=IDX&&IDX.s[n];if(!v)return'';const N=v.length,g=v[N-1]!=null&&v[N-2]!=null?v[N-1]/v[N-2]-1:null;return `<span>${esc(ixShort(n))} · 이번 주</span><b class="num ${g>0?'red':g<0?'grn':''}">${pct(g,2)}</b>`};
+function drawIxB(s,n){if(!s||!IDX||!IDX.s[n])return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const v=IDX.s[n],N=v.length,K=12,q0=Math.max(1,N-K),pts=[];
+ for(let q=q0;q<N;q++)if(v[q]!=null&&v[q-1]!=null)pts.push([q,(v[q]/v[q-1]-1)*100]);
+ if(!pts.length){s.innerHTML='';return}
+ const ys=pts.map(x=>x[1]);let y1=Math.max(...ys,.1),y0=Math.min(...ys,0);const step=[.05,.1,.2,.5,1,2].find(z=>(y1-y0)/z<=4)||5;y1=Math.ceil(y1/step-1e-9)*step;y0=y0<0?Math.floor(y0/step+1e-9)*step:0;
+ const Lm=38,R=6,T=10,Bm=22,n2=N-q0,cw=(W-Lm-R)/n2,bw=Math.min(cw*.68,26),X=q=>Lm+(q-q0+.5)*cw,Y=y=>T+(y1-y)/(y1-y0)*(H-T-Bm);let h='';
+ for(let y=y0;y<=y1+1e-9;y+=step){const z=Math.abs(y)<1e-9;h+=`<line x1="${Lm}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)" stroke-width="${z?1.6:1}"${z?'':' stroke-dasharray="3 4"'}/><text x="${Lm-6}" y="${Y(y)+4}" text-anchor="end" style="font-size:11.5px;fill:var(--mute)">${z?'0':(y>0?'+':'−')+Math.abs(y).toFixed(step<.1?2:1)}</text>`}
+ pts.forEach(([q,y])=>{const a=Y(Math.max(y,0)),b=Y(Math.min(y,0)),hh=Math.max(b-a,1.5);h+=`<rect x="${(X(q)-bw/2).toFixed(1)}" y="${(y>=0?b-hh:a).toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" rx="2" fill="var(${Math.abs(y)<.005?'--mute':y>0?'--hot':'--mintk'})"><title>${+IDX.w[q].slice(5,7)}/${+IDX.w[q].slice(8)} ${Math.abs(y)<.005?'0.00':(y>0?'+':'−')+Math.abs(y).toFixed(2)}%</title></rect>`});
+ [q0,q0+Math.round((n2-1)/3),q0+Math.round((n2-1)*2/3),N-1].filter((q,i,a)=>a.indexOf(q)===i).forEach(q=>{const d=IDX.w[q];h+=`<text x="${X(q)}" y="${H-6}" text-anchor="${q===N-1?'end':q===q0?'start':'middle'}" style="font-size:11.5px;fill:var(--mute)"${q===N-1?` dx="${bw/2}"`:q===q0?` dx="${-bw/2}"`:''}>${+d.slice(5,7)}/${+d.slice(8)}</text>`});
+ s.innerHTML=h}
+function drawIx(){drawIxS($('ixc'),ixList());drawIxB($('ixb'),ixbSel())}
+function drawIxD(e){const s=$('ixd');if(!s||!IDX||!e.gx||!e.gx.nm)return;drawIxB($('ixbd'),e.gx.nm);const sd=e.gx.nm.split(' ')[0];drawIxS(s,[{n:e.gx.nm},...(sd!==e.gx.nm&&IDX.s[sd]?[{n:sd}]:[])])}
 function drawIxS(s,L){if(!s||!IDX)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;const N=IDX.w.length,p=Math.min(st.ixp||52,N-1),i0=N-1-p;
  const ser=L.map((x,i)=>{const v=IDX.s[x.n];let b=null;const pts=[];for(let q=i0;q<N;q++){if(v[q]==null)continue;if(b==null)b=v[q];pts.push([q,v[q]/b*100])}return{c:IXC[i%IXC.length],pts}}).filter(x=>x.pts.length>1);
  if(!ser.length){s.innerHTML='';return}
