@@ -594,6 +594,12 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .cinfo dl{margin:4px 0 0}
 .trl{display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:5px}.trl i{font-style:normal;font-size:11.5px;font-weight:700;color:#fff;border-radius:99px;padding:2px 8px;white-space:nowrap}.cinfo dl>div{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15.5px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}/* 아이폰이 글자를 제멋대로 키우지 않게 */
 .cinfo dt{color:var(--mute);flex:none}.cinfo dd{min-width:0;overflow-wrap:anywhere}.cinfo dd{margin:0;text-align:right;font-weight:600}.cinfo .mute{color:var(--mute);font-weight:500}
+.njn{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--panel);font-size:13.5px;line-height:1.5;color:var(--mute)}
+.njn b{color:var(--ink)}
+.kko{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.kko b{font-size:14.5px}
+.kko p{margin:4px 0 10px;font-size:13px;line-height:1.55;color:var(--mute)}
+.kko .btn{width:100%;background:#FEE500;color:#191600;font-weight:800}
 .cinfo dd .mute{font-size:13px}
 .cinfo .nf{margin-top:6px}
 .cinfo dd .nf{margin-top:2px}
@@ -871,7 +877,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798784731';
+const VER='1798809636';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2027,0,1);
@@ -2748,7 +2754,7 @@ function buyLead(key){BLK=key;const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),p
  <label class="ldag"><input type="checkbox" id="bl-a"> <span>개인정보 수집·이용에 동의해요 (이름·연락처·매수 희망 내용, 상담 목적, 1년 보관) <a href="privacy.html" target="_blank" rel="noopener">자세히</a></span></label>
  <p class="osn" id="bl-m" style="min-height:1.2em"></p>
  <button class="btn" data-buysend style="width:100%">접수하기</button>
- <p class="osn" style="text-align:center;margin-top:10px">접수는 무료이고, 내용은 공개되지 않아요. 다음 영업일까지 부리핑 공인중개사가 연락드려요.<br><button type="button" data-guide style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:6px 0;font:inherit">이용 절차 · 중개보수 안내 ›</button><br>이 평형에 매물이 나오면 알려 드리는 <b>매물 알림</b>은 적정 거래가 옆 '알림 받기'에서 켤 수 있어요.<br><button type="button" data-buyreg="${key}" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:6px 0;font:inherit">매수 대기로 정식 등록하기 (로그인 · 4주 유지) ›</button></p>`)}
+ <p class="osn" style="text-align:center;margin-top:10px">접수는 무료이고, 내용은 공개되지 않아요. 다음 영업일까지 부리핑 공인중개사가 연락드려요.<br><button type="button" data-guide style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:6px 0;font:inherit">이용 절차 · 중개보수 안내 ›</button><br>이 평형에 매물이 나오면 알려 드리는 <b>매물 알림</b>은 적정 거래가 옆 '알림 받기'에서 켤 수 있어요.<br><button type="button" data-buyreg="${key}" style="border:0;background:none;color:var(--mute);text-decoration:underline;padding:6px 0;font:inherit">매수 대기로 정식 등록하기 (가입 없이 · 4주 유지) ›</button></p>`)}
 async function buyLeadSend(){const key=BLK;if(!key)return;const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),py=Math.round(PYk(key)),m=$('bl-m'),v=i=>($(i).value||'').trim(),p=parseFloat(v('bl-p')),bad=t=>{m.innerHTML=`<span class="red">${t}</span>`};
  if(!(p>0&&p<500))return bad('희망 매수가를 억 단위 숫자로 넣어 주세요. 예: 12.5');
  if(!v('bl-n'))return bad('이름을 넣어 주세요.');if(v('bl-t').replace(/\D/g,'').length<9)return bad('연락처를 확인해 주세요.');if(!$('bl-a').checked)return bad('개인정보 수집·이용에 동의해 주세요.');
@@ -2884,7 +2890,7 @@ function ownForm(key){const[id,k]=key.split('|'),c=byId(id);Object.assign(OF,{ke
  const file=(attr,t,req)=>`<label class="oph"><input type="file" accept="image/*" ${attr} hidden><i></i>${req?'<em class="oreq">필수</em>':''}<span>${t}</span></label>`;
  sheetBox(`<div class="osh"><b>매도 등록</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 6px;font-weight:700;color:var(--ink)">부리핑의 공인중개사가 직접 매칭된 매물을 중개합니다.</p>
- <p class="osn"><b>${esc(c.name)} ${PL(id,k)}</b><br>매도 희망 금액을 등록해주세요. 등기권리증으로 부리핑의 소유자 확인을 마친 뒤 이 평형의 “소유자 매물”로 등록돼요. 게시 기간은 승인 후 4주이고, 끝나기 5일 전부터 연장할 수 있어요.</p>
+ ${SES()?'':NOJ}<p class="osn"><b>${esc(c.name)} ${PL(id,k)}</b><br>매도 희망 금액을 등록해주세요. 등기권리증으로 부리핑의 소유자 확인을 마친 뒤 이 평형의 “소유자 매물”로 등록돼요. 게시 기간은 승인 후 4주이고, 끝나기 5일 전부터 연장할 수 있어요.</p>
  <h4>매물 정보</h4>
  <div class="og2"><label class="ofl">매도 희망가 (억)<input id="of-p" inputmode="decimal" value="${esc(pre.p)}" placeholder="예: 12.5"></label><label class="ofl">휴대폰번호<input id="of-tel" inputmode="tel" autocomplete="tel" value="${esc(pre.t)}" placeholder="010-0000-0000"></label></div>${ref?`<p class="osn" style="margin:-2px 0 8px">${ref}${mine?' · 희망가는 앞에서 넣은 값이에요. 바꿔도 돼요.':pre.p?' · 적정 거래가를 먼저 넣어 뒀어요. 바꿔도 돼요.':''}</p>`:''}
  <div class="og2"><label class="ofl">동<input id="of-dong" inputmode="numeric" value="${esc(pre.dg||'')}" placeholder="예: 103"></label><label class="ofl">호수<input id="of-ho" inputmode="numeric" placeholder="${pre.fl?`예: ${pre.fl}04 (${pre.fl}층)`:'예: 1204'}"></label></div>
@@ -2906,6 +2912,9 @@ function ownForm(key){const[id,k]=key.split('|'),c=byId(id);Object.assign(OF,{ke
  <label class="oag"><input type="checkbox" id="of-push" ${pushOK()?'checked':'disabled'}>승인·반려·게시 만료 소식을 이 기기 알림으로 받을게요.${pushOK()?'':`<br><small>${pushWhy()}.</small>`}</label>
  <button class="btn" data-ownsub style="width:100%;margin-top:12px">등록 신청하기</button>`)}
 const EXNO='<span class="mute">확인 중 · 문의 시 안내</span>';
+const NOJ='<p class="njn"><b>가입 없이 등록할 수 있어요.</b> 이 기기에서 바로 수정하고 내릴 수 있어요.</p>';
+/* 등록 뒤 화면: 로그인하지 않은 사람에게만 카카오 로그인을 선택으로 권한다 */
+const kkOpt=()=>SES()?'':`<div class="kko"><b>다른 기기에서도 보려면 (선택)</b><p>지금은 이 기기에만 저장돼 있어요. 카카오로 로그인하면 휴대폰을 바꿔도 이어서 관리할 수 있어요.</p><button class="btn" data-usrkakao>카카오로 로그인</button></div>`;
 function exRows(o,c,f){const x=o.x||{},i=(c&&c.inf)||{},ua=i.u||i.ua,no=EXNO,pk=x.pk||i.pk,R=c&&c.L&&REG[c.L];
  return[['종류 · 거래형태','아파트 · 매매'],['소재지',`${R&&c.jb?esc(R.name)+' '+esc(c.dg)+' '+esc(c.jb)+' ':c.road?esc(c.road)+' ':''}${esc(c.name)} ${esc(o.dong)}동`],['전용면적',`${esc(String(AR[o.id+'|'+o.k]||o.k).replace(/㎡.*$/,''))}㎡`],['가격',eok(o.p)],
   ['층',`${f}층${x.tf?` / 총 ${x.tf}층`:''}`],['방향',x.dir?esc(x.dir)+' (거실 기준)':no],['방 수 · 욕실 수',x.rm&&x.bt?`${x.rm}개 · ${x.bt}개`:no],['입주 가능일',x.mv?esc(x.mv):no],
@@ -2930,7 +2939,7 @@ function ownMy(id){const m=(st.mine||[]).find(x=>x.id===id);if(!m)return;const[c
  ${m.s!=='rejected'?(m.push?'<p class="osn">승인·반려·만료 소식을 이 기기 알림으로 보내 드려요.</p>':`<p class="osn">${pushOK()?'알림을 켜 두면 승인·반려·만료 소식을 바로 받을 수 있어요.':pushWhy()+'.'}</p>${pushOK()?`<button class="btn ghost" data-ownpush="${id}" style="width:100%;margin-top:8px">알림 받기</button>`:''}`):''}
  ${canExt?`<button class="btn" data-ownext="${id}" style="width:100%;margin-top:12px">4주 연장</button>`:''}
  ${m.s==='rejected'?`<button class="btn" data-ownreg="${m.key}" style="width:100%;margin-top:12px">다시 등록하기</button>`:''}
- ${m.s==='pending'||m.s==='approved'?`<button data-ownwd="${id}" style="width:100%;margin-top:8px;border:0;background:none;color:var(--mute);text-decoration:underline;min-height:40px">${m.s==='pending'?'신청 취소':'매물 내리기'}</button>`:`<button data-ownrm="${id}" style="width:100%;margin-top:8px;border:0;background:none;color:var(--mute);text-decoration:underline;min-height:40px">목록에서 지우기</button>`}`)}
+ ${m.s==='pending'||m.s==='approved'?`<button data-ownwd="${id}" style="width:100%;margin-top:8px;border:0;background:none;color:var(--mute);text-decoration:underline;min-height:40px">${m.s==='pending'?'신청 취소':'매물 내리기'}</button>`:`<button data-ownrm="${id}" style="width:100%;margin-top:8px;border:0;background:none;color:var(--mute);text-decoration:underline;min-height:40px">목록에서 지우기</button>`}${kkOpt()}`)}
 async function ownExt(id){const m=(st.mine||[]).find(x=>x.id===id);if(!m)return;try{m.x=await sbRpc('extend_listing',{p_id:m.id,p_token:m.tok});m.s='approved';save();toast('4주 연장했어요');await sbLoad();ownMy(id)}catch(e){toast(e.message)}}
 async function ownWd(id){const m=(st.mine||[]).find(x=>x.id===id);if(!m)return;try{await sbRpc('withdraw_listing',{p_id:m.id,p_token:m.tok});st.mine=st.mine.filter(x=>x.id!==id);save();$('ownsheet').hidden=true;toast('매물을 내렸어요');sbLoad()}catch(e){toast(e.message)}}
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:r&3|8).toString(16)});
@@ -2953,7 +2962,7 @@ async function ownSubmit(btn){if(OF.busy)return;const v=i=>($(i)||{}).value?.tri
   if(!r&&urg){try{r=await uRpc('submit_listing',{...args,p_urgent:true})}catch(e){miss(e);urgOff=true}}
   if(!r)r=await uRpc('submit_listing',args);tkDone('정식 매물 등록');
   (st.mine=st.mine||[]).push({id:r.id,tok:r.token,key:OF.key,p,d:new Date().toISOString().slice(0,10),s:'pending',push:psub?1:0,urg:urg&&!urgOff?1:0,sw:swp&&!swOff?1:0});save();toast(extOff?'접수됐어요. 층수·입주일 같은 표시 정보는 저장되지 않아 상담 때 다시 여쭤볼게요':swOff?'접수됐어요. 갈아타기 내용은 저장되지 않아 상담 때 다시 여쭤볼게요':urgOff?'접수됐어요. 급매 표시는 준비 중이라 일반 매물로 접수됐어요':'등록 신청이 접수됐어요');renderDetail();ownMy(r.id)}
- catch(e){toast(e.message||'보내지 못했어요. 잠시 뒤 다시 눌러 주세요');btn.disabled=false;btn.textContent='등록 신청하기'}
+ catch(e){if(!SES()&&/로그인이 필요/.test(e.message||'')){OF.busy=false;intentSet({a:'data-ownfull',v:OF.key,h:location.hash});usrSheet('login','지금은 로그인한 뒤에 등록할 수 있어요.');return}toast(e.message||'보내지 못했어요. 잠시 뒤 다시 눌러 주세요');btn.disabled=false;btn.textContent='등록 신청하기'}
  OF.busy=false}
 function ownImg(file,max,cb){const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(b=>cb(b),'image/jpeg',.82)};im.onerror=()=>{URL.revokeObjectURL(u);cb(null)};im.src=u}
 document.addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||!t.files||!t.files[0])return;const lb=t.closest('.oph');
@@ -2974,7 +2983,7 @@ function buyForm(key){let sv=bfGrab(key);if(!sv){try{sv=JSON.parse(sessionStorag
 function buyForm0(key){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);Object.assign(BF,{key,move:'',busy:false});
  sheetBox(`<div class="osh"><b>매수 등록</b><button data-ownc aria-label="닫기">✕</button></div>
  <p class="osn" style="margin:0 0 6px;font-weight:700;color:var(--ink)">부리핑의 공인중개사가 직접 매칭된 매물을 중개합니다.</p>
- <p class="osn"><b>${esc(c.name)} ${PL(id,k)}</b><br>매수 희망 금액을 등록해주세요. 부리핑이 확인한 뒤 “매수 대기”로 등록돼요. 조건에 맞는 매도 매물 등록시 매칭 알림을 드리고, 부리핑이 중개를 위해 연락드립니다. 등록 기간은 반영 후 4주이고, 끝나기 5일 전부터 연장할 수 있어요.</p>
+ ${SES()?'':NOJ}<p class="osn"><b>${esc(c.name)} ${PL(id,k)}</b><br>매수 희망 금액을 등록해주세요. 부리핑이 확인한 뒤 “매수 대기”로 등록돼요. 조건에 맞는 매도 매물 등록시 매칭 알림을 드리고, 부리핑이 중개를 위해 연락드립니다. 등록 기간은 반영 후 4주이고, 끝나기 5일 전부터 연장할 수 있어요.</p>
  <h4>매수 희망 조건</h4>
  <div class="og2"><label class="ofl">매수 희망가 (억)<input id="bf-p" inputmode="decimal" placeholder="예: 18.5"></label><label class="ofl">휴대폰번호<input id="bf-tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
  <div class="og2"><label class="ofl">희망 동 (선택)<input id="bf-dong" placeholder="예: 103동, 무관"></label><label class="ofl">희망 호수·층 (선택)<input id="bf-ho" placeholder="예: 1204호, 중층 이상"></label></div>
@@ -2995,7 +3004,7 @@ async function buySubmit(btn){if(BF.busy)return;const v=i=>($(i)||{}).value?.tri
   if(swp){try{r=await uRpc('submit_buyer',{...args,p_swap:swp})}catch(e){if(!/function|schema cache|find/i.test(e.message||''))throw e;swOff=true}}
   if(!r)r=await uRpc('submit_buyer',args);tkDone('정식 매수 등록');
   (st.buys=st.buys||[]).push({id:r.id,tok:r.token,key:BF.key,p,d:new Date().toISOString().slice(0,10),s:'pending',push:psub?1:0,sw:swp&&!swOff?1:0});save();toast(swOff?'접수됐어요. 갈아타기 내용은 저장되지 않아 상담 때 다시 여쭤볼게요':'매수 등록이 접수됐어요');renderDetail();buyMy(r.id)}
- catch(e){toast(e.message||'보내지 못했어요. 잠시 뒤 다시 눌러 주세요');btn.disabled=false;btn.textContent='매수 등록 신청하기'}
+ catch(e){if(!SES()&&/로그인이 필요/.test(e.message||'')){BF.busy=false;intentSet({a:'data-buyreg',v:BF.key,h:location.hash});usrSheet('login','지금은 로그인한 뒤에 등록할 수 있어요.');return}toast(e.message||'보내지 못했어요. 잠시 뒤 다시 눌러 주세요');btn.disabled=false;btn.textContent='매수 등록 신청하기'}
  BF.busy=false}
 function buyMy(id){const m=(st.buys||[]).find(x=>x.id===id);if(!m)return;const[cid,k]=m.key.split('|'),c=byId(cid),left=m.x?(Date.parse(m.x)-Date.now())/DAY:null;
  const canExt=(m.s==='approved'&&left!=null&&left<=5)||(m.s==='expired'&&left!=null&&left>=-14);
@@ -3007,7 +3016,7 @@ function buyMy(id){const m=(st.buys||[]).find(x=>x.id===id);if(!m)return;const[c
  ${m.s!=='rejected'?(m.push?'<p class="osn">반영·반려·맞는 매물 소식을 이 기기 알림으로 보내 드려요.</p>':`<p class="osn">${pushOK()?'알림을 켜 두면 맞는 매물이 나왔을 때 바로 알 수 있어요.':pushWhy()+'.'}</p>${pushOK()?`<button class="btn ghost" data-buypush="${id}" style="width:100%;margin-top:8px">알림 받기</button>`:''}`):''}
  ${canExt?`<button class="btn" data-buyext="${id}" style="width:100%;margin-top:12px">4주 연장</button>`:''}
  ${m.s==='rejected'?`<button class="btn" data-buyreg="${m.key}" style="width:100%;margin-top:12px">다시 등록하기</button>`:''}
- ${m.s==='pending'||m.s==='approved'?`<button data-buywd="${id}" style="${ln}">${m.s==='pending'?'신청 취소':'매수 등록 내리기'}</button>`:`<button data-buyrm="${id}" style="${ln}">목록에서 지우기</button>`}`)}
+ ${m.s==='pending'||m.s==='approved'?`<button data-buywd="${id}" style="${ln}">${m.s==='pending'?'신청 취소':'매수 등록 내리기'}</button>`:`<button data-buyrm="${id}" style="${ln}">목록에서 지우기</button>`}${kkOpt()}`)}
 async function buyAct(id,act){const m=(st.buys||[]).find(x=>x.id===id);if(!m)return;
  try{if(act==='ext'){m.x=await sbRpc('extend_buyer',{p_id:m.id,p_token:m.tok});m.s='approved';save();toast('4주 연장했어요');await sbLoad();buyMy(id)}
   else if(act==='wd'){await sbRpc('withdraw_buyer',{p_id:m.id,p_token:m.tok});st.buys=st.buys.filter(x=>x.id!==id);save();$('ownsheet').hidden=true;toast('매수 등록을 내렸어요');sbLoad()}
@@ -3039,11 +3048,12 @@ const usrTok=(j,old)=>{const u=j.user||{},m=u.user_metadata||{};return{t:j.acces
 const authPost=(path,b,tok)=>fetch(SB+'/auth/v1/'+path,{method:b&&b.__put?'PUT':'POST',headers:{apikey:SBK,Authorization:'Bearer '+(tok||SBK),'Content-Type':'application/json'},body:JSON.stringify(b&&b.__put?b.body:b)}).then(sbJ);
 async function usrFresh(){if(!USR){if(ADM){await admFresh();return}throw new Error('로그인이 필요해요')}if(USR.x-Date.now()>6e4)return;try{usrSet(usrTok(await authPost('token?grant_type=refresh_token',{refresh_token:USR.r}),USR))}catch(e){usrSet(null);throw new Error('다시 로그인해 주세요')}}
 const uTok=()=>(USR||ADM||{}).t;
-const uRpc=async(f,b)=>{await usrFresh();return fetch(SB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+uTok(),'Content-Type':'application/json'},body:JSON.stringify(b)}).then(sbJ)};
+const uRpc=async(f,b)=>{if(!USR&&!ADM)return sbRpc(f,b);   /* 로그인하지 않았으면 공개 열쇠로 보낸다(가입 없는 등록) */
+ await usrFresh();return fetch(SB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+uTok(),'Content-Type':'application/json'},body:JSON.stringify(b)}).then(sbJ)};
 const AUTH_ERR={'Invalid login credentials':'이메일이나 비밀번호가 맞지 않아요','Email not confirmed':'메일로 보낸 확인 링크를 먼저 눌러 주세요','User already registered':'이미 가입된 이메일이에요. 로그인해 주세요','Email rate limit exceeded':'확인 메일을 너무 자주 요청했어요. 잠시 뒤 다시 시도해 주세요'};
 const authMsg=e=>{const m=e&&e.message||'';for(const k in AUTH_ERR)if(m.toLowerCase().includes(k.toLowerCase()))return AUTH_ERR[k];return /password/i.test(m)?'비밀번호는 8자 이상으로 정해 주세요':/rate limit|security purposes/i.test(m)?'잠시 뒤 다시 시도해 주세요':m||'잠시 뒤 다시 시도해 주세요'};
 /* 로그인 뒤 이어서 할 일(누르려던 버튼)을 기억해 둔다. 카카오 로그인은 페이지를 떠났다 돌아오므로 sessionStorage 에 둔다 */
-const GATE=['data-ownfull','data-buyreg'];   /* 상담(중개)의뢰(data-ask)도 로그인 없이 받는다(2026-12-20) */   /* 매도 등록 버튼(data-ownreg)은 로그인 없이 간편 접수로 연다. 사진·소유 확인까지 하는 정식 등록(data-ownfull)만 로그인이 필요하다 */
+const GATE=[];   /* 2027-01: 정식 매물·매수 등록도 로그인 없이 받는다. 로그인은 다른 기기에서 이어 보기용(선택) */   /* 상담(중개)의뢰(data-ask)도 로그인 없이 받는다(2026-12-20) */   /* 매도 등록 버튼(data-ownreg)은 로그인 없이 간편 접수로 연다. 사진·소유 확인까지 하는 정식 등록(data-ownfull)만 로그인이 필요하다 */
 const intentSet=o=>{try{o?sessionStorage.setItem('bp-intent',JSON.stringify(o)):sessionStorage.removeItem('bp-intent')}catch(e){}};
 function intentRun(){let o=null;try{o=JSON.parse(sessionStorage.getItem('bp-intent')||'null')}catch(e){}intentSet(null);if(!o||!SES())return;
  const fire=()=>{if(o.a==='data-ownfull'&&o.v){ownForm(o.v);return}if(o.a==='data-buyreg'&&o.v){buyForm(o.v);return}const el=document.querySelector(`[${o.a}${o.v?`="${o.v}"`:''}]`)||document.querySelector(`[${o.a}]`);if(el)el.click()};
@@ -3079,14 +3089,9 @@ function usrSheet(mode,msg){const hd=t=>`<div class="osh"><b>${t}</b><button dat
   <button class="btn" data-usrjoin style="width:100%;margin-top:12px">가입하기</button>
   <button data-usr style="${lk};display:block;margin:10px auto 0">이미 계정이 있어요 · 로그인</button>`);return}
  if(mode==='find'){sheetBox(`${hd('비밀번호 다시 정하기')}<p class="osn">가입한 이메일을 넣으면 비밀번호를 새로 정하는 링크를 보내 드려요.</p><label class="ofl">이메일<input id="us-e" type="email" autocomplete="username" autocapitalize="off" inputmode="email"></label><button class="btn" data-usrfind style="width:100%;margin-top:14px">메일 보내기</button><button data-usr style="${lk};display:block;margin:10px auto 0">로그인으로 돌아가기</button>`);return}
- sheetBox(`${hd('로그인')}${note||'<p class="osn">정식 매물·매수 등록은 로그인한 뒤 이용할 수 있어요. 상담과 간편 접수는 로그인 없이도 돼요.</p>'}
+ sheetBox(`${hd('로그인')}${note||'<p class="osn"><b style="color:var(--ink)">로그인은 선택이에요.</b> 매물·매수 등록, 상담은 가입 없이 할 수 있어요. 로그인하면 등록한 내용을 다른 기기에서도 이어서 볼 수 있어요.</p>'}
   <button class="btn" data-usrkakao style="width:100%;margin-top:10px;background:#FEE500;color:#191600;font-weight:800">카카오로 시작하기</button>
-  <p class="osn" style="font-size:12.5px">처음이면 카카오 계정으로 바로 가입돼요. 계속하면 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하고 만 14세 이상임을 확인한 것으로 봐요.</p>
-  <div style="display:flex;align-items:center;gap:10px;margin:16px 0 4px;color:var(--mute);font-size:12.5px"><span style="flex:1;height:1px;background:var(--line)"></span>또는 이메일로<span style="flex:1;height:1px;background:var(--line)"></span></div>
-  <label class="ofl">이메일<input id="us-e" type="email" autocomplete="username" autocapitalize="off" inputmode="email"></label>
-  <label class="ofl">비밀번호<input id="us-p" type="password" autocomplete="current-password"></label>
-  <button class="btn ghost" data-usrlogin style="width:100%;margin-top:12px">이메일로 로그인</button>
-  <p style="display:flex;justify-content:center;gap:16px;margin:8px 0 0"><button data-usrmode="join" style="${lk}">이메일로 회원가입</button><button data-usrmode="find" style="${lk}">비밀번호를 잊었어요</button></p>`)}
+  <p class="osn" style="font-size:12.5px">처음이면 카카오 계정으로 바로 가입돼요. 계속하면 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하고 만 14세 이상임을 확인한 것으로 봐요.</p>`)}
 const REDIR=()=>location.origin+location.pathname;
 async function usrAct(act,btn){const v=i=>($(i)||{}).value||'',em=v('us-e').trim(),busy=on=>{if(btn)btn.disabled=on};
  try{
