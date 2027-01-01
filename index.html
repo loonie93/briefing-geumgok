@@ -896,7 +896,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798825533';
+const VER='1798825920';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2027,0,1);
@@ -3538,10 +3538,8 @@ function renderCmp(){
   <div class="csech"><h3>항목별 비교</h3></div>
   <table class="ctab c${N}">${head}<tbody>${body}</tbody></table>
   <p class="note">색칠된 칸이 그 줄에서 더 유리한 값이에요. 환금성 순위는 같은 시·구의 100세대 이상 단지 가운데 위에서 몇 %인지예요. <b>차이만</b>을 누르면 값이 같은 줄을 숨겨요.</p>
-  ${its.some(x=>x.e)?`<div class="csech"><h3>가격 위치 한눈에</h3></div><div class="fig" style="height:${its.length*78+34}px;margin-top:8px"><svg id="cmpc" role="img" aria-label="선택한 평형의 적정 거래가, 역대 최고가 비교"></svg></div>
-  <div class="legend"><span><i style="background:var(--band)"></i>적정 거래가</span><span><i style="background:var(--ink);width:3px"></i>역대 최고가</span></div>`:''}
   ${full?'<p class="note">3개까지 비교할 수 있어요. 바꾸려면 ✕로 하나를 빼세요.</p>':`<h3 style="font-size:16px;margin-top:18px">+ 비교할 단지 추가</h3>${picker}`}`;
- requestAnimationFrame(()=>{drawCmp(its);drawCmpT(its);drawCmpR(its)});
+ requestAnimationFrame(()=>{drawCmpT(its);drawCmpR(its)});
 }
 /* 비교 탭의 '실거래 가격 차이'(2026-12-29): 맨 앞 단지를 기준으로 3년 전·1년 전·최근 차이. 계산은 갈아타기 카드와 같은 gapSer */
 function cmpGap(its){const v=its.filter(x=>x.e);if(v.length<2)return'';const A=gapSer(v[0].e),an=`${esc(v[0].c.name)} ${PL(v[0].c.id,v[0].k)}`,m1=new Date(T0).getMonth()+1,m0=(m1+9)%12+1,
@@ -3591,16 +3589,6 @@ function drawCmpR(its){const s=$('cmpr');if(!s)return;ctOff(s);const W=s.clientW
   ctSet(s,bs.map(b=>X(Math.min(Math.max(bt(b),t0),t1))),i=>{const b=bs[i];return `<b>${bl(b)}</b>${ok.map(z=>{const q=z.pts.find(t=>t.b===b);return `<div class="r"><span><i style="background:${CC[z.i]}"></i>${'ABC'[z.i]} ${esc(short(z.x.c.name))}</span><span class="num">${q?`${q.v.toFixed(2)}배 <small>(${pct(q.v-1,1)} · ${q.n}건)</small>`:'<small>거래 없음</small>'}</span></div>`}).join('')}`},{yb:H-B})}
  const late=ok.filter(z=>z.from>f0+1).map(z=>'ABC'[z.i]),thin=ser.filter(z=>!z.pts.length).map(z=>'ABC'[z.i]);
  if(nt)nt.innerHTML=`기간의 첫 ${qm===1?'달':'분기'} 실거래 중앙값을 <b>1배</b>로 놓고 그 뒤 ${qm===1?'월별':'분기별'} 중앙값을 견준 값이에요. 층 차이는 보정했고 직거래·이상 거래는 뺐어요.${late.length?` ${late.join('·')}는 기간 초반에 거래가 없어 첫 거래가 있는 때부터 그렸어요.`:''}${thin.length?` ${thin.join('·')}는 이 기간 거래가 적어 그리지 못했어요.`:''}  점선은 거래가 없던 기간이에요. 거래가 적은 평형은 한두 건에 따라 크게 움직여요.`}
-function drawCmp(its){const s=$('cmpc');if(!s)return;const W=s.clientWidth,Hh=s.clientHeight;if(!W)return;its=its.filter(x=>x.e);if(!its.length)return;
- const vals=its.flatMap(x=>[x.e.lo,x.e.hi,x.e.max,...x.L.map(l=>l.p)]);const[x0,x1]=yr(vals,.3),Lm=10,R=12,X=v=>Lm+(v-x0)/(x1-x0)*(W-Lm-R);let h='';
- const xs=niceStep(x1-x0,W<380?4:6);for(let v=Math.ceil(x0/xs)*xs;v<=x1;v+=xs)h+=`<line x1="${X(v)}" x2="${X(v)}" y1="0" y2="${Hh-22}" stroke="var(--line)"/><text x="${X(v)}" y="${Hh-6}" text-anchor="middle" class="ax">${fE(v)}</text>`;
- its.forEach((x,i)=>{const y=i*78+4,ty=y+32,e=x.e;h+=`<text x="${Lm}" y="${y+12}" style="font-size:13px;font-weight:800;fill:var(--ink)"><tspan style="fill:${CC[i]}">${'ABC'[i]}</tspan> ${esc(short(x.c.name))} ${PL(x.c.id,x.k)}</text>`;
-  h+=`<rect x="${X(e.lo)}" y="${ty-9}" width="${Math.max(X(e.hi)-X(e.lo),3)}" height="18" rx="5" fill="var(--band)"/>`;
-  if(x.L.length){const a=x.L[0].p,b=x.L[x.L.length-1].p;h+=`<line x1="${X(a)}" x2="${X(b)}" y1="${ty}" y2="${ty}" stroke="var(--hot)" stroke-width="6" stroke-linecap="round"/>`+x.L.map(l=>`<circle cx="${X(l.p)}" cy="${ty}" r="5.5" fill="var(--hot)" stroke="var(--bg)" stroke-width="1.5"/>`).join('')}
-  h+=`<line x1="${X(e.max)}" x2="${X(e.max)}" y1="${ty-14}" y2="${ty+14}" stroke="var(--ink)" stroke-width="3"/>`;
-  h+=`<text x="${Lm}" y="${ty+30}" style="font-size:12.5px;font-weight:700"><tspan style="fill:var(--mintk)">적정 ${eok(e.lo)}~${eok(e.hi)}</tspan><tspan dx="8" style="fill:var(--ink)">최고 ${eok(e.max)}</tspan></text>`});
- s.innerHTML=h}
-
 /* ---------- 상담문의 ---------- */
 /* 상담 종류에 따라 매도·매수 입력 칸을 보여 준다. 갈아타기는 둘 다 */
 function cfKind(v){$('cf-sell').hidden=v==='매수 상담';$('cf-buy').hidden=v==='매도 상담'}
