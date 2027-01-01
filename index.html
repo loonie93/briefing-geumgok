@@ -599,6 +599,7 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .swa b{color:var(--amb)}
 .swz{color:var(--amb);font-size:12.5px;font-weight:700}
 .skb{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:5px;background:var(--mint);color:var(--mintk);font-size:10.5px;font-weight:700;font-style:normal;vertical-align:1px}
+.csech .yrs button{white-space:nowrap;flex:none}
 .njn{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--panel);font-size:13.5px;line-height:1.5;color:var(--mute)}
 .njn b{color:var(--ink)}
 .kko{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
@@ -882,7 +883,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798817637';
+const VER='1798818273';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2027,0,1);
@@ -3537,20 +3538,23 @@ function cmpGap(its){const v=its.filter(x=>x.e);if(v.length<2)return'';const A=g
     old=A.old||B.old,now=g(N)!=null?g(N):B.lv-A.lv;
    return `<div class="cgr">${hd}<div class="cg3">${cell('3년 전',g(N-36))}${cell('1년 전',g(N-12))}${cell(old?`최근 (${ym(A)}·${ym(B)})`:`최근 (${m0>m1?m0+'월~'+m1+'월':m0+'~'+m1+'월'})`,now,1)}</div><p class="cgb">${old?'<span>최근 3개월 거래가 없는 쪽이 있어 지금 시세와 다를 수 있어요.</span>':'<span></span>'}${bt}</p></div>`}).join('');
  return `<div class="csech"><h3>실거래 가격 차이</h3></div><div class="cgw"><p class="cgs"><i style="background:${CC[its.indexOf(v[0])]}"></i>${'ABC'[its.indexOf(v[0])]} ${an}보다 얼마나 비싼지</p>${rows}</div><p class="note">실거래를 3개월씩 묶어 견준 값이에요(직거래·튀는 거래 제외). 층·동 차이는 반영하지 않았어요.</p>`}
-function drawCmpT(its){const s=$('cmpt');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+function drawCmpT(its){const s=$('cmpt');if(!s)return;ctOff(s);const W=s.clientWidth,H=s.clientHeight;if(!W)return;
  const Ny=st.cyr||3,py=st.cmode==='y',t0=T0-Ny*365.25*DAY,t1=T0+8*DAY;
  const ser=its.map((x,i)=>{if(!x.e)return null;const k=py?1e4/PYk(x.c.id+'|'+x.k):1;const pts=x.e.raw.filter(r=>r.age<=Ny*365.25).map(r=>({t:T0-r.age*DAY,v:r.p*k,m:r.d.slice(0,7)}));
-  const g={};pts.forEach(p=>(g[p.m]=g[p.m]||[]).push(p));const med=Object.keys(g).sort().map(m=>{const a=g[m].map(p=>p.v).sort((a,b)=>a-b),n=a.length;return{t:g[m].reduce((s,p)=>s+p.t,0)/n,v:n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2}});return{i,pts,med}}).filter(Boolean);
+  const g={};pts.forEach(p=>(g[p.m]=g[p.m]||[]).push(p));const med=Object.keys(g).sort().map(m=>{const a=g[m].map(p=>p.v).sort((a,b)=>a-b),n=a.length;return{m,n,t:g[m].reduce((s,p)=>s+p.t,0)/n,v:n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2}});return{i,x,pts,med}}).filter(Boolean);
  const all=ser.flatMap(x=>x.pts.map(p=>p.v));if(!all.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="ax">이 기간에 실거래가 없어요</text>`;return}
  const[y0,y1]=yr(all,py?100:.3),L=py?46:40,R=10,T=10,B=24,X=t=>L+(t-t0)/(t1-t0)*(W-L-R),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);let h='';
  const ys=niceStep(y1-y0,4);for(let v=Math.ceil(y0/ys)*ys;v<=y1;v+=ys)h+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end" class="ax">${py?Math.round(v).toLocaleString():fE(v)}</text>`;
- const d0=new Date(t0),stepM=Ny===1?(W<420?3:2):Ny===2?(W<420?6:4):(W<420?9:6);for(let d=new Date(d0.getFullYear(),d0.getMonth()+1,1);+d<=t1;d.setMonth(d.getMonth()+1)){if(d.getMonth()%stepM)continue;h+=`<text x="${X(+d)}" y="${H-7}" text-anchor="middle" class="ax">${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}</text>`}
+ const d0=new Date(t0),stepM=Ny===1?(W<420?3:2):Ny===2?(W<420?6:4):(W<420?9:6);for(let d=new Date(d0.getFullYear(),d0.getMonth()+1,1);+d<=t1;d.setMonth(d.getMonth()+1)){if((d.getFullYear()*12+d.getMonth())%stepM)continue;/* 해가 바뀌어도 간격이 같게 */h+=`<text x="${X(+d)}" y="${H-7}" text-anchor="middle" class="ax">${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}</text>`}
  ser.forEach(x=>{const c=CC[x.i];h+=x.pts.map(p=>`<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="2.6" fill="${c}" opacity=".28"/>`).join('');
   if(x.med.length>1)h+=`<polyline points="${x.med.map(p=>X(p.t).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
   const l=x.med[x.med.length-1];if(l)h+=`<circle cx="${X(l.t)}" cy="${Y(l.v)}" r="4.5" fill="${c}" stroke="var(--bg)" stroke-width="1.5"/>`});
- s.innerHTML=h}
+ s.innerHTML=h;
+ /* 누르면 그 달의 값: 달마다 단지별 중앙값과 거래 건수 */
+ const ms=[...new Set(ser.flatMap(x=>x.med.map(p=>p.m)))].sort(),mx=m=>X(Math.min(Math.max(+new Date(+m.slice(0,4),+m.slice(5,7)-1,15),t0),T0));
+ if(ms.length)ctSet(s,ms.map(mx),i=>{const m=ms[i];return `<b>${m.slice(2,4)}년 ${+m.slice(5,7)}월</b>${ser.map(x=>{const z=x.med.find(q=>q.m===m);return `<div class="r"><span><i style="background:${CC[x.i]}"></i>${'ABC'[x.i]} ${esc(short(x.x.c.name))}</span><span class="num">${z?`${py?Math.round(z.v).toLocaleString()+'만':eok(z.v)} <small>(${z.n}건)</small>`:'<small>거래 없음</small>'}</span></div>`}).join('')}`},{yb:H-B})}
 /* 얼마나 올랐나: 기간 첫 구간의 실거래 중앙값(층 보정)을 1배로 놓고, 그 뒤 구간 중앙값이 몇 배인지. 1년은 월 단위, 3·5년은 분기 단위로 묶는다 */
-function drawCmpR(its){const s=$('cmpr');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+function drawCmpR(its){const s=$('cmpr');if(!s)return;ctOff(s);const W=s.clientWidth,H=s.clientHeight;if(!W)return;
  const Ny=st.cry||3,qm=Ny===1?1:3,t0=T0-Ny*365.25*DAY,t1=T0,bk=t=>{const d=new Date(t),i=d.getFullYear()*12+d.getMonth();return Math.floor(i/qm)},bt=b=>+new Date(Math.floor(b*qm/12),(b*qm)%12+Math.floor(qm/2),15);
  const ser=its.map((x,i)=>{if(!x.e)return null;const g={};x.e.raw.filter(r=>!r.dr&&!r.out&&r.t>=t0&&r.t<=T0).forEach(r=>(g[bk(r.t)]=g[bk(r.t)]||[]).push(r.adj));
   const bs=Object.keys(g).map(Number).sort((a,b)=>a-b);if(bs.length<2)return{i,x,pts:[]};const b0=med(g[bs[0]]);
@@ -3560,7 +3564,7 @@ function drawCmpR(its){const s=$('cmpr');if(!s)return;const W=s.clientWidth,H=s.
  const f0=Math.min(...ok.map(z=>z.from)),fy=Math.floor(f0*qm/12),fm=(f0*qm)%12+1;if(hd)hd.textContent=`${fy}년 ${fm}월부터 얼마나 올랐나`;
  const all=ok.flatMap(z=>z.pts.map(p=>p.v)).concat(1),[y0,y1]=yr(all,.04),L=38,R=Math.min(104,Math.round(W*.3)),T=12,B=24,X=t=>L+(t-t0)/(t1-t0)*(W-L-R),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);let h='';
  const ys=(y1-y0)>.8?.2:(y1-y0)>.35?.1:.05;for(let v=Math.ceil(y0/ys-1e-9)*ys;v<=y1+1e-9;v+=ys){const one=Math.abs(v-1)<1e-6;h+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${one?'var(--mute)':'var(--line)'}"/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end" class="ax">${+v.toFixed(2)}배</text>`}
- const d0=new Date(t0),stepM=Ny===1?(W<420?3:2):Ny===3?(W<420?9:6):12;for(let d=new Date(d0.getFullYear(),d0.getMonth()+1,1);+d<=t1;d.setMonth(d.getMonth()+1)){if(d.getMonth()%stepM)continue;h+=`<text x="${X(+d)}" y="${H-7}" text-anchor="middle" class="ax">${Ny===5?"'"+String(d.getFullYear()).slice(2):String(d.getFullYear()).slice(2)+'.'+(d.getMonth()+1)}</text>`}
+ const d0=new Date(t0),stepM=Ny===1?(W<420?3:2):Ny===3?(W<420?9:6):12;for(let d=new Date(d0.getFullYear(),d0.getMonth()+1,1);+d<=t1;d.setMonth(d.getMonth()+1)){if((d.getFullYear()*12+d.getMonth())%stepM)continue;/* 해가 바뀌어도 간격이 같게 */h+=`<text x="${X(+d)}" y="${H-7}" text-anchor="middle" class="ax">${Ny===5?"'"+String(d.getFullYear()).slice(2):String(d.getFullYear()).slice(2)+'.'+(d.getMonth()+1)}</text>`}
  /* 끝 이름표가 겹치지 않게 위에서부터 28px 간격을 지킨다 */
  const lab=ok.map(z=>({z,y:Y(z.pts[z.pts.length-1].v)})).sort((a,b)=>a.y-b.y);lab.forEach((l,i)=>{if(i&&l.y<lab[i-1].ly+30)l.ly=lab[i-1].ly+30;else l.ly=l.y;l.ly=Math.max(T+8,l.ly)});for(let i=lab.length-1;i>=0;i--){const mx=H-B-16-(lab.length-1-i)*30;if(lab[i].ly>mx)lab[i].ly=mx}
  ok.forEach(z=>{const c=CC[z.i],l=z.pts[z.pts.length-1];/* 거래가 없던 구간(세 구간 넘게 빈 곳)은 점선으로 잇는다 */
@@ -3568,6 +3572,9 @@ function drawCmpR(its){const s=$('cmpr');if(!s)return;const W=s.clientWidth,H=s.
   h+=`<circle cx="${X(l.t)}" cy="${Y(l.v)}" r="4.5" fill="${c}" stroke="var(--bg)" stroke-width="1.5"/>`});
  lab.forEach(({z,ly})=>{const c=CC[z.i],l=z.pts[z.pts.length-1],nm=short(z.x.c.name),mxc=Math.max(4,Math.floor((R-12)/11.5));h+=`<text x="${W-R+9}" y="${ly-2}" style="font-size:11.5px;font-weight:700;fill:${c}">${'ABC'[z.i]} ${esc(nm.length>mxc?nm.slice(0,mxc-1)+'…':nm)}</text><text x="${W-R+9}" y="${ly+13}" style="font-size:14px;font-weight:800;fill:${c}" class="num">${l.v.toFixed(2)}배</text>`});
  s.innerHTML=h;
+ /* 누르면 그 달(분기)의 값: 단지별 배수·상승률·거래 건수 */
+ {const bs=[...new Set(ok.flatMap(z=>z.pts.map(q=>q.b)))].sort((a,b)=>a-b),bl=b=>{const y=Math.floor(b*qm/12),m=(b*qm)%12+1;return qm===1?`${String(y).slice(2)}년 ${m}월`:`${String(y).slice(2)}년 ${m}~${m+2}월`};
+  ctSet(s,bs.map(b=>X(Math.min(Math.max(bt(b),t0),t1))),i=>{const b=bs[i];return `<b>${bl(b)}</b>${ok.map(z=>{const q=z.pts.find(t=>t.b===b);return `<div class="r"><span><i style="background:${CC[z.i]}"></i>${'ABC'[z.i]} ${esc(short(z.x.c.name))}</span><span class="num">${q?`${q.v.toFixed(2)}배 <small>(${pct(q.v-1,1)} · ${q.n}건)</small>`:'<small>거래 없음</small>'}</span></div>`}).join('')}`},{yb:H-B})}
  const late=ok.filter(z=>z.from>f0+1).map(z=>'ABC'[z.i]),thin=ser.filter(z=>!z.pts.length).map(z=>'ABC'[z.i]);
  if(nt)nt.innerHTML=`기간의 첫 ${qm===1?'달':'분기'} 실거래 중앙값을 <b>1배</b>로 놓고 그 뒤 ${qm===1?'월별':'분기별'} 중앙값을 견준 값이에요. 층 차이는 보정했고 직거래·이상 거래는 뺐어요.${late.length?` ${late.join('·')}는 기간 초반에 거래가 없어 첫 거래가 있는 때부터 그렸어요.`:''}${thin.length?` ${thin.join('·')}는 이 기간 거래가 적어 그리지 못했어요.`:''}  점선은 거래가 없던 기간이에요. 거래가 적은 평형은 한두 건에 따라 크게 움직여요.`}
 function drawCmp(its){const s=$('cmpc');if(!s)return;const W=s.clientWidth,Hh=s.clientHeight;if(!W)return;its=its.filter(x=>x.e);if(!its.length)return;
