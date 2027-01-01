@@ -339,6 +339,8 @@ body.det .bnav{display:none}
 .brr{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .zh+.brr{margin-top:0;padding-top:0;border-top:0}
 .brr .ach{margin-top:0}
+.brl{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:14.5px;line-height:1.6;text-align:left;cursor:pointer;word-break:keep-all}
+.brl i{font-style:normal;color:var(--mintk);font-weight:700;white-space:nowrap;margin-left:4px}
 .brr p{word-break:keep-all}
 .brg{font-size:12px;color:var(--mute);white-space:nowrap}
 .acw{color:var(--amb)}
@@ -852,7 +854,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798780741';
+const VER='1798781284';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2027,0,1);
@@ -1354,6 +1356,18 @@ function engine(c,k,asOf){
 const FCH={d:'2026-12-31',until:'2027-01-31',t:'계산 방식 개선: 거래일부터 지금까지의 가격 변화에 같은 동의 흐름을 반영하고, 거래가 많은 평형은 급매·고가 거래도 더 넓게 반영해요. 그래서 이전에 본 값과 다를 수 있어요.'},
  fchOn=()=>TDS<=FCH.until,fchNote=x=>fchOn()?`<p class="fchn"><b>${+FCH.d.slice(5,7)}/${+FCH.d.slice(8)}</b> ${FCH.t}${x||''}</p>`:'';
 const ACN=8,ACR=.6;
+/* 가격 부리핑의 '층별 차이' 한 줄(2027-01-01): 적정 거래가는 중간 층 기준이라, 저층·고층 집에는 이 단지에서 실제로 얼마나 다르게 거래됐는지가 가격 결론의 일부다.
+   자세한 표는 단지 탭에 두고 여기에는 뚜렷한 것만 한 문장으로: 1층부터 이어지는 저층 묶음과 가장 높은 층 구간 가운데, 중간 층과 2% 이상 차이 나고 그 구간 실거래가 3건 이상인 것.
+   (거래가 적은 구간은 floorPrem 이 이미 수도권 평균 쪽으로 당겨 놓은 값이다) */
+const FLG=.02,FLN=3;
+function floorLine(c){const F=c&&floorPrem(c);if(!F||!F.L)return'';const by={};F.L.forEach(x=>{by[x.t]=x});const ok=x=>x&&Math.abs(x.v)>=FLG,parts=[],
+  say=(lab,v,approx)=>`<b>${lab}</b>은 <b class="${v<0?'grn':'red'}">${approx?'약 '+Math.round(Math.abs(v)*100):(Math.abs(v)*100).toFixed(1)}% ${v<0?'낮게':'높게'}</b>`;
+ const g=[];for(const t of ['1층','2층','3층']){const x=by[t];if(!ok(x)||(g.length&&Math.sign(x.v)!==Math.sign(g[0].v)))break;g.push(x)}
+ if(g.length){const n=g.reduce((a,x)=>a+x.n,0),v=g.reduce((a,x)=>a+x.v*x.n,0)/n,same=g.every(x=>Math.abs(x.v-g[0].v)<.0005);if(n>=FLN)parts.push(say(g.length>1?`1~${g.length}층`:'1층',v,!same))}
+ const hi=F.L.find(x=>!x.top&&!/^[123]층$/.test(x.t)),top=F.L.find(x=>x.top),h=[hi,top].find(x=>ok(x)&&x.n>=FLN&&/이상|탑층/.test(x.t));
+ if(h)parts.push(say(esc(h.t),h.v,false));
+ if(!parts.length)return'';
+ return `<button type="button" class="brl" data-gosec="cx" data-goto=".fdw"><span>이 단지 ${parts[0].replace('은 <b','은 '+(F.ref?'중간 층':'단지 중간 값')+'보다 <b')}${parts[1]?', '+parts[1]:''} 거래됐어요.</span><i>층별 차이 보기 ›</i></button>`}
 function accNote(key,e){const h=hitRec(key);if(!h||!e)return '';const low=h.n>=ACN&&h.k/h.n<=ACR;
  /* 가격 부리핑 카드 안의 '정확도' 줄. 잘 맞는 평형: 믿을 근거 한 줄 + 실거래 탭의 기록으로(색 뜻이 없는 회색: 초록=살 때, 파랑=팔 때, 주황=경고와 겹치지 않게) */
  if(!low&&h.n>=ACN)return `<button type="button" class="ach" data-hitgo><span>지난 1년 실거래 ${h.n}건 중 <b>${h.k}건</b>이 적정 구간 안이에요</span><i>기록 보기 ›</i></button>`;
@@ -2113,7 +2127,7 @@ function renderDetail0(){if(st.sec==='calc')st.sec='sum';
       ① 넣은 가격·소유자 매물의 판정(가격이 있을 때만) ② 정확도(잘 맞음·덜 맞음·거래 적음) ③ 구의 최근 4주 흐름 */
    if(d!=null)t.push(`${L[0].own?'소유자 등록 매물':'넣은 가격'} <b>${eok(lo)}</b>는 최근 실거래가 ${eok(r0.p)}(${r0.d.slice(2).replace(/-/g,'.')}, ${r0.f}층)${Math.abs(d)<.0005?'와 같아요.':`보다 <b class="${d>0?'red':'grn'}">${pct(d)}</b> ${d>0?'높아요':'낮아요'}.`}`);
    if(j0)t.push(j0.c==='g'||j0.c==='b'?`이 가격은 적정 거래가 이하라 <b>${j0.v}</b> 구간이에요.`:j0.c==='y'?`이 가격은 적정 상단 안쪽이라 <b>${eok(e.neg)}</b>부터 협상해 볼 만해요.`:`이 가격은 적정 구간을 넘어 <b>${j0.v}</b> 구간이에요. ${eok(e.maxb)} 아래로 내려오는지 지켜보세요.`);
-   const rows=[t.length?`<p>${t.join(' ')}</p>`:'',accNote(key,e),e.gx&&e.gx.raw!=null?`<p>${esc(ixShort(e.gx.nm))} 아파트값은 최근 4주 <b>${pct(e.gx.raw,2)}</b> 움직였어요. <small class="brg">한국부동산원 주간 지수</small></p>`:''].filter(Boolean);
+   const rows=[t.length?`<p>${t.join(' ')}</p>`:'',accNote(key,e),e.gx&&e.gx.raw!=null?`<p>${esc(ixShort(e.gx.nm))} 아파트값은 최근 4주 <b>${pct(e.gx.raw,2)}</b> 움직였어요. <small class="brg">한국부동산원 주간 지수</small></p>`:'',floorLine(c)].filter(Boolean);
    return rows.length?`<div class="bri"><div class="zh">가격 부리핑</div>${rows.map(r=>`<div class="brr">${r}</div>`).join('')}</div>`:''})();
   const ex=x=>e.parts.find(p=>p[0]===x)?Math.round(W3[x]/e.sw*100)+'%':'제외';
   const s3t=e.s3n===2?` (${e.s3.map(r=>eok(r.p)).join(', ')})`:e.s3n===1?` (${e.s3[0].d.slice(2).replace(/-/g,'.')} ${eok(e.s3[0].p)})`:'';
