@@ -595,6 +595,8 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .yrs{display:flex;gap:6px;margin:0 0 6px}
 .ixbh{display:flex;align-items:baseline;gap:8px;margin-top:10px;font-size:13.5px;color:var(--mute)}
 .ixbh b{font-size:22px;font-weight:800}
+.ixbh i{font-style:normal;font-size:14px;font-weight:700}
+.fhd{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ink);vertical-align:1px;margin:0 1px}
 .ixc[data-ixb]{cursor:pointer}
 .ixc[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .ixl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ixc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:5px 10px;font-size:13.5px;font-weight:700;min-height:34px}.ixc i{width:10px;height:10px;border-radius:50%}.ixc b{font-size:13px}.ixc em{font-style:normal;font-size:11.5px;color:var(--mute);font-weight:600}.ixc button{border:0;background:none;color:var(--mute);font-size:13px;padding:0 0 0 2px;min-width:24px;min-height:28px;cursor:pointer}.ixadd{border:1px dashed var(--mute);background:none;border-radius:99px;padding:5px 12px;font-size:13.5px;font-weight:700;min-height:34px;color:var(--ink);cursor:pointer}.chip[disabled]{opacity:.55}
@@ -850,7 +852,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798774006';
+const VER='1798776024';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2027,0,1);
@@ -2134,7 +2136,7 @@ function renderDetail0(){if(st.sec==='calc')st.sec='sum';
    <div class="nvr"><a href="${nvUrl(c)}" target="_blank" rel="noopener">${NV[c.id]?'네이버 부동산에서 매물 보기':'네이버에서 매물 검색'} ›</a><button type="button" data-wal="${key}">매물 나오면 알림</button></div>
    ${scoreChip(c,k,e)}
    </div>`;   /* 요약에는 가격 결론과 접수만 둔다(2026-12-29). 주간 추이는 추이 탭, 성적표·동네 순위·동별 가격차·단지 정보·학교·교통은 단지 탭 */
-  const fhH=`   <h3>적정 거래가 주간 추이</h3><div class="cc tbx"><div id="fhc" class="fhc"></div><div class="fig" style="height:170px"><svg id="fh" role="img" aria-label="최근 12주 적정 거래가 변화"></svg></div><p>자료는 매주 금요일에 갱신해요. 그래프의 각 점은 그 주 토요일까지의 실거래로 다시 계산한 값이에요.</p>${fchNote(' 지난 주들의 값도 새 방식으로 다시 계산했어요.')}</div>`,cxH=`${cinfoHTML(c)}${scoreHTML(c,k,e)}${drHTML(c,k)}${dongHTML(e)}${schHTML(c)}${trHTML(c)}`;   /* 기본 사실 → 평가 → 단지 안 차이 → 주변 */   /* 단지 화면의 '부리핑 상담(중개)의뢰' 버튼은 없앴다: 요약의 맡기기·매도 리포트, 대출·갈아타기의 맡기기와 겹쳐서 */
+  const fhH=`   <h3>적정 거래가 주간 추이</h3><div class="cc tbx"><div id="fhc" class="ixbh"></div><p id="fhp"></p><div class="fig" style="height:180px"><svg id="fh" role="img" aria-label="최근 12주 적정 거래가의 주간 변화"></svg></div><p>막대는 전주보다 달라진 금액(만원)이에요. <i class="fhd" aria-hidden="true"></i> 표시는 새 실거래가 반영된 주예요. 표시가 없는 주의 변화는 지역 가격 흐름이 반영된 것이에요. 자료는 매주 금요일에 갱신해요.</p>${fchNote(' 지난 주들의 값도 새 방식으로 다시 계산했어요.')}</div>`,cxH=`${cinfoHTML(c)}${scoreHTML(c,k,e)}${drHTML(c,k)}${dongHTML(e)}${schHTML(c)}${trHTML(c)}`;   /* 기본 사실 → 평가 → 단지 안 차이 → 주변 */   /* 단지 화면의 '부리핑 상담(중개)의뢰' 버튼은 없앴다: 요약의 맡기기·매도 리포트, 대출·갈아타기의 맡기기와 겹쳐서 */
   const wkChart=(()=>{if(!wk.length)return '';const ws=wk.slice(-12),W=340,H=170,L=42,R=10,T=18,B=26;const vs=ws.flatMap(x=>[x.lo,x.hi]).concat([e.lo,e.hi]);let y0=Math.min(...vs),y1=Math.max(...vs);const pd=Math.max((y1-y0)*.12,.1);y0-=pd;y1+=pd;
    const X=i=>L+(ws.length===1?.5:(i+.5)/ws.length)*(W-L-R),Y=v=>T+(y1-v)/(y1-y0)*(H-T-B);let h=`<rect x="${L}" y="${Y(e.hi)}" width="${W-L-R}" height="${Math.max(Y(e.lo)-Y(e.hi),2)}" fill="var(--band)" opacity=".7"/><line x1="${L}" x2="${W-R}" y1="${Y(e.base)}" y2="${Y(e.base)}" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4 3"/>`;
    [y0+pd,(y0+y1)/2,y1-pd].forEach(v=>{h+=`<text x="${L-5}" y="${Y(v)+4}" text-anchor="end" style="font-size:11px;fill:var(--mute)">${eok(v)}</text>`});
@@ -2227,18 +2229,26 @@ function drawBand(e,L){
  w.style.display=w.querySelector('.rbr')?'':'none';
 }
 const fairBand=(F,lo,hi,txt)=>`<rect x="${F.Lm}" y="${F.Y(hi)}" width="${F.W-F.R-F.Lm}" height="${Math.max(F.Y(lo)-F.Y(hi),2)}" fill="var(--band)" opacity=".45"/><line x1="${F.Lm}" x2="${F.W-F.R}" y1="${F.Y(hi)}" y2="${F.Y(hi)}" stroke="var(--mintk)" stroke-dasharray="4 3" opacity=".8"/><line x1="${F.Lm}" x2="${F.W-F.R}" y1="${F.Y(lo)}" y2="${F.Y(lo)}" stroke="var(--mintk)" stroke-dasharray="4 3" opacity=".8"/><text x="${F.W-F.R-4}" y="${F.Y(lo)+14}" text-anchor="end" style="font-size:11.5px;font-weight:800;fill:var(--mintk)">${txt}</text><line x1="${F.Lm}" x2="${F.W-F.R}" y1="${F.Y((lo+hi)/2)}" y2="${F.Y((lo+hi)/2)}" stroke="var(--mintk)" stroke-width="1.6"/>`;
-function drawFH(c,k){const s=$('fh');if(!s)return;const pts=[];for(let i=12;i>=0;i--){const t=T0-i*7*DAY,x=i?engine(c,k,t):eg(c.id,k);if(x)pts.push({t,b:x.base,lo:x.lo,hi:x.hi})}
- if(pts.length<2)return none(s,'계산할 수 있는 주가 부족합니다');
- const F=frame(s,pts[0].t-3*DAY,T0+3*DAY,...yr(pts.flatMap(p=>[p.lo,p.hi]),.2),{xt:pts.filter((p,i)=>i%4===0||i===pts.length-1).map(p=>{const d=new Date(p.t);return[p.t,(d.getMonth()+1)+'/'+d.getDate()]})});if(!F)return;let h=F.h;
- h+=`<path d="M${pts.map(p=>F.X(p.t)+' '+F.Y(p.hi)).join(' L')} L${[...pts].reverse().map(p=>F.X(p.t)+' '+F.Y(p.lo)).join(' L')}Z" fill="var(--band)" opacity=".7"/>`;
- h+=`<polyline points="${pts.map(p=>F.X(p.t)+','+F.Y(p.b)).join(' ')}" fill="none" stroke="var(--mintk)" stroke-width="2.5"/>`;
- pts.forEach((p,i)=>h+=`<circle cx="${F.X(p.t)}" cy="${F.Y(p.b)}" r="${i===pts.length-1?5:3}" fill="var(--mintk)"><title>${new Date(p.t).toLocaleDateString('ko-KR')} 적정 거래가 ${eok(p.b)} (${eok(p.lo)}~${eok(p.hi)})</title></circle>`);
- const z=pts[pts.length-1],N=pts.length;
- /* 4주 간격 점과 마지막 점에 값을 적는다 */
- pts.forEach((p,i)=>{const last=i===N-1;if(!last&&(N-1-i)%4)return;const near=i===N-5;h+=`<text x="${F.X(p.t)+(last?-8:i===0?-2:near?8:0)}" y="${F.Y(p.b)-9}" text-anchor="${last||near?'end':i===0?'start':'middle'}" style="font-size:${last?12:11}px;font-weight:800;fill:var(--mintk);paint-order:stroke;stroke:var(--bg,#fff);stroke-width:3px">${eok(p.b)}</text>`});s.innerHTML=h;
- /* 요약: 1·4·12주 전 대비 */
- const cls=d=>d>0?'up':d<0?'dn':'fl',sg=d=>d>0?'+':d<0?'−':'',fc=$('fhc');
- if(fc)fc.innerHTML=[[1,'1주 전 대비'],[4,'4주 전 대비'],[12,'12주 전 대비']].map(([n,t])=>{const q=pts.find(p=>Math.abs(p.t-(T0-n*7*DAY))<DAY);if(!q)return'';const d=z.b-q.b;return `<div><small>${t}</small><b class="num ${cls(d)}">${pct(z.b/q.b-1,2)}</b><i class="num ${cls(d)}">${d?sg(d)+man(Math.abs(d)*1e4):'변동 없음'}</i></div>`}).join('');}
+function drawFH(c,k){const s=$('fh');if(!s)return;const pts=[];for(let i=12;i>=0;i--){const t=T0-i*7*DAY,x=i?engine(c,k,t):eg(c.id,k);if(x)pts.push({t,b:x.base})}
+ /* 주간 추이는 막대로(2027-01-01): 12주 가운데 눈에 띄게 움직이는 주는 넷쯤이라, 선으로 그리면 평평한 선에 계단만 보였다.
+    주마다 전주보다 달라진 금액을 막대로 그리고(오름 빨강·내림 파랑), 새 실거래가 반영된 주에 점을 찍어 왜 움직였는지 보이게 한다. 수준은 머리글의 숫자가 맡는다 */
+ const hd=$('fhc'),hp=$('fhp'),z=pts[pts.length-1],a=pts[0];
+ if(pts.length<2){if(hd)hd.innerHTML='';if(hp)hp.textContent='';return none(s,'계산할 수 있는 주가 부족합니다')}
+ const wk=Math.round((z.t-a.t)/(7*DAY)),D=z.b-a.b,cl=D>0?'red':D<0?'grn':'';
+ if(hd)hd.innerHTML=`<span>${wk}주 전보다</span><b class="num ${cl}">${Math.abs(D)<5e-5?'변동 없음':(D>0?'+':'−')+man(Math.abs(D)*1e4)}</b>${Math.abs(D)<5e-5?'':`<i class="num ${cl}">${pct(z.b/a.b-1,1)}</i>`}`;
+ if(hp)hp.textContent=`${eok(a.b)} → ${eok(z.b)}`;
+ const ds=pts.slice(1).map((q,i)=>({t:q.t,p:pts[i].t,d:(q.b-pts[i].b)*1e4})),mx=Math.max(...ds.map(x=>Math.abs(x.d)));
+ if(mx<z.b*1e4*.001)return none(s,`최근 ${wk}주 동안 거의 변화가 없었어요`);
+ const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const tr=(eg(c.id,k)||{raw:[]}).raw.filter(r=>!r.dr),hasT=x=>tr.some(r=>r.t>x.p&&r.t<=x.t);
+ let y1=Math.max(...ds.map(x=>x.d),0),y0=Math.min(...ds.map(x=>x.d),0);const step=[50,100,200,500,1000,2000,5000,10000,20000].find(q=>(y1-y0)/q<=4)||50000;y1=y1>0?Math.ceil(y1/step-1e-9)*step:0;y0=y0<0?Math.floor(y0/step+1e-9)*step:0;if(y1===y0)y1=step;
+ const Lm=48,R=6,T=10,Bm=36,n=ds.length,cw=(W-Lm-R)/n,bw=Math.min(cw*.68,26),X=i=>Lm+(i+.5)*cw,Y=y=>T+(y1-y)/(y1-y0)*(H-T-Bm),md=t=>{const d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()};let h='';
+ for(let y=y0;y<=y1+1e-9;y+=step){const o=Math.abs(y)<1e-9;h+=`<line x1="${Lm}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)" stroke-width="${o?1.6:1}"${o?'':' stroke-dasharray="3 4"'}/><text x="${Lm-6}" y="${Y(y)+4}" text-anchor="end" style="font-size:11.5px;fill:var(--mute)">${o?'0':(y>0?'+':'−')+Math.abs(y).toLocaleString()}</text>`}
+ ds.forEach((x,i)=>{const o=Math.abs(x.d)<.5,t0=Y(Math.max(x.d,0)),b0=Y(Math.min(x.d,0)),hh=Math.max(b0-t0,1.5),tt=hasT(x);
+  h+=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${(x.d>=0?b0-hh:t0).toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" rx="2" fill="var(${o?'--mute':x.d>0?'--hot':'--mintk'})"><title>${md(x.t)} 주 ${o?'변동 없음':(x.d>0?'+':'−')+man(Math.abs(x.d))}${tt?' · 새 실거래 반영':''}</title></rect>`;
+  if(tt)h+=`<circle cx="${X(i).toFixed(1)}" cy="${H-Bm+9}" r="2.6" fill="var(--ink)"/>`});
+ [0,Math.round((n-1)/3),Math.round((n-1)*2/3),n-1].filter((q,i,a2)=>a2.indexOf(q)===i).forEach(i=>{h+=`<text x="${X(i)}" y="${H-6}" text-anchor="${i===n-1?'end':i===0?'start':'middle'}" style="font-size:11.5px;fill:var(--mute)"${i===n-1?` dx="${bw/2}"`:i===0?` dx="${-bw/2}"`:''}>${md(ds[i].t)}</text>`});
+ s.innerHTML=h}
 function drawC1(e){const s=$('c1');if(!s)return;const x0=T0-e.win*DAY,x1=T0;const pts=e.raw.filter(r=>r.inW);
  if(!pts.length)return none(s,'최근 1년 거래가 없습니다');
  const F=frame(s,x0,x1,...yr([...pts.flatMap(r=>[r.adj,r.adjT]),e.lo,e.hi]),{xt:mticks(x0,x1,s.clientWidth<330?4:3)});if(!F)return;let h=F.h+fairBand(F,e.lo,e.hi,`적정 거래가 ${eok(e.mid)}`);
