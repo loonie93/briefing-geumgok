@@ -430,15 +430,26 @@ def main():
     dongs = {}
     # A·B
     kstop = None
+    kfail = 0
     hub_deadline = DEADLINE[0]
     DEADLINE[0] = time.time() + a.minutes * 60 * a.kshare
     for k, reg in regs.items():
         try:
             kc = kapt_region(k, la, ba) if not kstop else load(OUT / '_kapt' / f'{k}.json', {})
+            kfail = 0
         except Stop as e:
             kstop = e
             print(e)
             kc = load(OUT / '_kapt' / f'{k}.json', {})
+        except Exception as e:
+            # 공공데이터포털의 단지 목록 조회가 시간 초과되는 날이 잦다. 전에는 여기서 작업 전체가 멈춰 그날 건축물대장 몫까지 버렸다.
+            # 그 지역만 건너뛰고(받아 둔 자료로 진행, 다음 날 다시 시도) 계속한다. 세 지역이 잇달아 막히면 오늘 K-apt 는 그만두고 건축물대장으로 넘어간다.
+            kfail += 1
+            print(f'  K-apt {k} 건너뜀: {e}')
+            kc = load(OUT / '_kapt' / f'{k}.json', {})
+            if kfail >= 3:
+                kstop = e
+                print('K-apt 가 잇달아 응답하지 않아 오늘은 K-apt 를 건너뛰고 건축물대장으로 넘어갑니다')
         hh, dongs[k] = kapt_match(reg, kc)
         for cid, v in hh.items():
             e = info[k]['c'].setdefault(cid, {})
