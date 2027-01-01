@@ -896,7 +896,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798844429';
+const VER='1798845061';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2027,0,1);
@@ -3764,10 +3764,13 @@ function initKakao(){
   const cs={width:'54px',height:'54px',lineHeight:'54px',borderRadius:'50%',background:'rgba(37,99,235,.82)',border:'3px solid rgba(255,255,255,.9)',color:'#fff',textAlign:'center',fontWeight:'800',fontSize:'17px',boxShadow:'0 2px 6px rgba(0,0,0,.25)',fontFamily:'Pretendard,sans-serif'};
   const cl=new kakao.maps.MarkerClusterer({map:KM,averageCenter:true,minLevel:6,gridSize:64,minClusterSize:2,styles:[cs,{...cs,width:'64px',height:'64px',lineHeight:'64px'}],calculator:[6]});
   /* 필터가 없을 때: 화면에 들어온 서울·경기 지역의 실거래 단지도 함께 보여 준다 (호가 없는 회색 카드) */
-  const CURP=Object.values(POS).map(q=>[q.getLat(),q.getLng()]),VR=new Set();
+  const VR=new Set();
   const MF=()=>{const f=FF();return f.rnD&&!f.dg.length?'':f.rn},mCount=()=>fCount();
   const autoList=()=>{if(MF()||mCount()||KM.getLevel()>7)return[];const b=KM.getBounds(),sw=b.getSouthWest(),ne=b.getNorthEast(),dy=(ne.getLat()-sw.getLat())*.3,dx=(ne.getLng()-sw.getLng())*.3,out=[];
-   VR.forEach(k=>{if(REG[k])REG[k].list.forEach(c=>{if(c.g&&c.g[0]>sw.getLat()-dy&&c.g[0]<ne.getLat()+dy&&c.g[1]>sw.getLng()-dx&&c.g[1]<ne.getLng()+dx&&!CURP.some(q=>Math.abs(q[0]-c.g[0])<.0009&&Math.abs(q[1]-c.g[1])<.0011))out.push(c)})});return out};
+   /* 아래 D 반복문이 실제로 그리는 단지(기본 지역 안 + 좌표 있음)와 겹칠 때만 뺀다.
+      전에는 D 전체의 좌표와 견줘서, 다른 지역(죽전 등)의 직접 고른 단지가 D 쪽에서도 안 그려지고 여기서도 빠져 지도에 안 나왔다 */
+   const cp=D.filter(c=>POS[c.id]&&inR(c)).map(c=>[POS[c.id].getLat(),POS[c.id].getLng()]);
+   VR.forEach(k=>{if(REG[k])REG[k].list.forEach(c=>{if(c.g&&c.g[0]>sw.getLat()-dy&&c.g[0]<ne.getLat()+dy&&c.g[1]>sw.getLng()-dx&&c.g[1]<ne.getLng()+dx&&!cp.some(q=>Math.abs(q[0]-c.g[0])<.0009&&Math.abs(q[1]-c.g[1])<.0011))out.push(c)})});return out};
   /* 지역을 골라 둔 채 지도를 다른 곳으로 옮겨 카드가 하나도 안 보일 때 알려 준다 */
   let LPT=[];const outChk=()=>{const o=$('mapout'),rk=MF()?RK():'';if(!o)return;if(!rk||mmode()==='n'||st.view!=='map'){o.hidden=true;return}
    /* 지도 가운데가 고른 지역 밖이면 항상 알려 주고, 누르면 지금 보는 지역으로 필터를 바꾼다 */
