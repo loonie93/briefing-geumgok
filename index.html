@@ -594,6 +594,14 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .cinfo dl{margin:4px 0 0}
 .trl{display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:5px}.trl i{font-style:normal;font-size:11.5px;font-weight:700;color:#fff;border-radius:99px;padding:2px 8px;white-space:nowrap}.cinfo dl>div{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15.5px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}/* 아이폰이 글자를 제멋대로 키우지 않게 */
 .cinfo dt{color:var(--mute);flex:none}.cinfo dd{min-width:0;overflow-wrap:anywhere}.cinfo dd{margin:0;text-align:right;font-weight:600}.cinfo .mute{color:var(--mute);font-weight:500}
+.cinfo dd .mute{font-size:13px}
+.cinfo .nf{margin-top:6px}
+.cinfo dd .nf{margin-top:2px}
+.cinfo .nf>summary{font-size:12.5px;font-weight:600;color:var(--mute);min-height:32px;justify-content:flex-start;gap:7px}
+.cinfo dd .nf>summary{justify-content:flex-end}
+.cinfo .nf>summary::after{width:6px;height:6px;border-right:1.5px solid var(--mute);border-bottom:1.5px solid var(--mute);margin:3px 2px 0 0}
+.cinfo .nf:not([open])>summary::after{transform:rotate(45deg);margin:0 2px 3px 0}
+.cinfo .nf .note{margin-top:0;font-size:12.5px;line-height:1.6;font-weight:400}
 .yrs{display:flex;gap:6px;margin:0 0 6px}
 .ctip{background:var(--panel);border-radius:10px;padding:9px 12px;margin-top:8px;font-size:13px;line-height:1.6}
 .ctip:empty{display:none}
@@ -863,7 +871,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798783931';
+const VER='1798784731';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2027,0,1);
@@ -1897,7 +1905,7 @@ const SECS=[['sum','요약'],['calc','산출 근거'],['trade','실거래'],['tr
 const SCH={},SCHP={};
 function schKey(c){return c.st||!c.L?['cur',c.id]:[c.L,c.ri||String(c.id).slice(('r'+c.L+'a').length)]}
 function schBox(v,asof){const S=Array.isArray(v)?v:[v],m=S.length>1;
- return `<details class="cinfo" open><summary>배정 초등학교</summary><dl><div><dt>${m?'공동통학구역':'통학구역'}</dt><dd><b>${S.map(esc).join('</b> · <b>')}</b>${m?'<br><span class="mute">주소에 따라 이 중 한 곳으로 배정돼요</span>':''}</dd></div></dl><p class="note">단지 위치 기준 참고용이에요. 동·입주 시기에 따라 다를 수 있으니 정확한 배정은 교육지원청에서 확인하세요. <a href="https://schoolzone.emac.kr" target="_blank" rel="noopener" style="font-weight:700">학구도안내서비스에서 확인 ›</a><br>자료: 한국교육시설안전원 초등학교 통학구역${asof?` (${asof.replace('-0','.').replace('-','.')} 기준)`:''}</p></details>`}
+ return `<details class="cinfo" open><summary>배정 초등학교</summary><dl><div><dt>${m?'공동통학구역':'통학구역'}</dt><dd><b>${S.map(esc).join('</b> · <b>')}</b>${m?'<br><span class="mute">주소에 따라 이 중 한 곳으로 배정돼요</span>':''}</dd></div></dl><p class="note" style="margin-top:10px"><a href="https://schoolzone.emac.kr" target="_blank" rel="noopener" style="font-weight:700">학구도안내서비스에서 확인 ›</a></p><details class="nf"><summary>설명 보기</summary><p class="note">단지 위치 기준 참고용이에요. 동·입주 시기에 따라 다를 수 있으니 정확한 배정은 교육지원청에서 확인하세요.<br>자료: 한국교육시설안전원 초등학교 통학구역${asof?` (${asof.replace('-0','.').replace('-','.')} 기준)`:''}</p></details></details>`}
 /* 주변 지하철역: 단지 좌표에서 직선거리로 가까운 역 최대 2곳(2km 안). scripts/build_transit.py 가 미리 계산해 둔 값 */
 /* 관리비: K-apt 공개 파일의 단지 합계를 세대수·평균 면적으로 나눈 ㎡당 월 평균 [공용, 개별사용료, 장기수선충당금](원). 평형 전용면적을 곱해 보여 준다. scripts/build_mgmt.py */
 const MGC={asof:'',c:{}};fetch('data/info/mgmt_cur.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(j){MGC.c=j.c||{};MGC.asof=j.asof||MGC.asof;if(st.det&&typeof renderDetail==='function')renderDetail()}}).catch(()=>{});
@@ -1908,7 +1916,7 @@ const TRN={},TRNP={},LNC={'1호선':'#0052a4','2호선':'#00a84d','3호선':'#ef
 function trBox(v,asof,bus,bas){const walk=m=>m<=1200?` · 걸어서 약 ${Math.max(1,Math.round(m*1.3/67))}분`:'',far=m=>m>=1000?(m/1000).toFixed(1)+'km':m+'m',B=bus&&bus[1]?bus:null;if(!(v&&v.length)&&!B)return'';
  return `<details class="cinfo" open><summary>주변 대중교통</summary><dl>${(v||[]).map(([n,l,m])=>`<div><dt style="color:var(--ink);font-weight:800;flex:1;min-width:0">${esc(n)}역<br><span class="trl">${l.map(x=>`<i style="background:${LNC[x]||'#6b7280'}">${esc(x)}</i>`).join('')}</span></dt><dd style="text-align:right;white-space:nowrap;flex:none"><b>${far(m)}</b><span class="mute">${walk(m)}</span></dd></div>`).join('')}
  ${B?`<div><dt style="color:var(--ink);font-weight:800;flex:1;min-width:0">버스정류장<br><span class="mute" style="font-weight:500;font-size:13px;overflow-wrap:anywhere">가장 가까운 곳: ${esc(B[1])}</span></dt><dd style="text-align:right;white-space:nowrap;flex:none"><b>${far(B[2])}</b><span class="mute">${walk(B[2])}</span><br><span class="mute" style="font-size:13px">300m 안 ${B[0]}곳</span></dd></div>`:''}</dl>
- <p class="note">단지 중심에서의 직선거리예요. 걷는 시간은 직선거리로 어림한 값이라 출입구 위치와 길에 따라 실제와 다를 수 있어요.${v&&v.length?' 지하철역은 2km 안만 보여 주고, GTX 등 일부 노선은 자료에 없어 빠져 있어요.':''}<br>자료: ${v&&v.length?`국가철도공단 전국도시철도역사정보${asof?` (${asof.replace('-0','.').replace('-','.')} 기준)`:''}`:''}${v&&v.length&&B?' · ':''}${B?`국토교통부 전국 버스정류장 위치정보${bas?` (${bas.replace('-0','.').replace('-','.')} 기준)`:''}`:''}</p></details>`}
+ <details class="nf"><summary>설명 보기</summary><p class="note">단지 중심에서의 직선거리예요. 걷는 시간은 직선거리로 어림한 값이라 출입구 위치와 길에 따라 실제와 다를 수 있어요.${v&&v.length?' 지하철역은 2km 안만 보여 주고, GTX 등 일부 노선은 자료에 없어 빠져 있어요.':''}<br>자료: ${v&&v.length?`국가철도공단 전국도시철도역사정보${asof?` (${asof.replace('-0','.').replace('-','.')} 기준)`:''}`:''}${v&&v.length&&B?' · ':''}${B?`국토교통부 전국 버스정류장 위치정보${bas?` (${bas.replace('-0','.').replace('-','.')} 기준)`:''}`:''}</p></details></details>`}
 const BUS={},BUSP={};
 /* 동별 가격차: 동이 공개된(등기가 끝난) 실거래만, 층·시점을 보정한 값의 동별 중앙값이 평형 전체 중앙값보다 몇 % 높은지.
    거래 10건 이상, 동마다 3건 이상, 그런 동이 2곳 이상일 때만 낸다. 직거래·이상 거래는 뺀다 */
@@ -1934,8 +1942,8 @@ function dongHTML(e){const c=e&&byId(e.key.split('|')[0]),d=dongPrem(e),F=floorP
   rows=(L,lab)=>{const mx=Math.max(...L.map(x=>Math.abs(x.v)),.01);return `<div class="dgp">${L.map(x=>`<div><span>${lab(x)}</span><i><i style="${x.v>=0?'left:50%':'right:50%'};width:${(Math.abs(x.v)/mx*50).toFixed(1)}%;background:${x.v>=0?'var(--hot)':'var(--mintk)'}"></i></i><b class="num">${Math.abs(x.v)<.0005?'0.0%':(x.v>=0?'+':'−')+(Math.abs(x.v)*100).toFixed(1)+'%'}</b><small>${x.n}건</small></div>`).join('')}</div>`},
   cur=F&&(st.fdv!=='d'||!d)?'f':'d';
  return `<details class="cinfo" open><summary>${F&&d?'층·동별 가격 차이':F?'층별 가격 차이':'동별 가격 차이'}</summary><div class="fdw" data-fd="${cur}">${F&&d?`<div class="drsg" role="group" aria-label="보기" style="margin:0 0 6px"><button type="button" data-fdv="f" aria-pressed="${cur==='f'}">층</button><button type="button" data-fdv="d" aria-pressed="${cur==='d'}">동</button></div>`:''}
- ${F?`<div class="fdf">${rows(F.L,x=>esc(x.t))}<p class="note">이 단지${F.ks>1?' 모든 평형':''} 실거래 ${F.n}건을 거래 시점 차이를 보정해 견준 값이에요. 0%는 ${F.ref?'6~15층':'전체'}의 중간 값이에요. ${F.top?'탑층은 건축물대장의 동별 층수와 동이 공개된 거래로 가렸어요. ':''}거래가 적은 층은 수도권 평균 쪽으로 보정했고, 저층에서 순서가 뒤집히면 두 구간을 묶었어요. 건수는 그 층 구간의 실거래 수예요. 적정 거래가는 이 값이 아니라 수도권 공통 층 보정값으로 계산해요.</p></div>`:''}
- ${d?`<div class="fdd">${rows(d.L,x=>nm(x.b))}<p class="note">이 평형 실거래 가운데 동이 공개된 ${d.n}건을 층과 거래 시점 차이를 보정해 견준 값이에요. 가운데(0%)가 이 평형의 중간 값이고, 거래가 3건 이상인 동만 보여 줘요. 향·타입·수리 상태는 반영하지 못해 참고로만 봐 주세요.</p></div>`:''}</div></details>`}
+ ${F?`<div class="fdf">${rows(F.L,x=>esc(x.t))}<details class="nf"><summary>설명 보기</summary><p class="note">이 단지${F.ks>1?' 모든 평형':''} 실거래 ${F.n}건을 거래 시점 차이를 보정해 견준 값이에요. 0%는 ${F.ref?'6~15층':'전체'}의 중간 값이에요. ${F.top?'탑층은 건축물대장의 동별 층수와 동이 공개된 거래로 가렸어요. ':''}거래가 적은 층은 수도권 평균 쪽으로 보정했고, 저층에서 순서가 뒤집히면 두 구간을 묶었어요. 건수는 그 층 구간의 실거래 수예요. 적정 거래가는 이 값이 아니라 수도권 공통 층 보정값으로 계산해요.</p></details></div>`:''}
+ ${d?`<div class="fdd">${rows(d.L,x=>nm(x.b))}<details class="nf"><summary>설명 보기</summary><p class="note">이 평형 실거래 가운데 동이 공개된 ${d.n}건을 층과 거래 시점 차이를 보정해 견준 값이에요. 가운데(0%)가 이 평형의 중간 값이고, 거래가 3건 이상인 동만 보여 줘요. 향·타입·수리 상태는 반영하지 못해 참고로만 봐 주세요.</p></details></div>`:''}</div></details>`}
 /* 옛 실거래 요약(2006년~, data/hist/<지역코드>.json, scripts/build_hist.py): 지역 실거래 파일(최근 5년) 앞 기간의 연도별 [yy, 건수, 중앙값, 최고가, 최고가 계약일, 층].
    읽고 나면 역대 최고가(e.max)를 그 기간까지 넓혀 고치고, 보고 있던 상세·비교 화면을 다시 그린다. 파일이 아직 없는 지역은 그냥 둔다 */
 const HSR={},HSP={},HSW={};
@@ -2006,7 +2014,7 @@ function cinfoHTML(c){const i=c.inf||{},R=c.L&&REG[c.L],rows=[],tel=t=>{t=String
  const ua=i.u||i.ua;if(ua&&/^\d{8}$/.test(ua)){const y=+ua.slice(0,4);rows.push(['사용승인일',`${y}. ${+ua.slice(4,6)}. ${+ua.slice(6)}. <span class="mute">(${TODAY.getFullYear()-y+1}년차)</span>`])}else if(c.yr)rows.push(['준공',`${c.yr}년 <span class="mute">(${TODAY.getFullYear()-c.yr+1}년차)</span>`]);
  if(c.hh)rows.push(['세대수',`${c.hh.toLocaleString()}세대`]);
  {const sp=flSpan(c);if(sp)rows.push(['층수',sp.lo===sp.hi?`${sp.hi}층${sp.n>1?` <span class="mute">(${sp.n}개 동 모두)</span>`:''}`:`최고 ${sp.hi}층 <span class="mute">(${sp.lo}~${sp.hi}층, ${sp.n}개 동)</span>`])}
- {const k=st.det&&st.det.id===c.id&&st.det.k,g=k&&mgmtOf(c.id,k);if(g)rows.push(['관리비',`${PL(c.id,k)} 월 평균 약 <b>${g.t}만원</b> <span class="mute">(공용 ${g.c.toFixed(1)} · 개별사용료 ${g.i.toFixed(1)} · 장기수선 ${g.j.toFixed(1)})</span><br><small class="mute">K-apt 공개 자료${MGC.asof?' · '+MGC.asof:''} · 단지 평균을 면적으로 나눈 값이라 세대마다 달라요</small>`])}
+ {const k=st.det&&st.det.id===c.id&&st.det.k,g=k&&mgmtOf(c.id,k);if(g)rows.push(['관리비',`월 평균 약 <b>${g.t}만원</b> <span class="mute">(${PL(c.id,k)})</span><details class="nf"><summary>자세히</summary><p class="note">공용 ${g.c.toFixed(1)}만 · 개별사용료 ${g.i.toFixed(1)}만 · 장기수선 ${g.j.toFixed(1)}만<br>K-apt 공개 자료${MGC.asof?' · '+MGC.asof:''}. 단지 평균을 면적으로 나눈 값이라 세대마다 달라요.</p></details>`])}
  if(i.hall)rows.push(['현관구조',esc(i.hall)]);
  if(i.heat)rows.push(['난방',esc(i.heat)]);
  const pk=i.pk||i.pkb;if(pk)rows.push(['주차',`${pk.toLocaleString()}대${c.hh?` <span class="mute">(세대당 ${(pk/c.hh).toFixed(2)}대)</span>`:''}`]);
