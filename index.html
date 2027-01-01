@@ -877,7 +877,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798809636';
+const VER='1798810700';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2027,0,1);
@@ -2910,7 +2910,7 @@ function ownForm(key){const[id,k]=key.split('|'),c=byId(id);Object.assign(OF,{ke
  <h4>개인정보 수집·이용 동의</h4><p class="osn" style="margin-top:0">· 수집 항목: 소유자 이름, 휴대폰번호, 동·호수, 매도 희망가, 급매 여부, 세입자 조건, 수리 상태, 잔금 기간, 총 층수·방향·방 수·욕실 수·입주 가능일·관리비, 갈아타기 여부와 내용(매수 계약일·잔금일 또는 매수 희망 아파트·평형·희망가, 참고사항), 매물 사진, 등기권리증 사진<br>· 이용 목적: 소유자 확인, 매물 게시, 매수 문의 연결<br>· 보유 기간: 게시 종료 후 30일. 등기권리증 사진은 확인 즉시 삭제<br>· <b>호수, 이름, 휴대폰번호, 갈아타기 내용, 등기권리증 사진은 공개되지 않아요.</b><br>· 정보는 Supabase가 운영하는 대한민국(서울) 서버에 암호화 통신으로 저장돼요.<br>· 동의하지 않을 수 있으며, 그 경우 매물을 등록할 수 없어요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침 보기</a></p>
  <label class="oag"><input type="checkbox" id="of-ag">[필수] 위 개인정보 수집·이용에 동의해요.</label>
  <label class="oag"><input type="checkbox" id="of-push" ${pushOK()?'checked':'disabled'}>승인·반려·게시 만료 소식을 이 기기 알림으로 받을게요.${pushOK()?'':`<br><small>${pushWhy()}.</small>`}</label>
- <button class="btn" data-ownsub style="width:100%;margin-top:12px">등록 신청하기</button>`)}
+ <button class="btn" data-ownsub style="width:100%;margin-top:12px">등록 신청하기</button><p class="osn" style="font-size:12.5px;margin-top:6px">신청하면 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>에 동의한 것으로 봐요.</p>`)}
 const EXNO='<span class="mute">확인 중 · 문의 시 안내</span>';
 const NOJ='<p class="njn"><b>가입 없이 등록할 수 있어요.</b> 이 기기에서 바로 수정하고 내릴 수 있어요.</p>';
 /* 등록 뒤 화면: 로그인하지 않은 사람에게만 카카오 로그인을 선택으로 권한다 */
@@ -2993,7 +2993,7 @@ function buyForm0(key){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);Object.a
  <h4>개인정보 수집·이용 동의</h4><p class="osn" style="margin-top:0">· 수집 항목: 이름, 휴대폰번호, 희망 단지·평형, 희망 동·호수, 매수 희망가, 입주 희망 시기, 갈아타기 여부와 내용(매도 계약일·잔금일 또는 매도 예정 아파트·평형·희망가, 참고사항)<br>· 이용 목적: 매수 의사 확인, 조건에 맞는 매물 안내와 중개 상담, 대기 현황 표시<br>· 보유 기간: 등록 종료 후 30일<br>· <b>화면에는 대기 인원과 희망가 범위만 보이고, 이름, 휴대폰번호, 갈아타기 내용은 공개되지 않아요.</b><br>· 정보는 Supabase가 운영하는 대한민국(서울) 서버에 암호화 통신으로 저장돼요.<br>· 동의하지 않을 수 있으며, 그 경우 매수 등록을 할 수 없어요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침 보기</a></p>
  <label class="oag"><input type="checkbox" id="bf-ag">[필수] 위 개인정보 수집·이용에 동의해요.</label>
  <label class="oag"><input type="checkbox" id="bf-push" ${pushOK()?'checked':'disabled'}>반영·반려·맞는 매물 소식을 이 기기 알림으로 받을게요.${pushOK()?'':`<br><small>${pushWhy()}.</small>`}</label>
- <button class="btn" data-buysub style="width:100%;margin-top:12px">매수 등록 신청하기</button>`)}
+ <button class="btn" data-buysub style="width:100%;margin-top:12px">매수 등록 신청하기</button><p class="osn" style="font-size:12.5px;margin-top:6px">신청하면 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>에 동의한 것으로 봐요.</p>`)}
 async function buySubmit(btn){if(BF.busy)return;const v=i=>($(i)||{}).value?.trim()||'',p=parseFloat(v('bf-p')),err=m=>{toast(m);return false};
  if(!(p>0&&p<=300))return err('매수 희망가를 억 단위로 넣어 주세요');if(!/^01\d[- ]?\d{3,4}[- ]?\d{4}$/.test(v('bf-tel')))return err('휴대폰번호를 넣어 주세요');
  if(!BF.move)return err('입주 희망 시기를 골라 주세요');const swp=swRead('bf');if(typeof swp==='string')return err(swp);if(!v('bf-name'))return err('이름을 넣어 주세요');if(!$('bf-ag').checked)return err('개인정보 수집·이용에 동의해 주세요');
@@ -3091,7 +3091,7 @@ function usrSheet(mode,msg){const hd=t=>`<div class="osh"><b>${t}</b><button dat
  if(mode==='find'){sheetBox(`${hd('비밀번호 다시 정하기')}<p class="osn">가입한 이메일을 넣으면 비밀번호를 새로 정하는 링크를 보내 드려요.</p><label class="ofl">이메일<input id="us-e" type="email" autocomplete="username" autocapitalize="off" inputmode="email"></label><button class="btn" data-usrfind style="width:100%;margin-top:14px">메일 보내기</button><button data-usr style="${lk};display:block;margin:10px auto 0">로그인으로 돌아가기</button>`);return}
  sheetBox(`${hd('로그인')}${note||'<p class="osn"><b style="color:var(--ink)">로그인은 선택이에요.</b> 매물·매수 등록, 상담은 가입 없이 할 수 있어요. 로그인하면 등록한 내용을 다른 기기에서도 이어서 볼 수 있어요.</p>'}
   <button class="btn" data-usrkakao style="width:100%;margin-top:10px;background:#FEE500;color:#191600;font-weight:800">카카오로 시작하기</button>
-  <p class="osn" style="font-size:12.5px">처음이면 카카오 계정으로 바로 가입돼요. 계속하면 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하고 만 14세 이상임을 확인한 것으로 봐요.</p>`)}
+  <p class="osn" style="font-size:12.5px">처음이면 카카오 계정으로 바로 가입돼요. 계속하면 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하고 만 14세 이상임을 확인한 것으로 봐요.</p>`)}
 const REDIR=()=>location.origin+location.pathname;
 async function usrAct(act,btn){const v=i=>($(i)||{}).value||'',em=v('us-e').trim(),busy=on=>{if(btn)btn.disabled=on};
  try{
@@ -3637,7 +3637,7 @@ function renderInfo(){
  <p style="color:var(--mute);font-size:15px">수도권 전체 단지(지도 탭의 지역 필터)는 국토교통부 실거래가 공개 API로 받은 최근 ${HYR()}년 계약분만으로 계산합니다. 계산 방식은 같고, 최고가는 최근 ${HYR()}년 안의 최고가입니다. 전용면적이 1㎡ 안팎으로 이어지는 타입은 한 평형으로 묶습니다. 매주 금요일에 갱신합니다.</p>
  <p style="color:var(--mute);font-size:15px">청솔마을주공6단지는 실거래 자료를 찾지 못해 빠졌습니다.</p>
  <p class="note">부리핑의 적정 거래가와 판정은 공개 자료로 계산한 참고 정보이며, 투자 권유나 대출 상담이 아닙니다. 매수 결정과 책임은 이용자에게 있습니다. 매도·매수 등록과 상담(중개) 의뢰로 접수된 거래는 부리핑의 공인중개사가 중개합니다.</p>
- ${SES()?'':`<p class="osn" style="text-align:center;margin-top:18px"><button type="button" data-usr style="border:0;background:none;color:var(--mute);text-decoration:underline;font:inherit;padding:8px">로그인 (정식으로 등록한 매물 관리)</button></p>`}<p style="text-align:center;margin-top:18px"><a href="privacy.html" style="color:var(--mute);font-size:12px;margin-right:6px">개인정보처리방침</a><button data-adm style="border:0;background:none;color:var(--mute);font-size:12px;min-height:36px;padding:0 12px">관리자</button></p>`;
+ ${SES()?'':`<p class="osn" style="text-align:center;margin-top:18px"><button type="button" data-usr style="border:0;background:none;color:var(--mute);text-decoration:underline;font:inherit;padding:8px">로그인 (정식으로 등록한 매물 관리)</button></p>`}<p style="text-align:center;margin-top:18px"><a href="terms.html" style="color:var(--mute);font-size:12px;margin-right:6px">이용약관</a><a href="privacy.html" style="color:var(--mute);font-size:12px;margin-right:6px">개인정보처리방침</a><button data-adm style="border:0;background:none;color:var(--mute);font-size:12px;min-height:36px;padding:0 12px">관리자</button></p>`;
 }
 let LM=null;
 function renderMap(){
