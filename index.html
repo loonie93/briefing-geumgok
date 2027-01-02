@@ -904,7 +904,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798846791';
+const VER='1798858369';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2027,0,1);
@@ -3241,11 +3241,11 @@ function akItems(x){const w=x.e.ask.w,ck=x.key+'@'+w,v=AKI[ck],hd='<h4 class="aw
 function askBody(){const L0=askListAll();if(!L0.length)return'<p class="osn" style="margin:8px 0 0">이번 주에 수집된 매물이 있는 평형이 없어요.</p>';
  const cell=(l,v)=>`<span><small>${l}</small><b class="num">${v}</b></span>`,
  row=x=>{const [id,k]=x.key.split('|'),c=byId(id),a=x.e.ask,{last,top}=akInfo(x),df=v=>pct(v/x.e.base-1,1),nv=nvFor(x.key).u,pv=akPrev(x),bn=buyN(x.key),open=AKX===x.key,
-   tg=[pv&&pv.nw?'<i class="nw">이번 주 새로</i>':pv&&pv.d<0?`<i class="dn">지난주보다 ▼${eok(-pv.d)}</i>`:pv&&pv.d>0?`<i class="up">지난주보다 ▲${eok(pv.d)}</i>`:'',bn?`<i class="by">매수 대기 ${bn}명</i>`:''].filter(Boolean).join('');
+   tg=[pv&&pv.nw?'<i class="nw">이번 주 새로</i>':pv&&pv.d<0?`<i class="dn">지난주보다 ▼${eok(-pv.d)}</i>`:pv&&pv.d>0?`<i class="up">지난주보다 ▲${eok(pv.d)}</i>`:'',bn?`<i class="by">매수 대기 ${bn}명</i>`:'',a.n>0?`<i class="cn">매물 ${a.n}건</i>`:''].filter(Boolean).join('');
   return `<div class="akr${open?' on':''}" role="button" tabindex="0" data-akx="${esc(x.key)}" aria-expanded="${open}" aria-label="${esc(c?c.name:id)} ${Math.round(PYk(x.key))}평 주별 매물 ${open?'접기':'펼치기'}">
   <div class="akh"><b>${Math.round(PYk(x.key))}평 <small class="akar">전용 ${AR[x.key]||k}㎡</small>${a.cap?' <span class="red">확인</span>':''}</b><span><small>${a.no?'적정 대비':a.step===2?'2번째':'최저'}${a.cap?'·상한':''}</small><b class="num"${a.no?' style="color:var(--mute)"':''}>${a.no?pct(a.low/x.e.base-1,1):'−'+(a.cut/x.e.b0*100).toFixed(1)+'%'}</b></span></div>
   ${tg?`<div class="aktg">${tg}</div>`:''}
-  <div class="akg">${cell('적정',eok(x.e.base))}${nv?`<a href="${esc(nv)}" target="_blank" rel="noopener" data-asknv aria-label="네이버 부동산에서 이 단지 매물 보기"><small>최저 ${a.n}건 ${df(a.low)}</small><b class="num">${eok(a.low)}<i>↗</i></b></a>`:cell(`최저 ${a.n}건 ${df(a.low)}`,eok(a.low))}${last?cell(`최근 ${akMd(last.d)}`,eok(last.p)):cell('최근','–')}${top?cell(`최고 ${akMd(top.d)}`,eok(top.p)):cell('최고','–')}</div>
+  <div class="akg">${cell('적정',eok(x.e.base))}${nv?`<a href="${esc(nv)}" target="_blank" rel="noopener" data-asknv aria-label="네이버 부동산에서 이 단지 매물 보기"><small>최저 가격 ${df(a.low)}</small><b class="num">${eok(a.low)}<i>↗</i></b></a>`:cell(`최저 가격 ${df(a.low)}`,eok(a.low))}${last?cell(`최근 ${akMd(last.d)}`,eok(last.p)):cell('최근','–')}${top?cell(`최고 ${akMd(top.d)}`,eok(top.p)):cell('최고','–')}</div>
   ${open?`<div class="akxp" data-akxp>${akItems(x)}${akNv(x)}${askWkHTML(x.key,x.e)}<button type="button" class="btn ghost" data-askgo="${esc(x.key)}" style="width:100%;margin-top:10px">단지 화면 열기 ›</button><p class="note" style="margin:6px 0 0;text-align:center">뒤로 오면 이 자리로 돌아와요.</p></div>`:''}</div>`};
  const all0=(()=>{const b=AKB;AKB=0;const g=akGroups(AKF==='all'?'all':'lt');AKB=b;return g})(),dgs={},gus={},nlt=askList().length;all0.forEach(g=>{const u=akGu(g.c);gus[u]=(gus[u]||0)+1;if(AKG&&u!==AKG)return;const d=(g.c&&g.c.dg)||'기타';dgs[d]=(dgs[d]||0)+1});
  const dgf=g=>(!AKG||akGu(g.c)===AKG)&&(!AKD||((g.c&&g.c.dg)||'기타')===AKD),all=akGroups('lt').filter(dgf),hot=all.filter(g=>g.mx>=.05),every=akGroups('all').filter(dgf),show=AKF==='5'?hot:AKF==='all'?every:all,
