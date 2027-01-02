@@ -624,6 +624,15 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .zthin{margin:10px 2px 0;font-size:13px;line-height:1.55;color:var(--mute)}
 .swt{margin:8px 0;padding:7px 10px;border-radius:9px;background:var(--panel);font-size:12.5px;line-height:1.5;color:var(--mute)}
 .swt b{color:var(--amb);margin-right:4px}
+.kd{font-size:12px;line-height:1.5;color:var(--mute);margin:2px 0 6px}
+.kd b{color:var(--ink);font-weight:700}
+.prh{margin:6px 2px 0;padding:8px 10px;border-radius:9px;background:var(--ambbg);font-size:13px;line-height:1.5;color:var(--ink)}
+.prh b{color:var(--amb)}
+.cpy{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--ambbg);font-size:13.5px;line-height:1.5;display:flex;gap:10px;align-items:center}
+.cpy span{flex:1;min-width:0}
+.cpy b{color:var(--amb)}
+.cpy button{flex:none;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:700;font-size:13px;padding:8px 12px;white-space:nowrap;cursor:pointer;min-height:36px}
+.cpy em{flex:none;font-style:normal;font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
 .njn{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--panel);font-size:13.5px;line-height:1.5;color:var(--mute)}
 .njn b{color:var(--ink)}
 .kko{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
@@ -907,7 +916,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798874483';
+const VER='1798875866';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2027,0,1);
@@ -1291,6 +1300,7 @@ const weeks=key=>[...(SNAP[key]||[])].sort((a,b)=>a.w<b.w?-1:1);
 /* 화면 표시용: 관리자가 이번 주 호가를 고쳤으면 그 주의 최하단·최상단·건수를 고친 값으로 바꾼다 */
 const weeksA=key=>{const w=weeks(key),v=AOV[key];if(!v||v.week!==LAST_W||!(v.lo>0))return w;const r={w:LAST_W,lo:v.lo,hi:v.hi,n:v.n||0,adm:true},i=w.findIndex(x=>x.w===LAST_W);if(i>=0)w[i]=r;else{w.push(r);w.sort((a,b)=>a.w<b.w?-1:1)}return w};
 let LAST_W=Object.values(SNAP).flat().reduce((m,x)=>x.w>m?x.w:m,ASK_DATE);/* 가장 최근 매물 기준일. 관리자가 비공개 표에서 요약을 읽어 오면 다시 계산한다(snapSet) */
+const mdS=d=>{const a=String(d||'').split('-');return a.length>2?`${+a[1]}/${+a[2]}`:''};   /* '2027-01-01' → '1/1' */
 const TDS=`${TODAY.getFullYear()}-${String(TODAY.getMonth()+1).padStart(2,'0')}-${String(TODAY.getDate()).padStart(2,'0')}`;/* 계산 기준일(공개 자료의 기준일로 쓴다) */
 
 /* 시점 보정 지수: 같은 평형의 연속 실거래 쌍에서 월 변동률을 뽑아 월별 중앙값으로 잇는다 */
@@ -2212,7 +2222,7 @@ function renderDetail0(){if(st.sec==='calc')st.sec='sum';
    <tr><td>④ 구간 폭 ±${(e.err*100).toFixed(1)}% · ${e.tier} (1년 ${e.n}건${e.cv!=null?`, 가격 편차 ${(e.cv*100).toFixed(1)}%`:''})</td><td class="num grn" colspan="2"><b>${eok(e.lo)}~${eok(e.hi)}</b></td></tr>
    <tr><td>적정 하한가 = 적정 구간 하단 · 적정 상한가 = 적정 구간 상단</td><td class="num" colspan="2">${eok(e.neg)} / ${eok(e.rec)} / ${eok(e.maxb)}</td></tr></table>
    <ul><li>판정: 적정 하단 이하 <b>저가 구간</b> → 적정 거래가 이하 <b>적정 구간 (낮은 쪽)</b> → 적정 상한가 이하 <b>적정 구간 (높은 쪽)</b> → 그 초과 <b>고가 구간</b>. 층에 따라 기준을 조정해서 보고(1층 −7.4%, 2층 −4.3%, 3층 −2.4%, 4~5층 −1.5%), 하단보다 2% 이상 싸면 급매 후보로 표시해요.</li><li>③의 변동률은 한국부동산원 주간아파트가격동향의 시군구 매매가격지수를 4주 전과 비교한 값이고, ±2%를 넘으면 ±2%까지만 반영해요.</li><li>시점 보정: 같은 평형의 연속 실거래로 월별 변동률을 구해, 거래일부터 오늘까지의 변동계수를 거래마다 곱했어요. 매수 기준이라 오른 만큼은 절반만, 내린 만큼은 전부 반영해요.</li></ul></details>`;
-  body=`<div class="dsec" data-sec="sum"><div class="hero"><div class="utop"><div class="k">${PL(c.id,k)} · ${A?A.w.slice(5).replace('-','/'):c.L?REG[c.L].asof.slice(5).replace('-','/'):'12/05'} 기준</div>${conf}
+  body=`<div class="dsec" data-sec="sum"><div class="hero"><div class="utop"><div class="k">${PL(c.id,k)}</div><div class="kd">가격 계산 <b>${mdS(TDS)}</b> · 실거래 <b>${mdS(c.L&&REG[c.L]?REG[c.L].asof:TDS)} 신고분까지</b>${A?` · 매물 ${mdS(A.w)}`:''}<br>계약 뒤 30일 안에 신고돼서 최근 한 달 거래는 더 늘 수 있어요</div>${conf}
    <div class="sum">${rowsS.slice(1,2).map(([a,b,c2],ri)=>`<div class="srow"><span class="lab">${a}</span><span class="val">${b}</span><span class="sub">${c2}</span></div>${ri===0&&ADM?`<div class="admwhy">${why.replace('<summary>계산 근거 보기</summary>','<summary>산출 근거 보기 <span class="admtag">관리자 전용</span></summary>').replace(/<\/details>\s*$/,askWkHTML(key,e)+'</details>')}</div>`:''}`).join('')}</div>
    ${guide}${urg}
    ${verdict}${fchNote()}</div>
@@ -2802,7 +2812,7 @@ function buyLead(key){BLK=key;const[id,k]=key.split('|'),c=byId(id),e=eg(id,k),p
  <p class="osn" style="margin:0 0 6px;font-weight:700;color:var(--ink)">30초면 끝나요. 조건에 맞는 매물이 나오면 먼저 연락드려요.</p>
  <div class="ldc"><b>${esc(c?c.name:'')} ${py}평</b><small>전용 ${AR[key]||k}㎡${e?` · 적정 거래가 ${eok(e.base)}`:''}</small></div>
  ${promoFor(c)?`<div class="prb"><em>${PROMO.pre}시간 먼저 보기</em><em>보수 1/2</em><p>이 평형에 부리핑 전속 매물이 나오면, 다른 곳에 올리기 전 ${PROMO.pre}시간 동안 먼저 알려 드려요. 그 집을 사면 중개보수는 법정 상한의 절반이에요. <span class="mute">(${PROMO.nm} 선착순 ${PROMO.cap}건)</span></p></div>`:''}
- <label class="ofl">희망 매수가 (억)<input id="bl-p" inputmode="decimal" value="${e?+e.base.toFixed(2):''}" placeholder="${e?`예: ${(Math.round(e.base*10)/10)}`:'예: 12.5'}"></label>
+ <label class="ofl">희망 매수가 (억)<input id="bl-p" inputmode="decimal" value="${e?+e.base.toFixed(2):''}" placeholder="${e?`예: ${(Math.round(e.base*10)/10)}`:'예: 12.5'}"></label>${e?`<p class="prh"><b>적정 거래가(${eok(+e.base.toFixed(2))})로 미리 넣어 뒀어요.</b> 원하는 금액으로 바꿔 주세요.</p>`:''}
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">이름<input id="bl-n" autocomplete="name"></label><label class="ofl">연락처<input id="bl-t" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">희망 동·층 (선택)<input id="bl-d" placeholder="예: 남향, 중층 이상"></label><label class="ofl">입주 희망 시기<select id="bl-w"><option>정하지 않음</option><option>바로</option><option>3개월 안</option><option>6개월 안</option><option>1년 안</option></select></label></div>
  <label class="ldag"><input type="checkbox" id="bl-a"> <span>개인정보 수집·이용에 동의해요 (이름·연락처·매수 희망 내용, 상담 목적, 1년 보관) <a href="privacy.html" target="_blank" rel="noopener">자세히</a></span></label>
@@ -2890,7 +2900,7 @@ function leadForm(key,pre,via){LEADK=key;const[id,k]=key.split('|'),c=byId(id),e
  <div class="ldc"><b>${esc(c?c.name:'')} ${py}평</b><small>전용 ${AR[key]||k}㎡${e?` · 적정 거래가 ${eok(e.base)}`:''}</small></div>
  ${bn?`<p class="ldbn">이 평형 <b>매수 대기 ${bn}명</b> · 접수하면 부리핑이 확인한 뒤 조건이 맞는 분께 내 집을 알려 드려요.</p>`:''}
  ${promoFor(c)?(LEADMODE='x',`<div class="prc" role="group" aria-label="맡기는 방식"><button type="button" data-ldmode="x" aria-pressed="true"><span><b>전속으로 맡기기</b><em>보수 1/3</em></span><small>${PROMO.weeks}주 동안 부리핑에만 맡겨요. ${bn?`매수 대기 ${bn}명에게 먼저 알리고`:'조건이 맞는 매수 대기자가 생기면 먼저 알리고'}, 매주 진행 상황을 문자로 보내 드려요. ${PROMO.weeks}주 뒤엔 조건 없이 언제든 일반으로 돌릴 수 있어요.</small></button><button type="button" data-ldmode="g" aria-pressed="false"><span><b>일반으로 내놓기</b><em>보수 1/2</em></span><small>다른 부동산에도 함께 내놓아요.</small></button></div><p class="osn" style="margin:0 0 6px">${PROMO.nm} 선착순 ${PROMO.cap}건 · 보수는 법정 상한 기준 · 전속은 연락드린 뒤 전속중개계약서를 쓰면서 시작돼요.</p>`):(LEADMODE='','')}
- <label class="ofl">희망 매도가 (억)${LEADPRE?' <small>적정 거래가로 채워 뒀어요. 원하는 가격으로 고쳐 주세요</small>':''}<input id="ld-p" inputmode="decimal" value="${pre>0?pre:''}" placeholder="${e?`예: ${(Math.round(e.base*10)/10)}`:'예: 12.5'}"></label>
+ <label class="ofl">희망 매도가 (억)<input id="ld-p" inputmode="decimal" value="${pre>0?pre:''}" placeholder="${e?`예: ${(Math.round(e.base*10)/10)}`:'예: 12.5'}"></label>${LEADPRE&&pre>0?`<p class="prh"><b>적정 거래가(${eok(pre)})로 미리 넣어 뒀어요.</b> 원하는 금액으로 바꿔 주세요.</p>`:''}
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="ofl">이름<input id="ld-n" autocomplete="name"></label><label class="ofl">연락처<input id="ld-t" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label></div>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${dfHTML('ld')}</div>
  <div><label class="ofl">매도 희망 시기<select id="ld-w"><option>정하지 않음</option><option>바로</option><option>3개월 안</option><option>6개월 안</option><option>1년 안</option></select></label></div>
@@ -3553,7 +3563,7 @@ function renderCmp(){
  if(okI.length>=2){const bi=okI.reduce((a,b)=>gapP[b]<gapP[a]?b:a);sum=`<p class="csum"><b>${'ABC'[bi]} ${nm(its[bi])}</b>이 적정가 대비 가장 싸게 나와 있어요 (최저 호가가 적정가보다 ${gap[bi]>0?eok(gap[bi])+' 비쌈':eok(-gap[bi])+' 쌈'}).</p>`}
  const cy=st.cyr||3,cm=st.cmode||'p';
  $('v-cmp').innerHTML=`<div class="chead"><h3 class="cpt" style="margin:4px 0 0">단지 비교 <small style="color:var(--mute);font-weight:600">${N}/3</small></h3>${full?'':`<button class="cadd" data-cadd aria-expanded="${CPO}">${CPO?'닫기':'+ 단지 추가'}</button>`}</div>${sum}
-  <div class="cits n${N}">${cards}</div>${!full&&CPO?`<div style="margin-top:8px">${picker}</div>`:''}
+  <div class="cits n${N}">${cards}</div>${(()=>{const ps=its.map(x=>PYk(x.c.id+'|'+x.k)).filter(v=>v>0);if(ps.length<2||Math.max(...ps)/Math.min(...ps)<=1.15)return '';/* 평형이 15% 넘게 다르면 총가격 대신 평당가로 보라고 알려 준다 */const y=(st.cmode||'p')==='y';return `<div class="cpy"><span><b>평형이 달라요 (${its.map(x=>Math.round(PYk(x.c.id+'|'+x.k))+'평').join(' · ')}).</b> 총가격은 면적 차이가 섞여 있으니 평당가로 견줘 보세요.</span>${y?'<em>평당가로 보는 중</em>':'<button type="button" data-cmode="y">평당가로 보기</button>'}</div>`})()}${!full&&CPO?`<div style="margin-top:8px">${picker}</div>`:''}
   ${its.some(x=>x.e)?`<div class="csech"><h3>실거래 추이 겹쳐 보기</h3><div class="yrs">${[1,2,3].map(n=>`<button data-cyr="${n}" aria-pressed="${n===cy}">${n}년</button>`).join('')}</div></div>
   <div class="yrs" style="margin-top:6px"><button data-cmode="p" aria-pressed="${cm==='p'}">매매가</button><button data-cmode="y" aria-pressed="${cm==='y'}">평당가</button></div>
   <div class="fig" style="height:240px;margin-top:6px"><svg id="cmpt" role="img" aria-label="선택한 평형의 실거래가 추이 비교"></svg></div>
