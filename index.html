@@ -633,6 +633,7 @@ h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 .cpy b{color:var(--amb)}
 .cpy button{flex:none;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:700;font-size:13px;padding:8px 12px;white-space:nowrap;cursor:pointer;min-height:36px}
 .cpy em{flex:none;font-style:normal;font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
+.cdv{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
 .njn{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--panel);font-size:13.5px;line-height:1.5;color:var(--mute)}
 .njn b{color:var(--ink)}
 .kko{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
@@ -916,7 +917,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798883709';
+const VER='1798896085';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2027,0,1);
@@ -3605,7 +3606,13 @@ function drawCmpT(its){const s=$('cmpt');if(!s)return;ctOff(s);const W=s.clientW
  s.innerHTML=h;
  /* 누르면 그 달의 값: 달마다 단지별 중앙값과 거래 건수 */
  const ms=[...new Set(ser.flatMap(x=>x.med.map(p=>p.m)))].sort(),mx=m=>X(Math.min(Math.max(+new Date(+m.slice(0,4),+m.slice(5,7)-1,15),t0),T0));
- if(ms.length)ctSet(s,ms.map(mx),i=>{const m=ms[i];return `<b>${m.slice(2,4)}년 ${+m.slice(5,7)}월</b>${ser.map(x=>{const z=x.med.find(q=>q.m===m);return `<div class="r"><span><i style="background:${CC[x.i]}"></i>${'ABC'[x.i]} ${esc(short(x.x.c.name))}</span><span class="num">${z?`${py?Math.round(z.v).toLocaleString()+'만':eok(z.v)} <small>(${z.n}건)</small>`:'<small>거래 없음</small>'}</span></div>`}).join('')}`},{yb:H-B})}
+ if(ms.length)ctSet(s,ms.map(mx),i=>{const m=ms[i],fv=v=>py?Math.round(v).toLocaleString()+'만':eok(v);
+  /* 차이는 그 달에 거래가 없으면 그 전 가장 가까운 달의 값으로 견준다 */
+  const last=x=>{let z=null;for(const q of x.med){if(q.m<=m)z=q;else break}return z},L=ser.map(x=>({x,z:x.med.find(q=>q.m===m),l:last(x)}));
+    const rows=L.map((o,j)=>`<div class="r"><span><i style="background:${CC[o.x.i]}"></i>${'ABC'[o.x.i]} ${esc(short(o.x.x.c.name))}</span><span class="num">${o.z?`${fv(o.z.v)} <small>(${o.z.n}건)</small>`:'<small>거래 없음</small>'}</span></div>`).join('');
+  let pr='';{const P=[];for(let a=0;a<L.length;a++)for(let c=a+1;c<L.length;c++)if(L[a].l&&L[c].l){const d=L[c].l.v-L[a].l.v;P.push(`<div class="r"><span class="m">${'ABC'[L[a].x.i]} ↔ ${'ABC'[L[c].x.i]}</span><span class="num"><b>${fv(Math.abs(d))}</b> <small>${d>0?'ABC'[L[c].x.i]:'ABC'[L[a].x.i]}가 높음</small></span></div>`)}
+   if(P.length)pr=`<div class="cdv"><span class="m">가격 차이</span>${P.join('')}</div>`}
+  return `<b>${m.slice(2,4)}년 ${+m.slice(5,7)}월</b>${rows}${pr}${L.some(o=>!o.z&&o.l)?'<small>거래가 없는 달은 그 전 가장 최근 거래값으로 견줬어요</small>':''}`},{yb:H-B})}
 /* 얼마나 올랐나: 기간 첫 구간의 실거래 중앙값(층 보정)을 1배로 놓고, 그 뒤 구간 중앙값이 몇 배인지. 1년은 월 단위, 3·5년은 분기 단위로 묶는다 */
 function drawCmpR(its){const s=$('cmpr');if(!s)return;ctOff(s);const W=s.clientWidth,H=s.clientHeight;if(!W)return;
  const Ny=st.cry||3,qm=Ny===1?1:3,t0=T0-Ny*365.25*DAY,t1=T0,bk=t=>{const d=new Date(t),i=d.getFullYear()*12+d.getMonth();return Math.floor(i/qm)},bt=b=>+new Date(Math.floor(b*qm/12),(b*qm)%12+Math.floor(qm/2),15);
