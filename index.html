@@ -904,7 +904,7 @@ try{const _q=new URLSearchParams(location.search),_d=_q.get('d');if(_d&&/^[\w.\-
 const KAKAO_KEY='decb7d2c51efbd3d1f392d8d3aa45df1';
 /* 상담문의 알림: web3forms.com 에서 받은 Access Key를 넣으면 상담 요청이 그 이메일로 옵니다. */
 const FORM_KEY='795218eb-88fb-4824-a3c3-5a8749930de8';
-const VER='1798858369';
+const VER='1798873324';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==VER&&!sessionStorage.getItem('rl'+t)){sessionStorage.setItem('rl'+t,'1');location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{});
 
 const TODAY=new Date(2027,0,1);
@@ -2957,8 +2957,9 @@ function ownForm(key){const[id,k]=key.split('|'),c=byId(id);Object.assign(OF,{ke
  <label class="ofl">소유자 이름<input id="of-name" autocomplete="name" value="${esc(pre.n)}"></label>
  <h4>개인정보 수집·이용 동의</h4><p class="osn" style="margin-top:0">· 수집 항목: 소유자 이름, 휴대폰번호, 동·호수, 매도 희망가, 급매 여부, 세입자 조건, 수리 상태, 잔금 기간, 총 층수·방향·방 수·욕실 수·입주 가능일·관리비, 갈아타기 여부와 내용(매수 계약일·잔금일 또는 매수 희망 아파트·평형·희망가, 참고사항), 매물 사진, 등기권리증 사진<br>· 이용 목적: 소유자 확인, 매물 게시, 매수 문의 연결<br>· 보유 기간: 게시 종료 후 30일. 등기권리증 사진은 확인 즉시 삭제<br>· <b>호수, 이름, 휴대폰번호, 갈아타기 내용, 등기권리증 사진은 공개되지 않아요.</b><br>· 정보는 Supabase가 운영하는 대한민국(서울) 서버에 암호화 통신으로 저장돼요.<br>· 동의하지 않을 수 있으며, 그 경우 매물을 등록할 수 없어요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침 보기</a></p>
  <label class="oag"><input type="checkbox" id="of-ag">[필수] 위 개인정보 수집·이용에 동의해요.</label>
+  <label class="oag"><input type="checkbox" id="of-tm"><span>[필수] <a href="terms.html" target="_blank" rel="noopener">이용약관</a>에 동의해요.</span></label>
  <label class="oag"><input type="checkbox" id="of-push" ${pushOK()?'checked':'disabled'}>승인·반려·게시 만료 소식을 이 기기 알림으로 받을게요.${pushOK()?'':`<br><small>${pushWhy()}.</small>`}</label>
- <button class="btn" data-ownsub style="width:100%;margin-top:12px">등록 신청하기</button><p class="osn" style="font-size:12.5px;margin-top:6px">신청하면 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>에 동의한 것으로 봐요.</p>`)}
+ <button class="btn" data-ownsub style="width:100%;margin-top:12px">등록 신청하기</button>`)}
 const EXNO='<span class="mute">확인 중 · 문의 시 안내</span>';
 const NOJ='<p class="njn"><b>가입 없이 등록할 수 있어요.</b> 이 기기에서 바로 수정하고 내릴 수 있어요.</p>';
 /* 등록 뒤 화면: 로그인하지 않은 사람에게만 카카오 로그인을 선택으로 권한다 */
@@ -2997,7 +2998,7 @@ async function ownSubmit(btn){if(OF.busy)return;const v=i=>($(i)||{}).value?.tri
  if(!OF.repair)return err('수리 상태를 골라 주세요');if(!OF.close)return err('잔금 기간을 골라 주세요');{const no=OPHREQ.filter(i=>!OF.ph[i]).map(i=>OPH[i]);if(no.length)return err(`${no.join('·')} 사진을 넣어 주세요 (필수)`)}if(!OF.doc.reg)return err('등기권리증 사진을 올려 주세요');
  const ext=exRead('of');if(typeof ext==='string')return err(ext);
  const swp=swRead('of');if(typeof swp==='string')return err(swp);
- if(!v('of-name'))return err('소유자 이름을 넣어 주세요');if(!$('of-ag').checked)return err('개인정보 수집·이용에 동의해 주세요');
+ if(!v('of-name'))return err('소유자 이름을 넣어 주세요');if(!$('of-ag').checked)return err('개인정보 수집·이용에 동의해 주세요');if($('of-tm')&&!$('of-tm').checked)return err('이용약관에 동의해 주세요');
  const[id,k]=OF.key.split('|'),u=uuid(),photos={};OF.busy=true;btn.disabled=true;btn.textContent='보내는 중…';
  let psub=null;if($('of-push')&&$('of-push').checked){try{psub=await pushSub()}catch(e){toast(e.message)}}
  try{for(const i of Object.keys(OF.ph)){const path=`${u}/${i}.jpg`;await sbPut('listing-photos',path,OF.ph[i].b);photos[i]=path}
@@ -3040,11 +3041,12 @@ function buyForm0(key){const[id,k]=key.split('|'),c=byId(id),e=eg(id,k);Object.a
  <label class="ofl">이름<input id="bf-name" autocomplete="name"></label>
  <h4>개인정보 수집·이용 동의</h4><p class="osn" style="margin-top:0">· 수집 항목: 이름, 휴대폰번호, 희망 단지·평형, 희망 동·호수, 매수 희망가, 입주 희망 시기, 갈아타기 여부와 내용(매도 계약일·잔금일 또는 매도 예정 아파트·평형·희망가, 참고사항)<br>· 이용 목적: 매수 의사 확인, 조건에 맞는 매물 안내와 중개 상담, 대기 현황 표시<br>· 보유 기간: 등록 종료 후 30일<br>· <b>화면에는 대기 인원과 희망가 범위만 보이고, 이름, 휴대폰번호, 갈아타기 내용은 공개되지 않아요.</b><br>· 정보는 Supabase가 운영하는 대한민국(서울) 서버에 암호화 통신으로 저장돼요.<br>· 동의하지 않을 수 있으며, 그 경우 매수 등록을 할 수 없어요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침 보기</a></p>
  <label class="oag"><input type="checkbox" id="bf-ag">[필수] 위 개인정보 수집·이용에 동의해요.</label>
+  <label class="oag"><input type="checkbox" id="bf-tm"><span>[필수] <a href="terms.html" target="_blank" rel="noopener">이용약관</a>에 동의해요.</span></label>
  <label class="oag"><input type="checkbox" id="bf-push" ${pushOK()?'checked':'disabled'}>반영·반려·맞는 매물 소식을 이 기기 알림으로 받을게요.${pushOK()?'':`<br><small>${pushWhy()}.</small>`}</label>
- <button class="btn" data-buysub style="width:100%;margin-top:12px">매수 등록 신청하기</button><p class="osn" style="font-size:12.5px;margin-top:6px">신청하면 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>에 동의한 것으로 봐요.</p>`)}
+ <button class="btn" data-buysub style="width:100%;margin-top:12px">매수 등록 신청하기</button>`)}
 async function buySubmit(btn){if(BF.busy)return;const v=i=>($(i)||{}).value?.trim()||'',p=parseFloat(v('bf-p')),err=m=>{toast(m);return false};
  if(!(p>0&&p<=300))return err('매수 희망가를 억 단위로 넣어 주세요');if(!/^01\d[- ]?\d{3,4}[- ]?\d{4}$/.test(v('bf-tel')))return err('휴대폰번호를 넣어 주세요');
- if(!BF.move)return err('입주 희망 시기를 골라 주세요');const swp=swRead('bf');if(typeof swp==='string')return err(swp);if(!v('bf-name'))return err('이름을 넣어 주세요');if(!$('bf-ag').checked)return err('개인정보 수집·이용에 동의해 주세요');
+ if(!BF.move)return err('입주 희망 시기를 골라 주세요');const swp=swRead('bf');if(typeof swp==='string')return err(swp);if(!v('bf-name'))return err('이름을 넣어 주세요');if(!$('bf-ag').checked)return err('개인정보 수집·이용에 동의해 주세요');if($('bf-tm')&&!$('bf-tm').checked)return err('이용약관에 동의해 주세요');
  const[id,k]=BF.key.split('|');BF.busy=true;btn.disabled=true;btn.textContent='보내는 중…';
  let psub=null;if($('bf-push')&&$('bf-push').checked){try{psub=await pushSub()}catch(e){toast(e.message)}}
  try{const args={p_complex:id,p_size:k,p_price:p,p_dong:v('bf-dong'),p_ho:v('bf-ho'),p_move:BF.move,p_name:v('bf-name'),p_phone:v('bf-tel'),p_push:psub};let r,swOff=false;
@@ -3138,8 +3140,9 @@ function usrSheet(mode,msg){const hd=t=>`<div class="osh"><b>${t}</b><button dat
   <button data-usr style="${lk};display:block;margin:10px auto 0">이미 계정이 있어요 · 로그인</button>`);return}
  if(mode==='find'){sheetBox(`${hd('비밀번호 다시 정하기')}<p class="osn">가입한 이메일을 넣으면 비밀번호를 새로 정하는 링크를 보내 드려요.</p><label class="ofl">이메일<input id="us-e" type="email" autocomplete="username" autocapitalize="off" inputmode="email"></label><button class="btn" data-usrfind style="width:100%;margin-top:14px">메일 보내기</button><button data-usr style="${lk};display:block;margin:10px auto 0">로그인으로 돌아가기</button>`);return}
  sheetBox(`${hd('로그인')}${note||'<p class="osn"><b style="color:var(--ink)">로그인은 선택이에요.</b> 매물·매수 등록, 상담은 가입 없이 할 수 있어요. 로그인하면 등록한 내용을 다른 기기에서도 이어서 볼 수 있어요.</p>'}
-  <button class="btn" data-usrkakao style="width:100%;margin-top:10px;background:#FEE500;color:#191600;font-weight:800">카카오로 시작하기</button>
-  <p class="osn" style="font-size:12.5px">처음이면 카카오 계정으로 바로 가입돼요. 계속하면 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하고 만 14세 이상임을 확인한 것으로 봐요.</p>`)}
+  <label class="oag" style="margin-top:10px"><input type="checkbox" id="us-ag"><span>[필수] <a href="terms.html" target="_blank" rel="noopener">이용약관</a>과 <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>에 동의하고, 만 14세 이상이에요.</span></label>
+   <button class="btn" data-usrkakao style="width:100%;margin-top:10px;background:#FEE500;color:#191600;font-weight:800">카카오로 시작하기</button>
+  <p class="osn" style="font-size:12.5px">처음이면 카카오 계정으로 바로 가입돼요.</p>`)}
 const REDIR=()=>location.origin+location.pathname;
 async function usrAct(act,btn){const v=i=>($(i)||{}).value||'',em=v('us-e').trim(),busy=on=>{if(btn)btn.disabled=on};
  try{
@@ -3486,7 +3489,7 @@ function renderCmp(){
  const full=its.length>=3;
  const picker=full?'':`<div class="cpick" id="cpickbox"><input id="cq" type="search" placeholder="단지 이름으로 추가 (예: 죽전파크빌)" autocomplete="off" value="${esc(st.cq||'')}"><div id="cpl">${cmpPicks(st.cq)}</div>${!st.cq&&!(st.fav||[]).length?'<p class="note" style="margin:6px 2px 0">단지 상세 화면의 <b>비교 담기</b> 버튼으로도 추가할 수 있어요.</p>':''}</div>`;
  if(!its.length){
-  const sug=[];D.forEach(c=>{let b=null;Object.keys(c.t).forEach(k=>{const e=eg(c.id,k);if(e&&e.conf!=='낮음'&&e.s3n>0&&(!cap||e.mid<=cap)&&(!b||e.s3n>b.e.s3n))b={c,k,e}});if(b)sug.push(b)});sug.sort((a,b)=>b.e.s3n-a.e.s3n);
+  const sug=[];D.forEach(c=>{if(c.L&&c.L!==HRK)return;/* 다른 지역 단지는 섞지 않는다 */let b=null;Object.keys(c.t).forEach(k=>{const e=eg(c.id,k);if(e&&e.conf!=='낮음'&&e.s3n>0&&(!cap||e.mid<=cap)&&(!b||e.s3n>b.e.s3n))b={c,k,e}});if(b)sug.push(b)});sug.sort((a,b)=>b.e.s3n-a.e.s3n);
   $('v-cmp').innerHTML=`<h3 class="cpt" style="margin-top:4px">단지 비교</h3><p class="csub">고민 중인 단지를 최대 3개까지 나란히 놓고 비교해요.</p>${picker}
   ${sug.length?`<h3 style="font-size:16px;margin-top:18px">이런 조합은 어때요? <small style="color:var(--mute);font-weight:600">${cap?'예산 안 ':''}거래 활발</small></h3><div class="nl" style="margin-bottom:10px">${sug.slice(0,3).map(x=>`<button data-open="${x.c.id}" data-k="${x.k}"><span><b style="font-size:15px">${esc(x.c.name)}</b><small>${PL(x.c.id,x.k)}</small></span><span class="pr"><b class="num">${eok(x.e.mid)}</b><span style="color:var(--mute)">적정 · 3개월 ${x.e.s3n}건</span></span></button>`).join('')}</div><button class="btn" data-csug="${sug.slice(0,3).map(x=>x.c.id+'|'+x.k).join(',')}" style="width:100%">이 3곳 비교하기</button>`:''}`;
   return;
@@ -3520,7 +3523,6 @@ function renderCmp(){
   sec('가격'),
   row('최저 호가',lo,v=>`<b class="num red">${eok(v)}</b>`,{better:'lo',bar:1,tag:'최저'}),
   row('적정 거래가',num(x=>x.e.mid),(v,x)=>`<b class="num grn">${eok(v)}</b><small>${eok(x.e.lo)}~${eok(x.e.hi)}</small>`,{bar:1}),
-  row('★ 적정 거래가',num(x=>x.e.rec),v=>`<b class="num grn">${eok(v)}</b>`),
   row('적정 상한가',num(x=>x.e.maxb),v=>`<b class="num">${eok(v)}</b>`),
   row('호가 − 적정가',gapP,(v,x)=>{const g=x.L[0].p-x.e.mid;return `<b class="num ${g>0?'red':'grn'}">${sign(g)}${eok(Math.abs(g))}</b><small>${pct(v)} ${g>0?'비쌈':'쌈'}</small>`},{better:'lo',hint:'낮을수록 유리',tag:'유리'}),
   row('판정',num((x,i)=>x.L.length?1:null),(v,x)=>{const j=judge(x.e,x.L[0],x.L[0].p);return `<span class="vp ${j.c}">${j.v}</span>`}),
@@ -3894,7 +3896,7 @@ function route(){
  if(!m&&(st.view==='buy'||st.view==='sell')){renderWS();window.scrollTo(0,0)}
  if(!m&&st.view==='swap'){renderSP();window.scrollTo(0,0)}
 }
-function updChip(){const b=$('bchip');if(b)b.innerHTML=st.cashSet?`예산 <b class="num">${eok(CAP())}</b>`:'예산 입력'}
+function updChip(){const b=$('bchip');if(b){b.innerHTML=st.cashSet?`${BCASH()?'내 돈':'예산'} <b class="num">${eok(CAP())}</b>`:'예산 입력';b.setAttribute('aria-label',st.cashSet?`내 예산 ${eok(CAP())} (${BCASH()?'대출 없이':'대출 포함'})`:'예산 입력')}}
 function uaApply(key){uaEdit=null;const[id,k]=key.split('|'),c=byId(id);if(c&&c.t[k])E[key]=engine(c,k);renderAll()}
 loadLoan();
 fetch('data/idx/supply.json?v='+VER).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.w||!j.s||!j.s['전국'])return;SDX=j;if(st.det&&location.hash.startsWith('#d-')){if(st.sec==='trend')renderDetail()}else if(st.view==='main')renderMain()}).catch(()=>{});
@@ -3959,7 +3961,7 @@ document.addEventListener('click',ev=>{
   if((x=g('data-ownrm'))!=null){st.mine=(st.mine||[]).filter(m=>m.id!==x);save();$('ownsheet').hidden=true;renderDetail();return}
   if(g('data-usr')!=null){usrSheet(SES()?'me':'login');return}
   if((x=g('data-usrmode'))!=null){usrSheet(x);return}
-  if(g('data-usrkakao')!=null){usrAct('kakao');return}if(g('data-usrlogin')!=null){usrAct('login',T.closest('button'));return}if(g('data-usrjoin')!=null){usrAct('join',T.closest('button'));return}if(g('data-usrfind')!=null){usrAct('find',T.closest('button'));return}if(g('data-usrnewpw')!=null){usrAct('newpw',T.closest('button'));return}
+  if(g('data-usrkakao')!=null){const ag=$('us-ag');if(!ag){usrSheet('login');return}if(!ag.checked){toast('이용약관과 개인정보처리방침에 동의해 주세요');return}usrAct('kakao');return}if(g('data-usrlogin')!=null){usrAct('login',T.closest('button'));return}if(g('data-usrjoin')!=null){usrAct('join',T.closest('button'));return}if(g('data-usrfind')!=null){usrAct('find',T.closest('button'));return}if(g('data-usrnewpw')!=null){usrAct('newpw',T.closest('button'));return}
   if(g('data-usrout')!=null){usrAct('out');return}if(g('data-usrdel')!=null){usrSheet('del');return}if(g('data-usrdelgo')!=null){usrAct('delgo',T.closest('button'));return}
   if(g('data-admhist')!=null){admHist(true);return}
   if((x=g('data-ahf'))!=null){const[k,v]=x.split('|');AH[k]=v;admHist();return}
@@ -4155,9 +4157,9 @@ function wsPick(id,rk){const sell=st.view==='sell'||st.view==='swap',fin=()=>{co
   if(ks.length===1){wsSell(id+'|'+ks[0]);return}WS.pick=id;wsRes();$('wsr').scrollIntoView({block:'nearest'})};
  if(rk&&!byId(id)){toast('실거래를 불러오는 중이에요…');loadRg(rk).then(fin).catch(()=>toast('불러오지 못했어요. 잠시 뒤 다시 눌러 주세요'))}else fin()}
 function wsSell(key){const[id,k]=key.split('|');st.zs='s';st.zsh=1;st.sec='sum';{const sp=st.sp=st.sp||{};sp.s=key;sp.f='';spAuto()}save();go('#d-'+id+'-'+k);srptWhen(key)}
-function wsCap(){const el=$('wscap');if(!el)return;if(!st.cashSet){el.innerHTML=`<p class="spn">보유 현금을 넣으면 대출을 더해 살 수 있는 집값을 계산해요.</p>`;return}const r=capacity(st.cash,st.first);
+function wsCap(){const el=$('wscap');if(!el)return;if(!st.cashSet){el.innerHTML=`<p class="spn">보유 현금을 넣으면 대출을 더해 살 수 있는 집값을 계산해요.</p>`;return}const r=capacity(st.cash,st.first),bcn=BCASH()?`<p class="swa">상단 예산은 <b>'대출 없이' ${eok(st.cash)}</b>으로 보고 있어요. 이 계산은 대출을 더한 값이에요.</p>`:'';
  const S=r.step,why={dsr:'연소득 기준 한도(DSR)',limit:`주택가격 구간 한도(${eok(LIMIT(r.p))})`,ltv:`집값의 ${Math.round(r.ltv*100)}%(LTV)`,tier:'주택가격 구간 한도'}[r.by];
- el.innerHTML=`<div class="spr" style="margin-top:8px;background:var(--bg);border:1.5px solid var(--c)"><dl><dt>보유 현금</dt><dd>${eok(st.cash)}</dd>${S?`<dt>대출한도(LTV·DSR 기준)</dt><dd>${eok(S.can)}</dd>`:''}<dt>가능한 대출${S?'':'(추정)'}</dt><dd>${eok(r.loan)}</dd></dl><hr><div class="sb"><span>살 수 있는 집값</span><b class="num" style="color:var(--c)">약 ${eok(r.p)} 이하</b></div>
+ el.innerHTML=bcn+`<div class="spr" style="margin-top:8px;background:var(--bg);border:1.5px solid var(--c)"><dl><dt>보유 현금</dt><dd>${eok(st.cash)}</dd>${S?`<dt>대출한도(LTV·DSR 기준)</dt><dd>${eok(S.can)}</dd>`:''}<dt>가능한 대출${S?'':'(추정)'}</dt><dd>${eok(r.loan)}</dd></dl><hr><div class="sb"><span>살 수 있는 집값</span><b class="num" style="color:var(--c)">약 ${eok(r.p)} 이하</b></div>
  ${S?`<div class="spg" style="background:var(--panel)"><b>왜 ${eok(S.at)}에서 멈추나요?</b><br>${eok(S.at)} 집은 보유 현금 ${eok(st.cash)}에 ${eok(r.loan)}만 빌리면 살 수 있어요. 하지만 ${eok(S.at)}을 넘는 집은 대출 한도가 ${eok(S.from)}에서 <b class="r">${eok(S.to)}</b>으로 줄어서(주택가격 구간 규제), ${eok(st.cash)} + ${eok(Math.min(S.to,S.can))} = ${eok(st.cash+Math.min(S.to,S.can))}까지만 가능해요. 그래서 ${eok(S.at)}이 상한이에요.</div>`:''}</div>
  <p class="spn">${S?'':`지금 대출 한도를 정하는 기준은 <b style="color:var(--ink)">${why}</b>이에요. `}취득세·중개보수 등 약 ${r.tax+r.fee>=1?eok(r.tax+r.fee):man((r.tax+r.fee)*1e4)+'원'}은 따로 필요해요. 대출은 넣은 연소득·금리와 현재 대출 규제로 추정한 참고용 값이에요.</p>
  <button type="button" class="wsgo" data-wsbud style="margin-top:8px;padding:12px;font-size:14px">${eok(r.p)} 이하로 살 수 있는 단지 보기 ›</button>`}
